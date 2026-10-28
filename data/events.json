@@ -4,9 +4,19 @@
     "trigger": "manual",
     "text": "{foe}倒在地上，再没有还手之力，只拿眼睛盯着你，等你发落。",
     "choices": [
-      {"id": "release", "label": "放他走，劝他改邪归正", "effects": [{"mind": 2}], "chronicle": "你放{foe}走了，劝他从此改邪归正。"},
+      {"id": "release", "label": "放他走，劝他改邪归正", "effects": [{"mind": 2}, {"renown": 2}], "chronicle": "你放{foe}走了，劝他从此改邪归正。"},
       {"id": "search", "label": "搜身", "effects": [{"terms_search": true}], "chronicle": "你从{foe}身上搜出 {stones} 灵石，{loot_text}。"},
       {"id": "press", "label": "逼问同伙的藏赃之处", "effects": [{"terms_press": true}], "chronicle": "你逼问{foe}，问出他们一伙在{place_name}藏了赃物。"}
+    ]
+  },
+  "bounty_hunter": {
+    "title": "赏格",
+    "trigger": "manual",
+    "text": "路边的树影里走出一个人，手里捏着一张凶人榜的抄页，上面是你的画像：“{bounty} 灵石。对不住了。”",
+    "choices": [
+      {"id": "fight", "label": "应战（死斗：落败即身死，开打时自动留下劫前存档）", "effects": [{"hunter_fight": true}], "chronicle": "{foe}拦路，要拿你的人头换赏格，你与之以命相搏。"},
+      {"id": "pay", "label": "塞给他 {pay} 灵石，让他当没见过你", "conditions": [{"hunter_pay": true}], "effects": [{"hunter_pay": true}], "chronicle": "你塞给{foe} {pay} 灵石，他收了钱，转身走了。赏格还挂着。"},
+      {"id": "slip", "label": "绕路遁走（气血 -20）", "effects": [{"hp": -20}, {"hunter_evade": true}], "chronicle": "你硬受一击，抽身遁走。赏格还挂着，还会有人来。"}
     ]
   },
   "grudge_ambush": {

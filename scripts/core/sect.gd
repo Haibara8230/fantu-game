@@ -137,6 +137,7 @@ static func join(s, sect_id: String = "") -> String:
 			var betrayed: Array = s.player.get("betrayed", [])
 			betrayed.append(old)
 			s.player["betrayed"] = betrayed
+			s.Renown.deed(s, "betray")
 			for person_id: String in info(s, old).get("people", []):
 				if s.is_person(person_id):
 					s.Events.apply(s, [{"relation": [person_id, int(data(s).betray_favor)]}])

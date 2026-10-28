@@ -1,0 +1,29 @@
+{
+  "reference": "觅长生 0.9.1.62「仙途众生」：声望、悬赏、杀手",
+  "calibration": "仿《觅长生》声望七档：声望高时人情好办，低时城中商家冷眼、主城悬赏、杀手来袭，杀手随赏格变强，杀退到「风险高于赏格」便止。本项目只设天南一处名声（不分区），−500 至 500，每月向零回一点。各事加减、商家加价、委托加赏、赏格与杀手为项目适配值；凶人榜即赏格所记，剧情另写。",
+  "most": 500,
+  "drift": {"days": 30, "step": 1},
+  "tiers": [
+    {"least": -500, "name": "人人喊打", "price": 60},
+    {"least": -299, "name": "恶名昭彰", "price": 40},
+    {"least": -149, "name": "声名狼藉", "price": 20},
+    {"least": -49, "name": "籍籍无名"},
+    {"least": 50, "name": "小有名气", "reward": 10},
+    {"least": 150, "name": "侠名远播", "reward": 20},
+    {"least": 300, "name": "名满天南", "reward": 30}
+  ],
+  "deeds": {"commission": 3, "help": 2, "caught": 10, "release": 2, "threaten": -15, "threaten_failed": -8, "rob": -60, "betray": -40, "fence": -3, "hire": -10},
+  "bounty": {
+    "from": -100,
+    "per_point": 20,
+    "risk": 800,
+    "chance": 0.3,
+    "every_days": 30,
+    "pay_share": 0.25,
+    "loot_share": 0.1,
+    "title": "冲着赏格来的杀手",
+    "hunters": ["zhui_bing", "jiao_killer", "tianque_hunter", "xiao_hunter", "xiao_hunter"]
+  },
+  "threaten": {"step": 0.15, "least": 0.05, "most": 0.9, "favor": -40, "failed_favor": -20, "cooldown_days": 90},
+  "rob": {"favor": -200, "gone_days": 100000}
+}

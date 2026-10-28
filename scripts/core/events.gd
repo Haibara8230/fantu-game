@@ -108,6 +108,8 @@ static func met(s, condition: Dictionary) -> bool:
 			return s.Feuds.any(s) == bool(value)
 		"grudge_pay":
 			return (int(s.player.stones) >= s.Feuds.pay(s)) == bool(value)
+		"hunter_pay":
+			return (int(s.player.stones) >= s.Renown.pay(s)) == bool(value)
 		"flag":
 			return s.has_flag(value)
 		"item_at_least":
@@ -346,6 +348,14 @@ static func apply(s, effects: Array) -> void:
 				s.Feuds.pay_off(s)
 			"grudge_evade":
 				s.Feuds.evade(s)
+			"hunter_fight":
+				s.Renown.hunter_fight(s)
+			"hunter_pay":
+				s.Renown.hunter_pay(s)
+			"hunter_evade":
+				pass
+			"renown":
+				s.Renown.change(s, int(value))
 			"bounty_fight":
 				s.Feuds.bounty_fight(s)
 			"bounty_wait":

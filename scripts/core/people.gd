@@ -368,6 +368,10 @@ static func npc_options(s, person_id: String) -> Array[Dictionary]:
 			options.append({"id": "inspect", "label": "探查（比神识，约 %d 成把握）" % int(round(s.Rapport.inspect_chance(s, person_id) * 10.0)), "cooldown_days": int(s.Rapport.data(s).inspect.cooldown_days)})
 		if favor(s, person_id) >= int(s.Rapport.data(s).trade.favor):
 			options.append({"id": "trade", "label": "与之交易"})
+		# 威胁 and 劫杀 (renown.gd): never one's own people.
+		if s.Renown.target_block(s, person_id).is_empty():
+			options.append({"id": "threaten", "label": "威胁（约 %d 成把握，逼他交出随身之物，名声变坏）" % int(round(s.Renown.threaten_chance(s, person_id) * 10.0)), "cooldown_days": int(s.Renown.data(s).threaten.cooldown_days)})
+			options.append({"id": "rob", "label": "劫杀（死斗：夺其所有，名声大坏）"})
 	if request_open(s, person_id):
 		var request := request_of(s, person_id)
 		options.append({"id": "help", "label": "相助：送上%s×%d（好感 +%d，酬谢 %d 灵石）" % [s.content.item(request.item).name, int(request.count), int(s.content.rules.requests.favor), int(request.stones)], "conditions": [{"item_at_least": [request.item, int(request.count)]}]})
@@ -415,7 +419,7 @@ static func _monthly_block(s, someone: Dictionary, option: Dictionary, last: Dic
 
 ## Whether an option comes to blows (a spar, a duel).
 static func _duels(option: Dictionary) -> bool:
-	return str(option.id) == "invite_spar" or option.get("effects", []).any(func(effect: Dictionary) -> bool: return effect.has("spar") or effect.has("battle"))
+	return str(option.id) in ["invite_spar", "rob"] or option.get("effects", []).any(func(effect: Dictionary) -> bool: return effect.has("spar") or effect.has("battle"))
 
 ## The local rule against `what` where the player stands (data/world.json location `rules`), or "".
 static func forbidden(s, what: String) -> String:
@@ -444,6 +448,10 @@ static func interact(s, person_id: String, option_id: String) -> String:
 	if option_id == "trade":
 		# The trading table opens on the page (trade_view.gd); nothing changes hands here.
 		return ""
+	if option_id == "threaten":
+		return s.Renown.threaten(s, person_id)
+	if option_id == "rob":
+		return s.Renown.rob(s, person_id)
 	if option_id in ["consult", "teach", "invite_spar", "invite_help", "companion", "disciple", "instruct", "sworn", "debate"]:
 		return Bonds.interact(s, person_id, option_id)
 	var text := ""
@@ -469,6 +477,7 @@ static func interact(s, person_id: String, option_id: String) -> String:
 			s.player.stones += int(request.stones)
 			Events.apply(s, [{"relation": [person_id, int(rules.favor)]}, {"mind": int(rules.mind)}])
 			s.record_deed("help")
+			s.Renown.deed(s, "help")
 			text = s.log_event("help", {"npc": person_id, "loot": "%s:%d" % [request.item, int(request.count)], "favor": int(rules.favor), "stones": int(request.stones)})
 		_:
 			for interaction: Dictionary in someone.interactions:

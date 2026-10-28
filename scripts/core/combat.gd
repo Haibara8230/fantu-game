@@ -1943,6 +1943,14 @@ static func duel_turn(s, skill_id: String) -> String:
 		return text
 	return end_turn(s)
 
+## A 劫杀 won (renown.gd): what they carried is taken, and they are seen no more.
+static func _rob_over(s) -> String:
+	var npc: String = s.battle.npc
+	s.battle.clear()
+	s.record_deed("duel")
+	s.player.hp = maxi(int(s.player.hp), 1)
+	return s.conclude(s.Renown.rob_won(s, npc), s.advance_days(s.content.action_days("road_recovery")))
+
 ## A spar ends without loss: the loser keeps a sliver of health, both sides gain a little.
 static func _spar_over(s, won: bool) -> String:
 	var npc: String = s.battle.npc
@@ -2040,6 +2048,8 @@ static func _win(s) -> String:
 		return s.Mijing.over(s, true)
 	if s.battle.get("context", "") == "guishi":
 		return s.Guishi.over(s, true)
+	if s.battle.get("context", "") == "rob":
+		return _rob_over(s)
 	var enemy_id: String = s.battle.enemy_id
 	var enemy: Dictionary = s.content.enemies[enemy_id]
 	var days := _recovery_days(s, "battle_victory")
@@ -2051,6 +2061,7 @@ static func _win(s) -> String:
 		_wound(s, int(rules(s).get("narrow_wound_days", 6)))
 	var grudge_id := str(s.battle.get("grudge", ""))
 	var wanted_key := str(s.battle.get("wanted", ""))
+	var hunter := bool(s.battle.get("hunter", false))
 	s.record_kill(enemy_id)
 	s.record_deed("duel")
 	s.record_deed("win:" + enemy_id)
@@ -2061,6 +2072,8 @@ static func _win(s) -> String:
 	# 恩怨与悬赏 (feuds.gd): a grudge settled, an outlaw taken, or a comrade left to remember.
 	if not grudge_id.is_empty():
 		message += " " + s.Feuds.fight_over(s, grudge_id, true)
+	elif hunter:
+		message += " " + s.Renown.hunter_beaten(s)
 	elif not wanted_key.is_empty():
 		message += " " + s.Feuds.caught(s, wanted_key)
 	elif series_id.is_empty() and npc.is_empty():

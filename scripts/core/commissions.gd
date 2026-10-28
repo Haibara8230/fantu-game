@@ -184,6 +184,12 @@ static func deliver(s, key: String) -> String:
 		s.player.stones += int(quest.reward.stones)
 		s.record_deed("commission")
 		var done: String = s.log_event("quest_done", {"quest_title": text(s, quest).title, "stones": int(quest.reward.stones), "xp": int(quest.reward.xp)})
+		# The well-known are paid more (renown.gd), and a job done well is told of.
+		var extra: int = int(quest.reward.stones) * int(s.Renown.reward_percent(s)) / 100
+		if extra > 0:
+			s.player.stones += extra
+			done += " " + s.log_event("renown_reward", {"stones": extra})
+		s.Renown.deed(s, "commission")
 		var merit: int = int(quest.reward.get("contribution", 0)) * (100 + int(s.Sect.duty_value(s, "contribution_percent"))) / 100
 		if merit > 0:
 			done += " " + s.Sect.gain(s, merit, "宗门差事办妥")

@@ -228,5 +228,6 @@ static func caught(s, quest_key: String) -> String:
 	for quest: Dictionary in s.player.get("quests", []):
 		if str(quest.key) == quest_key:
 			quest.progress = 1
+			s.Renown.deed(s, "caught")
 			return s.log_event("bounty_caught", {"foe": str(quest.wanted.name), "board_name": str(s.content.commission_data.boards[quest.board].name)})
 	return ""

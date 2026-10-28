@@ -160,6 +160,7 @@ static func fence(s, item_id: String) -> String:
 	var paid := fence_price(s, item_id)
 	s.remove_item(item_id, 1)
 	s.player.stones = int(s.player.stones) + paid
+	s.Renown.deed(s, "fence")
 	return s.finish(s.log_event("guishi_fence", {"item": item_id, "stones": paid}))
 
 # --- 接单 and 雇凶 ------------------------------------------------------------------------------------
@@ -227,6 +228,7 @@ static func hire(s, grudge_id: String) -> String:
 		return "灵石不够雇人。"
 	s.player.stones = int(s.player.stones) - hire_cost(s)
 	s.Feuds.settle(s, grudge_id)
+	s.Renown.deed(s, "hire")
 	var text: String = s.log_event("guishi_hire", {"foe": str(grudge.name), "stones": hire_cost(s)})
 	return s.finish(_spend(s, hire_cost(s), text))
 

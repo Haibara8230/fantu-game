@@ -176,6 +176,16 @@ static func _life(ui, parent: VBoxContainer) -> void:
 	_row(ui, parent, "心神", "%s · 闭关收益 %d%%" % [mood, efficiency], "连日闭关心神渐倦；外出做些别的事可平复")
 	_row(ui, parent, "闭关上限", Calendar.duration_text(session.retreat_cap()), "单次闭关至多这么久，随境界与心境放宽")
 	_row(ui, parent, "年岁", "%d 岁 · 寿元 %d · 尽于历元 %d 年" % [session.age(), session.lifespan(), Calendar.year(session.lifespan_end_day())], "寿元耗尽此生便终；突破境界可增寿")
+	var fame: Dictionary = session.Renown.tier(session)
+	var bounty: int = session.Renown.bounty(session)
+	var fame_text := "%s · %d" % [fame.name, session.Renown.value(session)]
+	if int(fame.get("price", 0)) > 0:
+		fame_text += " · 店家加价 %d%%" % int(fame.price)
+	if int(fame.get("reward", 0)) > 0:
+		fame_text += " · 委托多赏 %d%%" % int(fame.reward)
+	if bounty > 0:
+		fame_text += " · 凶人榜赏格 %d 灵石" % bounty
+	_row(ui, parent, "名声", fame_text, "天南的名声：办委托、帮人、拿下通缉犯会变好；威胁、劫杀、叛出师门、去鬼市销赃雇凶会变坏，每月向寻常回落一点。名声坏到一定地步，凶人榜挂出你的赏格，路上会有杀手来；杀退的人多了，再来的人便会掂量。", ui.INK if bounty <= 0 else WARN)
 	var companion := str(session.world.get("companion", ""))
 	if not companion.is_empty():
 		_row(ui, parent, "道侣", str(session.person(companion).get("name", "")) + ("" if session.Bonds.companion_speed(session) > 0 else " · 已故"), "同修之人在世时，修炼速度 +%d%%" % int(session.content.bonds_data.companion.speed))

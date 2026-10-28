@@ -158,6 +158,7 @@ static func interact(s, person_id: String, option_id: String) -> String:
 			s.player.stones = int(s.player.stones) + stones
 			Events.apply(s, [{"relation": [person_id, int(kind.favor)]}, {"mind": 2}])
 			s.record_deed("help")
+			s.Renown.deed(s, "help")
 			close_invite(s, str(invite.id))
 			return s.conclude(s.log_event("help", {"npc": person_id, "loot": "%s:%d" % [invite.item, int(invite.count)], "favor": int(kind.favor), "stones": stones}))
 	return ""

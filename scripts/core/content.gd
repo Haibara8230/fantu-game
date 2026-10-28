@@ -46,6 +46,8 @@ var elixir_data: Dictionary = {}
 var herb_data: Dictionary = {}
 # 自家洞府: where one may stand, its 灵眼, 阵旗 and rooms (estate.gd).
 var estate_data: Dictionary = {}
+# 名声, the 凶人榜 and its hunters, 威胁 and 劫杀 (renown.gd).
+var renown_data: Dictionary = {}
 # The old cave's rooms (caves.gd).
 var cave_data: Dictionary = {}
 # Auctions, their lots and how bidders value them (auctions.gd).
@@ -72,7 +74,7 @@ const DANGER_LEVELS := 4
 const FAVOR_MAX := 200
 const FAVOR_STAGES := [[0, "初识"], [40, "相熟"], [80, "友好"], [140, "信赖"], [200, "亲密"]]
 const ATTITUDES := {"friendly": "友善", "neutral": "中立", "hostile": "敌意"}
-const BUILT_IN_INTERACTIONS := ["talk", "gift", "help", "inspect", "trade", "consult", "teach", "invite_spar", "invite_help", "companion", "disciple", "instruct", "sworn", "debate"]
+const BUILT_IN_INTERACTIONS := ["talk", "gift", "help", "inspect", "trade", "threaten", "rob", "consult", "teach", "invite_spar", "invite_help", "companion", "disciple", "instruct", "sworn", "debate"]
 const PLAIN_ACTIONS := ["cultivate", "rest", "breakthrough", "study", "teach", "sell", "shop", "gather", "inn_rest", "search_ruin", "explore_cave", "forge", "ascend", "inquire", "commissions", "sect", "alchemy", "field", "lease", "hunt", "arena", "series", "join_sect", "guest", "league", "tianji", "guishi", "estate"]
 const ITEM_CATEGORIES := {"herb": "灵草", "pill": "丹药", "treasure": "天材地宝", "manual": "玉简", "equipment": "宝物", "material": "材料", "recipe": "丹方", "talisman": "符箓", "tool": "器具", "quest": "信物"}
 # Milestones friends send word of, and the deeds the session counts besides victories ("win:<enemy>").
@@ -93,6 +95,7 @@ const Domain = preload("res://scripts/core/domain.gd")
 const Elixirs = preload("res://scripts/core/elixirs.gd")
 const Rapport = preload("res://scripts/core/rapport.gd")
 const Estate = preload("res://scripts/core/estate.gd")
+const Renown = preload("res://scripts/core/renown.gd")
 
 func load_data() -> bool:
 	var parsed: Variant = _read_json("res://data/world.json")
@@ -207,6 +210,11 @@ func load_data() -> bool:
 		items[id] = medicines.items[id].duplicate(true)
 		items[id].id = id
 		locations[medicines.shop].shop.append({"item": id, "price": int(items[id].get("price", 0))})
+	var fame: Variant = _read_json("res://data/renown.json")
+	if not fame is Dictionary:
+		error_message = "名声配置格式错误。"
+		return false
+	renown_data = fame
 	# 自家洞府 (estate.gd): its spots at every site, opened by their own flags, and where it is sold or
 	# granted (`estate` on the seller's spot, and on a sect's office at its gate).
 	var estates: Variant = _read_json("res://data/estate.json")
@@ -389,6 +397,8 @@ func _validate() -> String:
 		return "属性丹配置无效。"
 	if not Estate.valid_data(self):
 		return "洞府配置无效。"
+	if not Renown.valid_data(self):
+		return "名声配置无效。"
 	# 禁忌秘术 (combat.gd).
 	for art_id: String in rules.get("duel", {}).get("secret_arts", {}):
 		var art: Variant = rules.duel.secret_arts[art_id]
@@ -2422,7 +2432,7 @@ func _validate_condition(condition: Variant) -> String:
 			return _validate_condition(value)
 		"realm_at_least":
 			return "" if _whole(value) and int(value) < realms.size() else "境界条件超出已开放境界"
-		"grudge", "grudge_pay":
+		"grudge", "grudge_pay", "hunter_pay":
 			return "" if value is bool else "%s 须为真假" % key
 		"flag":
 			return "" if value in world_flags else "未知世界标记：%s" % value
@@ -2525,7 +2535,7 @@ func _validate_effects(effects: Variant) -> String:
 				ok = value is Array and not value.is_empty() and value.all(func(enemy_id: Variant) -> bool: return enemies.has(enemy_id))
 			"series":
 				ok = series.has(value)
-			"grudge_fight", "grudge_pay", "grudge_evade", "bounty_fight", "bounty_wait", "bounty_drop", "mend_wound", "terms_search", "terms_press", "deadly":
+			"grudge_fight", "grudge_pay", "grudge_evade", "hunter_fight", "hunter_pay", "hunter_evade", "bounty_fight", "bounty_wait", "bounty_drop", "mend_wound", "terms_search", "terms_press", "deadly":
 				ok = value is bool and value
 			"hp", "qi":
 				ok = (value is int or value is float) and float(value) == floor(float(value))
@@ -2599,6 +2609,8 @@ func _validate_effects(effects: Variant) -> String:
 				ok = value is Array and value.size() == 2 and cave_data.has(str(value[0])) and (str(value[1]).is_empty() or cave_data[value[0]].get("companions", {}).has(str(value[1])))
 			"longevity":
 				ok = value is Array and value.size() == 2 and value[0] is String and _whole(value[1]) and int(value[1]) >= 1
+			"renown":
+				ok = _signed(value) and int(value) != 0
 		if not ok:
 			return "效果无效：%s" % key
 	return ""
