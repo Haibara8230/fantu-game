@@ -173,14 +173,15 @@ static func rules(s) -> Dictionary:
 static func elements(s) -> Array:
 	return s.content.technique_data.elements.keys()
 
-## How many orbs the player keeps at the end of a turn: four, and what talents, arts and equipment
-## hold more (orb_cap).
+## How many orbs the player keeps at the end of a turn: four, and what talents, arts, equipment and
+## an unfolded 领域 hold more (orb_cap).
 static func hand_cap(s) -> int:
-	return int(rules(s).hand_least) + int(s.orb_bonus("orb_cap")) + int(s.Dao.value(s, "orb_cap"))
+	return int(rules(s).hand_least) + int(s.orb_bonus("orb_cap")) + int(s.Dao.value(s, "orb_cap")) + s.Domain.held_count(s, "cap")
 
-## Orbs the player draws each turn: the realm's, and what talents, arts and equipment add (orb_draw).
+## Orbs the player draws each turn: the realm's, and what talents, arts, equipment and an unfolded
+## 领域 add (orb_draw).
 static func draw_count(s) -> int:
-	return _by_realm(s, "draw", int(s.player.realm)) + int(s.orb_bonus("orb_draw")) + int(s.Dao.value(s, "orb_draw"))
+	return _by_realm(s, "draw", int(s.player.realm)) + int(s.orb_bonus("orb_draw")) + int(s.Dao.value(s, "orb_draw")) + s.Domain.held_count(s, "draw")
 
 static func _dao_draw(s) -> Array:
 	var result: Array = []
@@ -189,6 +190,7 @@ static func _dao_draw(s) -> Array:
 			result.append(element)
 		for count: int in s.Prebattle.value(s, "turn_orbs", element):
 			result.append(element)
+	result.append_array(s.Domain.turn_orbs(s))
 	return result
 
 ## With five orbs a turn in every realm, an art's strength grows with the realm instead (realm_power):
@@ -620,7 +622,7 @@ static func _dao_attack_scale(s, art: Dictionary, count: int) -> float:
 				scale *= 1.0 + int(s.battle.turn) * 0.2
 			"earth":
 				scale *= 1.0 + count * 0.06
-	return scale
+	return scale * (1.0 + s.Domain.damage_share(s, art))
 
 ## An opponent's art as they hold it: at the cap of their realm (layers.gd); the 心魔 holds the player's
 ## own layers.
@@ -710,6 +712,50 @@ static func drive_array(s) -> String:
 	s.combat_events.append({"type": "guard", "actor": "player", "amount": 0, "shield": int(s.battle.shield), "name": "驱阵"})
 	s.changed.emit()
 	return "驱动阵法，护罩凝聚。"
+
+## 领域 (domain.gd): from 化神, the merged 道's domain, once a duel, for some qi; it takes no turn and
+## holds to the duel's end.
+static func domain_block(s) -> String:
+	if s.battle.is_empty():
+		return "当前没有对手。"
+	var path: String = s.Domain.path_of(s)
+	if path.is_empty():
+		return "化神之后，方能展开合道之道的领域。"
+	if s.Domain.active(s):
+		return "%s已经展开。" % s.Domain.name_of(s, path)
+	var cost: Dictionary = s.Domain.rules(s.content).cost
+	if not affordable(s.battle.orbs, cost):
+		return "灵气不足：展开领域需要%s。" % s.Arsenal.cost_text(s.content, cost)
+	return ""
+
+static func open_domain(s) -> String:
+	s.combat_events.clear()
+	var reason := domain_block(s)
+	if not reason.is_empty():
+		return reason
+	var path: String = s.Domain.path_of(s)
+	var spent := _pay(s.battle.orbs, s.Domain.rules(s.content).cost)
+	s.combat_events.append({"type": "spend", "actor": "player", "orbs": spent})
+	s.battle.domain = path
+	var name: String = s.Domain.name_of(s, path)
+	var look := {"style": "domain", "name": name, "element": path, "tier": 5}
+	s.combat_events.append(_event({"type": "spirit", "actor": "player", "amount": 0}, look))
+	var recovered := mini(_player_healing(s, int(round(float(s.player.max_hp) * s.Domain.held(s, "heal")))), int(s.player.max_hp) - int(s.player.hp))
+	if recovered > 0:
+		s.player.hp += recovered
+		s.combat_events.append(_event({"type": "heal", "amount": recovered, "hp_after": int(s.player.hp)}, look))
+	var shield := int(round(float(s.player.max_hp) * s.Domain.held(s, "shield")))
+	if shield > 0:
+		s.battle.shield = int(s.battle.get("shield", 0)) + shield
+		s.combat_events.append(_event({"type": "guard", "amount": 0, "shield": int(s.battle.shield)}, look))
+	var orbs: Array = []
+	for count: int in s.Domain.held_count(s, "orbs"):
+		orbs.append(path)
+	if not orbs.is_empty():
+		_gain(s, orbs)
+	var text: String = s.log_event("domain_open", {"domain": name, "effect": s.Domain.describe(s, path)})
+	s.changed.emit()
+	return text
 
 ## 地利 (docs/COMBAT_PLAN.md, part one, stage three): where a fight happens may favour some elements
 ## (a location's or a cave's `field`: {"name", "mods": {element: share}}), and a sect's own ground
@@ -1306,7 +1352,8 @@ static func _foe_prepare(s) -> void:
 		s.battle.intent = [{"kind": "attack", "name": name, "min": int(stats.damage_min), "max": int(stats.damage_max)}]
 		return
 	var orbs: Array = s.battle.get("foe_orbs", [])
-	var short := int(s.battle.status.slow[0]) if s.battle.get("status", {}).has("slow") else 0
+	# Slowed, or pressed down by a 神之领域, it draws less.
+	var short: int = (int(s.battle.status.slow[0]) if s.battle.get("status", {}).has("slow") else 0) + s.Domain.held_count(s, "foe_short")
 	var drawn := _draw(s, maxi(1, _by_realm(s, "foe_draw", int(foe.get("realm", 0))) - short + int(s.battle.get("foe_next_draw", 0))), _foe_weights(s))
 	s.battle.erase("foe_next_draw")
 	orbs.append_array(drawn)
@@ -1666,6 +1713,11 @@ static func _enemy_turn(s) -> String:
 		_count_down(burning, wound[0])
 	if burning.has("fervor"):
 		_count_down(burning, "fervor")
+	# A 体之领域 mends the body each turn.
+	var mended := mini(_player_healing(s, int(round(float(s.player.max_hp) * s.Domain.held(s, "turn_heal")))), int(s.player.max_hp) - int(s.player.hp))
+	if mended > 0:
+		s.player.hp += mended
+		s.combat_events.append({"type": "heal", "actor": "player", "style": "domain", "name": s.Domain.name_of(s, str(s.battle.domain)), "amount": mended, "hp_after": int(s.player.hp)})
 	var short := (int(burning.slow[0]) if burning.has("slow") else 0) + (int(burning.entangle[0]) if burning.has("entangle") else 0)
 	var gathered := int(s.battle.get("next_draw", 0))
 	s.battle.erase("next_draw")
@@ -1691,9 +1743,10 @@ static func _hurt_player(s, roll: int, factor: float, look: Dictionary) -> bool:
 	var sundered: Dictionary = s.battle.get("player_status", {})
 	if sundered.has("sunder"):
 		factor *= 1.0 + float(sundered.sunder[0])
-	# A 体修's body takes every blow a little lighter.
+	# A 体修's body takes every blow a little lighter; so does one inside a 神之领域.
 	if s.Schools.player(s) == "body":
 		factor *= s.Schools.value(s, "body", "countered")
+	factor *= 1.0 - s.Domain.held(s, "press")
 	var damage := maxi(1, int(round(float(roll) * factor)))
 	var element := str(look.get("element", ""))
 	for guard_element: String in elements(s):
@@ -1843,6 +1896,9 @@ static func _lose(s) -> String:
 ## while orbs last, 相生 when three orbs of an element sit idle, then end the turn.
 static func plain_turn(s) -> String:
 	var text := ""
+	# The 领域 first, while the qi allows it.
+	if domain_block(s).is_empty():
+		text = open_domain(s)
 	for step: int in 8:
 		if s.battle.is_empty():
 			return text

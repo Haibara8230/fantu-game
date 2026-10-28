@@ -309,7 +309,7 @@ static func _dao_controls(ui, parent: VBoxContainer, plan: Dictionary) -> void:
 	var bonus: Array = session.Deifying.data(session).dao.bonus
 	for path: String in paths:
 		var stage: int = session.Dao.stage_of(session, path)
-		var pick: Button = ui.button(session.Deifying.path_title(session, path), func() -> void: ui.breakthrough_plan["dao"] = path; ui.render(), "以此道合道：开局仙性 +%d；化神后以此道为本" % int(bonus[clampi(stage, 0, bonus.size() - 1)]))
+		var pick: Button = ui.button(session.Deifying.path_title(session, path), func() -> void: ui.breakthrough_plan["dao"] = path; ui.render(), "以此道合道：开局仙性 +%d；化神后斗法中可展开%s（按此道现在的道境：%s）" % [int(bonus[clampi(stage, 0, bonus.size() - 1)]), session.Domain.name_of(session, path), session.Domain.describe(session, path)])
 		if str(plan.get("dao", "")) == path:
 			ui.tint(pick, Color("#ffe5a4"))
 		row.add_child(pick)

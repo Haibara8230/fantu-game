@@ -484,6 +484,21 @@ func _run() -> void:
 	if not main.session.battle.is_empty():
 		await main.battle_action("pill:lei_fu")
 		check(main.session.battle.is_empty() or (int(main.session.battle.turn) == turn and int(main.session.battle.talismans) == 1), "a talisman is used without ending the turn")
+	# 领域 (domain.gd): from 化神, once a duel, without taking the turn.
+	if not main.session.battle.is_empty():
+		var realm_before := int(main.session.player.realm)
+		main.session.player.realm = 4
+		main.session.player["deity"] = {"dao": "fire", "temper": 0, "soul": 0}
+		main.session.Dao.ensure(main.session).xp["fire"] = maxi(8000, int(main.session.Dao.state(main.session).xp.get("fire", 0)))
+		main.session.battle.orbs = ["wood", "wood", "water"]
+		main.render()
+		check(_button("展开领域 · 火之领域") != null and not _button("展开领域 · 火之领域").disabled and _button("展开领域 · 火之领域").tooltip_text.contains("火属性神通伤害"), "a 化神 is offered the 火之领域 with its effects")
+		var domain_turn := int(main.session.battle.turn)
+		await main.battle_action("domain")
+		check(main.session.Domain.active(main.session) and int(main.session.battle.turn) == domain_turn and _button("领域已开 · 火之领域") != null and _button("领域已开 · 火之领域").disabled, "unfolding it takes no turn, then the button rests")
+		main.session.battle.erase("domain")
+		main.session.player.erase("deity")
+		main.session.player.realm = realm_before
 	main.session.player.equipment.weapon = ""
 	if not main.session.battle.is_empty():
 		main.session.battle.hp = foe_hp

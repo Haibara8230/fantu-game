@@ -97,6 +97,17 @@ static func render(ui) -> void:
 		lay.disabled = not array_reason.is_empty()
 		_small(lay)
 		side.add_child(lay)
+	# 领域 (domain.gd): from 化神, the merged 道's domain, once a duel.
+	var domain_path: String = session.Domain.path_of(session)
+	if not domain_path.is_empty():
+		var domain_name: String = session.Domain.name_of(session, domain_path)
+		var domain_reason: String = session.Combat.domain_block(session)
+		var unfolded: bool = session.Domain.active(session)
+		var cost_text: String = session.Arsenal.cost_text(session.content, session.Domain.rules(session.content).cost)
+		var domain: Button = ui.button(("领域已开 · " if unfolded else "展开领域 · ") + domain_name, func() -> void: ui.battle_action("domain"), "%s：%s。%s" % [domain_name, session.Domain.describe(session, domain_path), "持续到斗法结束" if unfolded else "耗%s，每场一次，不占回合，持续到斗法结束" % cost_text] + ("" if domain_reason.is_empty() or unfolded else "（%s）" % domain_reason))
+		domain.disabled = not domain_reason.is_empty()
+		_small(domain)
+		side.add_child(domain)
 	# 祭出 the worn 兵刃 (combat.gd release): its own move, once a duel (twice from 法宝 up).
 	var release: Dictionary = session.Combat.release_of(session)
 	if not release.is_empty():

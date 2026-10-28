@@ -1398,6 +1398,8 @@ func battle_action(action: String) -> void:
 		message = session.Combat.lay_array(session)
 	elif action == "drive_array":
 		message = session.Combat.drive_array(session)
+	elif action == "domain":
+		message = session.Combat.open_domain(session)
 	elif action.begins_with("secret:"):
 		message = session.Combat.use_secret(session, action.trim_prefix("secret:"))
 	elif action.begins_with("target:"):

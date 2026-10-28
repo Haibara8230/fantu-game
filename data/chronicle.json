@@ -47,6 +47,7 @@
   "bounty_caught": "你拿下了通缉犯{foe}，可回{board_name}领赏。",
   "school_soul": "神识一震，扰乱了对手的气机。",
   "school_array": "你花了一回合布下阵法。",
+  "domain_open": "你展开{domain}：{effect}。",
   "stash_found": "按逼问来的线索，你在{location_name}找到藏匿的赃物，得 {stones} 灵石。",
   "tribulation_start": "破境之际，天边雷云翻涌，{enemy_name}降下，共 {rounds} 道天雷。",
   "tribulation_passed": "最后一道天雷散去，你立在焦土之上，渡过了天劫。",

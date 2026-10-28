@@ -83,6 +83,7 @@ const Forming = preload("res://scripts/core/forming.gd")
 const Nascent = preload("res://scripts/core/nascent.gd")
 const Founding = preload("res://scripts/core/founding.gd")
 const Deifying = preload("res://scripts/core/deifying.gd")
+const Domain = preload("res://scripts/core/domain.gd")
 
 func load_data() -> bool:
 	var parsed: Variant = _read_json("res://data/world.json")
@@ -260,7 +261,7 @@ func _validate() -> String:
 		return "结婴配置无效。"
 	if not Founding.valid_data(self):
 		return "筑基关卡配置无效。"
-	if not Deifying.valid_data(self):
+	if not Deifying.valid_data(self) or not Domain.valid_data(self):
 		return "化神关卡配置无效。"
 	# 禁忌秘术 (combat.gd).
 	for art_id: String in rules.get("duel", {}).get("secret_arts", {}):

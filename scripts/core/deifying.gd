@@ -10,6 +10,7 @@ extends RefCounted
 ## Operates on a Session; s.deifying holds the stage under way, {} otherwise.
 const Forming = preload("res://scripts/core/forming.gd")
 const QiRelations = preload("res://scripts/core/qi_relations.gd")
+const Domain = preload("res://scripts/core/domain.gd")
 const MEASURE := "凡性"
 const EFFECTS := ["immortal", "mortal", "temper", "soul"]
 const STEP := 5
@@ -74,7 +75,7 @@ static func valid_data(content) -> bool:
 static func paths(s) -> Array[String]:
 	var found: Array[String] = []
 	for path: String in s.content.dao_data.paths:
-		if s.Dao.stage_of(s, path) >= int(data(s).dao.least):
+		if Domain.has_path(s.content, path) and s.Dao.stage_of(s, path) >= int(data(s).dao.least):
 			found.append(path)
 	found.sort_custom(func(a: String, b: String) -> bool: return int(s.Dao.state(s).xp.get(a, 0)) > int(s.Dao.state(s).xp.get(b, 0)))
 	return found
@@ -87,10 +88,16 @@ static func path_title(s, path: String) -> String:
 ## Why `path` cannot be merged with, "" when it can.
 static func path_block(s, path: String) -> String:
 	if paths(s).is_empty():
-		return "化神须合道：至少一条悟道达到%s。" % s.content.dao_data.stages[int(data(s).dao.least) - 1].name
+		return "化神须合道：至少一条有领域的悟道（%s）达到%s。" % [_domain_paths(s), s.content.dao_data.stages[int(data(s).dao.least) - 1].name]
+	if not Domain.has_path(s.content, path):
+		return "%s道没有领域，合不了道。" % str(s.content.dao_data.paths.get(path, path))
 	if not path in paths(s):
 		return "这条道还不够深，合不了道。"
 	return ""
+
+## "金、木、水、火、土、气、体、剑、神": the 道 with a domain.
+static func _domain_paths(s) -> String:
+	return "、".join(s.content.dao_data.paths.keys().filter(func(path: String) -> bool: return Domain.has_path(s.content, path)).map(func(path: String) -> String: return str(s.content.dao_data.paths[path])))
 
 ## The 仙性 the stage would open with: the odds, the 道's stage, a 天材地宝, fortune's steps.
 static func opening(s, odds: int, path: String, treasure_id: String, steps: int) -> int:
@@ -324,7 +331,7 @@ static func valid_deity(content, deity: Variant) -> bool:
 		return false
 	if deity.is_empty():
 		return true
-	return content.dao_data.paths.has(deity.get("dao")) and Forming._count(deity.get("temper")) and Forming._count(deity.get("soul")) and int(deity.temper) <= 1000 and int(deity.soul) <= 1000
+	return Domain.has_path(content, str(deity.get("dao", ""))) and Forming._count(deity.get("temper")) and Forming._count(deity.get("soul")) and int(deity.temper) <= 1000 and int(deity.soul) <= 1000
 
 # --- The plain policy (速成, the playtest, tests) -------------------------------------------------------
 
@@ -379,7 +386,7 @@ static func valid_state(content, saved: Variant) -> Variant:
 			return null
 	if int(saved.round) < 1 or int(saved.round) > 1000 or int(saved.immortal) >= int(d.goal) or int(saved.mortal) >= int(d.goal) or int(saved.cap) > 1000:
 		return null
-	if not content.dao_data.paths.has(saved.get("dao")) or not saved.get("certain") is bool or not saved.get("staked") is String or not saved.get("treasure") is String:
+	if not Domain.has_path(content, str(saved.get("dao", ""))) or not saved.get("certain") is bool or not saved.get("staked") is String or not saved.get("treasure") is String:
 		return null
 	if not saved.treasure.is_empty() and content.item(saved.treasure).is_empty():
 		return null

@@ -133,6 +133,9 @@ static func restore(s, data: Variant) -> bool:
 			return false
 	if saved_battle.has("foe_next_draw") and (not _whole_nonnegative(saved_battle.foe_next_draw) or float(saved_battle.foe_next_draw) > 1000000):
 		return false
+	# An unfolded 领域 is the merged 道's, from 化神 on.
+	if saved_battle.has("domain") and (not saved_battle.domain is String or int(saved_player.get("realm", 0)) < 4 or not saved_player.get("deity", {}) is Dictionary or str(saved_player.get("deity", {}).get("dao", "")) != saved_battle.domain or not Deifying.Domain.has_path(content, saved_battle.domain)):
+		return false
 	for key: String in PLAYER_COUNTS:
 		if not _whole_nonnegative(saved_player.get(key)):
 			return false
