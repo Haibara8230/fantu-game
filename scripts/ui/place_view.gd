@@ -273,6 +273,13 @@ static func _spot_action(ui, grid: GridContainer, action: String) -> void:
 			_open(ui, grid, "炼器", ui.open_forge, "以三份同种材料打一件宝物：材料定品阶，属性自选，词条看火候")
 		"field":
 			_open(ui, grid, "照料灵田", func() -> void: ui.set_view("field"), "种下灵草，到了日子便可收获")
+		"estate":
+			# Shown where one's own estate stands, and where one may be bought or granted (estate.gd).
+			if session.Estate.here(session):
+				_open(ui, grid, "打理洞府", func() -> void: ui.set_view("estate"), "修灵眼与阵旗、开房间、存取仓库")
+			elif not session.Estate.offer(session).is_empty() and not session.Estate.owned(session):
+				var on_offer: Dictionary = session.Estate.offer(session)
+				_open(ui, grid, ("看看%s · %d 灵石" % [on_offer.name, int(on_offer.price)]) if str(on_offer.kind) == "buy" else "开辟%s" % on_offer.name, func() -> void: ui.set_view("estate"), str(on_offer.description))
 		"sect":
 			var rank: Dictionary = session.sect_rank()
 			_open(ui, grid, "宗门事务", func() -> void: ui.set_view("sect"), "%s · 贡献 %d：领月俸、申请晋升、兑换与捐献" % [rank.name, int(session.player.get("contribution", 0))])

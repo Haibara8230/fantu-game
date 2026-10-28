@@ -39,7 +39,9 @@ static func room(s) -> Dictionary:
 			rent = int(round(float(rent) * s.Wuxiang.discount(s)))
 		# A room paid for (an inn, the alliance's) or a house let by the term: a 散修's lodging.
 		var humble: bool = int(let.get("rent", 0)) > 0 or s.Leases.until(s, str(spot.get("requires_flag", ""))) >= 0
-		rooms.append({"name": str(spot.name), "rate": float(let.get("rate", 1.0)), "rent": rent, "humble": humble})
+		# One's own estate: its 灵眼, and a 道侣 to cultivate with (estate.gd).
+		var spot_rate: float = s.Estate.rate(s) if bool(spot.get("estate", false)) else float(let.get("rate", 1.0))
+		rooms.append({"name": str(spot.name), "rate": spot_rate, "rent": rent, "humble": humble})
 	rooms.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.rate > b.rate or (a.rate == b.rate and a.rent < b.rent))
 	for kept: Dictionary in rooms:
 		if int(kept.rent) <= int(s.player.stones):

@@ -56,7 +56,8 @@ static func tier_of(s, material_id: String) -> int:
 
 ## The furnace's fee; nothing at 赤霄's own furnace for its 客卿 (guest.gd).
 static func fee(s, material_id: String) -> int:
-	if s.Guest.perk_here(s, "forge_free"):
+	# 赤霄's 客卿, and one's own 器室 (estate.gd).
+	if s.Guest.perk_here(s, "forge_free") or s.Estate.room_here(s, "forge"):
 		return 0
 	return int(data(s).fee[tier_of(s, material_id) - 1])
 

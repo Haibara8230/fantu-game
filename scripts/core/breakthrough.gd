@@ -101,7 +101,12 @@ static func at_eye(s) -> bool:
 ## the player, the one whose `breakthrough_bonus` adds most to the odds, or {}.
 static func settled_ground(s) -> Dictionary:
 	var best: Dictionary = {}
-	for spot: Dictionary in s.content.locations[str(s.player.location)].get("spots", []):
+	for found: Dictionary in s.content.locations[str(s.player.location)].get("spots", []):
+		var spot := found
+		# One's own estate: its 阵旗 (estate.gd).
+		if bool(spot.get("estate", false)):
+			spot = spot.duplicate()
+			spot.breakthrough_bonus = s.Estate.breakthrough_bonus(s)
 		if "breakthrough" in spot.actions and spot.has("breakthrough_bonus") and s.Cultivation.usable(s, spot) and (best.is_empty() or int(spot.breakthrough_bonus) > int(best.breakthrough_bonus)):
 			best = spot
 	return best

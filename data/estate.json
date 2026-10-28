@@ -1,0 +1,40 @@
+{
+  "reference": "觅长生 0.9.1.100 洞府公告",
+  "calibration": "仿《觅长生》洞府：金丹后宗门后山开辟，或在城中买下；自带灵眼与阵旗，逐级升级（阵旗凭阵道感悟升级更省）；花灵石开丹房、器室、灵田、仓库；道侣在洞府同修。本项目一生只有一处洞府；筑基即可在城中买，金丹且内门以上的宗门弟子可在山门后山开辟（不花灵石）。灵眼定闭关收益（×1.2–1.5，大纲第 6 节），阵旗定突破加成与灵田长势；双修改为道侣在世时洞府闭关多得一成半。价钱与数值为项目适配。",
+  "sites": {
+    "market": {"name": "竹林洞府", "seller": "inn", "price": 1500, "realm": 1, "tag": [0.84, 0.22], "description": "云溪城外竹林里的一处旧洞府，洞口藏在一道山溪后头。前主人搬去了天南，托客栈掌柜代卖。"},
+    "nanming": {"name": "赤岩洞府", "seller": "broker", "price": 1800, "realm": 1, "tag": [0.86, 0.78], "description": "南明城外赤岩坡上凿出的洞府，地底有一缕温热的地火灵脉，牙行代卖。"},
+    "canglan": {"name": "临水洞府", "seller": "broker", "price": 2400, "realm": 1, "tag": [0.9, 0.3], "description": "沧澜城上游河湾里一座临水的洞府，水脉灵气常年不断，牙行代卖。"},
+    "beiyue": {"name": "负岳洞府", "seller": "guild", "price": 2000, "realm": 1, "tag": [0.68, 0.76], "description": "玄岳山脚下的一处石洞府，洞壁里嵌着旧阵的残纹，阵师会馆代卖。"},
+    "wanghai": {"name": "听涛洞府", "seller": "port", "price": 2200, "realm": 1, "tag": [0.88, 0.46], "description": "望海城外礁崖上的洞府，潮声日夜不歇，海风里带着灵气，港口的船东代卖。"}
+  },
+  "grant": {
+    "realm": 2,
+    "rank": "inner",
+    "name": "后山洞府",
+    "description": "宗门后山拨给你的一处洞府，石门上刻着你的道号。",
+    "tags": {"sect": [0.84, 0.36], "chixiao_gate": [0.86, 0.12], "changqing_valley": [0.88, 0.2], "canglan_pavilion": [0.86, 0.3], "xuanyue_gate": [0.86, 0.16], "ridge": [0.2, 0.3], "baihua": [0.18, 0.3], "ferry": [0.86, 0.6]}
+  },
+  "eye": [
+    {"name": "一阶灵眼", "rate": 1.2, "cost": 0},
+    {"name": "二阶灵眼", "rate": 1.28, "cost": 600},
+    {"name": "三阶灵眼", "rate": 1.36, "cost": 1500},
+    {"name": "四阶灵眼", "rate": 1.43, "cost": 3500},
+    {"name": "五阶灵眼", "rate": 1.5, "cost": 8000}
+  ],
+  "flags": [
+    {"name": "一阶阵旗", "breakthrough": 4, "growth": 0, "cost": 0},
+    {"name": "二阶阵旗", "breakthrough": 6, "growth": 5, "cost": 500},
+    {"name": "三阶阵旗", "breakthrough": 8, "growth": 10, "cost": 1200},
+    {"name": "四阶阵旗", "breakthrough": 10, "growth": 15, "cost": 3000},
+    {"name": "五阶阵旗", "breakthrough": 12, "growth": 20, "cost": 7000}
+  ],
+  "flag_dao": "array",
+  "rooms": {
+    "alchemy": {"name": "丹房", "cost": 800, "offset": [0.06, -0.1], "description": "洞府里辟出的丹房，一口二品药炉，不收借炉钱。", "furnace": {"name": "洞府丹房的药炉", "success": 5, "grade": 2}},
+    "forge": {"name": "器室", "cost": 1000, "offset": [-0.07, -0.1], "description": "洞府里辟出的器室，自己的炉火，打造宝物不用付器师的工钱。"},
+    "field": {"name": "灵田", "cost": 600, "offset": [0.0, 0.12], "description": "洞府外引泉开出的一方灵田，阵旗越高长得越快。", "grade": 1},
+    "store": {"name": "仓库", "cost": 400, "most": 300, "description": "洞府深处的石库，存放带不动的东西，回来随时取用。"}
+  },
+  "companion": {"rate": 0.15}
+}

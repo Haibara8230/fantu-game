@@ -389,6 +389,11 @@ func _collect_guest_flags() -> void:
 			_add(flag_writers, perk, "客卿（Guest.accept）")
 	# 天南散修盟 (league.gd) marks its members, whose branch rooms open by it.
 	_add(flag_writers, "league_member", "天南散修盟（League.join）")
+	# 自家洞府 (estate.gd) opens its dwelling and its rooms by flags set from the estate held.
+	for location_id: String in content.locations:
+		for spot: Dictionary in content.locations[location_id].spots:
+			if spot.has("estate") or spot.has("estate_room"):
+				_add(flag_writers, str(spot.requires_flag), "自家洞府（Estate.sync）")
 	# 萧家麒麟子 (rival.gd) marks how the 潜龙会 and 天南大比 bouts went, and 萧家's smile after two wins;
 	# the 金丹卷 bout's marks are the prodigy's `bout` (tianji.json), its 拦路 condition read there too.
 	for flag: String in ["xiao_bout1", "xiao_win1", "xiao_loss1", "xiao_bout2", "xiao_win2", "xiao_loss2", "xiao_face"]:

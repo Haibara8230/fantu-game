@@ -44,6 +44,8 @@ var alchemy_data: Dictionary = {}
 var elixir_data: Dictionary = {}
 # 灵草 for alchemy: tier, main and aux natures, where they grow and are sold (alchemy.gd).
 var herb_data: Dictionary = {}
+# 自家洞府: where one may stand, its 灵眼, 阵旗 and rooms (estate.gd).
+var estate_data: Dictionary = {}
 # The old cave's rooms (caves.gd).
 var cave_data: Dictionary = {}
 # Auctions, their lots and how bidders value them (auctions.gd).
@@ -71,7 +73,7 @@ const FAVOR_MAX := 200
 const FAVOR_STAGES := [[0, "初识"], [40, "相熟"], [80, "友好"], [140, "信赖"], [200, "亲密"]]
 const ATTITUDES := {"friendly": "友善", "neutral": "中立", "hostile": "敌意"}
 const BUILT_IN_INTERACTIONS := ["talk", "gift", "help", "inspect", "trade", "consult", "teach", "invite_spar", "invite_help", "companion", "disciple", "instruct", "sworn", "debate"]
-const PLAIN_ACTIONS := ["cultivate", "rest", "breakthrough", "study", "teach", "sell", "shop", "gather", "inn_rest", "search_ruin", "explore_cave", "forge", "ascend", "inquire", "commissions", "sect", "alchemy", "field", "lease", "hunt", "arena", "series", "join_sect", "guest", "league", "tianji", "guishi"]
+const PLAIN_ACTIONS := ["cultivate", "rest", "breakthrough", "study", "teach", "sell", "shop", "gather", "inn_rest", "search_ruin", "explore_cave", "forge", "ascend", "inquire", "commissions", "sect", "alchemy", "field", "lease", "hunt", "arena", "series", "join_sect", "guest", "league", "tianji", "guishi", "estate"]
 const ITEM_CATEGORIES := {"herb": "灵草", "pill": "丹药", "treasure": "天材地宝", "manual": "玉简", "equipment": "宝物", "material": "材料", "recipe": "丹方", "talisman": "符箓", "tool": "器具", "quest": "信物"}
 # Milestones friends send word of, and the deeds the session counts besides victories ("win:<enemy>").
 const CONGRATS := ["breakthrough", "core", "nascent", "deity", "serpent", "champion", "summit", "calamity", "promotion"]
@@ -90,6 +92,7 @@ const Deifying = preload("res://scripts/core/deifying.gd")
 const Domain = preload("res://scripts/core/domain.gd")
 const Elixirs = preload("res://scripts/core/elixirs.gd")
 const Rapport = preload("res://scripts/core/rapport.gd")
+const Estate = preload("res://scripts/core/estate.gd")
 
 func load_data() -> bool:
 	var parsed: Variant = _read_json("res://data/world.json")
@@ -204,6 +207,26 @@ func load_data() -> bool:
 		items[id] = medicines.items[id].duplicate(true)
 		items[id].id = id
 		locations[medicines.shop].shop.append({"item": id, "price": int(items[id].get("price", 0))})
+	# 自家洞府 (estate.gd): its spots at every site, opened by their own flags, and where it is sold or
+	# granted (`estate` on the seller's spot, and on a sect's office at its gate).
+	var estates: Variant = _read_json("res://data/estate.json")
+	if not estates is Dictionary or not estates.get("sites") is Dictionary or not estates.get("grant") is Dictionary or not estates.grant.get("tags") is Dictionary:
+		error_message = "洞府配置格式错误。"
+		return false
+	estate_data = estates
+	for location_id: String in Estate.sites(self):
+		if not locations.has(location_id) or not locations[location_id].get("spots") is Array:
+			error_message = "洞府所在地无效：" + location_id
+			return false
+		for spot: Dictionary in Estate.spots(self, location_id):
+			locations[location_id].spots.append(spot)
+			# world_flags is taken from world.json once everything is read.
+			if not spot.requires_flag in parsed.world_flags:
+				parsed.world_flags.append(spot.requires_flag)
+		for spot: Dictionary in locations[location_id].spots:
+			var sells: bool = estates.sites.has(location_id) and str(spot.id) == str(estates.sites[location_id].get("seller", ""))
+			if (sells or (not estates.sites.has(location_id) and "sect" in spot.actions)) and not "estate" in spot.actions:
+				spot.actions.append("estate")
 	# 灵草 (alchemy.gd): ordinary herbs, added to the gathering tables and the shops listed.
 	var herbs: Variant = _read_json("res://data/herbs.json")
 	if not herbs is Dictionary or not herbs.get("items") is Dictionary or not herbs.get("gather") is Dictionary or not herbs.get("shops") is Dictionary:
@@ -364,6 +387,8 @@ func _validate() -> String:
 		return "化神关卡配置无效。"
 	if not Elixirs.valid_data(self):
 		return "属性丹配置无效。"
+	if not Estate.valid_data(self):
+		return "洞府配置无效。"
 	# 禁忌秘术 (combat.gd).
 	for art_id: String in rules.get("duel", {}).get("secret_arts", {}):
 		var art: Variant = rules.duel.secret_arts[art_id]
@@ -2023,7 +2048,7 @@ func _validate_map() -> String:
 					return "开店的地点没有货品：" + location_id
 				if action == "sell" and location.get("buys", []).is_empty():
 					return "收购的地点没有收购品类：" + location_id
-				if action == "alchemy" and not alchemy_data.get("places", {}).has(location_id):
+				if action == "alchemy" and not alchemy_data.get("places", {}).has(location_id) and not spot.has("estate_room"):
 					return "可炼丹的地点缺少丹炉配置：" + location_id
 				if action == "lease" and not location.has("lease"):
 					return "出赁住处的地点缺少租约配置：" + location_id
@@ -2113,6 +2138,11 @@ func _validate_reveals() -> String:
 		settable["guest_" + sect] = true
 	# 天南散修盟's rooms open to its members (league.gd).
 	settable["league_member"] = true
+	# An estate's spots open as it is had and its rooms are built (estate.gd sync).
+	for location: Dictionary in locations.values():
+		for spot: Dictionary in location.spots:
+			if spot.has("estate") or spot.has("estate_room"):
+				settable[spot.requires_flag] = true
 	# 无相宝录's well opens once the player goes down it (wuxiang.gd).
 	settable[str(wuxiang_data.get("well_flag", ""))] = true
 	# A 秘境 opens on its days and closes its story with its outcomes (mijing.gd).

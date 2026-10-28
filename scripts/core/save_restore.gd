@@ -15,6 +15,7 @@ const Founding = preload("res://scripts/core/founding.gd")
 const Deifying = preload("res://scripts/core/deifying.gd")
 const Elixirs = preload("res://scripts/core/elixirs.gd")
 const Rapport = preload("res://scripts/core/rapport.gd")
+const Estate = preload("res://scripts/core/estate.gd")
 # More 祭炼 steps than any piece could use; a save above it is malformed.
 const MAX_REFINE := 20
 const PLAYER_COUNTS := ["realm", "xp", "hp", "qi", "stones", "cultivation_carry", "fatigue", "fatigue_day", "insight"]
@@ -63,6 +64,10 @@ static func restore(s, data: Variant) -> bool:
 	# 属性丹 taken and what they gave (optional: elixirs.gd).
 	var elixirs: Variant = Elixirs.valid_state(content, saved_player.get("elixirs", {}))
 	if elixirs == null:
+		return false
+	# The estate and what it holds (optional: estate.gd).
+	var estate: Variant = Estate.valid_state(content, saved_player.get("estate", {}))
+	if estate == null:
 		return false
 	# The kind of 金丹 formed (optional: forming.gd).
 	if not Forming.valid_kind(content, saved_player.get("core_kind", {})):
@@ -494,6 +499,7 @@ static func restore(s, data: Variant) -> bool:
 	if not player.get("deity", {}).is_empty():
 		player.deity = {"dao": str(player.deity.dao), "temper": int(player.deity.temper), "soul": int(player.deity.soul)}
 	player["elixirs"] = elixirs
+	player["estate"] = estate
 	player.birth_day = int(birth)
 	player.stage = saved_stage
 	# Journeys from before the mind start with what their stage asks, so nothing they had slows down.
@@ -637,6 +643,8 @@ static func restore(s, data: Variant) -> bool:
 	s.combat_events.clear()
 	if awakened:
 		s.log_event("talents_awaken", {"talents": ",".join(born.talents + born.flaws)}, true)
+	# The estate's spots open by flags derived from it, whatever the save said of them.
+	Estate.sync(s)
 	s.changed.emit()
 	return true
 

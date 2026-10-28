@@ -253,6 +253,10 @@ static func _met(s, given: Dictionary) -> String:
 static func place(s) -> Dictionary:
 	if not s.available_here("alchemy"):
 		return {}
+	# One's own 丹房 (estate.gd): its furnace lent free.
+	if s.Estate.room_here(s, "alchemy"):
+		var own: Dictionary = s.content.estate_data.rooms.alchemy.furnace
+		return {"name": str(own.name), "success": int(own.success), "fee": 0, "grade": int(own.grade)}
 	var here: Dictionary = data(s).places.get(str(s.player.location), {})
 	if s.Guest.perk_here(s, "alchemy_free") and int(here.get("fee", 0)) > 0:
 		here = here.duplicate()
@@ -563,13 +567,18 @@ static func ascend_wash(s) -> void:
 
 # --- 灵田 -----------------------------------------------------------------------------------------
 
-## Whether the player holds the rank that comes with a field.
+## Whether the player has a field: the rank that comes with one at the sect, or an estate's 灵田 (one
+## field a life, tended at either).
 static func field_open(s) -> bool:
-	return int(s.player.get("rank", 0)) >= s.Sect.rank_index(s, str(data(s).field.rank))
+	return int(s.player.get("rank", 0)) >= s.Sect.rank_index(s, str(data(s).field.rank)) or s.Estate.has_room(s, "field")
 
+## The field's grade: the sect's as improved, or at least the estate's 灵田.
 static func field_grade(s) -> Dictionary:
 	var grades: Array = data(s).field.grades
-	return grades[clampi(int(s.player.field.get("grade", 0)), 0, grades.size() - 1)]
+	var grade := int(s.player.field.get("grade", 0))
+	if s.Estate.has_room(s, "field"):
+		grade = maxi(grade, int(s.content.estate_data.rooms.field.grade))
+	return grades[clampi(grade, 0, grades.size() - 1)]
 
 ## The plots of the field, as many as its grade has: {} when empty, else {"herb", "day"}.
 static func plots(s) -> Array:
@@ -590,7 +599,7 @@ static func plantable(s) -> Array[String]:
 ## The day a plot's herb ripens, on the field as it is now.
 static func ripe_day(s, plot: Dictionary) -> int:
 	var grow: Dictionary = s.content.item(str(plot.herb)).grow
-	return int(plot.day) + int(ceil(float(int(grow.days) * int(field_grade(s).growth)) / 100.0))
+	return int(plot.day) + int(ceil(float(int(grow.days) * int(field_grade(s).growth) * (100 - s.Estate.growth_cut(s))) / 10000.0))
 
 static func harvest_count(s, plot: Dictionary) -> int:
 	return int(s.content.item(str(plot.herb)).grow.yield) + int(field_grade(s).bonus)
@@ -600,7 +609,7 @@ static func _field_block(s) -> String:
 	if not reason.is_empty():
 		return reason
 	if not field_open(s):
-		return "内门弟子才有洞府灵田。"
+		return "内门弟子的洞府、或自家洞府开了灵田，才有灵田可种。"
 	if not s.available_here("field"):
 		return "须回洞府照料灵田。"
 	return ""

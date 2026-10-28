@@ -795,6 +795,25 @@ func _run() -> void:
 	check(main.view == "alchemy" and main.session.item_count("liaoshang_pill") == pills_before + 1 and main.session.item_count("huichun_grass") == 0, "lighting the furnace brews and stays on the page")
 	await _capture("alchemy")
 	main.session.fortune = {}
+	# 自家洞府 at 南明城: bought on its page, then rooms to open.
+	var home_from: String = main.session.player.location
+	var home_realm := int(main.session.player.realm)
+	main.session.world.flags["tiannan_known"] = true
+	main.session.player.location = "nanming"
+	main.session.player.realm = 1
+	main.session.player.stones = int(main.session.player.stones) + 5000
+	main.set_view("estate")
+	check(_button("买下赤岩洞府") != null and not _button("买下赤岩洞府").disabled, "the estate page offers the city's estate")
+	_button("买下赤岩洞府").pressed.emit()
+	# Having an estate is a 大事: its card comes first.
+	if _button("继续") != null:
+		_button("继续").pressed.emit()
+	check(main.session.Estate.owned(main.session) and _button("开丹房") != null and _button("修成二阶灵眼") != null and _screen("Label").contains("闭关收益"), "once bought, its rooms and grades are there to improve")
+	main.session.player.estate = {}
+	main.session.Estate.sync(main.session)
+	main.session.player.location = home_from
+	main.session.player.realm = home_realm
+	main.set_view("place")
 	# The 灵田 at the 洞府, once an inner disciple.
 	main.session.player.rank = main.session.Sect.rank_index(main.session, "inner")
 	main.session.set_item_count("huichun_grass", 1)
