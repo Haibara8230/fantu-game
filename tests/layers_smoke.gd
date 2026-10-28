@@ -25,6 +25,8 @@ func _initialize() -> void:
 	_learning()
 	_practice()
 	_comprehend()
+	_main()
+	_marks()
 	_others(content)
 	_refining()
 	_saves()
@@ -120,6 +122,70 @@ func _practice() -> void:
 	Layers.after_retreat(hermit, 10)
 	check(int(hermit.player.layers["t:breath:wood:2::0"].practice) == 10 * int(rule.retreat_method), "a slotted 心法 practises through a retreat")
 	check(int(hermit.player.layers.wood.practice) == 10 * int(rule.retreat_art), "a slotted art practises a little")
+
+## 主修 and 辅修 (loadout.gd): the first 心法 alone gives cultivation, and a retreat gathers its 道's 感悟.
+func _main() -> void:
+	var game := _game()
+	var rule: Dictionary = game.content.technique_data.main_method
+	for id: String in ["t:breath:wood:2::0", "t:breath:fire:3::0", "t:body:metal:2::0"]:
+		game.player.learned.append(id)
+		Layers.begin(game, id)
+	game.player.methods = ["t:breath:wood:2::0", "t:breath:fire:3::0"]
+	game.refresh_realm_stats()
+	var main: Dictionary = game.held_technique("t:breath:wood:2::0")
+	check(is_equal_approx(float(game.bonuses().cultivation), float(main.passive.cultivation) + float(rule.cultivation[1])), "only the 主修's cultivation counts, with its tier's besides")
+	check(game.Loadout.main_path(game) == "wood", "the 主修's 道 is its element's")
+	var depth := float(rule.layer_floor) + (1.0 - float(rule.layer_floor)) * float(main.layer) / float(main.layers)
+	check(game.Loadout.main_thoughts(game) == int(round(float(rule.thoughts[1]) * depth)), "a month's 感悟 by tier, fewer for layers not held")
+	check(game.make_main("t:breath:fire:3::0").contains("主修") and game.player.methods == ["t:breath:fire:3::0", "t:breath:wood:2::0"], "made 主修, it moves first")
+	check(game.make_main("t:breath:fire:3::0") == "此法已是主修。", "already the 主修")
+	game.equip_technique("t:body:metal:2::0", "t:breath:fire:3::0")
+	check(game.player.methods == ["t:body:metal:2::0", "t:breath:wood:2::0"], "a 心法 replacing the 主修 takes its place")
+	game.player.methods = ["t:breath:wood:2::0"]
+	game.refresh_realm_stats()
+	var before := int(game.Dao.ensure(game).pending.get("wood", 0))
+	game.retreat_limits = false
+	var said: String = game.cultivate(60)
+	# At the layer the retreat ends on (it practised the 主修 a layer up here).
+	check(int(game.Dao.ensure(game).pending.get("wood", 0)) - before == game.Loadout.main_thoughts(game) * 2, "two months' retreat gathers two months' 感悟, waiting: " + said)
+	check(game.chronicle.entries.any(func(entry: Dictionary) -> bool: return str(entry.id) == "retreat_thoughts"), "the 感悟 is written down")
+
+## 质变层 (arsenal.gd marks): named mechanisms at the tier's layers, in the duel and out of it.
+func _marks() -> void:
+	var game := _game()
+	var low: Dictionary = game.content.technique_data.marks
+	var early: Dictionary = Arsenal.technique(game.content, "t:bolt:metal:2::0", 1)
+	var full: Dictionary = Arsenal.technique(game.content, "t:bolt:metal:2::0")
+	check(not early.has("opener") and early.description.contains("（第 3 层）质变 · 先手"), "a 质变 not reached is shown with its layer")
+	check(full.has("opener") and full.has("first_refund") and full.mark_names.size() == low.layers[1].size(), "a full 黄阶 art holds both its 质变")
+	var holder := _game()
+	for id: String in ["t:bolt:metal:2::0", "t:mend:wood:2::0", "t:body:metal:2::0", "t:breath:wood:2::0"]:
+		holder.player.learned.append(id)
+		holder.player.layers[id] = {"layer": 5, "practice": 0}
+	holder.player.arts = ["t:bolt:metal:2::0", "t:mend:wood:2::0"]
+	holder.player.methods = ["t:breath:wood:2::0", "t:body:metal:2::0"]
+	holder.refresh_realm_stats()
+	var bonuses: Dictionary = holder.bonuses()
+	check(is_equal_approx(float(bonuses.turn_heal), 0.02) and float(bonuses.defense) >= 0.03, "a 炼体 辅修's 铁骨 and 生生 count")
+	var rule: Dictionary = holder.content.technique_data.main_method
+	check(holder.Loadout.main_thoughts(holder) == int(round(float(rule.thoughts[1]) * 1.25)), "a 吐纳 主修's 周天 adds a quarter to its 感悟")
+	holder.start_battle("disciple")
+	holder.battle.orbs = ["metal", "metal", "metal", "metal"]
+	holder.combat_events.clear()
+	holder.use_skill("t:bolt:metal:2::0")
+	var spend := holder.combat_events.map(func(event: Dictionary) -> String: return str(event.type)).find("spend")
+	check(int(holder.battle.refund_turn) == int(holder.battle.turn) and holder.combat_events[spend + 1].type == "draw" and holder.combat_events[spend + 1].orbs == ["metal"], "回气: the turn's first cast gives one orb back")
+	holder.combat_events.clear()
+	holder.use_skill("t:bolt:metal:2::0")
+	spend = holder.combat_events.map(func(event: Dictionary) -> String: return str(event.type)).find("spend")
+	check(spend < 0 or spend + 1 >= holder.combat_events.size() or holder.combat_events[spend + 1].get("orbs", []) != ["metal"] or holder.combat_events[spend + 1].type != "draw", "and only the first")
+	holder.player.hp = holder.player.max_hp
+	holder.battle.shield = 0
+	holder.battle.player_status = {"burn": [4, 3]}
+	holder.battle.orbs = ["wood", "wood"]
+	var said: String = holder.use_skill("t:mend:wood:2::0")
+	check(int(holder.player.hp) == int(holder.player.max_hp) and int(holder.battle.shield) > 0, "护元: healing past the full body becomes a shield")
+	check(not holder.battle.player_status.has("burn") and said.contains("清心"), "清心: a hindrance lifted")
 
 func _comprehend() -> void:
 	var game := _game()

@@ -322,7 +322,15 @@ func _methods() -> void:
 	game.player.layers["wuxiang_jue"] = {"layer": 7, "practice": 0}
 	game.player.methods = ["wuxiang_jue"]
 	game.refresh_realm_stats()
-	check(is_equal_approx(float(game.bonuses().cultivation), 0.12) and is_equal_approx(game.Cultivation.place_rate(game), plain + 0.1), "+12% everywhere, +10% more in an inn")
+	# As the 主修 it also gives its tier's cultivation (loadout.gd main_method).
+	var main_bonus := float(game.content.technique_data.main_method.cultivation[2])
+	check(is_equal_approx(float(game.bonuses().cultivation), 0.12 + main_bonus) and is_equal_approx(game.Cultivation.place_rate(game), plain + 0.1), "+12% everywhere, +10% more in an inn")
+	# As a 辅修 neither counts.
+	game.player.learned.append("wuxiang_huadu")
+	game.player.layers["wuxiang_huadu"] = {"layer": 9, "practice": 0}
+	game.player.methods = ["wuxiang_huadu", "wuxiang_jue"]
+	check(is_equal_approx(float(game.bonuses().cultivation), float(game.content.technique_data.main_method.cultivation[3])) and is_equal_approx(game.Cultivation.place_rate(game), plain), "a 辅修 gives neither")
+	game.player.methods = ["wuxiang_jue"]
 	game.player.affiliation = "qingyun"
 	check(is_zero_approx(float(game.bonuses().cultivation)), "a sect's disciple cannot turn it")
 	var deep := _game(3)

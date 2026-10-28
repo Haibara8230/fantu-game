@@ -606,6 +606,11 @@ func cultivate(days: int) -> String:
 		text += " " + log_event("rent", {"stones": paid})
 	var milestones := gain_xp(int(done.xp))
 	milestones.append_array(Layers.after_retreat(self, int(passed.elapsed)))
+	# The 主修's 感悟, gathered over the retreat (loadout.gd), waits to be absorbed.
+	var thoughts := Loadout.main_thoughts(self) * int(passed.elapsed) / Calendar.DAYS_PER_MONTH
+	if thoughts > 0:
+		Dao.gain(self, Loadout.main_path(self), thoughts, true)
+		milestones.append(log_event("retreat_thoughts", {"technique": str(player.methods[0]), "dao_name": content.dao_data.paths[Loadout.main_path(self)], "amount": thoughts}))
 	if not milestones.is_empty():
 		text += " " + " ".join(milestones)
 	if passed.interrupted and passed.by == "wake":
@@ -1235,6 +1240,9 @@ func take_slip(technique_id: String) -> String:
 ## Why 领悟 cannot be done here (not a place of seclusion), or "".
 func seclusion_block() -> String:
 	return Layers.seclusion_block(self)
+
+func make_main(technique_id: String) -> String:
+	return Loadout.make_main(self, technique_id)
 
 func equip_technique(technique_id: String, replace: String = "") -> String:
 	return Loadout.equip_technique(self, technique_id, replace)

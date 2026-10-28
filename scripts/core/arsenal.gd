@@ -1,4 +1,6 @@
 extends RefCounted
+## Effects a 质变层 may carry (techniques.json marks): arts' duel mechanisms, 心法's passive ones.
+const MARK_KEYS := ["opener", "execute", "first_refund", "combo_plus", "overheal_shield", "cleanse", "thought_scale", "turn_heal", "defense", "orb_first", "orb_cap", "orb_draw", "orb_weight", "element_damage", "cultivation"]
 const QiRelations = preload("res://scripts/core/qi_relations.gd")
 ## Techniques and equipment. Handwritten sect techniques live in world.json "skills"; generated ones
 ## are encoded entirely in their id, so saves store ids only and the pools are effectively unlimited:
@@ -60,6 +62,20 @@ static func technique(content, id: String, layer: int = 0) -> Dictionary:
 		if unlock <= at:
 			for key: String in affix.effect:
 				effect[key] = affix.effect[key]
+	# 质变层: the archetype's named mechanisms at the tier's layers, held once the layer is reached.
+	var mark_names: Array[String] = []
+	var mark_texts: Array[String] = []
+	var mark_unlocks: Array[int] = []
+	var marked := {}
+	var mark_layers: Array = data.marks.layers[tier - 1]
+	var mark_list: Array = data.marks.archetypes.get(parts[1], [])
+	for index: int in mini(mark_layers.size(), mark_list.size()):
+		mark_names.append(str(mark_list[index].name))
+		mark_texts.append(str(mark_list[index].text))
+		mark_unlocks.append(int(mark_layers[index]))
+		if int(mark_layers[index]) <= at:
+			for key: String in mark_list[index].effect:
+				marked[key] = float(marked.get(key, 0.0)) + float(mark_list[index].effect[key])
 	var power := float(tier_def.power) * layer_share(content, at, layers)
 	var words: Array = element.words
 	var nouns: Array = archetype.nouns
@@ -69,6 +85,7 @@ static func technique(content, id: String, layer: int = 0) -> Dictionary:
 		"slot": archetype.slot, "kind": archetype.kind, "affixes": affix_names, "affix_texts": affix_texts,
 		"min_realm": int(tier_def.min_realm), "value": int(tier_def.value) + 20 * affix_ids.size(),
 		"study_days": int(tier_def.study_days), "layer": at, "layers": layers, "affix_unlocks": affix_unlocks,
+		"mark_names": mark_names, "mark_texts": mark_texts, "mark_unlocks": mark_unlocks,
 	}
 	if archetype.slot == "art":
 		result.cost = _cost(archetype.cost, parts[2], int(effect.get("thrift", 0)))
@@ -90,6 +107,12 @@ static func technique(content, id: String, layer: int = 0) -> Dictionary:
 				result[key] = effect[key]
 		if archetype.has("combo"):
 			result.combo = _combo(content, archetype.combo, parts[2])
+			if marked.has("combo_plus"):
+				result.combo.bonus = float(result.combo.get("bonus", 0.0)) + float(marked.combo_plus)
+		# The 质变 a duel reads (combat.gd use_skill).
+		for key: String in ["opener", "execute", "first_refund", "overheal_shield", "cleanse"]:
+			if marked.has(key):
+				result[key] = marked[key]
 		if effect.has("burn"):
 			result.burn = [int(round(float(effect.burn[0]) * power)), int(effect.burn[1])]
 		for lingering: String in ["weaken", "sunder", "slow"]:
@@ -104,6 +127,11 @@ static func technique(content, id: String, layer: int = 0) -> Dictionary:
 			if effect.has(key):
 				passive[key] = int(passive.get(key, 0)) + int(effect[key])
 		result.passive = passive
+		# 质变 of a 心法, apart from its passive line (loadout.gd bonuses adds them).
+		var mark_passive := {}
+		for key: String in marked:
+			mark_passive[key] = int(marked[key]) if key.begins_with("orb_") else float(marked[key])
+		result.mark_passive = mark_passive
 	result.description = describe_technique(content, result)
 	# A 心法 of a school's kind teaches its way of fighting (schools.gd).
 	if archetype.slot == "method":
@@ -307,6 +335,12 @@ static func describe_technique(content, t: Dictionary) -> String:
 			var value: float = float(t.passive[key])
 			parts.append(names[key] % int(round(value * 100.0 if key in ["cultivation", "element_damage", "dun_speed", "encounter", "humble_rate", "room_rate", "poison_ward"] else value)))
 		lines.append("心法，常驻生效：" + "，".join(parts) + "。")
+	var mark_unlocks: Array = t.get("mark_unlocks", [])
+	var mark_names: Array = t.get("mark_names", [])
+	var mark_texts: Array = t.get("mark_texts", [])
+	for index: int in mark_texts.size():
+		var unlock := int(mark_unlocks[index])
+		lines.append("%s质变 · %s：%s。" % ["（第 %d 层）" % unlock if unlock > int(t.get("layer", 0)) else "", mark_names[index], mark_texts[index]])
 	var unlocks: Array = t.get("affix_unlocks", [])
 	var texts: Array = t.get("affix_texts", [])
 	for index: int in texts.size():

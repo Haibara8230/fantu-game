@@ -1,7 +1,10 @@
 extends RefCounted
 ## Techniques, equipment and lineage, and the bonuses they give. Operates on a Session.
 ## player.learned lists every technique known; player.arts (up to rules.art_slots) are usable in duels
-## and player.methods (up to rules.method_slots) are passive 心法. player.equipment holds one item id
+## and player.methods (up to rules.method_slots) are passive 心法. The first 心法 is the 主修 (after 觅长生):
+## only it gives the cultivation and retreat bonuses (`main_method.main_only`), and it gives a cultivation
+## of its tier besides (`main_method.cultivation`); the others are 辅修, for the duel and the rest. A
+## retreat also gathers 感悟 of the 主修's 道 (main_thoughts). player.equipment holds one item id
 ## per slot; equipped items leave the 行囊 and return to it when taken off.
 const Talents = preload("res://scripts/core/talents.gd")
 const Layers = preload("res://scripts/core/layers.gd")
@@ -15,7 +18,7 @@ const SLIP_FLAG := "hall_slip:"
 static func bonuses(s, holder: Dictionary = {}) -> Dictionary:
 	if holder.is_empty():
 		holder = s.player
-	var total := {"attack": 0, "max_hp": 0, "max_qi": 0, "defense": 0.0, "cultivation": 0.0, "element_damage": {}, "max_hp_percent": 0, "max_qi_percent": 0, "dun_speed": 0.0, "encounter": 0.0, "orb_tide": 0, "humble_rate": 0.0, "room_rate": 0.0, "poison_ward": 0.0}
+	var total := {"attack": 0, "max_hp": 0, "max_qi": 0, "defense": 0.0, "cultivation": 0.0, "element_damage": {}, "max_hp_percent": 0, "max_qi_percent": 0, "dun_speed": 0.0, "encounter": 0.0, "orb_tide": 0, "humble_rate": 0.0, "room_rate": 0.0, "poison_ward": 0.0, "thought_scale": 0.0, "turn_heal": 0.0}
 	for key: String in Talents.ORB_KEYS:
 		total[key] = 0
 	_add_talents(s, total, holder.get("talents", []) + holder.get("flaws", []), int(holder.get("realm", 0)))
@@ -23,11 +26,25 @@ static func bonuses(s, holder: Dictionary = {}) -> Dictionary:
 	# 心法 count at the layer held: the player keeps their layers (layers.gd), anyone else holds theirs at
 	# their realm's cap.
 	var layers: Variant = holder.get("layers")
-	for technique_id: Variant in holder.get("methods", []):
-		var method: Dictionary = Layers.held_in(s.content, layers, str(technique_id), int(holder.get("realm", 0))) if layers is Dictionary else Layers.at_realm(s.content, str(technique_id), int(holder.get("realm", 0)))
+	var main_rule: Dictionary = s.content.technique_data.main_method
+	var methods: Array = holder.get("methods", [])
+	for index: int in methods.size():
+		var technique_id := str(methods[index])
+		var method: Dictionary = Layers.held_in(s.content, layers, technique_id, int(holder.get("realm", 0))) if layers is Dictionary else Layers.at_realm(s.content, technique_id, int(holder.get("realm", 0)))
 		# A 散修's own 心法 (《无相聚气诀》) does not turn for one who has joined a sect.
-		if not method.is_empty() and not (bool(method.get("wanderer", false)) and not str(holder.get("affiliation", "")).is_empty()):
-			sources.append({"stats": method.passive, "element": method.element})
+		if method.is_empty() or (bool(method.get("wanderer", false)) and not str(holder.get("affiliation", "")).is_empty()):
+			continue
+		var stats: Dictionary = method.passive.duplicate()
+		# Its 质变层 (arsenal.gd marks) count with it.
+		var marks: Dictionary = method.get("mark_passive", {})
+		for key: String in marks:
+			stats[key] = stats.get(key, 0) + marks[key]
+		if index == 0:
+			stats["cultivation"] = float(stats.get("cultivation", 0.0)) + float(main_rule.cultivation[clampi(int(method.tier), 1, main_rule.cultivation.size()) - 1])
+		else:
+			for key: Variant in main_rule.main_only:
+				stats.erase(key)
+		sources.append({"stats": stats, "element": method.element})
 	for slot: String in holder.get("equipment", {}):
 		# The player's pieces may be instances with their 祭炼 (gear.gd).
 		var gear: Dictionary = Gear.item_in(s.content, holder.get("gear", {}), str(holder.equipment[slot]))
@@ -45,7 +62,7 @@ static func bonuses(s, holder: Dictionary = {}) -> Dictionary:
 				# An element drawn more often: the 心法's or the 法宝's own element (none for plain gear).
 				if total.has("orb_" + str(source.element)):
 					total["orb_" + str(source.element)] = int(total["orb_" + str(source.element)]) + int(source.stats[key])
-			elif key in ["defense", "cultivation", "dun_speed", "encounter", "humble_rate", "room_rate", "poison_ward"]:
+			elif key in ["defense", "cultivation", "dun_speed", "encounter", "humble_rate", "room_rate", "poison_ward", "thought_scale", "turn_heal"]:
 				total[key] = float(total[key]) + float(source.stats[key])
 			else:
 				total[key] = int(total[key]) + int(source.stats[key])
@@ -191,13 +208,48 @@ static func equip_technique(s, technique_id: String, replace: String = "") -> St
 	var limit := int(s.content.rules.art_slots if t.slot == "art" else s.content.rules.method_slots)
 	if technique_id in slots:
 		return "此法已在运转。"
-	if slots.size() >= limit:
+	# The one it replaces gives up its place (a new 主修 takes the 主修's).
+	if slots.size() >= limit or replace in slots:
 		if not replace in slots:
 			return "栏位已满，请先选择要替换的功法。"
-		slots.erase(replace)
-	slots.append(technique_id)
+		slots[slots.find(replace)] = technique_id
+	else:
+		slots.append(technique_id)
 	s.refresh_realm_stats()
 	return s.finish("改为运转%s。" % t.name)
+
+## Makes a 心法 already turning the 主修: it moves to the first slot, the rest after it in their order.
+static func make_main(s, technique_id: String) -> String:
+	if not s.battle.is_empty():
+		return "斗法中无法更换功法。"
+	if not technique_id in s.player.methods:
+		return "此法并未运转。"
+	if s.player.methods[0] == technique_id:
+		return "此法已是主修。"
+	s.player.methods.erase(technique_id)
+	s.player.methods.insert(0, technique_id)
+	s.refresh_realm_stats()
+	return s.finish("改以%s为主修。" % s.content.technique(technique_id).name)
+
+## The 主修 held, or {}.
+static func main_method(s) -> Dictionary:
+	return s.held_technique(str(s.player.methods[0])) if not s.player.get("methods", []).is_empty() else {}
+
+## The 道 a 主修 gathers 感悟 of: its element's, else 气.
+static func main_path(s) -> String:
+	var method := main_method(s)
+	var element := str(method.get("element", ""))
+	return element if s.content.dao_data.paths.has(element) else "qi"
+
+## 感悟 of the 主修's 道 a month of retreat gathers: by its tier, the less the fewer of its layers held.
+static func main_thoughts(s) -> int:
+	var method := main_method(s)
+	if method.is_empty():
+		return 0
+	var rule: Dictionary = s.content.technique_data.main_method
+	var depth := float(int(method.get("layer", 1))) / float(maxi(1, int(method.get("layers", 1))))
+	var share := float(rule.layer_floor) + (1.0 - float(rule.layer_floor)) * depth
+	return int(round(float(rule.thoughts[clampi(int(method.tier), 1, rule.thoughts.size()) - 1]) * share * (1.0 + float(bonuses(s).thought_scale))))
 
 static func unequip_technique(s, technique_id: String) -> String:
 	if not s.battle.is_empty():

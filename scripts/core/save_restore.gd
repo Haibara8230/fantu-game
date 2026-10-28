@@ -20,7 +20,7 @@ const Renown = preload("res://scripts/core/renown.gd")
 # More 祭炼 steps than any piece could use; a save above it is malformed.
 const MAX_REFINE := 20
 const PLAYER_COUNTS := ["realm", "xp", "hp", "qi", "stones", "cultivation_carry", "fatigue", "fatigue_day", "insight"]
-const FLOW_TURNS := ["dao_hit_turn", "array_driven", "dao_chain_metal", "dao_chain_wood", "dao_chain_water", "dao_chain_fire", "dao_chain_earth"]
+const FLOW_TURNS := ["dao_hit_turn", "array_driven", "refund_turn", "dao_chain_metal", "dao_chain_wood", "dao_chain_water", "dao_chain_fire", "dao_chain_earth"]
 const LIMIT := 1000000000.0
 
 static func restore(s, data: Variant) -> bool:
@@ -402,7 +402,7 @@ static func restore(s, data: Variant) -> bool:
 		var secrets: Variant = saved_battle.get("secrets", [])
 		if not secrets is Array or secrets.any(func(art_id: Variant) -> bool: return not content.rules.get("duel", {}).get("secret_arts", {}).has(art_id)):
 			return false
-		for flag_key: String in ["array", "body_ready", "deadly", "old_wound"]:
+		for flag_key: String in ["array", "body_ready", "deadly", "old_wound", "opened"]:
 			if saved_battle.has(flag_key) and not saved_battle[flag_key] is bool:
 				return false
 		for named: String in ["title", "grudge", "wanted"]:

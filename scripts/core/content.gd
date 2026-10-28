@@ -1028,6 +1028,37 @@ func _validate_layers() -> String:
 	for key: String in ["blocked_gap", "cast_practice", "retreat_method", "retreat_art"]:
 		if not _whole(rule.get(key)) or int(rule[key]) < 0:
 			return "功法层数规则无效：" + key
+	# 主修 (loadout.gd): a cultivation and a monthly 感悟 for each tier.
+	var main: Variant = technique_data.get("main_method")
+	if not main is Dictionary or not main.get("main_only") is Array:
+		return "主修规则无效。"
+	for key: String in ["cultivation", "thoughts"]:
+		if not main.get(key) is Array or main[key].size() != technique_data.tiers.size() or main[key].any(func(value: Variant) -> bool: return not (value is float or value is int) or float(value) < 0.0):
+			return "主修规则无效：" + key
+	if not (main.get("layer_floor") is float or main.get("layer_floor") is int) or float(main.layer_floor) < 0.0 or float(main.layer_floor) > 1.0:
+		return "主修规则无效：layer_floor"
+	# 质变层 (arsenal.gd): the layers each tier unlocks them at, and each archetype's named mechanisms.
+	var marks: Variant = technique_data.get("marks")
+	if not marks is Dictionary or not marks.get("layers") is Array or marks.layers.size() != technique_data.tiers.size() or not marks.get("archetypes") is Dictionary:
+		return "质变层规则无效。"
+	for index: int in marks.layers.size():
+		var at: Variant = marks.layers[index]
+		var last := 0
+		if not at is Array:
+			return "质变层的解锁层数无效。"
+		for layer: Variant in at:
+			if not _whole(layer) or int(layer) <= last or int(layer) > int(technique_data.tiers[index].layers):
+				return "质变层的解锁层数无效：" + str(technique_data.tiers[index].name)
+			last = int(layer)
+	for archetype_id: String in marks.archetypes:
+		if not technique_data.archetypes.has(archetype_id) or not marks.archetypes[archetype_id] is Array:
+			return "质变层的功法类别无效：" + archetype_id
+		for entry: Variant in marks.archetypes[archetype_id]:
+			if not entry is Dictionary or not entry.get("name") is String or not entry.get("text") is String or not entry.get("effect") is Dictionary or entry.effect.is_empty():
+				return "质变层条目无效：" + archetype_id
+			for key: String in entry.effect:
+				if not key in Arsenal.MARK_KEYS or not (entry.effect[key] is float or entry.effect[key] is int):
+					return "质变层效果无效：%s · %s" % [archetype_id, key]
 	return ""
 
 func _validate_forge() -> String:

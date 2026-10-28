@@ -73,6 +73,15 @@ static func _page(ui, slot_kind: String, title: String, in_use: Array, limit: in
 		slots.add_child(ui.label(str(selected.name), 20, ui.grade_color(selected)))
 		slots.add_child(ui.paragraph(session.Layers.progress_text(session, selected_id), ui.GOLD))
 		slots.add_child(ui.paragraph(str(selected.description)))
+		# 主修 and 辅修 (loadout.gd): what the first 心法 slot gives that the others do not.
+		if slot_kind == "method":
+			if selected_slot == 0:
+				slots.add_child(ui.paragraph("主修：修炼速度与闭关收益只算主修，另按品阶加修炼速度；闭关每月对%s道积下约 %d 点感悟，须感悟吸收。" % [session.content.dao_data.paths[session.Loadout.main_path(session)], session.Loadout.main_thoughts(session)], ui.GOLD))
+			else:
+				slots.add_child(ui.paragraph("辅修：只提供斗法与其余被动，不计修炼速度与闭关收益。", ui.MUTED))
+				var main: Button = ui.button("设为主修", func() -> void: ui.run(func() -> String: return session.make_main(selected_id)), "移到第一格，作为主修")
+				main.disabled = not session.battle.is_empty()
+				slots.add_child(main)
 		var stop: Button = ui.button("停下", func() -> void: ui.run(func() -> String: return session.unequip_technique(selected_id)), "移出当前选中栏位")
 		stop.disabled = not session.battle.is_empty()
 		slots.add_child(stop)

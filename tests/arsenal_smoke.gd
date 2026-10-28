@@ -289,7 +289,9 @@ func _effects() -> void:
 	plain.use_skill("t:bolt:metal:1::0")
 	var plain_damage: int = plain.combat_events.filter(func(e: Dictionary) -> bool: return not e.type in ["spend", "draw", "discard"])[0].amount
 	var share := int(round(float(plain.attack_bonus()) * 2.0 / 2.0))
-	var factor: float = plain.element_multiplier(bolt)
+	# Its 质变 · 先手 (layer 3, all a 凡阶 has) makes the duel's first cast the stronger.
+	var factor: float = plain.element_multiplier(bolt) * (1.0 + float(bolt.get("opener", 0.0)))
+	check(bolt.has("opener"), "a full 凡阶 bolt holds its first 质变")
 	check(plain_damage >= int(round((int(bolt.damage_min) + share) * factor)) and plain_damage <= int(round((int(bolt.damage_max) + share) * factor)), "a 凡品 bolt hits for its base damage (%d)" % plain_damage)
 
 func _teaching_and_stock() -> void:

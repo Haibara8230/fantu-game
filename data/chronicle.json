@@ -74,6 +74,7 @@
   "threaten_failed": "{npc_name}不吃你这一套，冷着脸走开了。",
   "rob_start": "你对{npc_name}起了杀心，出手便是死斗。",
   "rob_done": "{npc_name}倒在你手下，你搜走了{loot_text}与 {stones} 灵石。此事传开，你的名声坏了一大截。",
+  "retreat_thoughts": "运转主修{technique_name}，对{dao_name}道积下 {amount} 点感悟，待感悟时吸收。",
   "lease_taken": "在{location_name}赁下{lease_name}（{lease_days} 日），付 {price} 灵石。",
   "lease_ended": "{lease_name}的租期满了，牙行收回了钥匙。",
   "route_fee": "付 {fee} 灵石，经{by}前往{location_name}。",

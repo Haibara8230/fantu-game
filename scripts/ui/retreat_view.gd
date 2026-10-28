@@ -29,13 +29,15 @@ static func render_retreat(ui) -> void:
 	elif not room.is_empty() and not is_equal_approx(float(room.rate), 1.0):
 		right.add_child(ui.paragraph("%s：修炼收益 ×%.1f，不收房钱。" % [room.name, float(room.rate)], ui.INK))
 	right.add_child(ui.label("每月修为  %d" % int(round(session.cultivation_rate() * mind_percent / 100.0 * efficiency / 100.0)), 26, ui.GOLD))
+	if session.Loadout.main_thoughts(session) > 0:
+		right.add_child(ui.label("每月感悟  %s道 %d（主修%s，出关后须感悟吸收）" % [session.content.dao_data.paths[session.Loadout.main_path(session)], session.Loadout.main_thoughts(session), session.Loadout.main_method(session).name], 15, ui.INK))
 	var grade: Dictionary = session.content.root_grade(session.player.get("roots", []))
 	var sources := GridContainer.new()
 	sources.columns = 2
 	sources.add_theme_constant_override("h_separation", 24)
 	right.add_child(sources)
 	sources.add_child(ui.label("灵根 · %s  ×%.2f" % [session.root_title(), float(grade.speed)], 15))
-	sources.add_child(ui.label("心法与宝物  +%d%%" % int(round(float(session.bonuses().cultivation) * 100.0)), 15))
+	sources.add_child(ui.label("主修与宝物  +%d%%" % int(round(float(session.bonuses().cultivation) * 100.0)), 15))
 	sources.add_child(ui.label("心神 · %s  收益 %d%%" % [_mood(efficiency), efficiency], 15, ui.INK if efficiency >= 100 else Color("#e3c08a")))
 	sources.add_child(ui.label("当前修为  %d / %d（此境上限）" % [int(session.player.xp), Cultivation.xp_cap(session)], 15))
 	sources.add_child(ui.label(("心境  %d · 此阶段无心境门槛" % int(session.player.mind) if session.mind_needed() == 0 else "心境 · %s  当前 %d / 所需 %d" % [mind_word(mind_percent), int(session.player.mind), session.mind_needed()]), 15, ui.INK if mind_percent >= 100 else Color("#e3c08a")))

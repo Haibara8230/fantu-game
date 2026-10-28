@@ -469,6 +469,10 @@ static func use_skill(s, skill_id: String, payment: Variant = null) -> String:
 		s.battle.payment_memory = {}
 	s.battle.payment_memory[skill_id] = spent.duplicate()
 	s.combat_events.append({"type": "spend", "actor": "player", "orbs": spent.duplicate()})
+	# 质变 · 回气 (arsenal.gd marks): the turn's first such cast gives back one orb of its element.
+	if t.has("first_refund") and int(s.battle.get("refund_turn", -1)) != int(s.battle.turn):
+		s.battle.refund_turn = int(s.battle.turn)
+		_gain(s, [str(t.element)])
 	var preview := payment_preview(s, t, spent)
 	var paid: Dictionary = preview.effects
 	paid.damage = int(paid.get("damage", 0)) + s.Prebattle.value(s, "damage", str(t.element)) + (s.Prebattle.value(s, "first_turn_damage") if int(s.battle.turn) == 1 else 0)
@@ -484,6 +488,10 @@ static func use_skill(s, skill_id: String, payment: Variant = null) -> String:
 		paid.damage = int(paid.get("damage", 0)) + int(values[clampi(int(s.player.realm), 0, values.size() - 1)])
 	var bonus := float(link.get("bonus", 0.0)) if not link.is_empty() else (float(t.combo.get("bonus", 0.0)) if combo else 0.0)
 	var boost := (1.0 + bonus) * realm_power(s, int(s.player.realm))
+	# 质变 · 先手: the duel's first art cast is the stronger.
+	if t.has("opener") and not bool(s.battle.get("opened", false)):
+		boost *= 1.0 + float(t.opener)
+	s.battle.opened = true
 	var look := {"style": skill_id, "name": t.name, "vfx": t.vfx, "tier": int(t.tier), "element": t.element, "spent": spent, "combo": combo, "qi_triggers": preview.triggers}
 	if t.has("dust_flow"):
 		# These source values already grow by realm; applying realm_power again would double-scale.
@@ -503,10 +511,15 @@ static func use_skill(s, skill_id: String, payment: Variant = null) -> String:
 	var text := ""
 	match str(t.kind):
 		"heal":
-			var recovered := mini(_player_healing(s, int(round(float(t.heal + int(paid.get("heal", 0))) * boost))), int(s.player.max_hp) - int(s.player.hp))
+			var healing: int = _player_healing(s, int(round(float(t.heal + int(paid.get("heal", 0))) * boost)))
+			var recovered := mini(healing, int(s.player.max_hp) - int(s.player.hp))
 			s.player.hp += recovered
 			s.combat_events.append(_event({"type": "heal", "amount": recovered, "hp_after": int(s.player.hp)}, look))
 			text = s.log_event("skill_heal", {"skill": skill_id, "amount": recovered})
+			# 质变 · 护元: what the body could not take in becomes a shield.
+			if t.has("overheal_shield") and healing > recovered:
+				s.battle.shield = int(s.battle.get("shield", 0)) + healing - recovered
+				s.combat_events.append(_event({"type": "guard", "amount": 0, "shield": int(s.battle.shield)}, look))
 		"guard":
 			var shield := int(round(float(t.shield + int(paid.get("shield", 0))) * boost))
 			s.battle.shield = int(s.battle.get("shield", 0)) + shield
@@ -532,6 +545,11 @@ static func use_skill(s, skill_id: String, payment: Variant = null) -> String:
 				factor *= 1.0 - float(s.battle.player_status.weaken[0])
 			if s.battle.status.has("sunder"):
 				factor *= 1.0 + float(s.battle.status.sunder[0])
+			# 质变 · 斩杀: an opponent below three tenths of its health takes more.
+			if t.has("execute"):
+				var most: int = int(s.battle.get("foe", {}).get("hp", s.content.enemies[s.battle.enemy_id].hp))
+				if int(s.battle.hp) * 10 < most * 3:
+					factor *= 1.0 + float(t.execute)
 			# A hammer's blow breaks the opponent's shield before it lands.
 			if bool(t.get("shatter", false)):
 				s.battle.foe_shield = 0
@@ -548,6 +566,13 @@ static func use_skill(s, skill_id: String, payment: Variant = null) -> String:
 			for status: String in LINGERING:
 				if t.has(status):
 					_inflict(s.battle.status, status, t[status])
+	# 质变 · 清心: one hindrance on the player lifted.
+	if t.has("cleanse"):
+		for hindrance: String in ["burn", "bleed", "wound", "weaken", "sunder", "slow", "entangle"]:
+			if s.battle.get("player_status", {}).has(hindrance):
+				s.battle.player_status.erase(hindrance)
+				text += " 清心，去掉了%s。" % {"bleed": "流血", "burn": "灼烧", "weaken": "削弱", "sunder": "破甲", "slow": "迟缓", "entangle": "缠绕", "wound": "禁疗"}[hindrance]
+				break
 	if combo:
 		s.combat_events.append({"type": "combo", "name": t.name, "after": partner if not link.is_empty() else str(t.combo.after), "element": str(t.element)})
 	if not preview.triggers.is_empty():
@@ -1714,7 +1739,8 @@ static func _enemy_turn(s) -> String:
 	if burning.has("fervor"):
 		_count_down(burning, "fervor")
 	# A 体之领域 mends the body each turn.
-	var mended := mini(_player_healing(s, int(round(float(s.player.max_hp) * s.Domain.held(s, "turn_heal")))), int(s.player.max_hp) - int(s.player.hp))
+	# …and so does a 心法's 质变 · 生生 (arsenal.gd marks).
+	var mended := mini(_player_healing(s, int(round(float(s.player.max_hp) * (s.Domain.held(s, "turn_heal") + float(s.bonuses().turn_heal))))), int(s.player.max_hp) - int(s.player.hp))
 	if mended > 0:
 		s.player.hp += mended
 		s.combat_events.append({"type": "heal", "actor": "player", "style": "domain", "name": s.Domain.name_of(s, str(s.battle.domain)), "amount": mended, "hp_after": int(s.player.hp)})

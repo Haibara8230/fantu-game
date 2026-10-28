@@ -161,6 +161,9 @@ static func loadout_for(content, world_seed: int, life: Dictionary, realm: int, 
 		var method := Arsenal.generate_technique(content, rng, rng.randi_range(low, high), {"slot": "method"})
 		if not method in methods:
 			methods.append(method)
+	# The one that cultivates faster is the 主修 (loadout.gd), as in 觅长生.
+	if float(Arsenal.technique(content, methods[1]).get("passive", {}).get("cultivation", 0.0)) > float(Arsenal.technique(content, methods[0]).get("passive", {}).get("cultivation", 0.0)):
+		methods.reverse()
 	var equipment := {}
 	for slot: String in content.equipment_data.slots:
 		equipment[slot] = Arsenal.generate_equipment(content, rng, rng.randi_range(low, high), slot) if rng.randf() < 0.75 else ""
