@@ -28,6 +28,20 @@ var strategy := "cultivate"
 var route := "sect"
 var decisions := 0
 var milestone_days := {}
+# The step cap of the main loop; reaching it means the journey did not finish in the steps allowed.
+const STEP_CAP := 20000
+# Measuring (docs/MCS_ROADMAP_20261028.md, batch 0): what each kind of step cost, by the label of the
+# action it ended in — {"count", "days", "usec"} — overall and per realm; the longest run of one label;
+# fights won against foes the realm has outgrown; and the slowest steps.
+var last_label := ""
+var actions := {}
+var by_realm := {}
+var streak_label := ""
+var streak := 0
+var longest := {}
+var outgrown := {}
+var slowest: Array = []
+var started_usec := 0
 var losses := 0
 var breakthrough_failures := 0
 # Everyday options of anyone (people.gd, bonds.gd): not what a storyline asks.
@@ -91,24 +105,83 @@ func _initialize() -> void:
 	_say("START", "灵根 %s（%s）· 天赋 %s · 缺陷 %s · 资质 %s" % [s.root_title(), ", ".join(roots), ", ".join(s.player.talents), ", ".join(s.player.flaws), str(s.aptitude().get("name", s.aptitude()))])
 	_chronicle_since(0)
 	var guard := 0
-	while s.ended.is_empty() and int(s.world.day) < years * Calendar.DAYS_PER_YEAR and guard < 20000:
+	started_usec = Time.get_ticks_usec()
+	while s.ended.is_empty() and int(s.world.day) < years * Calendar.DAYS_PER_YEAR and guard < STEP_CAP:
 		guard += 1
 		decisions = guard
 		_goals()
 		_year_report()
 		var mark: int = s.chronicle.added
+		var day_before := int(s.world.day)
+		var realm_before := int(s.player.realm)
+		var usec_before := Time.get_ticks_usec()
+		last_label = "OTHER"
 		_step()
+		_measure(realm_before, int(s.world.day) - day_before, Time.get_ticks_usec() - usec_before, mark)
 		_chronicle_since(mark)
 	_say("END", "%s · %s · 灵石 %d · 现实约 %d 分钟、%d 次点击、%d 场斗法 · 结局 %s" % [s.time_name(), s.realm_name(), int(s.player.stones), seconds / 60, clicks, duels, str(s.ended.get("kind", "无"))])
 	for key: String in marks:
 		print("MARK %s: %s" % [key, marks[key]])
-	print("PLAYTEST_RESULT ", JSON.stringify({"seed":seed_value,"opening":opening,"strategy":strategy,"route":route,"day":int(s.world.day),"realm":int(s.player.realm),"stones":int(s.player.stones),"estimated_minutes":float(seconds)/60.0,"clicks":clicks,"duels":duels,"steps":guard,"guard_exhausted":guard>=4000,"milestone_days":milestone_days,"losses":losses,"breakthrough_failures":breakthrough_failures,"early_serpent":s.Storylines.deed_count(s,"win:serpent")>0,"aftermath":s.story_state("valley_aftermath"),"recovery":s.story_state("valley_recovery"),"flags":REPORTED.filter(func(flag: String) -> bool: return s.has_flag(flag)),"mirror":str(s.Storylines.current_step(s, "mirror").get("id", s.story_state("mirror"))),"dao":s.Dao.state(s).xp}))
+	print("PLAYTEST_RESULT ", JSON.stringify({"seed":seed_value,"opening":opening,"strategy":strategy,"route":route,"day":int(s.world.day),"realm":int(s.player.realm),"stones":int(s.player.stones),"estimated_minutes":float(seconds)/60.0,"clicks":clicks,"duels":duels,"steps":guard,"guard_exhausted":guard>=STEP_CAP,"wall_seconds":float(Time.get_ticks_usec()-started_usec)/1000000.0,"actions":actions,"by_realm":by_realm,"longest_streak":longest,"outgrown_fights":outgrown,"decision_checks":checks,"slowest_steps":slowest,"milestone_days":milestone_days,"losses":losses,"breakthrough_failures":breakthrough_failures,"early_serpent":s.Storylines.deed_count(s,"win:serpent")>0,"aftermath":s.story_state("valley_aftermath"),"recovery":s.story_state("valley_recovery"),"flags":REPORTED.filter(func(flag: String) -> bool: return s.has_flag(flag)),"mirror":str(s.Storylines.current_step(s, "mirror").get("id", s.story_state("mirror"))),"dao":s.Dao.state(s).xp}))
 	quit(0)
 
 # --- Reporting ------------------------------------------------------------------------------------
 
+## Each person's options, worked out once a step: nothing changes them until the bot acts, and every
+## action ends the step. Asking every person present again for each storyline goal was most of a step's
+## time in a city (docs/MCS_ROADMAP_20261028.md, batch 0).
+var options_cache := {}
+var options_step := -1
+
+func _options(person_id: String) -> Array[Dictionary]:
+	if options_step != decisions:
+		options_cache.clear()
+		options_step = decisions
+	if not options_cache.has(person_id):
+		options_cache[person_id] = s.npc_options(person_id)
+	return options_cache[person_id]
+
+## Time spent in each of the step's decision checks, so the bot's own cost can be told from the game's.
+var checks := {}
+
+func _check(name: String, decide: Callable) -> bool:
+	var before := Time.get_ticks_usec()
+	var taken: bool = decide.call()
+	var entry: Dictionary = checks.get_or_add(name, {"calls": 0, "usec": 0, "taken": 0})
+	entry.calls = int(entry.calls) + 1
+	entry.usec = int(entry.usec) + Time.get_ticks_usec() - before
+	entry.taken = int(entry.taken) + (1 if taken else 0)
+	return taken
+
+## A step done: its label's count, days and time, overall and in the realm it began in; the run of one
+## label; fights won against foes of a realm below the player's; the slowest steps kept, ten at most.
+func _measure(realm: int, days: int, usec: int, mark: int) -> void:
+	for table: Dictionary in [actions, by_realm.get_or_add(str(realm), {})]:
+		var entry: Dictionary = table.get_or_add(last_label, {"count": 0, "days": 0, "usec": 0})
+		entry.count = int(entry.count) + 1
+		entry.days = int(entry.days) + days
+		entry.usec = int(entry.usec) + usec
+	streak = streak + 1 if last_label == streak_label else 1
+	streak_label = last_label
+	if streak > int(longest.get(last_label, 0)):
+		longest[last_label] = streak
+	var count := mini(int(s.chronicle.added) - mark, s.chronicle.entries.size())
+	for entry: Dictionary in s.chronicle.entries.slice(-count) if count > 0 else []:
+		if str(entry.id) == "battle_victory":
+			var enemy: Dictionary = s.content.enemies.get(str(entry.get("args", {}).get("enemy", "")), {})
+			if not enemy.is_empty() and int(enemy.min_realm) < realm:
+				var key := "%d:%s" % [realm, str(enemy.name)]
+				outgrown[key] = int(outgrown.get(key, 0)) + 1
+	slowest.append({"label": last_label, "msec": usec / 1000, "day": int(s.world.day)})
+	slowest.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a.msec) > int(b.msec))
+	if slowest.size() > 10:
+		slowest.resize(10)
+
 func _say(kind: String, text: String) -> void:
 	log_lines += 1
+	# The step is measured under the last action it reported (_measure); lines that only inform do not count.
+	if not kind in ["GOALS", "YEAR", "TOLD", "START", "END", "STUCK"]:
+		last_label = kind
 	print("[%s | %s 修为%d 灵石%d 气血%d/%d | %d分] %s: %s" % [s.time_name() if s.player.size() > 0 else "", s.realm_name(), int(s.player.xp), int(s.player.stones), int(s.player.hp), int(s.player.max_hp), seconds / 60, kind, text.replace("\n", " / ")])
 
 func _charge(kind: String, times: int = 1) -> void:
@@ -145,6 +218,7 @@ func _chronicle_since(mark: int) -> void:
 			_say("TOLD", s.chronicle.format(entry, s.content))
 
 func _do(kind: String, label: String, result: String) -> String:
+	last_label = label
 	_charge(kind)
 	_say(label, result)
 	stuck = stuck + 1 if result == last_result else 0
@@ -222,31 +296,31 @@ func _step() -> void:
 	for ending: String in ["master", "shared", "sold"]:
 		if s.Wuxiang.met(s, ending):
 			_mark("无相宝录结局：" + ending)
-	if _opening():
+	if _check("opening", _opening):
 		return
-	if _mijing():
+	if _check("mijing", _mijing):
 		return
-	if _ascend():
+	if _check("ascend", _ascend):
 		return
-	if _appointment():
+	if _check("appointment", _appointment):
 		return
-	if _story():
+	if _check("story", _story):
 		return
-	if _local_milestone():
+	if _check("local_milestone", _local_milestone):
 		return
-	if _deliver():
+	if _check("deliver", _deliver):
 		return
-	if _breakthrough():
+	if _check("breakthrough", _breakthrough):
 		return
-	if _bottleneck():
+	if _check("bottleneck", _bottleneck):
 		return
-	if _learn():
+	if _check("learn", _learn):
 		return
-	if _settle():
+	if _check("settle", _settle):
 		return
-	if _earn():
+	if _check("earn", _earn):
 		return
-	if decisions % 7 == 0 and _preferred_outing():
+	if decisions % 7 == 0 and _check("preferred_outing", _preferred_outing):
 		return
 	# Cultivation first, as the game means it: out of the room (commissions, hunting, gathering) only
 	# when the retreat has grown stale or the xp waits at the stage's cap.
@@ -420,7 +494,7 @@ func _story() -> bool:
 			return true
 		# Something asked of a person here.
 		for person_id: String in s.present_npcs():
-			for option: Dictionary in s.npc_options(person_id):
+			for option: Dictionary in _options(person_id):
 				if option.get("reason", "").is_empty() and not str(option.id) in EVERYDAY and _story_option(option):
 					_charge("talk")
 					_say("ASK", "%s · %s → %s" % [s.person(person_id).name, option.label, s.interact(person_id, str(option.id))])
@@ -471,7 +545,10 @@ func _story() -> bool:
 ## Something a storyline asks of a person present, or something they offer only once: asked at once.
 func _ask_here() -> bool:
 	for person_id: String in s.present_npcs():
-		for option: Dictionary in s.npc_options(person_id):
+		# Only handwritten people have a storyline's part or a once-only offer (_advances_story, _once).
+		if not s.content.people.has(person_id):
+			continue
+		for option: Dictionary in _options(person_id):
 			if option.get("reason", "").is_empty() and not str(option.id) in EVERYDAY and _story_option(option) and (_advances_story(person_id, str(option.id)) or _once(person_id, str(option.id))):
 				_charge("talk")
 				_say("ASK", "%s · %s → %s" % [s.person(person_id).name, option.label, s.interact(person_id, str(option.id))])
@@ -794,7 +871,7 @@ func _preferred_outing() -> bool:
 		for person_id: String in s.present_npcs():
 			if s.is_generated(person_id):
 				continue
-			for option: Dictionary in s.npc_options(person_id):
+			for option: Dictionary in _options(person_id):
 				if option.id == "talk" and option.available:
 					_do("talk", "SOCIAL", s.interact(person_id, "talk"))
 					return true
@@ -833,7 +910,7 @@ func _once_at(place: String) -> bool:
 	return false
 
 func _option_open(person_id: String, option_id: String) -> bool:
-	for option: Dictionary in s.npc_options(person_id):
+	for option: Dictionary in _options(person_id):
 		if str(option.id) == option_id:
 			return str(option.get("reason", "")).is_empty()
 	return false
