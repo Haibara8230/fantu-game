@@ -400,12 +400,16 @@ func _run() -> void:
 	main.set_view("insight")
 	check(main.current_screen() == "retreat" and _screen("Label").contains("研读玉简") and _screen("Label").contains("参悟功法") and _button("参悟 ·") != null, "the 领悟 page lists the slips and the layers of what is learned")
 	main.session.add_item("j:t:breath:wood:1::0", 1)
+	# 悟性 200 reads the 凡阶 slip in a third of its days (elixirs.gd), keeping the rest of this
+	# journey's calendar where its later checks expect it.
+	main.session.player["elixirs"] = {"taken": {}, "gains": {"wit": 200}}
 	main.render()
 	var study_from := int(main.session.world.day)
 	_button("领悟 ·").pressed.emit()
 	await process_frame
 	while main.presenting:
 		await process_frame
+	main.session.player["elixirs"] = {}
 	check("t:breath:wood:1::0" in main.session.player.learned and int(main.session.world.day) > study_from and _screen("Label").contains("上次领悟"), "a slip is studied on the 领悟 page and takes its days")
 	# Whatever an action brings is shown in the 获得 card until it is taken.
 	check(main.gains_card != null and _texts(main.gains_card, "Label").contains("获  得") and _texts(main.gains_card, "Label").contains("习得心法"), "the 获得 card shows what was learned")

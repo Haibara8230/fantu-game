@@ -125,8 +125,9 @@ func _learning() -> void:
 	var low := "j:t:breath:wood:1::0"
 	game.add_item(low, 1)
 	var day := int(game.world.day)
+	var expected: int = game.study_days(game.content.technique("t:breath:wood:1::0"))
 	game.study_manual(low)
-	check(int(game.world.day) == day + 8 and "t:breath:wood:1::0" in game.player.learned and game.player.methods == ["t:breath:wood:1::0"], "studying a slip takes the tier's days (a fifth less for a wood art with a wood root) and fills a free 心法 slot")
+	check(expected < int(game.content.technique_data.tiers[0].study_days) * 80 / 100 + 1 and int(game.world.day) == day + expected and "t:breath:wood:1::0" in game.player.learned and game.player.methods == ["t:breath:wood:1::0"], "studying a slip takes the tier's days (a fifth less for a wood art with a wood root) and fills a free 心法 slot")
 	check(game.item_count(low) == 0 and game.journal_lines().back().contains("习得"), "the slip is used up and the learning recorded")
 	game.add_item("j:t:burst:fire:5::0", 1)
 	check(game.study_manual("j:t:burst:fire:5::0").contains("筑基初期"), "a 天阶 art is three realms beyond 炼气: it waits for 筑基")
@@ -312,10 +313,13 @@ func _teaching_and_stock() -> void:
 	game.take_slip("t:body:earth:1::5")
 	check(int(game.world.day) == day and game.item_count("j:t:body:earth:1::5") == 1 and not "t:body:earth:1::5" in game.player.learned, "the hall hands out the slip at once; nothing is learned yet")
 	check(game.take_slip("t:body:earth:1::5").contains("已领过") and game.item_count("j:t:body:earth:1::5") == 1, "one slip each")
+	var needs: int = game.study_days(game.content.technique("t:body:earth:1::5"))
 	game.study_manual("j:t:body:earth:1::5")
-	check(int(game.world.day) == day + 10 and "t:body:earth:1::5" in game.player.methods, "studied in the chamber, it takes its days")
+	check(int(game.world.day) == day + needs and "t:body:earth:1::5" in game.player.methods, "studied in the chamber, it takes its days")
 	check(game.take_slip("t:body:earth:1::5").contains("已习得"), "and is not handed out again")
 	game.travel("market")
+	# The months spent studying may have brought the 潜龙会 notice; it is set aside here.
+	game.pending_event = {}
 	var stock: Array[Dictionary] = game.rotating_stock("market")
 	check(stock.size() == 5 and stock.filter(func(good: Dictionary) -> bool: return str(good.item).begins_with("j:")).size() == 3, "the market stocks three slips and two pieces of equipment")
 	var twin := _game()

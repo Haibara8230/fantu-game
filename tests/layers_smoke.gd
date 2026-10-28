@@ -141,6 +141,8 @@ func _comprehend() -> void:
 	rich.player.stones = 5
 	check(rich.comprehend_block("t:bolt:fire:3::0").contains("灵石不足"), "a 玄阶 layer needs stones")
 	rich.player.stones = 100
+	# The months of 参悟 would bring the sect's stipend; it is put off so only the stones spent show.
+	rich.player.stipend_day = int(rich.world.day) + 100000
 	rich.comprehend("t:bolt:fire:3::0")
 	check(int(rich.player.stones) == 100 - int(rich.content.technique_data.tiers[2].layer_stones) and Layers.layer_of(rich, "t:bolt:fire:3::0") == 2, "and spends them")
 	for step: int in 4:

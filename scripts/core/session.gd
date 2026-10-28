@@ -985,12 +985,16 @@ func person_sense(person_id: String) -> int:
 	var mods := Talents.sum(content, born.get("talents", []) + born.get("flaws", []))
 	return maxi(0, int(content.stage(int(someone.get("realm", 0)), int(someone.get("stage", 0))).sense) + Talents.flat(content, int(mods.get("sense", 0)), int(someone.get("realm", 0))))
 
-## Days to study a technique: talents for study, and an element the spirit roots share quickens it
-## (`rules.root_study`, a percentage off); then 悟性 (elixirs.gd).
+## Days to study a technique (or comprehend a layer of it): talents for study, an element the spirit
+## roots share (`rules.root_study`, a percentage off) and the 悟道 of that element (`rules.dao_study` off
+## for each stage of the 道); then 悟性 (elixirs.gd).
 func study_days(technique: Dictionary) -> int:
 	var percent := talent_modifier("study") + Sect.duty_value(self, "study")
-	if str(technique.get("element", "")) in player.get("roots", []):
+	var element := str(technique.get("element", ""))
+	if element in player.get("roots", []):
 		percent -= int(content.rules.root_study)
+	if content.dao_data.get("paths", {}).has(element):
+		percent -= int(content.rules.dao_study) * Dao.stage_of(self, element)
 	return Elixirs.study_scaled(self, Talents.scaled(int(technique.study_days), percent, 1))
 
 ## Days on the road along a path, after talents.

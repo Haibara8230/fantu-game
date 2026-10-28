@@ -785,6 +785,8 @@ func _validate_fortune() -> String:
 	var epiphany: Dictionary = fortune.epiphany
 	if not epiphany.get("places") is Array or epiphany.places.any(func(place: Variant) -> bool: return not locations.has(place)) or not _whole(epiphany.get("per_days")) or int(epiphany.per_days) < 1 or not _whole(epiphany.get("days")):
 		return "顿悟配置无效。"
+	if not _whole(rules.get("dao_study")) or int(rules.dao_study) * 5 >= 100:
+		return "悟道缩短参悟的配置无效。"
 	if not _whole(rules.get("root_study")) or int(rules.root_study) >= 100:
 		return "灵根参悟加成配置无效。"
 	var market: Variant = rules.get("market")

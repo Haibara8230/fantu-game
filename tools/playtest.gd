@@ -31,7 +31,7 @@ var milestone_days := {}
 var losses := 0
 var breakthrough_failures := 0
 # Everyday options of anyone (people.gd, bonds.gd): not what a storyline asks.
-const EVERYDAY := ["talk", "gift", "help", "companion", "consult", "disciple", "instruct", "invite_help", "invite_spar", "sworn", "teach"]
+const EVERYDAY := ["talk", "gift", "help", "companion", "consult", "disciple", "instruct", "invite_help", "invite_spar", "sworn", "teach", "inspect", "trade", "threaten", "rob"]
 var stuck := 0
 var last_result := ""
 # Appointments already kept ("event:day" of the window's opening).
@@ -480,7 +480,7 @@ func _ask_here() -> bool:
 
 ## Whether an interaction is a storyline's step (its conditions name an active step).
 func _advances_story(person_id: String, option_id: String) -> bool:
-	for interaction: Dictionary in s.content.people[person_id].get("interactions", []):
+	for interaction: Dictionary in s.content.people.get(person_id, {}).get("interactions", []):
 		if str(interaction.id) == option_id:
 			return interaction.get("conditions", []).any(func(c: Dictionary) -> bool: return c.has("story_at") and s.story_at(str(c.story_at[0]), str(c.story_at[1])))
 	return false
@@ -571,7 +571,7 @@ func _learn() -> bool:
 				_say("LEARN", s.study_manual("j:" + technique_id))
 				return true
 	for art_id: String in s.active_skills():
-		if s.comprehend_block(art_id).is_empty() and int(s.Layers.comprehend_cost(s, art_id).days) <= 12 and int(s.Layers.comprehend_cost(s, art_id).stones) == 0:
+		if s.comprehend_block(art_id).is_empty() and int(s.Layers.comprehend_cost(s, art_id).days) <= 36 and int(s.Layers.comprehend_cost(s, art_id).stones) == 0:
 			_charge("study")
 			_say("COMPREHEND", s.comprehend(art_id))
 			return true
