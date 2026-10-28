@@ -116,6 +116,8 @@ var tracked_goal := ""
 var arts_filter := "all"
 var bag_filter := "all"
 var trade: Dictionary = {"sell": {}, "buy": []}
+# The person whose gifts are listed on their page (people_view.gd), or "".
+var gift_for: String = ""
 # The brew being set out on the alchemy page (alchemy.gd's plan): {"recipe", "main", "aux", "guide",
 # "batch", "furnace", "fire", "aid"}.
 var alchemy_plan: Dictionary = {}
@@ -896,6 +898,15 @@ func open_trade() -> void:
 	trade = {"sell": {}, "buy": []}
 	set_view("trade")
 
+## The trading table with a person (rapport.gd): their goods by key, what they pay for yours.
+func open_npc_trade(person_id: String) -> void:
+	var reason: String = session.Rapport.trade_block(session, person_id)
+	if not reason.is_empty():
+		notice(reason)
+		return
+	trade = {"sell": {}, "buy": [], "npc": person_id}
+	set_view("trade")
+
 ## Lays one more of an item on the table to sell, or takes one back (`count` -1).
 func stage_sale(item_id: String, count: int = 1) -> void:
 	var laid := int(trade.sell.get(item_id, 0)) + count
@@ -917,7 +928,18 @@ func stage_purchase(item_id: String, add: bool = true) -> void:
 func confirm_trade() -> void:
 	var sales: Dictionary = trade.sell.duplicate()
 	var purchases: Array = trade.buy.duplicate()
+	var person_id := str(trade.get("npc", ""))
 	trade = {"sell": {}, "buy": []}
+	if not person_id.is_empty():
+		trade.npc = person_id
+		run(func() -> String:
+			var said: Array[String] = []
+			for item_id: String in sales:
+				said.append(session.deal_sell(person_id, item_id, int(sales[item_id])))
+			for key: String in purchases:
+				said.append(session.deal_buy(person_id, key))
+			return " ".join(said), false)
+		return
 	run(func() -> String:
 		var messages: Array[String] = []
 		for item_id: String in sales:

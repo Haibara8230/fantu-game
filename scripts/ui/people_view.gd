@@ -263,7 +263,13 @@ static func render_person(ui, person_id: String) -> void:
 			if reason == "条件不足。":
 				reason = ConditionText.missing(session, option.get("conditions", []))
 			var label: String = str(option.label)
-			var choice: Button = ui.button(label, func() -> void: ui.run(func() -> String: return session.interact(person_id, option_id)), reason)
+			var press := func() -> void: ui.run(func() -> String: return session.interact(person_id, option_id))
+			# 赠礼 opens the list of what may be given; 交易 the trading table (rapport.gd).
+			if option_id == "gift":
+				press = func() -> void: ui.gift_for = "" if ui.gift_for == person_id else person_id; ui.render()
+			elif option_id == "trade":
+				press = func() -> void: ui.open_npc_trade(person_id)
+			var choice: Button = ui.button(label, press, reason)
 			choice.disabled = not option.available
 			if option_id == "fight":
 				choice.add_theme_stylebox_override("normal", ui.style(Color("#5a2b26"), Color("#c9785f"), 10))
@@ -288,6 +294,8 @@ static func render_person(ui, person_id: String) -> void:
 		center.add_child(ui.paragraph("此人现在 · " + place + "。须到当地才能与其交往。", ui.MUTED))
 	if str(ui.dialogue.get("npc", "")) == person_id:
 		center.add_child(_dialogue_box(ui, person_id, person))
+	if ui.gift_for == person_id and here:
+		_gifts(ui, center, person_id)
 	if not ui.profile_open:
 		return
 	center.add_child(HSeparator.new())
@@ -298,8 +306,12 @@ static func render_person(ui, person_id: String) -> void:
 	for pair: Array in [["境界", person.realm_text], ["出身", person.affiliation], ["年岁", "%d" % (int(person.age) + Calendar.year(int(session.world.day)) - 1)], ["性情", person.personality]]:
 		grid.add_child(ui.label("%s  %s" % [pair[0], pair[1]], 15))
 	center.add_child(ui.paragraph(person.description, ui.INK))
+	if bool(progress.get("met", false)):
+		center.add_child(ui.label("情分 · %d　（赠礼积累，求传功法时消耗；此人喜欢%s）" % [session.Rapport.bond(session, person_id), _likes_text(session, person_id)], 15, ui.INK))
 	_talents(ui, person_id)
-	if person.has("loadout"):
+	if person.has("loadout") and person.get("generated", false) and not session.Rapport.seen(session, person_id):
+		center.add_child(ui.label("功法与宝物 · 看不透（相熟之后，或探查得手，方能看清）", 15, ui.MUTED))
+	elif person.has("loadout"):
 		var arts: Array[String] = []
 		for art_id: String in person.loadout.arts:
 			var art: Dictionary = session.content.technique(art_id)
@@ -313,6 +325,41 @@ static func render_person(ui, person_id: String) -> void:
 				gear.append(session.content.equipment(person.loadout.equipment[slot]).name)
 		center.add_child(ui.paragraph("神通 · %s\n心法 · %s%s" % ["、".join(arts), "、".join(methods), "\n宝物 · " + "、".join(gear) if not gear.is_empty() else ""]))
 	_record(ui, person_id, person)
+
+## "灵草、丹药", or "什么都行" for someone with no particular taste.
+static func _likes_text(session, person_id: String) -> String:
+	var kinds: Array = session.Rapport.likes(session, person_id)
+	if kinds.is_empty():
+		return "什么都行"
+	return "、".join(kinds.map(func(kind: String) -> String: return str(session.content.ITEM_CATEGORIES[kind])))
+
+## What may be given to someone, each with the 情分 and favor it would bring.
+static func _gifts(ui, center: VBoxContainer, person_id: String) -> void:
+	var session = ui.session
+	var panel := PanelContainer.new()
+	panel.add_theme_stylebox_override("panel", ui.style(Color("#1b2c2a"), ui.GOLD, 6))
+	center.add_child(panel)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 6)
+	panel.add_child(box)
+	box.add_child(ui.label("赠 礼　·　一月一次，按价值积情分、长好感；合其喜好的多五成", 16, ui.GOLD))
+	var flow := HFlowContainer.new()
+	flow.add_theme_constant_override("h_separation", 8)
+	flow.add_theme_constant_override("v_separation", 6)
+	box.add_child(flow)
+	var items: Array[String] = session.Rapport.giftable(session)
+	for item_id: String in items:
+		var item: Dictionary = session.content.item(session.Gear.type_of(session, item_id))
+		var given := item_id
+		var liked: bool = session.Rapport.liked(session, person_id, item_id)
+		var gift: Button = ui.button("%s%s · 情分 +%d · 好感 +%d" % [item.name, "（合意）" if liked else "", session.Rapport.gift_bond(session, person_id, item_id), session.Rapport.gift_favor(session, person_id, item_id)], func() -> void:
+			ui.gift_for = ""
+			ui.run(func() -> String: return session.give_gift(person_id, given)), str(item.get("description", "")))
+		ui.tint(gift, ui.grade_color(item))
+		flow.add_child(gift)
+	if items.is_empty():
+		box.add_child(ui.paragraph("行囊里没有可赠之物。"))
+	box.add_child(ui.button("收起", func() -> void: ui.gift_for = ""; ui.render()))
 
 ## Someone's talents and 资质 once the player can see through them (acquainted, or above them), else a
 ## word that they cannot.

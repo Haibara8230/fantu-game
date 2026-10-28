@@ -1,7 +1,18 @@
 {
   "sound_at": 40,
   "consult": {"favor": 80, "days": 3, "cooldown_days": 90},
-  "teach": {"favor": 140},
+  "teach": {"favor": 80},
+  "rapport": {
+    "calibration": "仿《觅长生》情分（官方 0.9.1.62「仙途众生」）：赠礼按价值积情分、推高好感，境界越高的人越难打动；请教功法消耗情分，好感档位定可传品阶；相熟可查看，否则比神识；可与人物交易。好感单价、喜好、各档可传品阶、情分价目、交易加价与钱袋为本项目适配值。",
+    "unit": [5, 20, 80, 300, 1000],
+    "most_favor": 20,
+    "liked_scale": 1.5,
+    "likes": {"豪爽": ["material", "equipment"], "谨慎": ["talisman", "pill"], "孤傲": ["manual", "treasure"], "温和": ["herb", "pill"], "好胜": ["equipment", "manual"], "多疑": ["talisman", "tool"], "健谈": ["herb", "recipe"], "沉稳": ["treasure", "material"]},
+    "teach_tiers": [[80, 2], [140, 3], [200, 5]],
+    "teach_cost": [0, 20, 80, 300, 1200, 5000],
+    "inspect": {"favor": 40, "fail_favor": -8, "cooldown_days": 30, "least": 0.1, "most": 0.95},
+    "trade": {"favor": 40, "period_days": 30, "count": [3, 5], "categories": ["herb", "pill", "material", "talisman", "treasure"], "markup": 1.4, "buy_rate": 0.6, "favor_step": 0.05, "purse": [60, 300, 1200, 4000, 12000]}
+  },
   "aid": {"favor": 200, "power": 1.5},
   "most_letters": 3,
   "visits": {

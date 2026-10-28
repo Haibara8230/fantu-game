@@ -70,7 +70,7 @@ const DANGER_LEVELS := 4
 const FAVOR_MAX := 200
 const FAVOR_STAGES := [[0, "初识"], [40, "相熟"], [80, "友好"], [140, "信赖"], [200, "亲密"]]
 const ATTITUDES := {"friendly": "友善", "neutral": "中立", "hostile": "敌意"}
-const BUILT_IN_INTERACTIONS := ["talk", "gift", "help", "consult", "teach", "invite_spar", "invite_help", "companion", "disciple", "instruct", "sworn", "debate"]
+const BUILT_IN_INTERACTIONS := ["talk", "gift", "help", "inspect", "trade", "consult", "teach", "invite_spar", "invite_help", "companion", "disciple", "instruct", "sworn", "debate"]
 const PLAIN_ACTIONS := ["cultivate", "rest", "breakthrough", "study", "teach", "sell", "shop", "gather", "inn_rest", "search_ruin", "explore_cave", "forge", "ascend", "inquire", "commissions", "sect", "alchemy", "field", "lease", "hunt", "arena", "series", "join_sect", "guest", "league", "tianji", "guishi"]
 const ITEM_CATEGORIES := {"herb": "灵草", "pill": "丹药", "treasure": "天材地宝", "manual": "玉简", "equipment": "宝物", "material": "材料", "recipe": "丹方", "talisman": "符箓", "tool": "器具", "quest": "信物"}
 # Milestones friends send word of, and the deeds the session counts besides victories ("win:<enemy>").
@@ -89,6 +89,7 @@ const Founding = preload("res://scripts/core/founding.gd")
 const Deifying = preload("res://scripts/core/deifying.gd")
 const Domain = preload("res://scripts/core/domain.gd")
 const Elixirs = preload("res://scripts/core/elixirs.gd")
+const Rapport = preload("res://scripts/core/rapport.gd")
 
 func load_data() -> bool:
 	var parsed: Variant = _read_json("res://data/world.json")
@@ -1726,6 +1727,8 @@ func _validate_brewing(data: Dictionary) -> String:
 
 func _validate_bonds() -> String:
 	var data := bonds_data
+	if not Rapport.valid_data(self):
+		return "情分配置无效。"
 	for key: String in ["sound_at", "most_letters"]:
 		if not _whole(data.get(key)):
 			return "人情配置缺少：" + key

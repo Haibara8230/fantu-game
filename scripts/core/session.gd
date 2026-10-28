@@ -47,6 +47,7 @@ const Founding = preload("res://scripts/core/founding.gd")
 const Deifying = preload("res://scripts/core/deifying.gd")
 const Domain = preload("res://scripts/core/domain.gd")
 const Elixirs = preload("res://scripts/core/elixirs.gd")
+const Rapport = preload("res://scripts/core/rapport.gd")
 const Fortune = preload("res://scripts/core/fortune.gd")
 const Sect = preload("res://scripts/core/sect.gd")
 const Bonds = preload("res://scripts/core/bonds.gd")
@@ -964,7 +965,7 @@ func person_aptitude(person_id: String) -> Dictionary:
 ## Whether the player can see through someone's talents: once acquainted (相熟), or when standing above
 ## a generated person in cultivation (handwritten people only show theirs to those they know).
 func talents_visible(person_id: String) -> bool:
-	if favor(person_id) >= int(content.FAVOR_STAGES[1][0]):
+	if favor(person_id) >= int(content.FAVOR_STAGES[1][0]) or Rapport.seen(self, person_id):
 		return true
 	if not person(person_id).get("generated", false):
 		return false
@@ -1331,6 +1332,16 @@ func obituaries_changed() -> void:
 
 func next_obituary(from_day: int) -> Dictionary:
 	return People.next_obituary(self, from_day)
+
+## 赠礼 of any item carried, and dealings with a person (rapport.gd).
+func give_gift(person_id: String, item_id: String) -> String:
+	return Rapport.give(self, person_id, item_id)
+
+func deal_buy(person_id: String, key: String) -> String:
+	return Rapport.buy(self, person_id, key)
+
+func deal_sell(person_id: String, item_id: String, count: int = 1) -> String:
+	return Rapport.sell(self, person_id, item_id, count)
 
 func favor(person_id: String) -> int:
 	return People.favor(self, person_id)

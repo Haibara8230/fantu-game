@@ -55,7 +55,9 @@ static func options(s, person_id: String) -> Array[Dictionary]:
 	if favor >= int(rules.consult.favor) and _above_or_level(s, person_id):
 		result.append({"id": "consult", "label": "请教（%d 日，得历练与心境）" % int(rules.consult.days), "cooldown_days": int(rules.consult.cooldown_days)})
 	if favor >= int(rules.teach.favor) and s.is_generated(person_id):
-		result.append({"id": "teach", "label": "求传功法（一生一次）", "once": true})
+		var taught := teachable(s, person_id)
+		var cost: int = s.Rapport.teach_cost(s, int(s.content.technique(taught).get("tier", 0))) if not taught.is_empty() else 0
+		result.append({"id": "teach", "label": "求传功法（%s · 耗情分 %d）" % [s.content.technique(taught).name, cost] if not taught.is_empty() else "求传功法"})
 	var companion: Dictionary = rules.companion
 	if favor >= int(companion.favor) and int(s.player.realm) >= int(companion.realm) and s.is_generated(person_id) and str(s.world.get("companion", "")).is_empty() and not person_id in s.world.get("disciples", []):
 		result.append({"id": "companion", "label": "结为道侣（一生一位）"})
@@ -79,18 +81,25 @@ static func options(s, person_id: String) -> Array[Dictionary]:
 
 ## Why an opened option cannot be taken now beyond the usual checks, or "".
 static func option_block(s, person_id: String, option_id: String) -> String:
-	if option_id == "teach" and teachable(s, person_id).is_empty():
-		return "此人所会，已没有能传给你的。"
+	if option_id == "teach":
+		var taught := teachable(s, person_id)
+		if taught.is_empty():
+			return "此人所会，以你们的交情已没有能传给你的。"
+		var cost: int = s.Rapport.teach_cost(s, int(s.content.technique(taught).tier))
+		if s.Rapport.bond(s, person_id) < cost:
+			return "情分不足：要 %d，眼下 %d。多赠些对方合意的东西。" % [cost, s.Rapport.bond(s, person_id)]
 	return ""
 
-## The art someone would teach: the best of theirs the player can study and does not know, or "".
+## The art someone would teach: the best of theirs the player can study and does not know, as far as the
+## favor goes (rapport.gd teach_tier), or "". A slip already carried counts as known.
 static func teachable(s, person_id: String) -> String:
 	var someone: Dictionary = s.person(person_id)
 	var best := ""
 	var best_tier := 0
+	var most: int = s.Rapport.teach_tier(s, person_id)
 	for technique_id: Variant in someone.get("loadout", {}).get("arts", []) + someone.get("loadout", {}).get("methods", []):
 		var t: Dictionary = s.content.technique(str(technique_id))
-		if t.is_empty() or str(technique_id) in s.player.learned or int(t.min_realm) > int(s.player.realm):
+		if t.is_empty() or str(technique_id) in s.player.learned or int(t.min_realm) > int(s.player.realm) or int(t.tier) > most or s.item_count("j:" + str(technique_id)) > 0:
 			continue
 		if int(t.tier) > best_tier:
 			best = str(technique_id)
@@ -110,9 +119,11 @@ static func interact(s, person_id: String, option_id: String) -> String:
 			return s.conclude(" ".join(texts), passed)
 		"teach":
 			var taught := teachable(s, person_id)
+			var cost: int = s.Rapport.teach_cost(s, int(s.content.technique(taught).tier))
 			s.add_item("j:" + taught, 1)
+			s.Rapport.spend(s, person_id, cost)
 			Events.apply(s, [{"relation": [person_id, 5]}])
-			return s.conclude(s.log_event("taught_by", {"npc": person_id, "technique": taught}, true))
+			return s.conclude(s.log_event("taught_by", {"npc": person_id, "technique": taught}, true) + " " + s.log_event("taught_cost", {"bond": cost}))
 		"companion":
 			s.world["companion"] = person_id
 			Events.apply(s, [{"mind": int(rules.companion.mind)}])

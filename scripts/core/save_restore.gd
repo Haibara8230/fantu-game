@@ -14,6 +14,7 @@ const Nascent = preload("res://scripts/core/nascent.gd")
 const Founding = preload("res://scripts/core/founding.gd")
 const Deifying = preload("res://scripts/core/deifying.gd")
 const Elixirs = preload("res://scripts/core/elixirs.gd")
+const Rapport = preload("res://scripts/core/rapport.gd")
 # More 祭炼 steps than any piece could use; a save above it is malformed.
 const MAX_REFINE := 20
 const PLAYER_COUNTS := ["realm", "xp", "hp", "qi", "stones", "cultivation_carry", "fatigue", "fatigue_day", "insight"]
@@ -1248,6 +1249,9 @@ static func _valid_people(content, data: Dictionary, day: int) -> Variant:
 		if not _whole_signed(met_day) or int(met_day) < -1 or int(met_day) > day or not met_place is String or not (met_place.is_empty() or content.locations.has(met_place)):
 			return null
 		result[person_id] = {"met": person.met, "relation": int(person.relation), "last": last, "absent_until": int(person.absent_until), "talks": int(person.talks), "met_day": int(met_day), "met_place": met_place}
+		# 情分, 探查 and this period's dealings (optional: rapport.gd).
+		if not Rapport.restore_person(person, result[person_id], day / int(content.bonds_data.rapport.trade.period_days)):
+			return null
 		var mourned: Variant = person.get("mourned", false)
 		if mourned is bool and mourned:
 			result[person_id].mourned = true

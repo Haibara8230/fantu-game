@@ -289,11 +289,16 @@ func _favor_opens() -> void:
 	Session.Events.apply(game, [{"relation": [friend, 60]}])
 	var teach: Array = game.npc_options(friend).filter(func(option: Dictionary) -> bool: return option.id == "teach")
 	check(not teach.is_empty(), "a trusted friend (信赖) can be asked to teach an art")
-	if teach[0].available:
+	var taught: String = game.Bonds.teachable(game, friend)
+	if not taught.is_empty():
+		check(str(teach[0].reason).contains("情分不足"), "which costs 情分 the gifts have built up")
+		Session.Events.person(game, friend)["bond"] = 10000
 		var slips: int = game.player.items.keys().filter(func(id: String) -> bool: return id.begins_with("j:")).size()
+		var cost: int = game.Rapport.teach_cost(game, int(game.content.technique(taught).tier))
 		game.interact(friend, "teach")
-		check(game.player.items.keys().filter(func(id: String) -> bool: return id.begins_with("j:")).size() == slips + 1 and game.journal_lines().back().contains("传给了你"), "who writes one of theirs into a jade slip")
-		check(not game.npc_options(friend).filter(func(option: Dictionary) -> bool: return option.id == "teach")[0].available, "once in a life")
+		check(game.player.items.keys().filter(func(id: String) -> bool: return id.begins_with("j:")).size() == slips + 1 and game.journal_lines()[-2].contains("传给了你"), "who writes one of theirs into a jade slip")
+		check(game.Rapport.bond(game, friend) == 10000 - cost and game.journal_lines()[-1].contains("情分"), "and the 情分 is spent by the art's tier")
+		check(game.Bonds.teachable(game, friend) != taught, "an art carried as a slip is not taught again; another may be")
 	else:
 		check(str(teach[0].reason).contains("没有能传"), "unless nothing of theirs suits the player")
 

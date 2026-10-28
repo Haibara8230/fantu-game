@@ -1,9 +1,13 @@
 extends RefCounted
 ## The trading table, after Mi Chang Sheng: what you carry that this place buys on the left, what you
 ## lay out to sell and to buy in the middle with the stones it comes to, the shop's goods on the right.
-## Nothing changes hands until 确定, which sells and buys through the shop's own actions.
+## Nothing changes hands until 确定, which sells and buys through the shop's own actions. With a person
+## (`trade.npc`, rapport.gd) the table deals with what they carry instead.
 
 static func render(ui) -> void:
+	if ui.trade.has("npc"):
+		render_npc(ui)
+		return
 	var session = ui.session
 	var center: VBoxContainer = ui.center
 	var location: String = session.content.locations[session.player.location].name
@@ -99,6 +103,76 @@ static func render(ui) -> void:
 	actions.add_child(ui.button("返回", ui.close_overlay))
 	var confirm: Button = ui.button("确定", ui.confirm_trade, "成交")
 	confirm.disabled = short or (ui.trade.sell.is_empty() and ui.trade.buy.is_empty())
+	actions.add_child(confirm)
+
+## The table with a person (rapport.gd): what they pay for what you carry on the left, their goods on
+## the right; their purse caps what they buy this period. Goods are laid out by key, each one once.
+static func render_npc(ui) -> void:
+	var session = ui.session
+	var center: VBoxContainer = ui.center
+	var person_id := str(ui.trade.npc)
+	var person: Dictionary = session.person(person_id)
+	var columns := HBoxContainer.new()
+	columns.add_theme_constant_override("separation", 18)
+	center.add_child(columns)
+	var mine := _column(ui, columns, "行囊 · 灵石 %d" % int(session.player.stones))
+	var table := _column(ui, columns, "交易")
+	var theirs := _column(ui, columns, "%s · 随身之物 · 余钱 %d" % [person.name, session.Rapport.purse_left(session, person_id)])
+	var reserved: Dictionary = session.Inventory.reserved(session)
+	var sellable := 0
+	for item_id: String in session.player.items.keys():
+		var price: int = session.Rapport.offer(session, person_id, item_id)
+		var left: int = session.item_count(item_id) - int(ui.trade.sell.get(item_id, 0)) - int(reserved.get(item_id, 0))
+		if price <= 0 or left <= 0:
+			continue
+		sellable += 1
+		var item: Dictionary = _item(session, item_id)
+		var offer: Button = ui.button("%s ×%d · 售 %d" % [item.name, left, price], func() -> void: ui.stage_sale(item_id), str(item.get("description", "")))
+		ui.tint(offer, ui.grade_color(item))
+		_set_icon(ui, offer, item)
+		offer.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		mine.add_child(offer)
+	if sellable == 0:
+		mine.add_child(ui.paragraph("没有此人肯收的东西。"))
+	var goods: Array = session.Rapport.goods(session, person_id)
+	for good: Dictionary in goods:
+		var key := str(good.key)
+		var item: Dictionary = session.content.item(str(good.item))
+		var pick: Button = ui.button("%s · %d 灵石" % [item.name, int(good.price)], func() -> void: ui.stage_purchase(key), str(item.get("description", "")))
+		ui.tint(pick, ui.grade_color(item))
+		_set_icon(ui, pick, item)
+		pick.disabled = key in ui.trade.buy
+		pick.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		theirs.add_child(pick)
+	if goods.is_empty():
+		theirs.add_child(ui.paragraph("此人身上已没有可卖的东西，过些日子再来。"))
+	table.add_child(ui.label("出 售", 16, ui.GOLD))
+	var income := 0
+	for item_id: String in ui.trade.sell:
+		var count := int(ui.trade.sell[item_id])
+		income += session.Rapport.offer(session, person_id, item_id) * count
+		table.add_child(ui.button("%s ×%d" % [_item(session, item_id).name, count], func() -> void: ui.stage_sale(item_id, -1), "撤回一件"))
+	table.add_child(ui.label("购 入", 16, ui.GOLD))
+	var cost := 0
+	for key: String in ui.trade.buy:
+		for good: Dictionary in goods:
+			if str(good.key) == key:
+				cost += int(good.price)
+				table.add_child(ui.button(session.content.item(str(good.item)).name, func() -> void: ui.stage_purchase(key, false), "撤回"))
+	var net := income - cost
+	table.add_child(ui.label("灵石  %+d" % net, 20, ui.GOLD if net >= 0 else Color("#e39a82")))
+	var short := int(session.player.stones) + net < 0
+	var broke: bool = income > int(session.Rapport.purse_left(session, person_id))
+	if short:
+		table.add_child(ui.paragraph("灵石不够。", Color("#e39a82")))
+	if broke:
+		table.add_child(ui.paragraph("此人这阵子只剩 %d 灵石，收不下这么多。" % session.Rapport.purse_left(session, person_id), Color("#e39a82")))
+	var actions := HBoxContainer.new()
+	actions.add_theme_constant_override("separation", 10)
+	table.add_child(actions)
+	actions.add_child(ui.button("返回", ui.close_overlay))
+	var confirm: Button = ui.button("确定", ui.confirm_trade, "成交")
+	confirm.disabled = short or broke or (ui.trade.sell.is_empty() and ui.trade.buy.is_empty())
 	actions.add_child(confirm)
 
 static func _column(ui, parent: HBoxContainer, title: String) -> VBoxContainer:

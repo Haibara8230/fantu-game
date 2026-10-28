@@ -359,8 +359,15 @@ static func npc_options(s, person_id: String) -> Array[Dictionary]:
 	if someone.attitude != "hostile" and not someone.get("talk", []).is_empty():
 		options.append({"id": "talk", "label": "交谈", "cooldown_days": TALK_COOLDOWN_DAYS})
 	var gift_item: String = s.Inventory.gift_herb(s)
+	var giftable: Array[String] = s.Rapport.giftable(s)
 	if someone.attitude != "hostile" and int(someone.get("gift_favor", 0)) > 0:
-		options.append({"id": "gift", "label": "赠一株灵草（%s，好感 +%d）" % [s.content.item(gift_item).name if not gift_item.is_empty() else "无可赠余量", int(someone.gift_favor)], "conditions": [{"herbs_at_least": 1}], "cooldown_days": TALK_COOLDOWN_DAYS})
+		options.append({"id": "gift", "label": "赠礼（情分 %d · 按价值长好感）" % s.Rapport.bond(s, person_id), "cooldown_days": TALK_COOLDOWN_DAYS})
+	# 探查 and 交易 (rapport.gd): with generated people, once met.
+	if someone.attitude != "hostile" and is_generated(s, person_id) and bool(s.world.people.get(person_id, {}).get("met", false)):
+		if not s.Rapport.seen(s, person_id):
+			options.append({"id": "inspect", "label": "探查（比神识，约 %d 成把握）" % int(round(s.Rapport.inspect_chance(s, person_id) * 10.0)), "cooldown_days": int(s.Rapport.data(s).inspect.cooldown_days)})
+		if favor(s, person_id) >= int(s.Rapport.data(s).trade.favor):
+			options.append({"id": "trade", "label": "与之交易"})
 	if request_open(s, person_id):
 		var request := request_of(s, person_id)
 		options.append({"id": "help", "label": "相助：送上%s×%d（好感 +%d，酬谢 %d 灵石）" % [s.content.item(request.item).name, int(request.count), int(s.content.rules.requests.favor), int(request.stones)], "conditions": [{"item_at_least": [request.item, int(request.count)]}]})
@@ -382,8 +389,8 @@ static func npc_options(s, person_id: String) -> Array[Dictionary]:
 			reason = "此事已了。"
 		elif last.has(option.id) and int(s.world.day) < int(last[option.id]) + int(option.get("cooldown_days", 0)):
 			reason = "%s后再来。" % Calendar.duration_text(int(last[option.id]) + int(option.cooldown_days) - int(s.world.day))
-		elif str(option.id) == "gift" and gift_item.is_empty():
-			reason = "没有可赠的灵草，交付预留的药材会保留。"
+		elif str(option.id) == "gift" and giftable.is_empty():
+			reason = "没有可赠之物，交付预留的东西会保留。"
 		elif not _monthly_block(s, someone, option, last).is_empty():
 			reason = _monthly_block(s, someone, option, last)
 		elif not Events.all_met(s, option.get("conditions", [])):
@@ -432,6 +439,11 @@ static func interact(s, person_id: String, option_id: String) -> String:
 	mark_met(s, person_id)
 	var progress := Events.person(s, person_id)
 	progress.last[option_id] = int(s.world.day)
+	if option_id == "inspect":
+		return s.Rapport.inspect(s, person_id)
+	if option_id == "trade":
+		# The trading table opens on the page (trade_view.gd); nothing changes hands here.
+		return ""
 	if option_id in ["consult", "teach", "invite_spar", "invite_help", "companion", "disciple", "instruct", "sworn", "debate"]:
 		return Bonds.interact(s, person_id, option_id)
 	var text := ""
@@ -445,11 +457,11 @@ static func interact(s, person_id: String, option_id: String) -> String:
 			text = s.log_event("talk", {"npc": person_id, "line": int(progress.talks) % lines.size(), "spoken": str(lines[int(progress.talks) % lines.size()])})
 			progress.talks = int(progress.talks) + 1
 			Events.apply(s, [{"relation": [person_id, int(someone.get("talk_favor", 0))]}])
+		# The quick gift: the cheapest herb to spare, else the cheapest thing (rapport.gd for any other).
 		"gift":
 			var herb: String = s.Inventory.gift_herb(s)
-			s.remove_item(herb, 1)
-			Events.apply(s, [{"relation": [person_id, int(someone.gift_favor)]}])
-			text = s.log_event("gift", {"npc": person_id, "favor": int(someone.gift_favor)})
+			var offered: String = herb if not herb.is_empty() else s.Rapport.giftable(s)[0]
+			return s.Rapport.grant(s, person_id, offered)
 		"help":
 			var request := request_of(s, person_id)
 			var rules: Dictionary = s.content.rules.requests
