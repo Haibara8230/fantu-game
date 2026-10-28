@@ -280,7 +280,15 @@ func _draw_health(origin: Vector2, width: float, title: String, hp: int, maximum
 	draw_rect(fill, color)
 	var frame := ArtLibrary.ui_icon("battle/health_frame")
 	if frame != null:
-		draw_texture_rect(frame, Rect2(origin + Vector2(width if foe else 0, 0), Vector2(-width if foe else width, 64)), false)
+		if foe:
+			# The foe's frame is the same art mirrored: a rect of negative width draws nothing, so the
+			# mirror goes into the transform (the header's scale with x turned round about the frame).
+			var header_scale := size.x / 1280.0
+			draw_set_transform(Vector2((origin.x + width) * header_scale, origin.y * header_scale), 0.0, Vector2(-header_scale, header_scale))
+			draw_texture_rect(frame, Rect2(Vector2.ZERO, Vector2(width, 64)), false)
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE * header_scale)
+		else:
+			draw_texture_rect(frame, Rect2(origin, Vector2(width, 64)), false)
 	var emblem := ArtLibrary.ui_icon("orbs/" + (enemy_element if foe else hero_element))
 	if emblem != null:
 		draw_texture_rect(emblem, Rect2(origin + Vector2(width - 46 if foe else 14, 13), Vector2(32, 32)), false)

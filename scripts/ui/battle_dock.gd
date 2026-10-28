@@ -47,9 +47,10 @@ func configure(owner_ui) -> void:
 	add_child(canvas)
 	var art := TextureRect.new()
 	art.texture = Art.texture("res://assets/art/ui/battle/dock_v6.png")
+	# Before the size: a TextureRect keeps at least its texture's own size (1672×941) until told to ignore it.
+	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	art.position = Vector2(0, -490)
 	art.size = Vector2(1280, 720)
-	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var art_clip := Control.new()
 	art_clip.position = REGISTER_OFFSET + Vector2(0, -40) * REGISTER_SCALE

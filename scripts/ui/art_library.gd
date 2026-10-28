@@ -26,10 +26,19 @@ static func scene_path(location_id: String, spot_id: String) -> String:
 	return ROOT + "scenes/%s.png" % str(_config().get("scene_art", {}).get(key, key))
 
 ## The imported texture at `path`, or null when that art has not been added yet.
+## Kept once loaded: art drawn from a `_draw` (the duel's health frames, its emblems) is otherwise
+## let go when the call returns, before the frame is rendered — it shows as a white box — and loaded
+## from disk again every frame.
+static var _textures := {}
+
 static func texture(path: String) -> Texture2D:
+	if _textures.has(path):
+		return _textures[path]
 	if not ResourceLoader.exists(path):
 		return null
-	return load(path) as Texture2D
+	var loaded := load(path) as Texture2D
+	_textures[path] = loaded
+	return loaded
 
 ## The vector art drawn for the interface (assets/art/ui/*.svg): status badges, qi orbs, grade badges, map
 ## markers, the seal, the paper tag and the divider. `name` is the path under ui/ without ".svg".
