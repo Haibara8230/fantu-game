@@ -20,7 +20,7 @@ extends RefCounted
 ## (days on the road), encounter (chance of trouble on the road), rest (days to recover), stones (flat,
 ## at the start); in duels, flat: orb_draw (more qi orbs a turn), orb_cap (more held), orb_first (more
 ## in the first hand) and orb_<element> (that element drawn more often, added to its weight); sense
-## (神识, flat).
+## (神识, flat); wit (悟性, flat points: elixirs.gd).
 const MODIFIERS := [
 	"cultivation", "max_hp", "max_qi", "attack", "defense",
 	"damage_metal", "damage_wood", "damage_water", "damage_fire", "damage_earth", "damage_all",
@@ -28,7 +28,7 @@ const MODIFIERS := [
 	"breakthrough", "pill", "pill_cooldown", "alchemy", "grade", "demon", "boon",
 	"study", "gather", "sell", "buy", "favor", "travel", "encounter", "rest", "stones",
 	"orb_draw", "orb_cap", "orb_first", "orb_metal", "orb_wood", "orb_water", "orb_fire", "orb_earth",
-	"sense",
+	"sense", "wit",
 ]
 ## The duel modifiers (qi orbs), summed as they are wherever they come from.
 const ORB_KEYS := ["orb_draw", "orb_cap", "orb_first", "orb_metal", "orb_wood", "orb_water", "orb_fire", "orb_earth"]
@@ -215,8 +215,9 @@ static func aptitude(content, value: int) -> Dictionary:
 			index = i
 	return {"index": index, "name": grades[index].name, "color": grades[index].color}
 
+## The player's, with what 资质 pills added (elixirs.gd).
 static func player_aptitude(s) -> Dictionary:
-	return aptitude(s.content, score(s.content, root_score(s.content, s.player.get("roots", [])), owned(s)))
+	return aptitude(s.content, score(s.content, root_score(s.content, s.player.get("roots", [])), owned(s)) + int(s.player.get("elixirs", {}).get("gains", {}).get("aptitude", 0)))
 
 # --- Generated people ----------------------------------------------------------------------
 

@@ -391,6 +391,7 @@ static func _ascend(s, grade: int, days: int, texts: Array, passed: Dictionary) 
 		s.player["nascent_grade"] = grade
 	s.player["lessons"] = 0
 	s.player["injury_until"] = 0
+	Alchemy.ascend_wash(s)
 	s.refresh_realm_stats()
 	s.player.hp = s.player.max_hp
 	s.player.qi = s.player.max_qi

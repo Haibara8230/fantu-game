@@ -24,7 +24,7 @@
   "practice": {"success_step": 3, "success_most": 15, "fine_step": 2, "fine_most": 10},
   "burst_hp_percent": 15,
   "foundation_fine_bonus": 8,
-  "toxin": {"limit": 100, "decay_per_day": 2, "breakthrough_step": 10},
+  "toxin": {"limit": 100, "decay_per_day": 2, "breakthrough_step": 10, "duel_from": 60, "duel_short": 1, "ascend_keep": 50, "note": "丹毒到 duel_from 起斗法每回合少吸 duel_short 颗灵气（仿觅长生丹毒过高斗法出负面）；突破大境界后只留 ascend_keep% 。"},
   "field": {
     "rank": "inner",
     "grades": [

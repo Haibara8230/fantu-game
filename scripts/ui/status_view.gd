@@ -150,12 +150,16 @@ static func _body(ui, parent: VBoxContainer) -> void:
 		var way: Dictionary = session.content.technique_data.schools[school]
 		_row(ui, parent, "流派", str(way.name), str(way.text))
 	_row(ui, parent, "神识", str(session.sense()), "随境界与天赋增长：识破洞府机关、看见暗格，看穿神识不及你的人的天赋")
+	_row(ui, parent, "遁速", str(session.Combat.speed(session)), "随境界、天赋与属性丹增长：斗法中定先手与遁逃；属性丹加的遁速也让赶路快些")
+	var elixirs: String = session.Elixirs.summary(session)
+	if not elixirs.is_empty():
+		_row(ui, parent, "属性丹", elixirs, "服下的属性丹累计所得：%s。同种丹越服越弱" % session.Elixirs.taken_text(session), ui.GOLD)
 	var medicines: Array = session.Prebattle.pending(session)
 	if not medicines.is_empty():
 		_row(ui, parent, "战前药力", "、".join(medicines.map(func(id: String) -> String: return session.content.item(id).name)), "\n".join(medicines.map(func(id: String) -> String: return session.Prebattle.describe(session, id))), ui.GOLD)
 	var toxin: int = session.toxin()
 	var rule: Dictionary = session.content.alchemy_data.toxin
-	_row(ui, parent, "丹毒", "%d / %d · 每日消退 %d" % [toxin, int(rule.limit), int(rule.decay_per_day)] + (" · 突破把握 -%d" % (toxin / int(rule.breakthrough_step)) if toxin >= int(rule.breakthrough_step) else ""), "服增长修为的丹药会积丹毒；积满便服不下，突破时也少几分把握", ui.INK if toxin * 2 < int(rule.limit) else WARN)
+	_row(ui, parent, "丹毒", "%d / %d · 每日消退 %d" % [toxin, int(rule.limit), int(rule.decay_per_day)] + (" · 突破把握 -%d" % (toxin / int(rule.breakthrough_step)) if toxin >= int(rule.breakthrough_step) else "") + (" · 斗法每回合少吸 %d 颗灵气" % session.Alchemy.duel_short(session) if session.Alchemy.duel_short(session) > 0 else ""), "服凝气丹、属性丹等会积丹毒；积满便服不下，突破时也少几分把握；到 %d 起斗法每回合少吸灵气。突破大境界后丹毒只留一半" % int(rule.duel_from), ui.INK if toxin * 2 < int(rule.limit) else WARN)
 	if session.Combat.wounded(session):
 		_row(ui, parent, "外伤", "尚需将养 %s" % Calendar.duration_text(int(p.wound_until) - int(session.world.day)), "斗法留下的外伤：其间开打时气血至多七成半。服疗伤丹或到客栈歇一夜可治", BAD)
 	if session.injured():
@@ -187,7 +191,8 @@ static func _roots(ui, parent: VBoxContainer) -> void:
 	_heading(ui, parent, "根 骨")
 	_row(ui, parent, "灵根", session.root_title(), "灵根越少越纯，修炼越快；与灵根相合的心法利于突破")
 	var aptitude: Dictionary = session.aptitude()
-	_row(ui, parent, "资质", str(aptitude.name), "灵根与天赋合成资质，决定每一次突破的难易", Color(str(aptitude.color)))
+	_row(ui, parent, "资质", str(aptitude.name), "灵根与天赋合成资质，决定每一次突破的难易；洗髓丹一类的属性丹也能提升", Color(str(aptitude.color)))
+	_row(ui, parent, "悟性", "%d · %s" % [session.Elixirs.wit(session), session.Elixirs.wit_text(session)], "天赋与属性丹所得的悟性：悟性越高，参悟功法、突破功法层数越快（至多计 %d）" % int(session.content.elixir_data.wit.most))
 	parent.add_child(ui.label("先天天赋（鼠标停留可看效果）", 14, ui.MUTED))
 	parent.add_child(TalentCards.row(ui, session.content, session.talents_of()))
 

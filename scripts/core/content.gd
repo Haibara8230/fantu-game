@@ -40,6 +40,8 @@ var sect_data: Dictionary = {}
 var bonds_data: Dictionary = {}
 # Recipes, furnaces, 丹毒 and the 灵田 (alchemy.gd).
 var alchemy_data: Dictionary = {}
+# 属性丹, their 耐药 and 悟性 (elixirs.gd).
+var elixir_data: Dictionary = {}
 # The old cave's rooms (caves.gd).
 var cave_data: Dictionary = {}
 # Auctions, their lots and how bidders value them (auctions.gd).
@@ -84,6 +86,7 @@ const Nascent = preload("res://scripts/core/nascent.gd")
 const Founding = preload("res://scripts/core/founding.gd")
 const Deifying = preload("res://scripts/core/deifying.gd")
 const Domain = preload("res://scripts/core/domain.gd")
+const Elixirs = preload("res://scripts/core/elixirs.gd")
 
 func load_data() -> bool:
 	var parsed: Variant = _read_json("res://data/world.json")
@@ -198,6 +201,30 @@ func load_data() -> bool:
 		items[id] = medicines.items[id].duplicate(true)
 		items[id].id = id
 		locations[medicines.shop].shop.append({"item": id, "price": int(items[id].get("price", 0))})
+	# 属性丹 (elixirs.gd): ordinary pills, put in the shops listed.
+	var elixirs: Variant = _read_json("res://data/elixirs.json")
+	if not elixirs is Dictionary or not elixirs.get("items") is Dictionary or not elixirs.get("shops") is Dictionary:
+		error_message = "属性丹配置格式错误。"
+		return false
+	elixir_data = elixirs
+	for id: String in elixirs.items:
+		var pill: Variant = elixirs.items[id]
+		if items.has(id) or not pill is Dictionary:
+			error_message = "属性丹重复或无效：" + id
+			return false
+		items[id] = {"id": id, "name": pill.get("name"), "category": "pill", "price": pill.get("price"), "rarity": pill.get("rarity", 0), "toxin": pill.get("toxin"), "description": pill.get("description"), "use": [],
+			"elixir": {"kind": pill.get("kind"), "amount": pill.get("amount"), "min_realm": pill.get("min_realm")}}
+	for location_id: String in elixirs.shops:
+		if not locations.has(location_id) or not elixirs.shops[location_id] is Array:
+			error_message = "属性丹商店无效：" + location_id
+			return false
+		for id: Variant in elixirs.shops[location_id]:
+			if not items.has(str(id)):
+				error_message = "属性丹商店货品无效：" + str(id)
+				return false
+			if not locations[location_id].has("shop"):
+				locations[location_id]["shop"] = []
+			locations[location_id].shop.append({"item": str(id), "price": int(items[str(id)].price)})
 	var understanding: Variant = _read_json("res://data/dao.json")
 	if not understanding is Dictionary:
 		error_message = "悟道配置格式错误。"
@@ -263,6 +290,8 @@ func _validate() -> String:
 		return "筑基关卡配置无效。"
 	if not Deifying.valid_data(self) or not Domain.valid_data(self):
 		return "化神关卡配置无效。"
+	if not Elixirs.valid_data(self):
+		return "属性丹配置无效。"
 	# 禁忌秘术 (combat.gd).
 	for art_id: String in rules.get("duel", {}).get("secret_arts", {}):
 		var art: Variant = rules.duel.secret_arts[art_id]
@@ -1565,7 +1594,7 @@ func _validate_alchemy() -> String:
 	if not practice is Dictionary or ["success_step", "success_most", "fine_step", "fine_most"].any(func(key: String) -> bool: return not _whole(practice.get(key))):
 		return "炼丹熟练配置无效。"
 	var toxin: Variant = data.get("toxin")
-	if not toxin is Dictionary or ["limit", "decay_per_day", "breakthrough_step"].any(func(key: String) -> bool: return not _whole(toxin.get(key)) or int(toxin[key]) < 1):
+	if not toxin is Dictionary or ["limit", "decay_per_day", "breakthrough_step", "duel_from", "duel_short"].any(func(key: String) -> bool: return not _whole(toxin.get(key)) or int(toxin[key]) < 1) or not _whole(toxin.get("ascend_keep")) or int(toxin.ascend_keep) > 100:
 		return "丹毒配置无效。"
 	var field: Variant = data.get("field")
 	if not field is Dictionary or rank_index(str(field.get("rank", ""))) < 0 or not field.get("grades") is Array or field.grades.is_empty():

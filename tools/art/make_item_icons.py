@@ -4,7 +4,7 @@ and one picture (back and subject) for each catalogue item of data/items.json, f
 Square icons with an ornate frame and one subject in the middle, after 觅长生 and 鬼谷八荒, kept to the
 project's flat colors and dark outlines. Every part is a 64x64 SVG; the game stacks back, subject, frame.
 Usage: make_item_icons.py <project root>"""
-import os, sys, math
+import os, sys, math, json
 
 ROOT = sys.argv[1]
 OUT = os.path.join(ROOT, 'assets', 'art', 'icons')
@@ -712,9 +712,22 @@ GOODS = {  # item id: (back, subject)
     'dingshen_fu': ('earth', talisman('bind')),
     'dundi_fu': ('earth', talisman('earth')),
 }
+# 属性丹 (data/elixirs.json): a colour by attribute; 金丹 pills gain a gold band, 元婴 pills the fine glow.
+ELIXIR_PILLS = {  # kind: (back, main, deep, light)
+    'aptitude': ('metal', '#ece6cf', '#9a9270', '#ffffff'),
+    'wit': ('water', '#7fb8e8', '#2f5f9e', '#dcefff'),
+    'hp': ('earth', '#e88a5a', '#9a4428', '#ffd8b8'),
+    'speed': ('wood', '#8fe0c8', '#2f8a72', '#dcfff2'),
+    'sense': ('none', '#c08fe0', '#6a3a9e', '#f0dcff'),
+    'lifespan': ('wood', '#f2b07a', '#a8642a', '#ffe6c8'),
+}
+elixirs = json.load(open(os.path.join(ROOT, 'data', 'elixirs.json'), encoding='utf-8'))['items']
+for item_id, entry in elixirs.items():
+    key, main, deep, light = ELIXIR_PILLS[entry['kind']]
+    tier = int(entry['min_realm'])
+    GOODS[item_id] = (key, pill(main, deep, light, tier >= 3, pill_band() if tier >= 2 else ''))
 for item_id, (key, subject) in GOODS.items():
     write('items/%s.svg' % item_id, back(EL[key][1] if key in EL else '#8fb3ad', PATTERN[key]) + subject)
-import json
 catalogue = json.load(open(os.path.join(ROOT, 'data', 'items.json'), encoding='utf-8'))
 for item_id in catalogue:
     if item_id not in GOODS:

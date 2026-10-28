@@ -10,7 +10,7 @@ const TIPS_PATH := "res://data/guide.json"
 const DEFAULT_PATH := "user://guide.cfg"
 const Settings = preload("res://scripts/ui/settings.gd")
 # The cards whose situation applies() knows; every card in the data must be one of them.
-const TIP_IDS := ["retreat", "people", "map", "battle", "event", "gather", "trade", "commissions", "lineage", "mind", "fatigue", "bottleneck", "stories", "letters", "breakthrough", "sect", "bonds", "fortune", "talents", "arts", "alchemy", "field", "cave", "sense", "auction", "forge", "founding", "forming", "nascent", "deifying", "domain"]
+const TIP_IDS := ["retreat", "people", "map", "battle", "event", "gather", "trade", "commissions", "lineage", "mind", "fatigue", "bottleneck", "stories", "letters", "breakthrough", "sect", "bonds", "fortune", "talents", "arts", "alchemy", "field", "cave", "sense", "auction", "forge", "founding", "forming", "nascent", "deifying", "domain", "elixirs"]
 static var _tips: Array = []
 # A card beside its button: its width, the gap to the button and the margin kept from the screen's edge.
 const BUBBLE_WIDTH := 460.0
@@ -77,6 +77,8 @@ static func applies(ui, tip_id: String) -> bool:
 			return not session.cave_here().is_empty()
 		"domain":
 			return not session.battle.is_empty() and not session.Domain.path_of(session).is_empty()
+		"elixirs":
+			return session.player.get("items", {}).keys().any(func(item_id: String) -> bool: return session.Elixirs.is_elixir(session.content, item_id))
 		"arts":
 			return session.player.learned.size() > session.content.sects.wanderer.skills.size() or session.player.items.keys().any(func(item_id: String) -> bool: return str(session.content.item(item_id).get("category", "")) in ["manual", "equipment"])
 	return false

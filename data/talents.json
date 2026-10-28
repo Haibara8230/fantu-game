@@ -530,6 +530,7 @@
    "tier": "white",
    "description": "脑子转得快，一点就通。",
    "mods": {
+    "wit": 5,
     "insight": 10
    },
    "group": "wit"
@@ -539,6 +540,7 @@
    "tier": "green",
    "description": "一场历练，能比旁人多悟出几分。",
    "mods": {
+    "wit": 10,
     "insight": 30
    },
    "group": "wit"
@@ -548,6 +550,7 @@
    "tier": "blue",
    "description": "悟性远超同辈，参悟功法也快。",
    "mods": {
+    "wit": 20,
     "insight": 70,
     "study": -20
    },
@@ -558,6 +561,7 @@
    "tier": "purple",
    "description": "闻一知十，万般道理一触即通。",
    "mods": {
+    "wit": 40,
     "insight": 150,
     "study": -75
    },
@@ -2810,6 +2814,7 @@
    "tier": "orange",
    "description": "心有九窍，一点即透。",
    "mods": {
+    "wit": 60,
     "insight": 300,
     "study": -200,
     "mind_need": -100,
@@ -3095,6 +3100,7 @@
    "tier": "red",
    "description": "带着宿世的灵慧而来。",
    "mods": {
+    "wit": 80,
     "insight": 640,
     "study": -480,
     "mind_need": -240,
@@ -3177,6 +3183,7 @@
    "name": "愚钝",
    "description": "悟性差些，学东西也慢。",
    "mods": {
+    "wit": -10,
     "insight": -20,
     "study": 15,
     "sense": -2

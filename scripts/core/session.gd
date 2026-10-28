@@ -46,6 +46,7 @@ const Nascent = preload("res://scripts/core/nascent.gd")
 const Founding = preload("res://scripts/core/founding.gd")
 const Deifying = preload("res://scripts/core/deifying.gd")
 const Domain = preload("res://scripts/core/domain.gd")
+const Elixirs = preload("res://scripts/core/elixirs.gd")
 const Fortune = preload("res://scripts/core/fortune.gd")
 const Sect = preload("res://scripts/core/sect.gd")
 const Bonds = preload("res://scripts/core/bonds.gd")
@@ -147,7 +148,7 @@ func new_game(character_name: String = "无名", seed_value: int = -1, roots: Ar
 		"talents": born.get("talents", []).duplicate(), "flaws": born.get("flaws", []).duplicate(),
 		"foundation_grade": 1, "core_grade": 0, "injury_until": 0, "wound_until": 0, "burned_years": 0, "lessons": 0, "boons": {}, "longevity": {}, "forged": 0, "duty": "", "duty_day": -1,
 		"rank": 0, "contribution": 0, "merit": 0, "stipend_day": 0, "exchanged": {}, "donated": {},
-		"recipes": [], "practice": {}, "toxin": 0, "toxin_day": 0, "field": {"grade": 0, "plots": []},
+		"recipes": [], "practice": {}, "toxin": 0, "toxin_day": 0, "field": {"grade": 0, "plots": []}, "elixirs": {},
 		"layers": {}, "gear": {}, "gear_serial": 0,
 	}
 	player.stones = maxi(0, int(player.stones) + talent_modifier("stones"))
@@ -331,7 +332,7 @@ func lifespan() -> int:
 	for years: Variant in player.get("longevity", {}).values():
 		extended += int(years)
 	# 燃血术 burns years away for good (combat.gd 禁忌秘术).
-	return maxi(int(content.rules.starting_age) + 10, int(content.realm(int(player.realm)).lifespan_years) + talent_modifier("lifespan")) + extended - int(player.get("burned_years", 0))
+	return maxi(int(content.rules.starting_age) + 10, int(content.realm(int(player.realm)).lifespan_years) + talent_modifier("lifespan")) + extended + Elixirs.gain(player, "lifespan") - int(player.get("burned_years", 0))
 
 ## Years of life gained from `kind` (an elixir, a fruit, defying fate), once per kind.
 func extend_life(kind: String, years: int) -> void:
@@ -423,7 +424,7 @@ func stat_caps(holder: Dictionary) -> Dictionary:
 	var extra := bonuses(holder)
 	var grade := int(Breakthrough.grade_of(self, holder).get("stats", 0))
 	return {
-		"max_hp": maxi(1, (int(current.max_hp) + int(extra.max_hp)) * (100 + int(extra.max_hp_percent) + grade) / 100) + int(Dao.value_for(content, holder.get("dao", {}), "max_hp")) + int(Deifying.gains(content, holder).max_hp),
+		"max_hp": maxi(1, (int(current.max_hp) + int(extra.max_hp)) * (100 + int(extra.max_hp_percent) + grade) / 100) + int(Dao.value_for(content, holder.get("dao", {}), "max_hp")) + int(Deifying.gains(content, holder).max_hp) + Elixirs.gain(holder, "hp"),
 		"max_qi": maxi(1, (int(current.max_qi) + int(extra.max_qi)) * (100 + int(extra.max_qi_percent) + grade) / 100),
 	}
 
@@ -972,7 +973,7 @@ func talents_visible(person_id: String) -> bool:
 ## 神识: the stage's, plus the talents' (`sense`, flat). It sees through people (their talents), the
 ## traps and hidden things of the old cave (caves.gd), the riverbed at the ferry and the 灵眼.
 func sense() -> int:
-	return maxi(0, int(stage_stats().sense) + Talents.flat(content, talent_modifier("sense"), int(player.realm)) + int(Dao.value(self, "sense")) + Prebattle.value(self, "sense") + int(Deifying.gains(content, player).sense))
+	return maxi(0, int(stage_stats().sense) + Talents.flat(content, talent_modifier("sense"), int(player.realm)) + int(Dao.value(self, "sense")) + Prebattle.value(self, "sense") + int(Deifying.gains(content, player).sense) + Elixirs.gain(player, "sense"))
 
 ## A generated person's 神识, by the same rule.
 func person_sense(person_id: String) -> int:
@@ -981,14 +982,13 @@ func person_sense(person_id: String) -> int:
 	var mods := Talents.sum(content, born.get("talents", []) + born.get("flaws", []))
 	return maxi(0, int(content.stage(int(someone.get("realm", 0)), int(someone.get("stage", 0))).sense) + Talents.flat(content, int(mods.get("sense", 0)), int(someone.get("realm", 0))))
 
-## Days to study a technique, after talents.
 ## Days to study a technique: talents for study, and an element the spirit roots share quickens it
-## (`rules.root_study`, a percentage off).
+## (`rules.root_study`, a percentage off); then 悟性 (elixirs.gd).
 func study_days(technique: Dictionary) -> int:
 	var percent := talent_modifier("study") + Sect.duty_value(self, "study")
 	if str(technique.get("element", "")) in player.get("roots", []):
 		percent -= int(content.rules.root_study)
-	return Talents.scaled(int(technique.study_days), percent, 1)
+	return Elixirs.study_scaled(self, Talents.scaled(int(technique.study_days), percent, 1))
 
 ## Days on the road along a path, after talents.
 func path_days(path: Array[String]) -> int:
@@ -997,11 +997,14 @@ func path_days(path: Array[String]) -> int:
 		total += route_days(content.route_between(path[index - 1], path[index]))
 	return total
 
+## A road's days: talents for travel, 御剑, and the 遁速 属性丹 add (elixirs.gd), as many days fewer as
+## the 遁速 is quicker.
 func route_days(route: Dictionary) -> int:
 	var percent := talent_modifier("travel")
 	if flying():
 		percent -= int(content.rules.flight.days_percent)
-	return Talents.scaled(int(route.days), percent, 1)
+	var days := Talents.scaled(int(route.days), percent, 1)
+	return maxi(1, int(round(float(days) * 100.0 / float(100 + Elixirs.gain(player, "speed")))))
 
 ## 御剑飞行: from 金丹 on (`rules.flight`) the roads take half the days and bring no trouble.
 func flying() -> bool:

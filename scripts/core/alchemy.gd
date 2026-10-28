@@ -19,6 +19,7 @@ extends RefCounted
 const Talents = preload("res://scripts/core/talents.gd")
 const Calendar = preload("res://scripts/core/calendar.gd")
 const Formulation = preload("res://scripts/core/formulation.gd")
+const Elixirs = preload("res://scripts/core/elixirs.gd")
 
 static func data(s) -> Dictionary:
 	return s.content.alchemy_data
@@ -252,11 +253,11 @@ static func toxin(s) -> int:
 	var faded := maxi(0, int(s.world.day) - int(s.player.get("toxin_day", 0))) * int(rule.decay_per_day)
 	return maxi(0, int(s.player.get("toxin", 0)) - faded)
 
-## The toxin a pill would add, after talents.
+## The toxin a pill would add, after talents; a 属性丹 above the realm adds more (elixirs.gd).
 static func toxin_of(s, item: Dictionary) -> int:
 	if not item.has("toxin"):
 		return 0
-	return maxi(0, Talents.scaled(int(item.toxin), s.talent_modifier("pill_cooldown"), 1) - int(s.Dao.value(s, "toxin_cut")))
+	return maxi(0, Talents.scaled(int(item.toxin) + Elixirs.extra_toxin(s, item), s.talent_modifier("pill_cooldown"), 1) - int(s.Dao.value(s, "toxin_cut")))
 
 ## Why the toxin refuses this pill now, or "".
 static func toxin_block(s, item: Dictionary) -> String:
@@ -277,6 +278,17 @@ static func add_toxin(s, item: Dictionary) -> void:
 ## Points the toxin takes off a breakthrough's odds.
 static func toxin_penalty(s) -> int:
 	return toxin(s) / int(data(s).toxin.breakthrough_step)
+
+## Orbs the toxin keeps from each turn's draw in a duel: from `duel_from` on (觅长生's 丹毒 turning
+## against the body in a fight).
+static func duel_short(s) -> int:
+	var rule: Dictionary = data(s).toxin
+	return int(rule.duel_short) if toxin(s) >= int(rule.duel_from) else 0
+
+## A realm entered washes the toxin out but for `ascend_keep` percent.
+static func ascend_wash(s) -> void:
+	s.player.toxin = toxin(s) * int(data(s).toxin.ascend_keep) / 100
+	s.player.toxin_day = int(s.world.day)
 
 # --- 灵田 -----------------------------------------------------------------------------------------
 

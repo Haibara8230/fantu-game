@@ -1,0 +1,40 @@
+{
+  "reference": "https://wiki.biligame.com/mcs/丹药",
+  "calibration": "仿《觅长生》属性丹与耐药：资质、悟性、体质、遁速、神识、寿元各有丹药，同种丹服得越多药力越弱，低境界服高阶丹丹毒更重。原作各属性一至六品，本项目只做筑基、金丹、元婴三阶；药力、丹毒、价钱与悟性的作用均为项目适配值。资质丹加的是资质分（灵根与天赋合成资质，每 4 分一档），一生至多加 `kinds.aptitude.most` 分。悟性按 100 ÷ (100 + 悟性) 缩短参悟与功法层突破的天数，原作悟性生效上限 200，这里同样取 200。",
+  "tolerance": [100, 70, 45, 25, 10],
+  "under_realm_toxin": 30,
+  "wit": {"least": -50, "most": 200},
+  "kinds": {
+    "aptitude": {"name": "资质", "unit": "分", "most": 8},
+    "wit": {"name": "悟性", "unit": ""},
+    "hp": {"name": "气血上限", "unit": ""},
+    "speed": {"name": "遁速", "unit": "%"},
+    "sense": {"name": "神识", "unit": ""},
+    "lifespan": {"name": "寿元", "unit": "年"}
+  },
+  "items": {
+    "xisui_dan": {"name": "洗髓丹", "kind": "aptitude", "amount": 2, "min_realm": 1, "toxin": 25, "price": 220, "rarity": 2, "description": "洗去凡髓杂质，资质分 +2（每 4 分一档资质，资质定每次突破的难易）。"},
+    "fasui_dan": {"name": "伐髓丹", "kind": "aptitude", "amount": 3, "min_realm": 2, "toxin": 35, "price": 900, "rarity": 3, "description": "伐骨易髓，资质分 +3（每 4 分一档资质，资质定每次突破的难易）。"},
+    "taisu_dan": {"name": "太素洗髓丹", "kind": "aptitude", "amount": 4, "min_realm": 3, "toxin": 45, "price": 3000, "rarity": 4, "description": "太素清气重铸根骨，资质分 +4（每 4 分一档资质，资质定每次突破的难易）。"},
+    "mingxin_dan": {"name": "明心丹", "kind": "wit", "amount": 6, "min_realm": 1, "toxin": 25, "price": 160, "rarity": 2, "description": "心窍清明，悟性 +6。悟性越高，参悟功法、突破功法层数越快。"},
+    "qingling_dan": {"name": "清灵丹", "kind": "wit", "amount": 10, "min_realm": 2, "toxin": 35, "price": 700, "rarity": 3, "description": "灵台澄澈，悟性 +10。悟性越高，参悟功法、突破功法层数越快。"},
+    "tongxuan_dan": {"name": "通玄丹", "kind": "wit", "amount": 16, "min_realm": 3, "toxin": 45, "price": 2400, "rarity": 4, "description": "一窍通而百窍通，悟性 +16。悟性越高，参悟功法、突破功法层数越快。"},
+    "guben_dan": {"name": "固本丹", "kind": "hp", "amount": 20, "min_realm": 1, "toxin": 25, "price": 160, "rarity": 2, "description": "固本培元，气血上限 +20。"},
+    "duangu_dan": {"name": "锻骨丹", "kind": "hp", "amount": 45, "min_realm": 2, "toxin": 35, "price": 700, "rarity": 3, "description": "药力入骨，气血上限 +45。"},
+    "jinshen_dan": {"name": "金身丹", "kind": "hp", "amount": 90, "min_realm": 3, "toxin": 45, "price": 2400, "rarity": 4, "description": "肉身如铸，气血上限 +90。"},
+    "qingshen_dan": {"name": "轻身丹", "kind": "speed", "amount": 5, "min_realm": 1, "toxin": 25, "price": 140, "rarity": 2, "description": "身轻如燕，遁速 +5%：斗法更易先手、遁逃，赶路也快些。"},
+    "yufeng_dan": {"name": "御风丹", "kind": "speed", "amount": 8, "min_realm": 2, "toxin": 35, "price": 600, "rarity": 3, "description": "御风而行，遁速 +8%：斗法更易先手、遁逃，赶路也快些。"},
+    "liuyun_dan": {"name": "流云丹", "kind": "speed", "amount": 12, "min_realm": 3, "toxin": 45, "price": 2000, "rarity": 4, "description": "形如流云，遁速 +12%：斗法更易先手、遁逃，赶路也快些。"},
+    "ninghun_dan": {"name": "宁魂丹", "kind": "sense", "amount": 3, "min_realm": 1, "toxin": 25, "price": 150, "rarity": 2, "description": "温养神魂，神识 +3。"},
+    "lianshen_dan": {"name": "炼神丹", "kind": "sense", "amount": 6, "min_realm": 2, "toxin": 35, "price": 650, "rarity": 3, "description": "淬炼神魂，神识 +6。"},
+    "zifu_dan": {"name": "紫府丹", "kind": "sense", "amount": 12, "min_realm": 3, "toxin": 45, "price": 2200, "rarity": 4, "description": "开拓紫府，神识 +12。"},
+    "yishou_dan": {"name": "益寿丹", "kind": "lifespan", "amount": 4, "min_realm": 1, "toxin": 25, "price": 260, "rarity": 2, "description": "补益元寿，寿元 +4 年。与延寿丹不同，可多服，只是越服越弱。"},
+    "changchun_dan": {"name": "长春丹", "kind": "lifespan", "amount": 10, "min_realm": 2, "toxin": 35, "price": 1100, "rarity": 3, "description": "驻颜长春，寿元 +10 年。可多服，只是越服越弱。"},
+    "wanshou_dan": {"name": "万寿丹", "kind": "lifespan", "amount": 25, "min_realm": 3, "toxin": 45, "price": 3600, "rarity": 4, "description": "万寿无疆之药，寿元 +25 年。可多服，只是越服越弱。"}
+  },
+  "shops": {
+    "changqing_valley": ["xisui_dan", "mingxin_dan", "guben_dan", "qingshen_dan", "ninghun_dan", "yishou_dan"],
+    "canglan": ["mingxin_dan", "ninghun_dan", "yishou_dan"],
+    "nanming": ["fasui_dan", "qingling_dan", "duangu_dan", "yufeng_dan", "lianshen_dan", "changchun_dan"]
+  }
+}

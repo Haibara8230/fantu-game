@@ -6,6 +6,7 @@ const Events = preload("res://scripts/core/events.gd")
 const Arsenal = preload("res://scripts/core/arsenal.gd")
 const Talents = preload("res://scripts/core/talents.gd")
 const Alchemy = preload("res://scripts/core/alchemy.gd")
+const Elixirs = preload("res://scripts/core/elixirs.gd")
 const Gear = preload("res://scripts/core/gear.gd")
 
 ## A 宝物 instance (gear.gd) counts once while carried, not while worn.
@@ -291,6 +292,8 @@ static func use_block(s, item_id: String) -> String:
 		return s.Prebattle.block(s, item_id)
 	if _teaches_known(s, s.content.item(item_id)):
 		return "你已通晓此丹方。"
+	if Elixirs.is_elixir(s.content, item_id) and not Elixirs.block(s, item_id).is_empty():
+		return Elixirs.block(s, item_id)
 	var toxic := Alchemy.toxin_block(s, s.content.item(item_id))
 	if not toxic.is_empty():
 		return toxic
@@ -314,6 +317,8 @@ static func use_item(s, item_id: String) -> String:
 	if item.has("battle_preparation"):
 		s.Prebattle.prepare(s, item_id)
 	var text: String = s.log_event("read_recipe" if item.category == "recipe" else "use_item", {"item": item_id})
+	if item.has("elixir"):
+		text += " " + Elixirs.take(s, item_id)
 	Events.apply(s, pill_effects(s, item))
 	return s.conclude(text)
 

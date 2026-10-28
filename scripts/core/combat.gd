@@ -179,9 +179,9 @@ static func hand_cap(s) -> int:
 	return int(rules(s).hand_least) + int(s.orb_bonus("orb_cap")) + int(s.Dao.value(s, "orb_cap")) + s.Domain.held_count(s, "cap")
 
 ## Orbs the player draws each turn: the realm's, and what talents, arts, equipment and an unfolded
-## 领域 add (orb_draw).
+## 领域 add (orb_draw); heavy 丹毒 takes some away (alchemy.gd).
 static func draw_count(s) -> int:
-	return _by_realm(s, "draw", int(s.player.realm)) + int(s.orb_bonus("orb_draw")) + int(s.Dao.value(s, "orb_draw")) + s.Domain.held_count(s, "draw")
+	return maxi(1, _by_realm(s, "draw", int(s.player.realm)) + int(s.orb_bonus("orb_draw")) + int(s.Dao.value(s, "orb_draw")) + s.Domain.held_count(s, "draw") - s.Alchemy.duel_short(s))
 
 static func _dao_draw(s) -> Array:
 	var result: Array = []
@@ -1162,13 +1162,13 @@ static func _use_talisman(s, item_id: String, item: Dictionary) -> String:
 	return text
 
 ## 遁速 (as in Mi Chang Sheng): the realm's (rules.duel.speed), quickened by talents that shorten the
-## road (travel). It decides who moves first and how readily one gets away.
+## road (travel) and by 属性丹 (elixirs.gd). It decides who moves first and how readily one gets away.
 ## A 心法 of hiding (《藏息录》) quickens it, except before those whose trade is finding people (`seeker`).
 static func speed(s) -> int:
 	var hidden := float(s.bonuses().dun_speed)
 	if not s.battle.is_empty() and bool(s.content.enemies.get(str(s.battle.get("enemy_id", "")), {}).get("seeker", false)):
 		hidden = 0.0
-	return maxi(1, int(round(float(_by_realm(s, "speed", int(s.player.realm))) * float(100 - int(s.talent_modifier("travel"))) / 100.0 * (1.0 + hidden))))
+	return maxi(1, int(round(float(_by_realm(s, "speed", int(s.player.realm))) * float(100 - int(s.talent_modifier("travel"))) / 100.0 * (1.0 + hidden) * (1.0 + float(s.Elixirs.gain(s.player, "speed")) / 100.0))))
 
 ## The opponent's 遁速: its own (`speed` in its data), else its realm's.
 static func foe_speed(s) -> int:

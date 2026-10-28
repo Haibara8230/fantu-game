@@ -13,6 +13,7 @@ const Forming = preload("res://scripts/core/forming.gd")
 const Nascent = preload("res://scripts/core/nascent.gd")
 const Founding = preload("res://scripts/core/founding.gd")
 const Deifying = preload("res://scripts/core/deifying.gd")
+const Elixirs = preload("res://scripts/core/elixirs.gd")
 # More 祭炼 steps than any piece could use; a save above it is malformed.
 const MAX_REFINE := 20
 const PLAYER_COUNTS := ["realm", "xp", "hp", "qi", "stones", "cultivation_carry", "fatigue", "fatigue_day", "insight"]
@@ -57,6 +58,10 @@ static func restore(s, data: Variant) -> bool:
 		return false
 	# What the 化神 kept (optional: deifying.gd).
 	if not Deifying.valid_deity(content, saved_player.get("deity", {})):
+		return false
+	# 属性丹 taken and what they gave (optional: elixirs.gd).
+	var elixirs: Variant = Elixirs.valid_state(content, saved_player.get("elixirs", {}))
+	if elixirs == null:
 		return false
 	# The kind of 金丹 formed (optional: forming.gd).
 	if not Forming.valid_kind(content, saved_player.get("core_kind", {})):
@@ -289,6 +294,7 @@ static func restore(s, data: Variant) -> bool:
 		holder["nascent_grade"] = int(progress.nascent_grade)
 	holder["deity"] = saved_player.get("deity", {})
 	holder["dao"] = saved_player.get("dao", {})
+	holder["elixirs"] = elixirs
 	var saved_caps: Dictionary = s.stat_caps(holder)
 	if int(saved_player.hp) <= 0 or int(saved_player.hp) > int(saved_caps.max_hp) or int(saved_player.qi) > int(saved_caps.max_qi):
 		return false
@@ -486,6 +492,7 @@ static func restore(s, data: Variant) -> bool:
 	# What the 化神 kept (deifying.gd), its counts whole again.
 	if not player.get("deity", {}).is_empty():
 		player.deity = {"dao": str(player.deity.dao), "temper": int(player.deity.temper), "soul": int(player.deity.soul)}
+	player["elixirs"] = elixirs
 	player.birth_day = int(birth)
 	player.stage = saved_stage
 	# Journeys from before the mind start with what their stage asks, so nothing they had slows down.
