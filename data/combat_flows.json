@@ -53,9 +53,79 @@
       "name": "万土归尘", "element": "earth", "kind": "spirit", "cost": {"same": 1}, "vfx": "earth", "study_days": 45,
       "description": "【后继无力】配气后，将手中剩余全部土灵气转为【尘】。每颗转化层数随境界提高。",
       "dust_flow": {"operation": "earth_to_dust", "once_per_turn": true, "per_orb": [1, 3, 7, 20, 40]}
-    }
+    },
+    "sword_qi_raise": {"name": "起剑式", "element": "metal", "kind": "attack", "cost": {"metal": 1}, "vfx": "sword", "study_days": 45, "description": "造成 6–8 点伤害，并积下【剑气】（随境界 1–3 层）。", "damage_min": 6, "damage_max": 8, "combo": {"after": "earth", "bonus": 0.3}, "flow": {"op": "gain", "resource": "sword_qi", "amount": [1, 1, 2, 2, 3]}},
+    "sword_qi_array": {"name": "剑阵", "element": "metal", "kind": "guard", "cost": {"metal": 1, "any": 1}, "vfx": "earth_guard", "study_days": 45, "description": "以剑气布阵：结成护盾，每层【剑气】再加盾；剑气不消耗。", "flow": {"op": "shield_by", "resource": "sword_qi", "side": "own", "base": [8, 12, 20, 32, 48], "per": [3, 4, 8, 12, 18]}},
+    "sword_qi_ride": {"name": "御剑", "element": "metal", "kind": "attack", "cost": {"metal": 1}, "vfx": "sword_arc", "study_days": 45, "description": "以 3 层【剑气】代灵气驱剑，一颗金灵气打出重击。", "damage_min": 22, "damage_max": 22, "flow": {"op": "consume", "resource": "sword_qi", "side": "own", "need": 3, "most": 3, "base": [22, 33, 55, 88, 132], "per": [0, 0, 0, 0, 0]}},
+    "sword_qi_all": {"name": "万剑归宗", "element": "metal", "kind": "attack", "cost": {"metal": 2, "any": 1}, "vfx": "sword_rain", "study_days": 45, "description": "【后继无力】耗尽全部【剑气】，每层追加伤害；至少需 2 层。每回合限一次。", "damage_min": 10, "damage_max": 10, "once_per_turn": true, "flow": {"op": "consume", "resource": "sword_qi", "side": "own", "need": 2, "most": 0, "base": [10, 15, 25, 40, 60], "per": [7, 10, 18, 28, 42]}},
+    "sword_qi_method": {"name": "剑心诀", "slot": "method", "tier": 3, "element": "metal", "passive": {"element_damage": 0.06}, "study_days": 90, "description": "剑气流派心法：每施展一道金行神通积 1 层【剑气】，金行连击再积 1 层。剑气怕重击：一记重过气血两成的打会震散一半。", "flow_hooks": [{"on": "cast", "element": "metal", "gain": {"sword_qi": 1}}, {"on": "cast", "element": "metal", "combo": true, "gain": {"sword_qi": 1}}]},
+    "flame_kindle": {"name": "引火诀", "element": "fire", "kind": "attack", "cost": {"fire": 1}, "vfx": "flame_bolt", "study_days": 45, "description": "造成 5–7 点伤害，并在对手身上种下【焰】（随境界 1–3 层）。", "damage_min": 5, "damage_max": 7, "combo": {"after": "wood", "bonus": 0.3}, "flow": {"op": "inflict", "resource": "flame", "amount": [1, 1, 2, 2, 3]}},
+    "flame_feed": {"name": "添薪", "element": "fire", "kind": "spirit", "cost": {"fire": 1}, "vfx": "fire", "study_days": 45, "description": "【后继无力】把手中其余火灵气尽数投入，每颗化作对手身上的【焰】。每回合限一次。", "once_per_turn": true, "flow": {"op": "inflict", "resource": "flame", "amount": [1, 1, 2, 2, 3], "per_hand": "fire"}},
+    "flame_burst": {"name": "爆燃", "element": "fire", "kind": "attack", "cost": {"fire": 2, "any": 1}, "vfx": "fire_burst", "study_days": 45, "description": "【后继无力】引爆对手身上全部【焰】，每层追加伤害；至少需 1 层。每回合限一次。", "damage_min": 8, "damage_max": 8, "once_per_turn": true, "flow": {"op": "consume", "resource": "flame", "side": "other", "need": 1, "most": 0, "base": [8, 12, 20, 32, 48], "per": [5, 8, 12, 20, 30]}},
+    "flame_veil": {"name": "焰幕", "element": "fire", "kind": "guard", "cost": {"fire": 1, "any": 1}, "vfx": "earth_guard", "study_days": 45, "description": "结成护盾，对手身上每层【焰】再加盾；焰不消耗。", "flow": {"op": "shield_by", "resource": "flame", "side": "other", "base": [8, 12, 20, 32, 48], "per": [3, 4, 8, 12, 18]}},
+    "flame_method": {"name": "焚心诀", "slot": "method", "tier": 3, "element": "fire", "passive": {"element_damage": 0.06}, "study_days": 90, "description": "叠焰流派心法：每施展一道火行神通，在对手身上多种 1 层【焰】。焰每回合按层灼烧，但先烧对手的护盾；对手施展水行神通会浇灭一半。", "flow_hooks": [{"on": "cast", "element": "fire", "inflict": {"flame": 1}}]},
+    "frost_seed": {"name": "凝霜诀", "element": "water", "kind": "attack", "cost": {"water": 1, "any": 1}, "vfx": "ice_lance", "study_days": 45, "description": "造成 6–8 点伤害，在对手身上结 1 层【霜】。霜满 5 层冻住对手一回合。", "damage_min": 6, "damage_max": 8, "combo": {"after": "metal", "bonus": 0.3}, "flow": {"op": "inflict", "resource": "frost", "amount": [1, 1, 1, 1, 1]}},
+    "frost_tide": {"name": "寒潮", "element": "water", "kind": "spirit", "cost": {"water": 1, "same": 1}, "vfx": "water", "study_days": 45, "description": "【后继无力】每耗一颗水灵气，在对手身上结 1 层【霜】。每回合限一次。", "once_per_turn": true, "flow": {"op": "inflict", "resource": "frost", "amount": [1, 1, 1, 1, 1], "per_spent": "water"}},
+    "frost_still": {"name": "寂灭", "element": "water", "kind": "attack", "cost": {"water": 2, "any": 1}, "vfx": "ice_lance", "study_days": 45, "description": "【后继无力】散尽对手身上全部【霜】，每层追加重伤；至少需 1 层。冻住与寂灭，只能选一。每回合限一次。", "damage_min": 12, "damage_max": 12, "once_per_turn": true, "flow": {"op": "consume", "resource": "frost", "side": "other", "need": 1, "most": 0, "base": [12, 18, 30, 48, 72], "per": [9, 14, 22, 36, 54]}},
+    "frost_armor": {"name": "冰甲", "element": "water", "kind": "guard", "cost": {"water": 1, "any": 1}, "vfx": "earth_guard", "study_days": 45, "description": "结成护盾，对手身上每层【霜】再加盾；霜不消耗。", "flow": {"op": "shield_by", "resource": "frost", "side": "other", "base": [10, 15, 25, 40, 60], "per": [4, 6, 10, 16, 24]}},
+    "frost_method": {"name": "玄冰诀", "slot": "method", "tier": 3, "element": "water", "passive": {"max_hp": 10}, "study_days": 90, "description": "寒霜流派心法：每冻住对手一次，结成护盾。霜怕火：对手施展火行神通会化去一半；冻过之后两回合结不上霜。", "flow_hooks": [{"on": "freeze", "shield": [12, 18, 30, 48, 72]}]},
+    "poison_sow": {"name": "种毒", "element": "wood", "kind": "attack", "cost": {"wood": 1}, "vfx": "vine", "study_days": 45, "description": "造成 4–6 点伤害，在对手身上种下【毒】（随境界 2–6 层）。毒每回合按层发作，发作后减 1 层。", "damage_min": 4, "damage_max": 6, "combo": {"after": "water", "bonus": 0.3}, "flow": {"op": "inflict", "resource": "poison", "amount": [2, 2, 3, 4, 6]}},
+    "poison_vine": {"name": "缠藤", "element": "wood", "kind": "attack", "cost": {"wood": 1, "any": 1}, "vfx": "vine", "study_days": 45, "description": "造成 6–8 点伤害，缠绕对手 2 回合（少抽一颗灵气、不能遁走），并种 1 层【毒】。", "damage_min": 6, "damage_max": 8, "entangle": [1, 2], "flow": {"op": "inflict", "resource": "poison", "amount": [1, 1, 1, 2, 2]}},
+    "poison_draw": {"name": "引毒", "element": "wood", "kind": "attack", "cost": {"wood": 2, "any": 1}, "vfx": "leaf_blade", "study_days": 45, "description": "【后继无力】引出对手身上全部【毒】，每层追加伤害；至少需 1 层。每回合限一次。", "damage_min": 10, "damage_max": 10, "once_per_turn": true, "flow": {"op": "consume", "resource": "poison", "side": "other", "need": 1, "most": 0, "base": [10, 15, 25, 40, 60], "per": [5, 8, 12, 20, 30]}},
+    "poison_drain": {"name": "汲元", "element": "wood", "kind": "heal", "cost": {"wood": 1, "any": 1}, "vfx": "heal", "study_days": 45, "description": "恢复气血，对手身上每层【毒】再多回复；毒不消耗。", "flow": {"op": "heal_by", "resource": "poison", "side": "other", "base": [8, 12, 20, 32, 48], "per": [3, 4, 8, 12, 18]}},
+    "poison_method": {"name": "百草经", "slot": "method", "tier": 3, "element": "wood", "passive": {"max_hp": 10}, "study_days": 90, "description": "毒缠流派心法：每施展一道木行神通，在对手身上多种 1 层【毒】；对手被缠绕时，木行神通再吸来一颗木灵气。毒怕解：对手施展疗愈会化去一半。", "flow_hooks": [{"on": "cast", "element": "wood", "inflict": {"poison": 1}}, {"on": "cast", "element": "wood", "if_status": "entangle", "absorb": 1}]},
+    "mind_gather": {"name": "凝神念", "element": "none", "kind": "spirit", "cost": {"any": 1}, "vfx": "heal", "study_days": 45, "description": "【后继无力】凝聚【神念】（随境界 1–3 层，至多 6 层）。每回合限一次。", "once_per_turn": true, "flow": {"op": "gain", "resource": "mind", "amount": [1, 1, 2, 2, 3]}},
+    "mind_choke": {"name": "摄魂", "element": "none", "kind": "attack", "cost": {"any": 1}, "vfx": "sword", "study_days": 45, "description": "【后继无力】造成 5–7 点伤害，耗 2 层【神念】令对手滞气：下回合少抽一颗灵气（不用灵气的对手出手 -20%）。境界高过你的对手多耗 1 层。每回合限一次。", "damage_min": 5, "damage_max": 7, "once_per_turn": true, "flow": {"op": "hex", "resource": "mind", "need": 2, "status": {"slow": [1, 1]}}},
+    "mind_break": {"name": "破神", "element": "none", "kind": "attack", "cost": {"any": 2}, "vfx": "sword", "study_days": 45, "description": "造成 12–14 点伤害；身上有【神念】时耗 1 层，令对手 2 回合内受到的伤害 +20%。", "damage_min": 12, "damage_max": 14, "flow": {"op": "hex", "resource": "mind", "need": 1, "optional": true, "status": {"sunder": [0.2, 2]}}},
+    "mind_seal": {"name": "镇魂", "element": "none", "kind": "spirit", "cost": {"any": 1}, "vfx": "water", "study_days": 45, "description": "【后继无力】耗 3 层【神念】镇住对手：它亮出的招式里威胁最大的一招落空。境界高过你的对手多耗 1 层。每回合限一次。", "once_per_turn": true, "flow": {"op": "cancel", "resource": "mind", "need": 3}},
+    "mind_method": {"name": "识海诀", "slot": "method", "tier": 3, "element": "none", "passive": {"max_qi": 6}, "study_days": 90, "description": "神识流派心法：每回合施展第一道神通时凝 1 层【神念】。神念怕境界高的对手：对他们施术多耗一层。", "flow_hooks": [{"on": "first_cast", "gain": {"mind": 1}}]},
+    "sea_draw": {"name": "纳气", "element": "none", "kind": "spirit", "cost": {"any": 1}, "vfx": "heal", "study_days": 45, "description": "【后继无力】立即多吸 2 颗灵气。每回合限一次。", "draw": 2, "once_per_turn": true},
+    "sea_store": {"name": "蓄海", "element": "none", "kind": "spirit", "cost": {"any": 1}, "vfx": "heal", "study_days": 45, "description": "【后继无力】本场斗法回合结束时可多留 1 颗灵气，至多多留 3 颗。每回合限一次。", "once_per_turn": true, "flow": {"op": "cap", "resource": "sea", "amount": 1}},
+    "sea_pierce": {"name": "气贯", "element": "none", "kind": "attack", "cost": {"any": 2}, "vfx": "sword", "study_days": 45, "description": "造成 11–13 点伤害；出手后手中每余 1 颗灵气，伤害 +8%，至多 +80%。", "damage_min": 11, "damage_max": 13, "flow": {"op": "orbs_scale", "per": 0.08, "most": 0.8}},
+    "sea_flood": {"name": "归海", "element": "none", "kind": "attack", "cost": {"any": 1}, "vfx": "water", "study_days": 45, "description": "【后继无力】倾尽手中其余全部灵气，每颗打出伤害；至少余 1 颗。每回合限一次。", "damage_min": 1, "damage_max": 1, "once_per_turn": true, "flow": {"op": "spend_orbs", "need": 1, "base": [0, 0, 0, 0, 0], "per": [8, 12, 20, 32, 48]}},
+    "sea_method": {"name": "气海诀", "slot": "method", "tier": 3, "element": "none", "passive": {"orb_cap": 1, "max_qi": 6}, "study_days": 90, "description": "气海流派心法：回合结束时多留 1 颗灵气。气海怕滞气与震散灵气：对手的冰封、缠绕、摄魂与魂修都会让手里少一颗。"}
   },
   "shop": {"location": "market", "price": 60, "arts": ["dust_shed", "dust_scatter", "dust_return", "dust_burst", "dust_condense", "dust_method", "dust_breath"]},
   "preview_methods": ["dust_method", "dust_breath"],
-  "preview_loadout": ["dust_shed", "dust_scatter", "dust_return", "dust_burst", "dust_condense", "earth_guard", "seal_fire", "seal_earth", "flame_bolt", "earth"]
+  "preview_loadout": ["dust_shed", "dust_scatter", "dust_return", "dust_burst", "dust_condense", "earth_guard", "seal_fire", "seal_earth", "flame_bolt", "earth"],
+  "flows": {
+    "calibration": "七条基础流派（docs/MCS_ROADMAP_20261028.md 第 2 批，用户 2026-10-28 确认机制表）：尘沙见 dust_flow.gd；其余六条在 flows.gd 结算，资源与尘沙同存在斗法的 resources／foe_resources。数值按境界给出（约为尘沙同档的比例），为项目适配。",
+    "resources": {
+      "sword_qi": {"name": "剑气", "most": 12, "broken_by": 0.2, "text": "己方剑气：金行出剑积累，供剑阵、御剑、万剑归宗；一记重过气血两成的打震散一半。"},
+      "flame": {"name": "焰", "most": 20, "tick": [1, 2, 2, 4, 6], "purged_by": "water", "shield_first": true, "text": "身上的焰：每回合按层灼烧（先烧护盾），可被爆燃一次引爆；施展水行神通浇灭一半。"},
+      "frost": {"name": "霜", "most": 5, "freeze_at": 5, "guard_turns": 2, "purged_by": "fire", "text": "身上的霜：满 5 层冻住一回合，之后两回合结不上霜；寂灭按层重击；施展火行神通化去一半。"},
+      "frost_guard": {"name": "霜御", "most": 2, "text": "刚被冻过，这几回合结不上霜。"},
+      "poison": {"name": "毒", "most": 30, "tick": [1, 2, 2, 4, 6], "decay": 1, "purged_by": "heal", "text": "身上的毒：每回合按层发作，发作后减 1 层；引毒一次引出；施展疗愈化去一半。"},
+      "mind": {"name": "神念", "most": 6, "text": "己方神念：供摄魂、破神、镇魂驱使；对境界更高的对手多耗一层。"},
+      "sea": {"name": "气海", "most": 3, "text": "本场斗法回合结束时多留的灵气颗数。"}
+    },
+    "schools": {
+      "sword_qi": {"name": "剑气", "element": "metal", "arts": ["sword_qi_raise", "sword_qi_array", "sword_qi_ride", "sword_qi_all"], "method": "sword_qi_method", "source": "金行出剑（起剑式、剑心诀）", "convert": "剑阵按剑气结盾，御剑以剑气代灵气", "win": "攒满剑气后万剑归宗一击", "fear": "重击震散剑气、驱散、断了连击", "substitute": "普通金行神通配剑心诀也能积剑气", "learn": "青云剑宗藏经阁；云溪坊市"},
+      "flame": {"name": "叠焰", "element": "fire", "arts": ["flame_kindle", "flame_feed", "flame_burst", "flame_veil"], "method": "flame_method", "source": "引火、添薪、焚心诀", "convert": "焰每回合灼烧，焰幕按焰结盾", "win": "叠够层数后爆燃，或留着慢慢烧", "fear": "对手的水行净化、对手护盾先吃灼烧", "substitute": "任何火行神通配焚心诀都会种焰", "learn": "赤霄门藏经阁；南明城"},
+      "frost": {"name": "寒霜", "element": "water", "arts": ["frost_seed", "frost_tide", "frost_still", "frost_armor"], "method": "frost_method", "source": "凝霜、寒潮", "convert": "满五层冻住对手一回合，冰甲按霜结盾", "win": "冻住抢回合，或在冻住前寂灭", "fear": "火行化霜、冻过之后的两回合", "substitute": "寒霜刺等冰封神通拖慢对手", "learn": "沧澜阁藏经阁；望海城"},
+      "poison": {"name": "毒缠", "element": "wood", "arts": ["poison_sow", "poison_vine", "poison_draw", "poison_drain"], "method": "poison_method", "source": "种毒、缠藤、百草经", "convert": "毒每回合发作，汲元按毒回血，缠绕时吸气", "win": "毒层叠高后引毒，或缠住慢耗", "fear": "解毒（对手疗愈）、抢先手的快攻", "substitute": "缠绕类神通也能拖住对手", "learn": "长青谷藏经阁、百草门偏殿；长青谷"},
+      "mind": {"name": "神识", "element": "none", "arts": ["mind_gather", "mind_choke", "mind_break", "mind_seal"], "method": "mind_method", "source": "凝神念、识海诀", "convert": "摄魂令对手滞气，破神加易伤", "win": "镇魂让对手的杀招落空，压住它的回合", "fear": "境界更高的对手（多耗神念）", "substitute": "魂修心法每回合震散对手一颗灵气", "learn": "玄岳宗藏经阁；北岳城"},
+      "sea": {"name": "气海", "element": "none", "arts": ["sea_draw", "sea_store", "sea_pierce", "sea_flood"], "method": "sea_method", "source": "纳气多吸、蓄海与气海诀多留", "convert": "手中灵气越多，气贯越强", "win": "攒满一手后归海倾尽", "fear": "滞气、冰封、缠绕、震散灵气", "substitute": "凝神类心法也加灵气上限", "learn": "天南散修盟所在的云溪坊市、沧澜城（不靠宗门）"}
+    },
+    "teach": [
+      {"location": "sect", "spot": "hall", "flow": "sword_qi"},
+      {"location": "chixiao_gate", "spot": "hall", "flow": "flame"},
+      {"location": "canglan_pavilion", "spot": "hall", "flow": "frost"},
+      {"location": "changqing_valley", "spot": "hall", "flow": "poison"},
+      {"location": "ridge", "spot": "baicao_office", "flow": "poison"},
+      {"location": "xuanyue_gate", "spot": "hall", "flow": "mind"}
+    ],
+    "shops": [
+      {"location": "market", "flow": "sword_qi"},
+      {"location": "nanming", "flow": "flame"},
+      {"location": "wanghai", "flow": "frost"},
+      {"location": "changqing_valley", "flow": "poison"},
+      {"location": "beiyue", "flow": "mind"},
+      {"location": "market", "flow": "sea"},
+      {"location": "canglan", "flow": "sea"}
+    ],
+    "power": [1.08, 1.35, 1.67, 2.05, 2.6],
+    "prices": {"art": 80, "method": 220},
+    "npc": {"min_realm": 1, "share": 0.45, "other_share": 0.3, "by_element": {"metal": "sword_qi", "fire": "flame", "water": "frost", "wood": "poison", "earth": "mind"}, "others": ["mind", "sea"], "arts": {"sword_qi": ["sword_qi_raise", "sword_qi_all"], "flame": ["flame_kindle", "flame_burst"], "frost": ["frost_seed", "frost_still"], "poison": ["poison_sow", "poison_draw"], "mind": ["mind_gather", "mind_choke"], "sea": ["sea_draw", "sea_flood"]}}
+  }
 }

@@ -1,6 +1,7 @@
 extends RefCounted
 const QiRelations = preload("res://scripts/core/qi_relations.gd")
 const DustFlow = preload("res://scripts/core/dust_flow.gd")
+const Flows = preload("res://scripts/core/flows.gd")
 ## Turn-based duel rules. Operates on a Session; only the combat random stream is used here.
 
 static func start_battle(s, enemy_id: String, opponent_sect: String = "") -> String:
@@ -122,8 +123,9 @@ static func _battle_place(s) -> String:
 ## 破甲 (sunder: takes more), 冰封 (slow: draws fewer orbs, or strikes weaker without orbs), 流血 (bleed:
 ## damage each turn, piling up), 缠绕 (entangle: draws fewer orbs and cannot flee), 禁疗 (wound: heals
 ## less), 蓄势 (focus: the next blow lands harder, then it is spent), 召唤 (minions: helpers strike each
-## turn); each [amount, turns]. docs/COMBAT_PLAN.md, part one, stage one.
-const LINGERING := ["burn", "weaken", "sunder", "slow", "bleed", "entangle", "wound", "focus", "minions", "fervor"]
+## turn); each [amount, turns]. docs/COMBAT_PLAN.md, part one, stage one. 冻结 (frozen, flows.gd 霜): a
+## frozen opponent's planned moves come to nothing; a frozen player draws no orbs that turn.
+const LINGERING := ["burn", "weaken", "sunder", "slow", "bleed", "entangle", "wound", "focus", "minions", "fervor", "frozen"]
 # Lingering effects kept as a share rather than a whole amount.
 const SHARES := ["weaken", "sunder", "wound", "focus", "fervor"]
 # 流血 piles up to this much at most.
@@ -176,7 +178,7 @@ static func elements(s) -> Array:
 ## How many orbs the player keeps at the end of a turn: four, and what talents, arts, equipment and
 ## an unfolded 领域 hold more (orb_cap).
 static func hand_cap(s) -> int:
-	return int(rules(s).hand_least) + int(s.orb_bonus("orb_cap")) + int(s.Dao.value(s, "orb_cap")) + s.Domain.held_count(s, "cap")
+	return int(rules(s).hand_least) + int(s.orb_bonus("orb_cap")) + int(s.Dao.value(s, "orb_cap")) + s.Domain.held_count(s, "cap") + int(Flows.counters(s.battle, false).get("sea", 0))
 
 ## Orbs the player draws each turn: the realm's, and what talents, arts, equipment and an unfolded
 ## 领域 add (orb_draw); heavy 丹毒 takes some away (alchemy.gd).
@@ -405,15 +407,34 @@ static func skill_block(s, art: Dictionary, enemy: bool = false) -> String:
 		return "当前无法施展神通。"
 	if bool(art.get("once_per_turn", false)) and int(s.battle.get("foe_flow_used" if enemy else "flow_used", {}).get(art.id, 0)) == int(s.battle.turn):
 		return "【后继无力】本回合已施展过此神通。"
-	return DustFlow.block(s.battle, art, int(s.battle.get("foe", {}).get("realm", 0)) if enemy else int(s.player.realm), enemy)
+	var dust := DustFlow.block(s.battle, art, int(s.battle.get("foe", {}).get("realm", 0)) if enemy else int(s.player.realm), enemy)
+	if not dust.is_empty():
+		return dust
+	var realms := _realms(s, enemy)
+	return Flows.block(s.battle, s.content, art, realms[0], realms[1], enemy)
+
+## The caster's realm and its opponent's: [caster, target]. A beast's is the least it is met at.
+static func _realms(s, enemy: bool) -> Array[int]:
+	var foe_realm := int(s.battle.get("foe", {}).get("realm", s.content.enemies.get(str(s.battle.get("enemy_id", "")), {}).get("min_realm", 0)))
+	var pair: Array[int] = [int(s.player.realm), foe_realm]
+	if enemy:
+		pair.reverse()
+	return pair
 
 ## Pure preview shared by confirmation and UI; no effects are committed until the legal payment.
 static func payment_preview(s, art: Dictionary, payment: Array) -> Dictionary:
 	var cycle: Dictionary = rules(s).generates
 	return {"relations": QiRelations.classify(payment, cycle), "triggers": QiRelations.triggers(art, payment, cycle), "effects": QiRelations.effect(art, payment, cycle)}
 
-static func _flow_event(s, art: Dictionary, enemy: bool = false) -> void:
+## 尘沙 (dust_flow.gd) and the other flows (flows.gd) of an art just paid for. What the duel must still
+## do for the other flows (damage, shield, healing, a scale) comes back.
+static func _flow_event(s, art: Dictionary, enemy: bool = false, spent: Array = []) -> Dictionary:
 	var realm: int = int(s.battle.get("foe", {}).get("realm", 0)) if enemy else int(s.player.realm)
+	var flowed := {}
+	if art.has("flow"):
+		var realms := _realms(s, enemy)
+		flowed = Flows.apply(s.battle, s.content, art, realms[0], realms[1], enemy, spent)
+		_flow_effects(s, art, enemy, flowed)
 	var flow := DustFlow.apply(s.battle, art, realm, enemy)
 	if not flow.is_empty():
 		if not flow.discarded.is_empty():
@@ -446,6 +467,86 @@ static func _flow_event(s, art: Dictionary, enemy: bool = false) -> void:
 		var used: Dictionary = s.battle.get(key, {})
 		used[art.id] = int(s.battle.turn)
 		s.battle[key] = used
+	return flowed
+
+## What a flow's cast does beyond its own numbers: orbs given up, the counter shown, statuses put on the
+## other side, a planned move voided (镇魂), a freeze.
+static func _flow_effects(s, art: Dictionary, enemy: bool, flowed: Dictionary) -> void:
+	var actor := "enemy" if enemy else "player"
+	if not flowed.get("discarded", []).is_empty():
+		s.combat_events.append({"type": "discard", "actor": actor, "orbs": flowed.discarded.duplicate()})
+	if int(flowed.get("moved", 0)) > 0:
+		s.combat_events.append({"type": "resource", "actor": actor, "name": str(flowed.name), "operation": str(flowed.op), "moved": int(flowed.moved), "own": Flows.counters(s.battle, enemy).duplicate(), "other": Flows.counters(s.battle, not enemy).duplicate()})
+	for key: String in flowed.get("statuses", {}):
+		if enemy:
+			_inflict_player(s, key, flowed.statuses[key])
+		else:
+			_inflict(s.battle.status, key, flowed.statuses[key])
+	if int(flowed.get("cancel", -1)) >= 0:
+		var voided: Dictionary = s.battle.intent[int(flowed.cancel)]
+		s.battle.intent[int(flowed.cancel)] = {"kind": "sealed", "name": "%s（被镇住）" % str(voided.get("name", "招式"))}
+	if bool(flowed.get("froze", false)):
+		_freeze(s, not enemy)
+
+## 霜 filled (flows.gd add): the bearer is frozen — an opponent's planned moves come to nothing, a player
+## draws no orbs next turn — and the one who froze it answers with its 心法 (玄冰诀's shield).
+static func _freeze(s, on_foe: bool) -> void:
+	if on_foe:
+		_inflict(s.battle.status, "frozen", [1, 1])
+		s.battle.intent = [{"kind": "frozen", "name": "冻住，出不了手"}]
+	else:
+		_inflict_player(s, "frozen", [1, 1])
+	s.combat_events.append({"type": "resource", "actor": "player" if on_foe else "enemy", "name": "冻结", "operation": "freeze", "moved": 1, "own": {}, "other": {}})
+	# The one who froze it: the player when the opponent is frozen.
+	var freezer_realm := _realms(s, not on_foe)[0]
+	for hook: Dictionary in Flows.hooks(s.content, _methods_of(s, not on_foe), "freeze"):
+		if hook.has("shield"):
+			var key := "shield" if on_foe else "foe_shield"
+			s.battle[key] = int(s.battle.get(key, 0)) + Flows.amount(hook.shield, freezer_realm)
+			s.combat_events.append({"type": "guard", "actor": "player" if on_foe else "enemy", "amount": 0, "shield": int(s.battle[key])})
+
+static func _methods_of(s, enemy: bool) -> Array:
+	return s.battle.get("foe", {}).get("methods", []) if enemy else s.player.get("methods", [])
+
+## After any art is cast, by either side: what it washes off its caster (flows.gd purge), and its
+## caster's 心法 answering (剑心诀's 剑气, 焚心诀's 焰, 识海诀's 神念 on the turn's first, 百草经 drawing
+## qi from one entangled). Returns words for the log.
+static func _after_cast(s, art: Dictionary, enemy: bool, combo: bool) -> String:
+	var notes: Array[String] = []
+	var washed := Flows.purge(s.battle, s.content, enemy, art)
+	if not washed.is_empty():
+		notes.append("化去身上一半的%s。" % "、".join(washed))
+	var key := "foe_cast_turn" if enemy else "cast_turn"
+	var first := int(s.battle.get(key, 0)) != int(s.battle.turn)
+	s.battle[key] = int(s.battle.turn)
+	var methods := _methods_of(s, enemy)
+	var found := Flows.hooks(s.content, methods, "cast", art, combo)
+	if first:
+		found.append_array(Flows.hooks(s.content, methods, "first_cast", art, combo))
+	var target_status: Dictionary = s.battle.get("player_status", {}) if enemy else s.battle.get("status", {})
+	for hook: Dictionary in found:
+		for id: String in hook.get("gain", {}):
+			Flows.gain(s.battle, s.content, enemy, id, int(hook.gain[id]))
+		for id: String in hook.get("inflict", {}):
+			if bool(Flows.add(s.battle, s.content, not enemy, id, int(hook.inflict[id])).froze):
+				_freeze(s, not enemy)
+		# Once a turn: a 种毒 paid with one wood orb and given it back would never end.
+		var absorbed_key := "foe_absorb_turn" if enemy else "absorb_turn"
+		if hook.has("absorb") and target_status.has(str(hook.get("if_status", ""))) and int(s.battle.get(absorbed_key, 0)) != int(s.battle.turn):
+			s.battle[absorbed_key] = int(s.battle.turn)
+			var drawn: Array = []
+			for count: int in int(hook.absorb):
+				drawn.append(str(art.element))
+			if enemy:
+				s.battle.foe_orbs.append_array(drawn)
+				s.combat_events.append({"type": "draw", "actor": "enemy", "orbs": drawn})
+			else:
+				_gain(s, drawn)
+	if not enemy:
+		var casts: Dictionary = s.battle.get("review_casts", {})
+		casts[str(art.id)] = int(casts.get(str(art.id), 0)) + 1
+		s.battle.review_casts = casts
+	return " ".join(notes)
 
 static func use_skill(s, skill_id: String, payment: Variant = null) -> String:
 	s.combat_events.clear()
@@ -502,7 +603,22 @@ static func use_skill(s, skill_id: String, payment: Variant = null) -> String:
 				damage += DustFlow.amount(t, "fire_bonus", int(s.player.realm))
 			t.damage_min = damage
 			t.damage_max = damage
-	_flow_event(s, t)
+	var flowed := _flow_event(s, t, false, spent)
+	# The other flows' numbers already grow by realm, like 尘沙's: only the 连击 adds to them.
+	if flowed.has("damage"):
+		t.damage_min = int(flowed.damage)
+		t.damage_max = int(flowed.damage)
+		boost = 1.0 + bonus
+	if flowed.has("scale"):
+		boost *= float(flowed.scale)
+	if flowed.has("shield"):
+		t.shield = int(flowed.shield)
+		boost = 1.0 + bonus
+	if flowed.has("heal"):
+		t.heal = int(flowed.heal)
+		boost = 1.0 + bonus
+	if t.has("flow") and not (flowed.has("damage") or flowed.has("shield") or flowed.has("heal")):
+		boost *= Flows.power(s.content, int(s.player.realm))
 	_soul_strike(s)
 	# A sect's own art cast by its disciple carries the lineage's signature layer.
 	var lineage: String = s.content.legacy_sect(skill_id, str(s.player.get("sect", "wanderer")))
@@ -571,8 +687,11 @@ static func use_skill(s, skill_id: String, payment: Variant = null) -> String:
 		for hindrance: String in ["burn", "bleed", "wound", "weaken", "sunder", "slow", "entangle"]:
 			if s.battle.get("player_status", {}).has(hindrance):
 				s.battle.player_status.erase(hindrance)
-				text += " 清心，去掉了%s。" % {"bleed": "流血", "burn": "灼烧", "weaken": "削弱", "sunder": "破甲", "slow": "迟缓", "entangle": "缠绕", "wound": "禁疗"}[hindrance]
+				text += " 清心，去掉了%s。" % {"bleed": "流血", "burn": "灼烧", "weaken": "削弱", "sunder": "破甲", "slow": "迟缓", "entangle": "缠绕", "wound": "禁疗", "frozen": "冻结"}[hindrance]
 				break
+	var answered := _after_cast(s, t, false, combo)
+	if not answered.is_empty():
+		text += " " + answered
 	if combo:
 		s.combat_events.append({"type": "combo", "name": t.name, "after": partner if not link.is_empty() else str(t.combo.after), "element": str(t.element)})
 	if not preview.triggers.is_empty():
@@ -674,7 +793,54 @@ static func _strike_foe(s, damage: int, through: bool = false) -> int:
 	s.battle.foe_shield = int(s.battle.get("foe_shield", 0)) - absorbed
 	var dealt := damage - absorbed
 	s.battle.hp = maxi(0, int(s.battle.hp) - dealt)
+	_shaken(s, true, dealt, int(s.battle.get("foe", {}).get("hp", s.content.enemies[s.battle.enemy_id].hp)))
 	return dealt
+
+## A heavy blow shakes loose half the bearer's 剑气 (flows.gd on_blow).
+static func _shaken(s, on_foe: bool, damage: int, most: int) -> void:
+	var lost := Flows.on_blow(s.battle, s.content, on_foe, damage, most)
+	if lost > 0:
+		s.combat_events.append({"type": "resource", "actor": "enemy" if on_foe else "player", "name": "剑气震散", "operation": "broken", "moved": lost, "own": {}, "other": {}})
+
+## Lingering harm the player took, for the review after a lost duel (_lose).
+static func _bear(s, key: String, amount: int) -> void:
+	if amount <= 0:
+		return
+	var borne: Dictionary = s.battle.get("borne", {})
+	borne[key] = int(borne.get(key, 0)) + amount
+	s.battle.borne = borne
+
+## Worth to a generated opponent planning its turn (_foe_prepare) of an art with a flow: building while
+## its counters are low, spending them once they are worth it.
+static func _flow_worth(s, simulated: Dictionary, art: Dictionary, foe: Dictionary) -> int:
+	var rule: Dictionary = art.flow
+	var realm := int(foe.get("realm", 0))
+	var own := Flows.counters(simulated, true)
+	var other := Flows.counters(simulated, false)
+	var id := str(rule.get("resource", ""))
+	var most := int(Flows.resource(s.content, id).get("most", 0))
+	var attack := 100 + int(art.get("damage_max", 0)) if str(art.kind) == "attack" else 0
+	match str(rule.op):
+		"gain", "cap":
+			return attack + 15 if int(own.get(id, 0)) < most else attack
+		"inflict":
+			return attack + 18
+		"consume":
+			var stacks := int((own if str(rule.get("side", "own")) == "own" else other).get(id, 0))
+			var all := int(rule.get("most", 0)) <= 0
+			# A finisher waits for a pile worth it, unless the end is near.
+			if all and stacks < 4 and int(simulated.get("hp", 0)) * 4 > int(foe.get("hp", 1)):
+				return 40
+			return 100 + Flows.amount(rule.base, realm) + Flows.amount(rule.per, realm) * (stacks if all else mini(stacks, int(rule.most)))
+		"shield_by", "heal_by":
+			return 1
+		"orbs_scale":
+			return attack + simulated.get("foe_orbs", []).size() * 4
+		"spend_orbs":
+			return 100 + Flows.amount(rule.per, realm) * maxi(0, simulated.get("foe_orbs", []).size() - _orbs_in(art.cost))
+		"hex":
+			return attack + 20 if int(own.get(id, 0)) >= Flows.need(art, realm, int(s.player.realm)) else attack
+	return 0
 
 ## 流派 in the player's blow (schools.gd): 剑意 grows with each metal art of the turn; 反震 answers a
 ## heavy blow taken, once.
@@ -882,7 +1048,7 @@ static func _move_word(move: Dictionary) -> String:
 	if int(move.get("hits", 1)) > 1:
 		notes.append("%d 连击" % int(move.hits))
 	for status: String in move.get("inflict", {}):
-		notes.append({"bleed": "流血", "burn": "灼烧", "weaken": "削弱", "sunder": "破甲", "slow": "迟缓", "entangle": "缠绕", "wound": "禁疗"}.get(status, status))
+		notes.append({"bleed": "流血", "burn": "灼烧", "weaken": "削弱", "sunder": "破甲", "slow": "迟缓", "entangle": "缠绕", "wound": "禁疗", "frozen": "冻结"}.get(status, status))
 	if move.has("drain"):
 		notes.append("吸血")
 	return str(move.name) + ("（%s）" % "，".join(notes) if not notes.is_empty() else "")
@@ -1109,6 +1275,12 @@ static func end_turn(s, auto_release: bool = true) -> String:
 		released.append(most)
 	if not released.is_empty():
 		s.combat_events.append({"type": "discard", "orbs": released})
+	# A turn ended without a single art cast: the review after a lost duel names it (断了气).
+	if int(s.battle.get("cast_turn", 0)) != int(s.battle.turn):
+		var dry: Array = s.battle.get("dry_turns", [])
+		if dry.size() < 64:
+			dry.append(int(s.battle.turn))
+		s.battle.dry_turns = dry
 	var lingering: Dictionary = s.battle.get("player_status", {})
 	for status: String in ["weaken", "sunder", "slow", "entangle", "wound"]:
 		if lingering.has(status):
@@ -1403,6 +1575,8 @@ static func _foe_prepare(s) -> void:
 				continue
 			if not DustFlow.block(simulated, art, int(foe.get("realm", 0)), true).is_empty() or (bool(art.get("once_per_turn", false)) and int(simulated.get("foe_flow_used", {}).get(art.id, 0)) == int(s.battle.turn)):
 				continue
+			if not Flows.block(simulated, s.content, art, int(foe.get("realm", 0)), int(s.player.realm), true).is_empty():
+				continue
 			if plan.any(func(entry: Dictionary) -> bool: return entry.kind in ["heal", "guard"] and entry.kind == art.kind):
 				continue
 			var worth := 0
@@ -1411,6 +1585,8 @@ static func _foe_prepare(s) -> void:
 					worth = 1000 if hurt else -1
 				"guard":
 					worth = 1
+				"spirit" when art.has("flow"):
+					worth = _flow_worth(s, simulated, art, foe)
 				"spirit":
 					if art.has("dust_flow"):
 						var operation := str(art.dust_flow.operation)
@@ -1420,14 +1596,17 @@ static func _foe_prepare(s) -> void:
 					else:
 						worth = 0
 				_:
-					worth = 100 + int(art.damage_max)
+					worth = 100 + int(art.get("damage_max", 0))
+					if art.has("flow"):
+						worth = _flow_worth(s, simulated, art, foe)
 			if worth > int(pick.get("worth", 0)):
 				pick = {"worth": worth, "art": art}
 		if pick.is_empty():
 			break
 		var chosen: Dictionary = pick.art
-		_pay(left, chosen.cost)
+		var paid_for := _pay(left, chosen.cost)
 		DustFlow.apply(simulated, chosen, int(foe.get("realm", 0)), true)
+		var planned_flow := Flows.apply(simulated, s.content, chosen, int(foe.get("realm", 0)), int(s.player.realm), true, paid_for)
 		if bool(chosen.get("once_per_turn", false)):
 			var used: Dictionary = simulated.get("foe_flow_used", {})
 			used[chosen.id] = int(s.battle.turn)
@@ -1449,6 +1628,15 @@ static func _foe_prepare(s) -> void:
 				if chosen.has("dust_flow"):
 					entry.min = DustFlow.amount(chosen, "damage", int(foe.get("realm", 0))) + share
 					entry.max = entry.min
+				if planned_flow.has("damage"):
+					entry.min = int(planned_flow.damage) + share
+					entry.max = entry.min
+				elif chosen.has("flow"):
+					var flow_power := Flows.power(s.content, int(foe.get("realm", 0)))
+					entry.min = maxi(1, int(round(float(entry.min - share) * flow_power)) + share)
+					entry.max = maxi(1, int(round(float(entry.max - share) * flow_power)) + share)
+		if planned_flow.has("shield") or planned_flow.has("heal"):
+			entry.amount = int(planned_flow.get("shield", planned_flow.get("heal", 0)))
 		plan.append(entry)
 	if plan.is_empty():
 		plan.append({"kind": "gather", "name": "凝神聚气"})
@@ -1627,6 +1815,20 @@ static func _enemy_turn(s) -> String:
 			arrived = true
 			status = s.battle.status
 			break
+	# 焰 and 毒 on the opponent (flows.gd) bite too; 焰 burns its shield first.
+	if not arrived:
+		for bite: Dictionary in Flows.ticks(s.battle, s.content, true, int(s.player.realm)):
+			var dealt := _strike_foe(s, int(bite.damage), not bool(bite.shield_first))
+			s.combat_events.append({"type": "attack", "actor": "player", "style": str(bite.resource), "name": str(bite.name), "vfx": "flame_bolt" if str(bite.resource) == "flame" else "vine", "tier": 1, "hits": 1, "amount": dealt, "hp_after": int(s.battle.hp)})
+			if int(s.battle.hp) <= 0:
+				if s.battle.get("pack", []).is_empty():
+					return _win(s)
+				_next_foe(s)
+				arrived = true
+				status = s.battle.status
+				break
+	if status.has("frozen"):
+		_count_down(status, "frozen")
 	s.battle.foe_shield = 0
 	var factor: float = 1.0 - s.defense()
 	if status.has("weaken"):
@@ -1670,7 +1872,7 @@ static func _enemy_turn(s) -> String:
 		s.combat_events.append({"type": "spend", "actor": "enemy", "orbs": spent.duplicate()})
 		var triggers := QiRelations.triggers(art, spent, rules(s).generates)
 		var paid := QiRelations.effect(art, spent, rules(s).generates)
-		_flow_event(s, art, true)
+		var flowed := _flow_event(s, art, true, spent)
 		if int(s.player.hp) <= 0:
 			return _lose(s)
 		var look := {"style": str(art.id), "name": str(art.name), "vfx": str(art.vfx), "tier": int(art.tier), "element": str(art.element), "spent": spent}
@@ -1685,11 +1887,11 @@ static func _enemy_turn(s) -> String:
 			foe_swords += 1
 		match str(art.kind):
 			"heal":
-				var recovered := mini(_healed(status, int(planned.get("amount", art.heal)) + int(paid.get("heal", 0))), int(foe.hp) - int(s.battle.hp))
+				var recovered := mini(_healed(status, int(flowed.get("heal", planned.get("amount", art.heal))) + int(paid.get("heal", 0))), int(foe.hp) - int(s.battle.hp))
 				s.battle.hp = int(s.battle.hp) + recovered
 				s.combat_events.append(_event({"type": "heal", "actor": "enemy", "amount": recovered, "hp_after": int(s.battle.hp)}, look))
 			"guard":
-				s.battle.foe_shield = int(s.battle.get("foe_shield", 0)) + int(planned.get("amount", art.shield)) + int(paid.get("shield", 0))
+				s.battle.foe_shield = int(s.battle.get("foe_shield", 0)) + int(flowed.get("shield", planned.get("amount", art.shield))) + int(paid.get("shield", 0))
 				s.combat_events.append(_event({"type": "guard", "actor": "enemy", "amount": 0, "shield": int(s.battle.foe_shield)}, look))
 			"spirit":
 				s.combat_events.append(_event({"type": "spirit", "actor": "enemy", "amount": 0}, look))
@@ -1698,6 +1900,11 @@ static func _enemy_turn(s) -> String:
 					if art.has(lingering):
 						_inflict_player(s, lingering, art[lingering])
 				var roll: int = s.combat_rng.randi_range(int(planned.min), int(planned.max)) + int(paid.get("damage", 0))
+				# The other flows strike for what their counters hold now (flows.gd), not what was planned.
+				if flowed.has("damage"):
+					roll = int(flowed.damage) + int(round(float(foe.bonus) * spent.size() / 2.0)) + int(paid.get("damage", 0))
+				if flowed.has("scale"):
+					roll = int(round(float(roll) * float(flowed.scale)))
 				if art.has("dust_flow") and str(s.battle.get("foe_last", "")) == "fire":
 					roll += DustFlow.amount(art, "fire_bonus", int(foe.get("realm", 0)))
 				if _hurt_player(s, roll, factor * ground(s, str(art.element), true) * school_force, look):
@@ -1715,6 +1922,7 @@ static func _enemy_turn(s) -> String:
 			s.combat_events.append({"type": "draw", "actor": "enemy", "orbs": drawn})
 		if not triggers.is_empty():
 			s.combat_events.append({"type": "qi_trigger", "actor": "enemy", "name": str(art.name), "triggers": triggers})
+		_after_cast(s, art, true, art.has("combo") and str(s.battle.get("foe_last", "")) == str(art.combo.get("after", "")))
 		s.battle.foe_last = str(art.element)
 	if _pack_strikes(s):
 		return _lose(s)
@@ -1734,8 +1942,19 @@ static func _enemy_turn(s) -> String:
 		# Lingering harm leaves the player a sliver; it is the blows that fell them.
 		var bite := mini(int(burning[wound[0]][0]), int(s.player.hp) - 1)
 		s.player.hp = int(s.player.hp) - bite
+		_bear(s, str(wound[0]), bite)
 		s.combat_events.append({"type": "attack", "actor": "enemy", "style": wound[0], "name": wound[1], "vfx": wound[2], "tier": 1, "hits": 1, "amount": bite, "hp_after": int(s.player.hp)})
 		_count_down(burning, wound[0])
+	# 焰 and 毒 an opponent laid on the player (flows.gd), leaving a sliver as the others do.
+	for bite: Dictionary in Flows.ticks(s.battle, s.content, false, _realms(s, true)[0]):
+		var taken := mini(int(bite.damage), int(s.player.hp) - 1)
+		if bool(bite.shield_first):
+			var soaked := mini(int(s.battle.get("shield", 0)), taken)
+			s.battle.shield = int(s.battle.get("shield", 0)) - soaked
+			taken -= soaked
+		s.player.hp = int(s.player.hp) - taken
+		_bear(s, str(bite.resource), taken)
+		s.combat_events.append({"type": "attack", "actor": "enemy", "style": str(bite.resource), "name": str(bite.name), "vfx": "flame_bolt" if str(bite.resource) == "flame" else "vine", "tier": 1, "hits": 1, "amount": taken, "hp_after": int(s.player.hp)})
 	if burning.has("fervor"):
 		_count_down(burning, "fervor")
 	# A 体之领域 mends the body each turn.
@@ -1743,11 +1962,15 @@ static func _enemy_turn(s) -> String:
 	var mended := mini(_player_healing(s, int(round(float(s.player.max_hp) * (s.Domain.held(s, "turn_heal") + float(s.bonuses().turn_heal))))), int(s.player.max_hp) - int(s.player.hp))
 	if mended > 0:
 		s.player.hp += mended
-		s.combat_events.append({"type": "heal", "actor": "player", "style": "domain", "name": s.Domain.name_of(s, str(s.battle.domain)), "amount": mended, "hp_after": int(s.player.hp)})
+		s.combat_events.append({"type": "heal", "actor": "player", "style": "domain", "name": s.Domain.name_of(s, str(s.battle.domain)) if s.battle.has("domain") else "生生", "amount": mended, "hp_after": int(s.player.hp)})
 	var short := (int(burning.slow[0]) if burning.has("slow") else 0) + (int(burning.entangle[0]) if burning.has("entangle") else 0)
 	var gathered := int(s.battle.get("next_draw", 0))
 	s.battle.erase("next_draw")
 	var hand := _draw(s, maxi(1, draw_count(s) - short + formation + gathered), player_weights(s))
+	# 冻结: frozen, the player draws nothing this turn.
+	if burning.has("frozen"):
+		hand.clear()
+		_count_down(burning, "frozen")
 	hand.append_array(_dao_draw(s))
 	# The tide's orbs held back when the opponent moved first (open_hand).
 	for count: int in int(s.battle.get("tide", 0)):
@@ -1792,6 +2015,7 @@ static func _hurt_player(s, roll: int, factor: float, look: Dictionary) -> bool:
 	if bool(s.battle.get("leading", false)):
 		damage = mini(damage, int(s.player.hp) - 1)
 	s.player.hp = maxi(0, int(s.player.hp) - damage)
+	_shaken(s, false, damage, int(s.player.max_hp))
 	if s.Schools.player(s) == "body" and float(damage) >= float(s.player.max_hp) * s.Schools.value(s, "body", "heavy"):
 		s.battle.body_ready = true
 	s.combat_events.append(_event({"type": "attack", "actor": "enemy", "amount": damage, "absorbed": absorbed, "hp_after": int(s.player.hp)}, look))
@@ -1853,6 +2077,30 @@ static func _trial_over(s, outcome: String) -> String:
 		return s.Breakthrough.demon_over(s, outcome)
 	return s.Breakthrough.tribulation_over(s, outcome == "won")
 
+## 斗法复盘 (docs/MCS_ROADMAP_20261028.md, batch 2): after a lost duel, the turns ended without a cast,
+## the lingering harm that did the most, and the arts in use never cast. "" when there is nothing to say.
+static func review_advice(s) -> String:
+	var parts: Array[String] = []
+	var dry: Array = s.battle.get("dry_turns", [])
+	if not dry.is_empty():
+		parts.append("第 %s 回合一招未出，断了气" % "、".join(dry.slice(0, 5).map(func(turn: Variant) -> String: return str(int(turn)))))
+	var borne: Dictionary = s.battle.get("borne", {})
+	var worst := ""
+	for key: String in borne:
+		if worst.is_empty() or int(borne[key]) > int(borne[worst]):
+			worst = key
+	if not worst.is_empty() and int(borne[worst]) * 10 >= int(s.player.max_hp):
+		var named: String = {"burn": "灼烧", "bleed": "流血"}.get(worst, str(Flows.resource(s.content, worst).get("name", worst)))
+		parts.append("%s共伤你 %d 点气血，没能化解（疗愈、清心或克它的五行）" % [named, int(borne[worst])])
+	var casts: Dictionary = s.battle.get("review_casts", {})
+	var idle: Array[String] = []
+	for art_id: String in s.active_skills():
+		if not casts.has(art_id):
+			idle.append("「%s」" % str(s.held_technique(art_id).get("name", art_id)))
+	if not idle.is_empty() and not casts.is_empty():
+		parts.append("%s整场未用，可以考虑换下" % "、".join(idle.slice(0, 3)))
+	return "；".join(parts) + "。" if not parts.is_empty() else ""
+
 static func _lose(s) -> String:
 	s.combat_events.append({"type": "end", "result": "lose"})
 	if s.battle.get("context", "") in ["demon", "tribulation"]:
@@ -1876,6 +2124,7 @@ static func _lose(s) -> String:
 	var deadly := bool(s.battle.get("deadly", false))
 	var killer := str(s.battle.get("title", s.content.enemies[str(s.battle.enemy_id)].name))
 	var review := {"enemy":str(s.battle.enemy_id), "turns":int(s.battle.turn), "opening_percent":int(s.battle.get("opening_percent", 100)), "old_wound":bool(s.battle.get("old_wound", false))}
+	var advice := review_advice(s)
 	s.battle.clear()
 	s.record_deed("duel")
 	# 死斗 (part one, stage five): marked before it began, lost, it ends the life.
@@ -1916,6 +2165,8 @@ static func _lose(s) -> String:
 	s.player.hp = maxi(1, int(s.player.max_hp) / 2)
 	s.player.qi = s.player.max_qi
 	message += " " + s.log_event("battle_review", review)
+	if not advice.is_empty():
+		message += " " + s.log_event("battle_advice", {"advice": advice})
 	return s.conclude(message, passed)
 
 ## A plain full turn (simulations, tests): heal when low, otherwise cast the strongest affordable arts

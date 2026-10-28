@@ -4,7 +4,7 @@ const BattleStage = preload("res://scripts/presentation/battle_stage.gd")
 const PlaceView = preload("res://scripts/ui/place_view.gd")
 const ArtLibrary = preload("res://scripts/ui/art_library.gd")
 const RECORD_LINES := 6
-const STATUS_NAMES := {"burn": "灼烧", "weaken": "寒蚀", "sunder": "破甲", "slow": "冰封", "bleed": "流血", "entangle": "缠绕", "wound": "禁疗", "focus": "蓄势", "minions": "帮手", "fervor": "秘术"}
+const STATUS_NAMES := {"burn": "灼烧", "weaken": "寒蚀", "sunder": "破甲", "slow": "冰封", "bleed": "流血", "entangle": "缠绕", "wound": "禁疗", "focus": "蓄势", "minions": "帮手", "fervor": "秘术", "frozen": "冻结"}
 const FOE_COLOR := Color("#f0b49a")
 
 static func render(ui) -> void:
@@ -182,7 +182,7 @@ static func _corners(ui, stage: Control) -> void:
 	var session = ui.session
 	var b: Dictionary = session.battle
 	var mine := _effect_entries(int(b.get("shield", 0)), b.get("player_status", {}))
-	mine.append_array(_resource_entries(b.get("resources", {})))
+	mine.append_array(_resource_entries(b.get("resources", {}), session.content))
 	var medicines: Array = b.get("prepared_pills", [])
 	if medicines.is_empty() and b.has("prepared_pill"):
 		medicines = [b.prepared_pill]
@@ -209,8 +209,12 @@ static func _corners(ui, stage: Control) -> void:
 		lines.append("地利 · " + ground)
 	if not b.get("foe", {}).get("arts", []).is_empty():
 		lines.append("灵气 %d" % b.get("foe_orbs", []).size())
+	# 路数: the flow a generated opponent fights by (flows.gd), so its plan can be read.
+	var school: Dictionary = session.Combat.Flows.data(session.content).get("schools", {}).get(str(b.get("foe", {}).get("flow", "")), {})
+	if not school.is_empty():
+		lines.append("路数 · %s：%s，%s" % [school.name, school.source, school.win])
 	var foe_effects := _effect_entries(int(b.get("foe_shield", 0)), b.get("status", {}))
-	foe_effects.append_array(_resource_entries(b.get("foe_resources", {})))
+	foe_effects.append_array(_resource_entries(b.get("foe_resources", {}), session.content))
 	var right := _corner(ui, stage, "\n".join(lines), FOE_COLOR, foe_effects)
 	right.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 	right.grow_horizontal = Control.GROW_DIRECTION_BEGIN
@@ -219,13 +223,19 @@ static func _corners(ui, stage: Control) -> void:
 
 ## A panel over a corner of the stage: lines of text, then the lingering effects as badges
 ## (assets/art/ui/status), each with its figure and turns, the full words when the pointer rests on it.
-static func _resource_entries(resources: Dictionary) -> Array:
+static func _resource_entries(resources: Dictionary, content) -> Array:
 	var entries: Array = []
 	for key: String in ["dust", "sand"]:
 		var count := int(resources.get(key, 0))
 		if count > 0:
 			var name := "尘" if key == "dust" else "沙"
 			entries.append({"key": key, "short": "%s %d" % [name, count], "long": "【%s】%d 层。%s" % [name, count, "可化沙，或供绝尘消耗；跨回合保留。" if key == "dust" else "对手可用还尘收回；跨回合保留。"]})
+	# The other flows' counters (flows.gd): 剑气, 焰, 霜 (and its 霜御), 毒, 神念, 气海.
+	var named: Dictionary = content.combat_flow_data.get("flows", {}).get("resources", {})
+	for key: String in named:
+		var count := int(resources.get(key, 0))
+		if count > 0:
+			entries.append({"key": key, "short": "%s %d" % [named[key].name, count], "long": "【%s】%d 层。%s" % [named[key].name, count, named[key].text]})
 	return entries
 
 static func _corner(ui, stage: Control, text: String, color: Color, effects: Array = []) -> PanelContainer:
@@ -325,6 +335,8 @@ static func _effect_entries(shield: int, status: Dictionary) -> Array:
 					amount = "神通 +%d%%" % int(round(value * 100))
 				"minions":
 					amount = "每回合 %d" % int(value)
+				"frozen":
+					amount = "出不了手（玩家：这回合不吸灵气）"
 			# Beside the badge only the figure: damage a turn, a share, or orbs short.
 			var figure := str(int(value))
 			if key in ["weaken", "wound"]:
@@ -333,6 +345,8 @@ static func _effect_entries(shield: int, status: Dictionary) -> Array:
 				figure = "+%d%%" % int(round(value * 100))
 			elif key in ["slow", "entangle"]:
 				figure = "-%d" % int(value)
+			elif key == "frozen":
+				figure = "冻结"
 			parts.append({"key": key, "short": "%s · %d" % [figure, int(status[key][1])], "long": "%s %s（余 %d 回合）" % [STATUS_NAMES[key], amount, int(status[key][1])]})
 	return parts
 

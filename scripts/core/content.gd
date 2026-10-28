@@ -361,6 +361,11 @@ func load_data() -> bool:
 			error_message = "斗法流派玉简引用错误。"
 			return false
 		locations[flow_shop.location].shop.append({"item": "j:" + id, "price": int(flow_shop.price)})
+	# The other six flows (flows.gd): taught in the halls named, sold in the shops named.
+	var flow_error := _inject_flows(flows.get("flows"), parsed.realms.size())
+	if not flow_error.is_empty():
+		error_message = flow_error
+		return false
 	enemies = parsed.enemies
 	series = parsed.get("series", {})
 	feuds = parsed.get("feuds", {})
@@ -2940,6 +2945,57 @@ func herbs_by_value() -> Array[String]:
 		return int(items[a].price) < int(items[b].price) or (int(items[a].price) == int(items[b].price) and a < b))
 	return ids
 
+## combat_flows.json `flows` (flows.gd): each flow's arts and 心法 known, then added to the halls'
+## teaching and the shops' 玉简. "" or what is wrong.
+func _inject_flows(info: Variant, realm_count: int) -> String:
+	if not info is Dictionary or not info.get("resources") is Dictionary or info.resources.is_empty() or not info.get("schools") is Dictionary or not info.get("teach") is Array or not info.get("shops") is Array or not info.get("prices") is Dictionary or not info.get("npc") is Dictionary:
+		return "七条流派配置错误。"
+	for id: String in info.resources:
+		var resource: Variant = info.resources[id]
+		if not resource is Dictionary or not resource.get("name") is String or not resource.get("text") is String or not _whole(resource.get("most")) or int(resource.most) < 1:
+			return "流派资源配置错误：" + id
+		if resource.has("tick") and (not resource.tick is Array or resource.tick.size() != realm_count or resource.tick.any(func(value: Variant) -> bool: return not _whole(value))):
+			return "流派资源的发作须按境界给出：" + id
+		if resource.has("freeze_at") and (not _whole(resource.freeze_at) or not info.resources.has(id + "_guard")):
+			return "流派资源的冻结配置错误：" + id
+	for flow_id: String in info.schools:
+		var school: Variant = info.schools[flow_id]
+		if not school is Dictionary or not school.get("arts") is Array or not school.get("method") is String or not skills.has(school.method):
+			return "流派条目配置错误：" + flow_id
+		for key: String in ["name", "source", "convert", "win", "fear", "substitute", "learn"]:
+			if not school.get(key) is String or school[key].is_empty():
+				return "流派须答清六件事：%s · %s" % [flow_id, key]
+		for art_id: Variant in school.arts:
+			if not art_id is String or not skills.has(art_id):
+				return "流派神通引用错误：" + flow_id
+	for place: Variant in info.teach:
+		if not place is Dictionary or not locations.has(place.get("location", "")) or not info.schools.has(place.get("flow", "")):
+			return "流派传授地点错误。"
+		var spot: Dictionary = {}
+		for candidate: Dictionary in locations[place.location].get("spots", []):
+			if str(candidate.get("id", "")) == str(place.get("spot", "")):
+				spot = candidate
+		if spot.is_empty() or not spot.has("teach"):
+			return "流派传授地点没有藏经阁：" + str(place.location)
+		for id: String in info.schools[place.flow].arts + [info.schools[place.flow].method]:
+			if not id in spot.teach:
+				spot.teach.append(id)
+	for place: Variant in info.shops:
+		if not place is Dictionary or not locations.has(place.get("location", "")) or not locations[place.location].has("shop") or not info.schools.has(place.get("flow", "")):
+			return "流派玉简铺子错误。"
+		for id: String in info.schools[place.flow].arts + [info.schools[place.flow].method]:
+			var price := int(info.prices.get("method" if str(skills[id].get("slot", "art")) == "method" else "art", 0))
+			locations[place.location].shop.append({"item": "j:" + id, "price": price})
+	if not info.get("power") is Array or info.power.size() != realm_count or info.power.any(func(value: Variant) -> bool: return not (value is float or value is int) or float(value) <= 0.0):
+		return "流派威力须按境界给出。"
+	var npc: Dictionary = info.npc
+	if not npc.get("by_element") is Dictionary or not npc.get("arts") is Dictionary or not npc.get("others") is Array or not _whole(npc.get("min_realm")) or not (npc.get("share") is float or npc.get("share") is int) or not (npc.get("other_share") is float or npc.get("other_share") is int):
+		return "流派生成人物配置错误。"
+	for flow_id: Variant in npc.by_element.values() + npc.others:
+		if not info.schools.has(flow_id) or not npc.arts.get(flow_id) is Array or npc.arts[flow_id].size() != 2 or npc.arts[flow_id].any(func(id: Variant) -> bool: return not skills.has(id)):
+			return "流派生成人物的招式错误：" + str(flow_id)
+	return ""
+
 # --- Techniques, equipment, manuals ----------------------------------------------------
 
 func technique(id: String) -> Dictionary:
@@ -3014,8 +3070,12 @@ func _validate_arsenal() -> String:
 		if str(skill.get("slot", "art")) == "method":
 			if not _whole(skill.get("tier")) or int(skill.tier) < 1 or int(skill.tier) > data.tiers.size() or not skill.get("name") is String or not skill.get("description") is String:
 				return "手写心法的品阶或文字无效：" + skill_id
-			if not skill.get("passive") is Dictionary or skill.passive.is_empty() or skill.passive.keys().any(func(key: Variant) -> bool: return not key in ["cultivation", "max_hp", "max_qi", "dun_speed", "encounter", "element_damage", "orb_weight", "humble_rate", "room_rate", "poison_ward"]) or skill.passive.values().any(func(value: Variant) -> bool: return not (value is float or value is int)) or not skill.get("wanderer", false) is bool:
+			if not skill.get("passive") is Dictionary or skill.passive.is_empty() or skill.passive.keys().any(func(key: Variant) -> bool: return not key in ["cultivation", "max_hp", "max_qi", "dun_speed", "encounter", "element_damage", "orb_weight", "humble_rate", "room_rate", "poison_ward", "orb_cap", "orb_draw"]) or skill.passive.values().any(func(value: Variant) -> bool: return not (value is float or value is int)) or not skill.get("wanderer", false) is bool:
 				return "手写心法的常驻效果无效：" + skill_id
+			for hook: Variant in skill.get("flow_hooks", []):
+				var hook_error: String = Combat.Flows.invalid_hook(self, hook, realms.size())
+				if not hook_error.is_empty():
+					return "%s：%s" % [hook_error, skill_id]
 			# 《照水分光诀》: two elements that answer each other as a 连击 (combat.gd linked_combo).
 			if skill.has("dust_hooks"):
 				if not skill.dust_hooks is Dictionary or skill.dust_hooks.is_empty():
@@ -3039,6 +3099,12 @@ func _validate_arsenal() -> String:
 			return "神通配气触发配置错误：" + skill_id
 		if skill.has("dust_flow") and not Combat.DustFlow.valid(skill.dust_flow, realms.size()):
 			return "尘沙神通配置错误：" + skill_id
+		if skill.has("flow"):
+			var flow_error: String = Combat.Flows.invalid(self, skill.flow, realms.size())
+			if not flow_error.is_empty():
+				return "%s：%s" % [flow_error, skill_id]
+		if skill.has("draw") and (not _whole(skill.draw) or int(skill.draw) < 1):
+			return "传承神通的抽灵气无效：" + skill_id
 		if skill.has("combo") and not _valid_combo(skill.combo, data.elements.keys()):
 			return "传承神通的连击无效：" + skill_id
 		if skill.has("absorb") and (not skill.absorb is Array or skill.absorb.size() != 2 or not data.elements.has(skill.absorb[0]) or not _whole(skill.absorb[1]) or int(skill.absorb[1]) < 1):

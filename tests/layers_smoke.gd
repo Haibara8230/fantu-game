@@ -186,6 +186,12 @@ func _marks() -> void:
 	var said: String = holder.use_skill("t:mend:wood:2::0")
 	check(int(holder.player.hp) == int(holder.player.max_hp) and int(holder.battle.shield) > 0, "护元: healing past the full body becomes a shield")
 	check(not holder.battle.player_status.has("burn") and said.contains("清心"), "清心: a hindrance lifted")
+	# 生生 mends each turn, with no 领域 open.
+	holder.player.hp = int(holder.player.max_hp) / 2
+	holder.battle.intent = []
+	var mending := int(holder.player.hp)
+	holder.end_turn()
+	check(int(holder.player.hp) > mending, "生生: the body mends at the turn's start")
 
 func _comprehend() -> void:
 	var game := _game()

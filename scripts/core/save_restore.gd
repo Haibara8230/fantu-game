@@ -20,7 +20,7 @@ const Renown = preload("res://scripts/core/renown.gd")
 # More 祭炼 steps than any piece could use; a save above it is malformed.
 const MAX_REFINE := 20
 const PLAYER_COUNTS := ["realm", "xp", "hp", "qi", "stones", "cultivation_carry", "fatigue", "fatigue_day", "insight"]
-const FLOW_TURNS := ["dao_hit_turn", "array_driven", "refund_turn", "dao_chain_metal", "dao_chain_wood", "dao_chain_water", "dao_chain_fire", "dao_chain_earth"]
+const FLOW_TURNS := ["dao_hit_turn", "array_driven", "refund_turn", "cast_turn", "foe_cast_turn", "absorb_turn", "foe_absorb_turn", "dao_chain_metal", "dao_chain_wood", "dao_chain_water", "dao_chain_fire", "dao_chain_earth"]
 const LIMIT := 1000000000.0
 
 static func restore(s, data: Variant) -> bool:
@@ -124,7 +124,15 @@ static func restore(s, data: Variant) -> bool:
 	# Optional, battle-local build resources. Validate before assigning any live state.
 	for key: String in ["resources", "foe_resources"]:
 		var counters: Variant = saved_battle.get(key, {})
-		if not counters is Dictionary or counters.keys().any(func(name: Variant) -> bool: return not name in ["dust", "sand"] or not _whole_nonnegative(counters[name]) or float(counters[name]) > s.Combat.DustFlow.CAP):
+		if not counters is Dictionary or counters.keys().any(func(name: Variant) -> bool: return not (name in ["dust", "sand"] or s.Combat.Flows.resources(content).has(name)) or not _whole_nonnegative(counters[name]) or float(counters[name]) > s.Combat.DustFlow.CAP):
+			return false
+	# The review after a lost duel (combat.gd review_advice): turns without a cast, arts cast, harm borne.
+	var dry: Variant = saved_battle.get("dry_turns", [])
+	if not dry is Array or dry.size() > 64 or dry.any(func(turn: Variant) -> bool: return not _whole_nonnegative(turn) or float(turn) > float(saved_battle.get("turn", 0))):
+		return false
+	for key: String in ["review_casts", "borne"]:
+		var tally: Variant = saved_battle.get(key, {})
+		if not tally is Dictionary or tally.size() > 64 or tally.keys().any(func(name: Variant) -> bool: return not name is String or not _whole_nonnegative(tally[name])):
 			return false
 	for key: String in ["flow_used", "foe_flow_used"]:
 		var used: Variant = saved_battle.get(key, {})
@@ -430,6 +438,8 @@ static func restore(s, data: Variant) -> bool:
 			return false
 		if saved_battle.has("npc") and (not saved_battle.npc is String or not s.is_person(saved_battle.npc)):
 			return false
+		if foe.has("flow") and (not foe.flow is String or (not foe.flow.is_empty() and not s.Combat.Flows.data(content).get("schools", {}).has(foe.flow))):
+			return false
 		if foe.has("methods") and (not foe.methods is Array or foe.methods.any(func(id: Variant) -> bool: return not id is String or content.technique(id).get("slot", "") != "method")):
 			return false
 		var opponent: Variant = saved_battle.get("opponent_sect")
@@ -585,7 +595,9 @@ static func restore(s, data: Variant) -> bool:
 		for key: String in FLOW_TURNS + ["foe_next_draw"]:
 			if battle.has(key):
 				battle[key] = int(battle[key])
-		for key: String in ["resources", "foe_resources", "flow_used", "foe_flow_used"]:
+		if battle.has("dry_turns"):
+			battle.dry_turns = battle.dry_turns.map(func(turn: Variant) -> int: return int(turn))
+		for key: String in ["resources", "foe_resources", "flow_used", "foe_flow_used", "review_casts", "borne"]:
 			if battle.has(key):
 				for entry: String in battle[key]:
 					battle[key][entry] = int(battle[key][entry])

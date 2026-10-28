@@ -240,6 +240,16 @@ func _run() -> void:
 		main.set_view("place")
 		await _shot("18b_spar")
 		s.flee()
+		# The flows (flows.gd): the player's 剑气, 神念 and 气海, the 焰, 霜 and 毒 on a 叠焰 opponent, its 路数.
+		s.begin_spar(str(rivals[0]))
+		s.battle.foe.flow = "flame"
+		s.battle.resources = {"sword_qi": 5, "mind": 3, "sea": 1}
+		s.battle.foe_resources = {"flame": 6, "frost": 3, "frost_guard": 1, "poison": 4}
+		s.battle.status.frozen = [1, 1]
+		s.battle.intent = [{"kind": "frozen", "name": "冻住，出不了手"}]
+		main.set_view("place")
+		await _shot("18c_flows")
+		s.flee()
 	# A pack on 赤枫岭 (群敌): targets, a sword to release, a talisman, the ground's favour and 探查.
 	s.player.location = "chifeng"
 	var blade: String = s.Arsenal.equipment_id("sword", 2, "fire", [], 0)

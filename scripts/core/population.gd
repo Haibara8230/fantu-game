@@ -161,13 +161,37 @@ static func loadout_for(content, world_seed: int, life: Dictionary, realm: int, 
 		var method := Arsenal.generate_technique(content, rng, rng.randi_range(low, high), {"slot": "method"})
 		if not method in methods:
 			methods.append(method)
+	# 七条流派 (flows.gd): from a realm on, some take up the flow of their first art's element, or 神识 or
+	# 气海; its two arts and its 心法 (as 辅修) replace two of theirs. Drawn apart, so those who take none
+	# keep the loadout they had.
+	# A generated id names its element (arsenal.gd technique_id): "t:archetype:element:…".
+	var flow := flow_for(content, world_seed, life, realm, str(arts[0]).get_slice(":", 2))
+	if not flow.is_empty():
+		var info: Dictionary = content.combat_flow_data.flows
+		arts[2] = str(info.npc.arts[flow][0])
+		arts[3] = str(info.npc.arts[flow][1])
+		methods[1] = str(info.schools[flow].method)
 	# The one that cultivates faster is the 主修 (loadout.gd), as in 觅长生.
 	if float(Arsenal.technique(content, methods[1]).get("passive", {}).get("cultivation", 0.0)) > float(Arsenal.technique(content, methods[0]).get("passive", {}).get("cultivation", 0.0)):
 		methods.reverse()
 	var equipment := {}
 	for slot: String in content.equipment_data.slots:
 		equipment[slot] = Arsenal.generate_equipment(content, rng, rng.randi_range(low, high), slot) if rng.randf() < 0.75 else ""
-	return {"arts": arts, "methods": methods, "equipment": equipment}
+	return {"arts": arts, "methods": methods, "equipment": equipment, "flow": flow}
+
+## The flow a generated life fights by at a realm, or "".
+static func flow_for(content, world_seed: int, life: Dictionary, realm: int, element: String) -> String:
+	var npc: Dictionary = content.combat_flow_data.get("flows", {}).get("npc", {})
+	if npc.is_empty() or realm < int(npc.min_realm):
+		return ""
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([world_seed, life.id, "flow", realm])
+	var roll := rng.randf()
+	if roll < float(npc.share) and npc.by_element.has(element):
+		return str(npc.by_element[element])
+	if roll < float(npc.share) + float(npc.other_share):
+		return str(npc.others[rng.randi_range(0, npc.others.size() - 1)])
+	return ""
 
 ## Where a life stands on `day` by home or schedule ("away" means outside the region), or "" when dead
 ## or not yet arrived.
@@ -255,5 +279,5 @@ static func foe(content, person_id: String, person: Dictionary) -> Dictionary:
 		"damage_max": maxi(1, int(round(float(best.damage_max) * power)) + bonus), "art": best.id, "art_name": best.name,
 		"vfx": best.vfx, "tier": int(best.tier), "xp": 10 * (int(person.stage) + 1) + 30 * int(person.realm), "npc": person_id,
 		"sect": person.sect, "gender": person.gender, "arts": arts, "power": snappedf(power, 0.01), "bonus": bonus, "element": str(best.element),
-		"realm": int(person.realm), "school": Schools.of(content, person.loadout.get("methods", [])), "methods": person.loadout.get("methods", []).duplicate(),
+		"realm": int(person.realm), "school": Schools.of(content, person.loadout.get("methods", [])), "flow": str(person.loadout.get("flow", "")), "methods": person.loadout.get("methods", []).duplicate(),
 	}

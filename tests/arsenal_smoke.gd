@@ -310,7 +310,8 @@ func _teaching_and_stock() -> void:
 	check("t:breath:wood:1::0" in game.player.learned and int(game.player.stones) < rent_from, "in the inn's 静房 a slip is studied, the room paid for (%s)" % studied.left(30))
 	game.travel("sect")
 	check(game.available_here("teach"), "the sect's 传功堂 teaches")
-	check(game.teachings().size() == 4, "four entry techniques are taught")
+	# Four entry techniques, and 剑气's four arts and 心法 (flows.gd).
+	check(game.teachings().size() == 4 + 5, "four entry techniques and the 剑气 flow are taught")
 	var day := int(game.world.day)
 	game.take_slip("t:body:earth:1::5")
 	check(int(game.world.day) == day and game.item_count("j:t:body:earth:1::5") == 1 and not "t:body:earth:1::5" in game.player.learned, "the hall hands out the slip at once; nothing is learned yet")

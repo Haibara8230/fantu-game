@@ -172,11 +172,12 @@ static func _handwritten(content, id: String, layer: int = 0) -> Dictionary:
 	for key: String in ["through", "shatter", "weapon"]:
 		if skill.has(key):
 			result[key] = skill[key]
-	for key: String in ["combo", "absorb", "on_payment", "dust_flow"]:
+	for key: String in ["combo", "absorb", "on_payment", "dust_flow", "flow"]:
 		if skill.has(key):
-			result[key] = skill[key].duplicate()
-	if skill.has("gather"):
-		result.gather = int(skill.gather)
+			result[key] = skill[key].duplicate(true)
+	for key: String in ["gather", "draw"]:
+		if skill.has(key):
+			result[key] = int(skill[key])
 	if skill.has("once_per_turn"):
 		result.once_per_turn = bool(skill.once_per_turn)
 	if result.has("burn"):
@@ -206,8 +207,9 @@ static func _handwritten_method(content, id: String, layer: int) -> Dictionary:
 		"layer": at, "layers": layers, "passive": passive,
 	}
 	# 散修专属 (《无相聚气诀》): it works only for one who belongs to no sect (loadout.gd bonuses).
-	if skill.has("dust_hooks"):
-		result.dust_hooks = skill.dust_hooks.duplicate(true)
+	for key: String in ["dust_hooks", "flow_hooks"]:
+		if skill.has(key):
+			result[key] = skill[key].duplicate(true)
 	if bool(skill.get("wanderer", false)):
 		result.wanderer = true
 	result.description = str(skill.description) + describe_technique(content, result)
@@ -329,7 +331,7 @@ static func describe_technique(content, t: Dictionary) -> String:
 		lines.append(combo_text(content, t))
 		lines.append(QiRelations.describe(t, content.technique_data.elements))
 	else:
-		var names := {"cultivation": "修炼速度 +%d%%", "max_hp": "气血上限 +%d", "max_qi": "灵力上限 +%d", "element_damage": element_name + "属性伤害 +%d%%", "orb_weight": "斗法中" + element_name + "灵气更易抽到 +%d", "dun_speed": "遁速 +%d%%", "encounter": "野外遇险 %d%%", "humble_rate": "客栈、租屋与散修盟静室闭关收益 +%d%%", "room_rate": "闭关收益 +%d%%", "poison_ward": "所受流血与禁疗 -%d%%"}
+		var names := {"cultivation": "修炼速度 +%d%%", "max_hp": "气血上限 +%d", "max_qi": "灵力上限 +%d", "element_damage": element_name + "属性伤害 +%d%%", "orb_weight": "斗法中" + element_name + "灵气更易抽到 +%d", "dun_speed": "遁速 +%d%%", "encounter": "野外遇险 %d%%", "humble_rate": "客栈、租屋与散修盟静室闭关收益 +%d%%", "room_rate": "闭关收益 +%d%%", "poison_ward": "所受流血与禁疗 -%d%%", "orb_cap": "回合结束多留灵气 %d 颗", "orb_draw": "每回合多抽灵气 %d 颗", "orb_first": "斗法首手多抽灵气 %d 颗"}
 		var parts: Array[String] = []
 		for key: String in t.passive:
 			var value: float = float(t.passive[key])

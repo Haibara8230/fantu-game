@@ -60,7 +60,8 @@ func run() -> void:
 	s.player.location = "market"
 	s.player.stones = 2000
 	var goods: Array = s.shop_goods()
-	for id: String in s.content.combat_flow_data.skills:
+	# 尘沙's own 玉简 (the other flows are sold in their cities, tests/flows_smoke.gd).
+	for id: String in s.content.combat_flow_data.shop.arts:
 		while not s.pending_event.is_empty():
 			s.choose_event(str(s.pending_definition().choices.back().id))
 		check(goods.any(func(good: Dictionary) -> bool: return good.item == "j:" + id), "flow manual available in ordinary shop: " + id)
