@@ -42,6 +42,8 @@ var bonds_data: Dictionary = {}
 var alchemy_data: Dictionary = {}
 # 属性丹, their 耐药 and 悟性 (elixirs.gd).
 var elixir_data: Dictionary = {}
+# 灵草 for alchemy: tier, main and aux natures, where they grow and are sold (alchemy.gd).
+var herb_data: Dictionary = {}
 # The old cave's rooms (caves.gd).
 var cave_data: Dictionary = {}
 # Auctions, their lots and how bidders value them (auctions.gd).
@@ -201,6 +203,41 @@ func load_data() -> bool:
 		items[id] = medicines.items[id].duplicate(true)
 		items[id].id = id
 		locations[medicines.shop].shop.append({"item": id, "price": int(items[id].get("price", 0))})
+	# 灵草 (alchemy.gd): ordinary herbs, added to the gathering tables and the shops listed.
+	var herbs: Variant = _read_json("res://data/herbs.json")
+	if not herbs is Dictionary or not herbs.get("items") is Dictionary or not herbs.get("gather") is Dictionary or not herbs.get("shops") is Dictionary:
+		error_message = "灵草配置格式错误。"
+		return false
+	herb_data = herbs
+	for id: String in herbs.items:
+		var herb: Variant = herbs.items[id]
+		if items.has(id) or not herb is Dictionary:
+			error_message = "灵草重复或无效：" + id
+			return false
+		items[id] = herb.duplicate(true)
+		items[id].erase("icon")
+		items[id].id = id
+		items[id].category = "herb"
+	for location_id: String in herbs.gather:
+		if not locations.has(location_id) or not locations[location_id].get("gather") is Dictionary or not herbs.gather[location_id] is Array:
+			error_message = "灵草采集地无效：" + location_id
+			return false
+		for entry: Variant in herbs.gather[location_id]:
+			if not entry is Array or entry.size() != 2:
+				error_message = "灵草采集条目无效：" + location_id
+				return false
+			locations[location_id].gather.table.append({"item": str(entry[0]), "weight": entry[1]})
+	for location_id: String in herbs.shops:
+		if not locations.has(location_id) or not herbs.shops[location_id] is Array:
+			error_message = "灵草商店无效：" + location_id
+			return false
+		for id: Variant in herbs.shops[location_id]:
+			if not items.has(str(id)):
+				error_message = "灵草商店货品无效：" + str(id)
+				return false
+			if not locations[location_id].has("shop"):
+				locations[location_id]["shop"] = []
+			locations[location_id].shop.append({"item": str(id), "price": maxi(1, int(round(float(items[str(id)].price) * 1.25)))})
 	# 属性丹 (elixirs.gd): ordinary pills, put in the shops listed.
 	var elixirs: Variant = _read_json("res://data/elixirs.json")
 	if not elixirs is Dictionary or not elixirs.get("items") is Dictionary or not elixirs.get("shops") is Dictionary:
@@ -225,6 +262,40 @@ func load_data() -> bool:
 			if not locations[location_id].has("shop"):
 				locations[location_id]["shop"] = []
 			locations[location_id].shop.append({"item": str(id), "price": int(items[str(id)].price)})
+	# 草集 and furnaces the alchemy rules put in shops (`shops`: {location: [[item, price]]}).
+	var tools: Variant = alchemy_data.get("shops", {})
+	if not tools is Dictionary:
+		error_message = "炼丹器物商店无效。"
+		return false
+	for location_id: String in tools:
+		if not locations.has(location_id) or not tools[location_id] is Array:
+			error_message = "炼丹器物商店无效：" + location_id
+			return false
+		for good: Variant in tools[location_id]:
+			if not good is Array or good.size() != 2 or not items.has(str(good[0])):
+				error_message = "炼丹器物商店货品无效：" + location_id
+				return false
+			if not locations[location_id].has("shop"):
+				locations[location_id]["shop"] = []
+			locations[location_id].shop.append({"item": str(good[0]), "price": good[1]})
+	# 丹方 the recipes name themselves (`scroll`): a readable item each, put in the shops listed.
+	for recipe_id: String in alchemy_data.get("recipes", {}):
+		var scroll: Variant = alchemy_data.recipes[recipe_id].get("scroll")
+		if scroll == null:
+			continue
+		var id := "recipe_" + recipe_id
+		if items.has(id) or not scroll is Dictionary or not scroll.get("shops") is Array:
+			error_message = "丹方书重复或无效：" + recipe_id
+			return false
+		var pill_name := str(items.get(str(alchemy_data.recipes[recipe_id].get("pill", "")), {}).get("name", recipe_id))
+		items[id] = {"id": id, "name": pill_name + "丹方", "category": "recipe", "price": scroll.get("price"), "rarity": scroll.get("rarity", 0), "description": "%s的丹方：主药、辅药所需的药性与药力，药引几品，一一写明。" % pill_name, "use": [{"recipe": recipe_id}]}
+		for location_id: Variant in scroll.shops:
+			if not locations.has(str(location_id)):
+				error_message = "丹方书商店无效：" + str(location_id)
+				return false
+			if not locations[location_id].has("shop"):
+				locations[location_id]["shop"] = []
+			locations[location_id].shop.append({"item": id, "price": int(scroll.price)})
 	var understanding: Variant = _read_json("res://data/dao.json")
 	if not understanding is Dictionary:
 		error_message = "悟道配置格式错误。"
@@ -1538,7 +1609,7 @@ func _validate_alchemy() -> String:
 		return "药性配置无效。"
 	for item_id: String in items:
 		var item: Dictionary = items[item_id]
-		if item.category == "herb" and not natures.has(item.get("nature", "")):
+		if item.category == "herb" and (not natures.has(item.get("nature", "")) or not _whole(item.get("tier")) or int(item.tier) < 1 or int(item.tier) > data.get("powers", []).size() or not data.get("main_natures", {}).has(item.get("main", "")) or not data.get("aux_natures", {}).has(item.get("aux", ""))):
 			return "灵草缺少药性：%s" % item_id
 		if item.has("grow") and (item.category != "herb" or not item.grow is Dictionary or not _whole(item.grow.get("days")) or int(item.grow.days) < 1 or not _whole(item.grow.get("yield")) or int(item.grow.yield) < 1):
 			return "灵草的生长配置无效：%s" % item_id
@@ -1546,34 +1617,21 @@ func _validate_alchemy() -> String:
 			return "上品丹药无效：%s" % item_id
 		if item.has("furnace"):
 			var furnace: Variant = item.furnace
-			if item.category != "tool" or not furnace is Dictionary or not _whole(furnace.get("success")) or not _whole(furnace.get("fine")) or not _whole(furnace.get("yield")):
+			if item.category != "tool" or not furnace is Dictionary or not _whole(furnace.get("success")) or not _whole(furnace.get("fine")) or not _whole(furnace.get("grade")) or int(furnace.grade) < 1 or int(furnace.grade) > data.get("powers", []).size():
 				return "丹炉配置无效：%s" % item_id
 		if item.has("aid") and (item.category != "tool" or not item.aid is Dictionary or not _whole(item.aid.get("success")) or not item.aid.get("safe", false) is bool):
 			return "炼丹辅具配置无效：%s" % item_id
 		if item.category == "recipe" and not item.get("use", []).any(func(effect: Dictionary) -> bool: return effect.has("recipe")):
 			return "丹方须能研读：%s" % item_id
-	var recipes: Variant = data.get("recipes")
-	if not recipes is Dictionary or recipes.is_empty():
-		return "丹方配置无效。"
-	for recipe_id: String in recipes:
-		var recipe: Variant = recipes[recipe_id]
-		if not recipe is Dictionary or not items.get(recipe.get("pill", ""), {}).get("category", "") == "pill" or str(items.get(recipe.get("fine", ""), {}).get("fine_of", "")) != str(recipe.pill):
-			return "丹方的丹药无效：%s" % recipe_id
-		if not recipe.get("main") is Dictionary or recipe.main.is_empty():
-			return "丹方缺少主药：%s" % recipe_id
-		for herb_id: Variant in recipe.main:
-			if items.get(herb_id, {}).get("category", "") != "herb" or not _whole(recipe.main[herb_id]) or int(recipe.main[herb_id]) < 1:
-				return "丹方的主药无效：%s" % recipe_id
-		if not _whole(recipe.get("days")) or int(recipe.days) < 1 or not _whole(recipe.get("success")):
-			return "丹方的时日或成功率无效：%s" % recipe_id
-		if not recipe.get("yield") is Array or recipe.yield.size() != 2 or not _whole(recipe.yield[0]) or int(recipe.yield[0]) < 1 or not _whole(recipe.yield[1]) or int(recipe.yield[1]) < int(recipe.yield[0]):
-			return "丹方的成丹数无效：%s" % recipe_id
+	var problem := _validate_brewing(data)
+	if not problem.is_empty():
+		return problem
 	var places: Variant = data.get("places")
 	if not places is Dictionary:
 		return "炼丹地点配置无效。"
 	for location_id: String in places:
 		var here: Variant = places[location_id]
-		if not locations.has(location_id) or not here is Dictionary or not here.get("name") is String or not _whole(here.get("success")) or not _whole(here.get("fee")):
+		if not locations.has(location_id) or not here is Dictionary or not here.get("name") is String or not _whole(here.get("success")) or not _whole(here.get("fee")) or not _whole(here.get("grade")) or int(here.grade) < 1 or int(here.grade) > data.powers.size():
 			return "炼丹地点无效：%s" % location_id
 		if here.has("needs_met") and not people.has(here.needs_met):
 			return "炼丹地点引用了未知人物：%s" % location_id
@@ -1605,6 +1663,63 @@ func _validate_alchemy() -> String:
 			return "灵田品级无效：%d" % index
 		if index > 0 and (not grade.get("cost") is Dictionary or not _whole(grade.cost.get("stones")) or not _whole(grade.cost.get("contribution")) or not grade.get("stage") is Array or grade.stage.size() != 2 or not _whole(grade.stage[0]) or int(grade.stage[0]) >= realms.size() or not _whole(grade.stage[1])):
 			return "灵田扩建配置无效：%d" % index
+	return ""
+
+## The rules of 觅长生's alchemy (alchemy.gd): the natures, the herbs' powers, the furnaces' wear and
+## every recipe, whose standard herbs must meet it.
+func _validate_brewing(data: Dictionary) -> String:
+	for key: String in ["main_natures", "aux_natures"]:
+		if not data.get(key) is Dictionary or data[key].is_empty() or data[key].values().any(func(word: Variant) -> bool: return not word is String):
+			return "药性配置无效：%s" % key
+	var powers: Variant = data.get("powers")
+	if not powers is Array or powers.is_empty() or powers.any(func(power: Variant) -> bool: return not _whole(power) or int(power) < 1):
+		return "药力配置无效。"
+	for index: int in range(1, powers.size()):
+		if int(powers[index]) <= int(powers[index - 1]):
+			return "药力须逐品增长。"
+	if not data.get("days") is Array or data.days.size() != powers.size() or data.days.any(func(days: Variant) -> bool: return not _whole(days) or int(days) < 1):
+		return "成丹日数配置无效。"
+	if not data.get("tiers") is Array or data.tiers.size() != powers.size():
+		return "丹药品级名称无效。"
+	if not data.get("conflicts") is Array or data.conflicts.any(func(pair: Variant) -> bool: return not pair is Array or pair.size() != 2 or not data.aux_natures.has(str(pair[0])) or not data.aux_natures.has(str(pair[1]))):
+		return "药性相克配置无效。"
+	var wear: Variant = data.get("wear")
+	if not _whole(data.get("capacity_base")) or int(data.capacity_base) < 1 or not _whole(data.get("batch_most")) or int(data.batch_most) < 1 or not wear is Dictionary or ["below", "same", "above", "durability"].any(func(key: String) -> bool: return not _whole(wear.get(key))) or int(wear.durability) < 1:
+		return "丹炉耐久配置无效。"
+	for key: String in ["waste", "dregs"]:
+		if item(str(data.get(key, ""))).is_empty():
+			return "废丹或药渣不是物品：%s" % key
+	var recipes: Variant = data.get("recipes")
+	if not recipes is Dictionary or recipes.is_empty():
+		return "丹方配置无效。"
+	for recipe_id: String in recipes:
+		var recipe: Variant = recipes[recipe_id]
+		if not recipe is Dictionary or not items.get(recipe.get("pill", ""), {}).get("category", "") == "pill" or (recipe.has("fine") and str(items.get(recipe.fine, {}).get("fine_of", "")) != str(recipe.pill)):
+			return "丹方的丹药无效：%s" % recipe_id
+		if not _whole(recipe.get("tier")) or int(recipe.tier) < 1 or int(recipe.tier) > powers.size() or not _whole(recipe.get("success")) or not _whole(recipe.get("guide")) or int(recipe.guide) < 1:
+			return "丹方的品级、成功率或药引无效：%s" % recipe_id
+		if not recipe.get("main") is Dictionary or recipe.main.size() != 1 or recipe.main.keys().any(func(nature: Variant) -> bool: return not data.main_natures.has(nature) or not _whole(recipe.main[nature]) or int(recipe.main[nature]) < 1):
+			return "丹方的主药无效：%s" % recipe_id
+		if not recipe.get("aux") is Dictionary or recipe.aux.is_empty() or recipe.aux.size() > 2 or recipe.aux.keys().any(func(nature: Variant) -> bool: return not data.aux_natures.has(nature) or not _whole(recipe.aux[nature]) or int(recipe.aux[nature]) < 1):
+			return "丹方的辅药无效：%s" % recipe_id
+		var standard: Variant = recipe.get("standard")
+		if not standard is Dictionary or not standard.get("main") is Dictionary or standard.main.size() != 1 or not standard.get("aux") is Array or standard.aux.is_empty() or standard.aux.size() > 2:
+			return "丹方缺少主药：%s" % recipe_id
+		var given := {}
+		var slots: Array = [standard.main] + standard.aux
+		for index: int in slots.size():
+			var slot: Variant = slots[index]
+			if not slot is Dictionary or slot.size() != 1:
+				return "丹方的主药无效：%s" % recipe_id
+			var herb_id := str(slot.keys()[0])
+			if items.get(herb_id, {}).get("category", "") != "herb" or not _whole(slot[herb_id]) or int(slot[herb_id]) < 1:
+				return "丹方的主药无效：%s" % recipe_id
+			var nature := str(items[herb_id].main) if index == 0 else str(items[herb_id].aux)
+			given[nature] = int(given.get(nature, 0)) + int(slot[herb_id]) * int(powers[int(items[herb_id].tier) - 1])
+		for need: Dictionary in [recipe.main, recipe.aux]:
+			for nature: String in need:
+				if int(given.get(nature, 0)) < int(need[nature]):
+					return "丹方的推荐配方不足：%s" % recipe_id
 	return ""
 
 # --- Bonds static checks --------------------------------------------------------------------------
@@ -2403,6 +2518,9 @@ func _validate_effects(effects: Variant) -> String:
 				ok = value in ["epiphany", "remnant", "humble_spring", "humble_echo", "humble_temper"]
 			"recipe":
 				ok = alchemy_data.get("recipes", {}).has(value)
+			# The natures of every herb of a tier come to be known (a 草集 read).
+			"herb_lore":
+				ok = _whole(value) and int(value) >= 1 and int(value) <= alchemy_data.get("powers", []).size()
 			"auction":
 				ok = auction_data.get("auctions", {}).has(value)
 			"summit":

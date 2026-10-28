@@ -1096,6 +1096,7 @@
    "tier": "white",
    "description": "在药铺抓过几年药。",
    "mods": {
+    "herb_lore": 1,
     "gather": 8,
     "pill": 5
    },
@@ -2006,6 +2007,7 @@
    "tier": "green",
    "description": "闻一闻就知道药材几年份。",
    "mods": {
+    "herb_lore": 2,
     "gather": 15,
     "pill": 12
    }

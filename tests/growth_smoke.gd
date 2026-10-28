@@ -274,13 +274,14 @@ func _items() -> void:
 	for i: int in range(30):
 		game.act("gather")
 	var valley: Array = game.player.items.keys()
-	check(valley.all(func(item_id: String) -> bool: return item_id in ["huichun_grass", "chiyan_flower", "lingzhi"]) and "chiyan_flower" in valley, "the valley yields its own herbs")
+	var grows := func(location_id: String) -> Array: return game.content.locations[location_id].gather.table.map(func(entry: Dictionary) -> String: return str(entry.item))
+	check(valley.all(func(item_id: String) -> bool: return item_id in grows.call("wild")) and "chiyan_flower" in valley and "tiegu_teng" in grows.call("wild"), "the valley yields its own herbs")
 	check(game.journal_lines().any(func(line: String) -> bool: return line.contains("在落霞谷采得")), "what was gathered is recorded")
 	game.travel("ridge")
 	game.player.items.clear()
 	for i: int in range(20):
 		game.act("gather")
-	check(game.player.items.keys().all(func(item_id: String) -> bool: return item_id in ["huichun_grass", "ninglu_grass"]), "the ridge yields different herbs")
+	check(game.player.items.keys().all(func(item_id: String) -> bool: return item_id in grows.call("ridge")) and not "chiyan_flower" in grows.call("ridge"), "the ridge yields different herbs")
 	check(game.sell("huichun_grass") == "这里不收这件东西。", "herbs are sold at the herb shop, not on the ridge")
 	game.travel("market")
 	game.player.items.clear()

@@ -116,7 +116,8 @@ var tracked_goal := ""
 var arts_filter := "all"
 var bag_filter := "all"
 var trade: Dictionary = {"sell": {}, "buy": []}
-# The brew being set out on the alchemy page: {"recipe", "guide", "fire", "aid"}.
+# The brew being set out on the alchemy page (alchemy.gd's plan): {"recipe", "main", "aux", "guide",
+# "batch", "furnace", "fire", "aid"}.
 var alchemy_plan: Dictionary = {}
 # The HUD (hud.gd).
 var hud_left: PanelContainer
@@ -862,33 +863,31 @@ func choose_recipe(recipe_id: String) -> void:
 	alchemy_plan.fire = fire
 	render()
 
-## Changes one part of the brew being set out: "guide", "fire" or "aid".
+## Changes one part of the brew being set out: "fire", "aid" or "furnace".
 func set_alchemy(key: String, value: String) -> void:
 	alchemy_plan[key] = value
 	render()
 
 ## Lights the furnace; afterwards the 药引 and the talisman are chosen afresh from what is left.
 func brew_now() -> void:
-	var plan := alchemy_plan.duplicate()
+	var plan := alchemy_plan.duplicate(true)
+	var pill_name := str(session.content.item(str(session.alchemy_odds(plan).pill)).get("name", ""))
 	var mark: int = session.chronicle.added
 	run(func() -> String: return session.brew(plan))
 	var count := mini(int(session.chronicle.added) - mark, session.chronicle.entries.size())
 	for entry: Dictionary in session.chronicle.entries.slice(-count) if count > 0 else []:
-		if str(entry.id).begins_with("alchemy_"):
+		if str(entry.id) in ["alchemy_done", "alchemy_fine", "alchemy_fail", "alchemy_burst"]:
 			var result := str(entry.id).trim_prefix("alchemy_")
-			var pill_name := str(session.content.item(str(session.content.alchemy_data.recipes[str(plan.recipe)].pill)).name)
 			await _rite(func(rite) -> void: await rite.play_brew(result, pill_name))
 			break
-	if not session.known_recipes().has(str(plan.get("recipe", ""))):
-		return
-	alchemy_plan = session.alchemy_plan(str(plan.recipe))
-	alchemy_plan.fire = str(plan.fire)
-	if plan.has("main"):
-		alchemy_plan.main = plan.main.duplicate()
-		var guides: Array[String] = session.Alchemy.guide_options(session, str(plan.recipe), alchemy_plan.main)
-		alchemy_plan.guide = guides[0] if not guides.is_empty() and session.Alchemy.nature(session, guides[0]) == session.Alchemy.guide_nature(session, str(plan.recipe), alchemy_plan.main) else ""
-	if not str(plan.get("aid", "")).is_empty() and session.item_count(str(plan.aid)) > 0:
-		alchemy_plan.aid = str(plan.aid)
+	# The same herbs are set out again, the 药引 fitted afresh to what is left.
+	alchemy_plan = plan
+	if not str(plan.get("recipe", "")).is_empty():
+		session.Alchemy.fit_guide(session, alchemy_plan)
+	if not str(plan.get("aid", "")).is_empty() and session.item_count(str(plan.aid)) <= 0:
+		alchemy_plan.aid = ""
+	if session.Alchemy.furnace(session, alchemy_plan).item != str(plan.get("furnace", "")):
+		alchemy_plan.furnace = str(session.Alchemy.furnace(session).item)
 	render()
 
 # --- The trading table (trade_view.gd): goods are laid out, and only 确定 trades them. --------------

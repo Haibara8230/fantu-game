@@ -726,6 +726,116 @@ for item_id, entry in elixirs.items():
     key, main, deep, light = ELIXIR_PILLS[entry['kind']]
     tier = int(entry['min_realm'])
     GOODS[item_id] = (key, pill(main, deep, light, tier >= 3, pill_band() if tier >= 2 else ''))
+# Herbs of data/herbs.json drawn from a form and three colours (main, deep, light); `glow` marks the
+# 三品 and 四品 herbs with a few sparkles. Forms: grass, vine, bell, flower, root, fruit, leafy, lotus,
+# bamboo, mushroom. Herbs marked "existing" keep their own drawing above.
+def _stem(x0, y0, x1, y1, color='#5fae6a', width=2):
+    return ('<path d="M%d %d C%d %d %d %d %d %d" stroke="%s" stroke-width="%s" fill="none" stroke-linecap="round"/>'
+            '<path d="M%d %d C%d %d %d %d %d %d" stroke="%s" stroke-width="%s" fill="none" stroke-linecap="round"/>'
+            % (x0, y0, x0 - 1, (y0 + y1) / 2, x1 + 1, (y0 + y1) / 2, x1, y1, INK, width + 2, x0, y0, x0 - 1, (y0 + y1) / 2, x1 + 1, (y0 + y1) / 2, x1, y1, color, width))
+
+def herb_grass(main, deep, light):
+    blades = ''
+    for tx, ty, w in [(14, 22, 3), (50, 20, 3), (22, 12, 3.2), (42, 11, 3.2), (32, 8, 3.4)]:
+        blades += leaf(32, 52, tx, ty, w, main, deep)
+    return ground() + blades + leaf(32, 52, 32, 26, 2.2, light, deep)
+
+def herb_vine(main, deep, light):
+    coil = '<path d="M14 52 C10 40 24 36 22 26 C20 16 34 14 38 22 C42 30 52 26 50 14" stroke="%s" stroke-width="5" fill="none" stroke-linecap="round"/>' % INK
+    coil += '<path d="M14 52 C10 40 24 36 22 26 C20 16 34 14 38 22 C42 30 52 26 50 14" stroke="%s" stroke-width="3" fill="none" stroke-linecap="round"/>' % main
+    leaves = leaf(22, 34, 10, 28, 3.4, '#6fbf6a', '#3f8a4c') + leaf(36, 20, 44, 10, 3.2, '#8fd98f', '#3f8a4c') + leaf(46, 24, 56, 30, 3, '#6fbf6a', '#3f8a4c')
+    knots = ''.join('<circle cx="%d" cy="%d" r="2.4" fill="%s" %s/>' % (x, y, light, O2) for x, y in [(17, 42), (30, 16), (47, 22)])
+    return ground() + coil + leaves + knots + '<path d="M16 50 C14 44 18 40 20 36" stroke="%s" stroke-width="1" fill="none" stroke-opacity="0.8"/>' % deep
+
+def herb_bell(main, deep, light):
+    stem = '<path d="M20 54 C20 36 30 20 44 14" stroke="%s" stroke-width="4" fill="none"/><path d="M20 54 C20 36 30 20 44 14" stroke="#5fae6a" stroke-width="2" fill="none"/>' % INK
+    bells = ''
+    for x, y in [(28, 30), (36, 22), (46, 20), (22, 42)]:
+        bells += '<path d="M%d %d L%d %d" stroke="#5fae6a" stroke-width="1.4"/>' % (x, y - 4, x, y)
+        bells += '<path d="M%d %d C%d %d %d %d %d %d L%d %d Z" fill="%s" %s/>' % (x - 5, y + 8, x - 5, y, x + 5, y, x + 5, y + 8, x - 5, y + 8, main, O2)
+        bells += '<path d="M%d %d C%d %d %d %d %d %d" stroke="%s" stroke-width="1" fill="none"/>' % (x - 5, y + 8, x - 2, y + 10, x + 2, y + 10, x + 5, y + 8, deep)
+    return ground() + stem + leaf(21, 46, 10, 40, 3.4, '#6fbf6a', '#3f8a4c') + bells + shine(26, 32, 1.4, 2, 0)
+
+def herb_flower(main, deep, light):
+    stem = _stem(32, 54, 32, 30)
+    leaves = leaf(32, 46, 18, 38, 4, '#5fae6a', '#3f8a4c') + leaf(32, 42, 46, 35, 4, '#5fae6a', '#3f8a4c')
+    petals = ''.join('<g transform="translate(32 24) rotate(%d)"><path d="M0 0 C-6 -4 -7 -12 0 -17 C7 -12 6 -4 0 0 Z" fill="%s" %s/></g>'
+                     % (a, main if i % 2 else light, O2) for i, a in enumerate(range(0, 360, 45)))
+    return ground() + stem + leaves + petals + '<circle cx="32" cy="24" r="4" fill="%s" %s/>' % (deep, O2)
+
+def herb_root(main, deep, light):
+    tops = ''.join(leaf(32, 20, x, y, 3, '#7fc87a', '#3f8a4c') for x, y in [(20, 8), (32, 4), (44, 8)])
+    body = '<path d="M27 20 C22 28 22 38 25 44 C21 48 17 52 13 56 C19 55 24 52 28 48 C30 52 32 56 35 58 C35 53 34 49 36 45 C40 38 41 28 37 20 Z" fill="%s" %s/>' % (main, O)
+    rings = '<path d="M25 28 L38 28 M24 35 L38 35 M26 42 L36 42" stroke="%s" stroke-width="1.2" fill="none" stroke-linecap="round"/>' % deep
+    return tops + body + rings + shine(28, 30, 1.6, 4, 0, 0.45) + '<path d="M38 30 C44 30 48 34 52 33" stroke="%s" stroke-width="1.2" fill="none" stroke-linecap="round"/>' % deep
+
+def herb_fruit(main, deep, light):
+    twig = '<path d="M14 12 C24 14 30 18 32 26" stroke="%s" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M14 12 C24 14 30 18 32 26" stroke="#7a5a3a" stroke-width="2" fill="none" stroke-linecap="round"/>' % INK
+    leaves = leaf(24, 14, 36, 6, 4, '#6fbf6a', '#3f8a4c') + leaf(28, 18, 14, 26, 3.6, '#8fd98f', '#3f8a4c')
+    fruit = '<circle cx="34" cy="40" r="12" fill="%s" %s/>' % (main, O)
+    fruit += '<path d="M34 28 C30 34 30 46 34 52" stroke="%s" stroke-width="1.2" fill="none"/>' % deep
+    return twig + leaves + '<path d="M32 26 L34 28" stroke="#7a5a3a" stroke-width="1.6"/>' + fruit + shine(29, 35, 3, 2)
+
+def herb_leafy(main, deep, light):
+    leaves = ''
+    for tx, ty, w, color in [(12, 30, 6, deep), (52, 28, 6, deep), (20, 14, 6.4, main), (44, 13, 6.4, main), (32, 8, 6.6, light)]:
+        leaves += leaf(32, 52, tx, ty, w, color, deep if color != deep else light)
+    return ground() + leaves
+
+def herb_lotus(main, deep, light):
+    water = '<ellipse cx="32" cy="50" rx="22" ry="5" fill="#4a8ab0" fill-opacity="0.55" %s/>' % O2
+    pad = '<path d="M10 50 C10 44 22 42 30 46 L26 50 Z" fill="#5fae6a" %s/>' % O2
+    petals = ''
+    for a, color in [(-60, deep), (60, deep), (-30, main), (30, main), (0, light)]:
+        petals += '<g transform="translate(34 44) rotate(%d)"><path d="M0 0 C-7 -7 -6 -18 0 -24 C6 -18 7 -7 0 0 Z" fill="%s" %s/></g>' % (a, color, O2)
+    return water + pad + petals + '<ellipse cx="34" cy="42" rx="5" ry="2.4" fill="#ffe6a0" %s/>' % O2
+
+def herb_bamboo(main, deep, light):
+    canes = ''
+    for x, top in [(26, 8), (38, 14)]:
+        canes += '<rect x="%d" y="%d" width="7" height="%d" rx="2" fill="%s" %s/>' % (x - 3, top, 54 - top, main, O)
+        canes += ''.join('<path d="M%d %d L%d %d" stroke="%s" stroke-width="1.6"/>' % (x - 3, y, x + 4, y, deep) for y in range(top + 10, 54, 11))
+    leaves = leaf(26, 20, 12, 14, 3, '#6fbf6a', '#3f8a4c') + leaf(38, 26, 52, 20, 3, '#8fd98f', '#3f8a4c')
+    bolt = '<path d="M50 6 L44 16 L49 16 L43 26" stroke="%s" stroke-width="1.8" fill="none" stroke-linejoin="round"/>' % light
+    return ground() + canes + leaves + bolt
+
+def herb_mushroom(main, deep, light):
+    stem = '<path d="M27 36 C28 44 26 49 23 54 L35 54 C34 48 35 42 35 36 Z" fill="#e8d3a0" %s/>' % O
+    cap = '<path d="M8 36 C10 20 26 12 40 15 C52 18 56 28 50 35 C40 40 18 40 8 36 Z" fill="%s" %s/>' % (main, O)
+    rings = '<path d="M14 32 C20 24 30 20 40 21 M20 34 C25 29 32 27 40 28" stroke="%s" stroke-width="1.6" fill="none" stroke-linecap="round"/>' % light
+    dots = ''.join('<circle cx="%d" cy="%d" r="1.5" fill="%s"/>' % (x, y, deep) for x, y in [(18, 30), (26, 24), (34, 22), (42, 25), (46, 30)])
+    return ground() + stem + cap + rings + dots
+
+HERB_FORMS = {'grass': herb_grass, 'vine': herb_vine, 'bell': herb_bell, 'flower': herb_flower, 'root': herb_root,
+              'fruit': herb_fruit, 'leafy': herb_leafy, 'lotus': herb_lotus, 'bamboo': herb_bamboo, 'mushroom': herb_mushroom}
+HERB_BACKS = {'cold': 'water', 'hot': 'fire', 'neutral': 'wood'}
+
+def herb_icon(entry):
+    icon = entry['icon']
+    out = HERB_FORMS[icon['form']](icon['main'], icon['deep'], icon['light'])
+    if icon.get('glow'):
+        out += sparkle(12, 14, 3.2) + sparkle(52, 16, 2.6) + sparkle(50, 46, 2.2)
+    return out
+
+def dregs():
+    pile = '<path d="M12 50 C14 40 22 36 32 36 C42 36 50 40 52 50 Z" fill="#7a5a3a" %s/>' % O
+    bits = ''.join('<circle cx="%d" cy="%d" r="%s" fill="%s"/>' % (x, y, r, c) for x, y, r, c in [(22, 44, 2, '#5c4630'), (30, 41, 1.6, '#9a7a5a'), (38, 44, 2.2, '#5c4630'), (44, 47, 1.4, '#9a7a5a'), (27, 47, 1.4, '#3f2e20')])
+    return '<ellipse cx="32" cy="51" rx="22" ry="4" fill="#d6c2a0" %s/>' % O2 + pile + bits + '<path d="M24 32 C22 26 28 24 26 18 M36 32 C38 26 32 24 34 18" stroke="#c9c2b0" stroke-width="1.4" fill="none" stroke-opacity="0.7" stroke-linecap="round"/>'
+
+GOODS['feidan'] = ('none', pill('#8a8478', '#4a463e', '#c9c2b0', False, pill_crack('#4a463e')))
+GOODS['yaozha'] = ('earth', dregs())
+GOODS['furnace_dihuo'] = ('fire', furnace('#8a3a2a', '#4a1a14', '#ffb070', FURNACE_RUNE))
+GOODS['herbal_1'] = ('wood', recipe('#7fcf8a'))
+GOODS['herbal_2'] = ('wood', recipe('#6fbf6a'))
+GOODS['herbal_3'] = ('wood', recipe('#3f8a4c'))
+herbs = json.load(open(os.path.join(ROOT, 'data', 'herbs.json'), encoding='utf-8'))['items']
+for item_id, entry in herbs.items():
+    if entry['icon']['form'] != 'existing':
+        GOODS[item_id] = (HERB_BACKS[entry['nature']], herb_icon(entry))
+# 属性丹 丹方 (data/alchemy.json recipes with a `scroll`): the paper with the pill's colour.
+for recipe_id, entry in json.load(open(os.path.join(ROOT, 'data', 'alchemy.json'), encoding='utf-8'))['recipes'].items():
+    if 'scroll' in entry and entry['pill'] in elixirs:
+        GOODS['recipe_' + recipe_id] = ('none', recipe(ELIXIR_PILLS[elixirs[entry['pill']]['kind']][1]))
 for item_id, (key, subject) in GOODS.items():
     write('items/%s.svg' % item_id, back(EL[key][1] if key in EL else '#8fb3ad', PATTERN[key]) + subject)
 catalogue = json.load(open(os.path.join(ROOT, 'data', 'items.json'), encoding='utf-8'))

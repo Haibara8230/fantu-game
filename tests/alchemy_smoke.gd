@@ -1,6 +1,8 @@
 extends SceneTree
-## 炼丹, 丹毒 and the 灵田: recipes, the 药引's balance, furnaces and talismans, the fire, fine pills where
-## pills are asked for, toxin, the field and its grades, saves and their migration, and static checks.
+## 炼丹, 丹毒 and the 灵田: recipes by natures and powers, the herbs and what is known of them, the 药引's
+## 寒热, 药渣 and 废丹, brewing freely, furnaces with their grades and wear, talismans and the fire, fine
+## pills where pills are asked for, toxin, the field and its grades, saves and their migration, and
+## static checks.
 const Session = preload("res://scripts/core/session.gd")
 const Content = preload("res://scripts/core/content.gd")
 const Sources = preload("res://scripts/core/sources.gd")
@@ -18,6 +20,7 @@ func _initialize() -> void:
 	create_timer(120.0).timeout.connect(func() -> void: printerr("TIMEOUT: test did not finish (likely a script error)"); quit(1))
 	_recipes()
 	_brewing()
+	_free()
 	_furnaces()
 	_market()
 	_determinism()
@@ -48,8 +51,8 @@ func _sources() -> void:
 	game.Alchemy.learn(game, "foundation")
 	game.set_item_count("lingzhi", 1)
 	var brewing: Dictionary = Sources.of(game, "foundation_pill").back()
-	check(brewing.kind == "recipe" and str(brewing.text).contains("灵芝 1/1") and str(brewing.text).contains("回春草 0/3") and not bool(brewing.ready), "a known recipe counts the herbs in hand")
-	for herb: String in game.Alchemy.recipe(game, "foundation").main:
+	check(brewing.kind == "recipe" and str(brewing.text).contains("灵芝 1/1") and str(brewing.text).contains("回春草 0/3") and not bool(brewing.ready), "a known recipe counts its standard herbs in hand")
+	for herb: String in ["lingzhi", "xueling_shen", "huichun_grass"]:
 		game.set_item_count(herb, 5)
 	check(bool(Sources.of(game, "foundation_pill").back().ready), "and is ready once every herb is there")
 	check(["ningyuan_dan", "huaying_dan", "huashen_dan"].all(func(item_id: String) -> bool: return game.content.item(item_id).is_empty()), "no pill for the breakthroughs past 筑基: those rest on the cultivator")
@@ -92,7 +95,7 @@ func _forging() -> void:
 func _recipes() -> void:
 	var game := _game()
 	check(game.content.error_message.is_empty(), "the content with alchemy loads: " + game.content.error_message)
-	check(game.known_recipes().is_empty() and game.alchemy_block({"recipe": "liaoshang", "guide": "", "fire": "gentle", "aid": ""}).contains("不会"), "a new journey knows no recipe")
+	check(game.known_recipes().is_empty() and game.alchemy_block({"recipe": "liaoshang", "fire": "gentle", "aid": ""}).contains("不会"), "a new journey knows no recipe")
 	game.set_item_count("recipe_liaoshang", 1)
 	game.use_item("recipe_liaoshang")
 	check(game.known_recipes() == ["liaoshang"] and game.item_count("recipe_liaoshang") == 0, "reading a 丹方 teaches its recipe")
@@ -104,33 +107,65 @@ func _recipes() -> void:
 	game.player.location = "sect"
 	Session.Events.apply(game, [{"recipe": "ningqi"}])
 	check(game.known_recipes() == ["liaoshang", "ningqi"] and Session.Events.met(game, {"recipe": "ningqi"}), "an effect can teach a recipe and a condition can ask for one")
-	check(game.Alchemy.lean(game, "liaoshang") == "neutral" and game.Alchemy.lean(game, "ningqi") == "hot" and game.Alchemy.guide_nature(game, "ningqi") == "cold" and game.Alchemy.guide_nature(game, "huiqi") == "hot", "main herbs lean, and the 药引 answers the other way")
+	check(game.Alchemy.needs_text(game, "liaoshang").contains("活血 1") and game.Alchemy.needs_text(game, "liaoshang").contains("培元 2"), "a recipe asks natures and powers, not herbs")
+	var herbs: Dictionary = game.content.herb_data.items
+	check(herbs.size() == 30 and [1, 2, 3, 4].all(func(tier: int) -> bool: return herbs.values().filter(func(herb: Dictionary) -> bool: return int(herb.tier) == tier).size() >= 7), "thirty herbs, seven or more of each tier from 一品 to 四品")
+	check(game.Alchemy.power(game, "huichun_grass") == 1 and game.Alchemy.power(game, "xueling_shen") == 3 and game.Alchemy.power(game, "lingzhi") == 9 and game.Alchemy.power(game, "puti_zi") == 36, "power by tier: 1, 3, 9, 36")
+	check(game.content.alchemy_data.recipes.size() == 24, "six recipes of old and eighteen of 属性丹")
+	check(game.content.item("recipe_mingxin_dan").get("category", "") == "recipe" and game.content.locations.changqing_valley.shop.any(func(good: Dictionary) -> bool: return good.item == "recipe_mingxin_dan"), "a 属性丹's recipe is read from its own 丹方, sold where its herbs are")
+	# What is known of the herbs: the recipe's standard herbs where they stand, nothing else.
+	check(game.Alchemy.herb_known(game, "huichun_grass", "main") and game.Alchemy.herb_known(game, "huichun_grass", "aux") and not game.Alchemy.herb_known(game, "huichun_grass", "guide"), "a recipe learned tells its herbs where it puts them")
+	check(not game.Alchemy.herb_known(game, "tiegu_teng", "main") and game.Alchemy.herb_text(game, "tiegu_teng").contains("？"), "an unknown herb's natures are hidden")
+	game.set_item_count("herbal_1", 1)
+	game.use_item("herbal_1")
+	check(game.Alchemy.herb_known(game, "tiegu_teng", "guide") and not game.Alchemy.herb_known(game, "xueling_shen", "main"), "a 草集 tells every herb of its tier")
+	check(game.journal_lines()[-1].contains("研读"), "and is read, not swallowed")
+	var gifted := _game()
+	gifted.player.talents = ["wenxiang"]
+	check(gifted.Alchemy.herb_known(gifted, "xueling_shen", "aux") and not gifted.Alchemy.herb_known(gifted, "lingzhi", "aux"), "闻香识药 knows the herbs up to 二品 from birth")
+
+## A plan of four slots, as the alchemy page sets one out.
+func _plan(recipe_id: String, main: Array, aux: Array, guide: Array = [], batch: int = 1) -> Dictionary:
+	var plan := {"recipe": recipe_id, "main": {"herb": main[0], "count": main[1]}, "aux": [], "guide": {"herb": "", "count": 0}, "batch": batch, "fire": "gentle", "aid": ""}
+	for slot: Array in aux:
+		plan.aux.append({"herb": slot[0], "count": slot[1]})
+	if not guide.is_empty():
+		plan.guide = {"herb": guide[0], "count": guide[1]}
+	return plan
 
 func _brewing() -> void:
 	var game := _game()
 	Session.Events.apply(game, [{"recipe": "liaoshang"}, {"recipe": "huiqi"}])
 	game.set_item_count("huichun_grass", 4)
 	var plan: Dictionary = game.alchemy_plan("liaoshang")
-	check(plan.guide == "huichun_grass" and plan.fire == "gentle", "the plan picks a fitting 药引 that is carried")
+	check(plan.main == {"herb": "huichun_grass", "count": 1} and plan.aux == [{"herb": "huichun_grass", "count": 2}] and plan.guide == {"herb": "huichun_grass", "count": 1} and plan.fire == "gentle", "the plan sets out the standard herbs and a fitting 药引 that is carried")
 	var odds: Dictionary = game.alchemy_odds(plan)
-	check(int(odds.success) == 70 and int(odds.fine) == 10 and odds.yield == [2, 3] and bool(odds.balanced) and int(odds.days) == 3, "a first brew at the sect's furnace has the recipe's odds")
+	check(int(odds.success) == 70 and int(odds.fine) == 10 and odds.yield == [1, 1] and bool(odds.balanced) and int(odds.days) == 3 and str(odds.outcome) == "pill" and int(odds.dregs) == 0, "a first brew at the sect's furnace has the recipe's odds")
+	check(int(odds.wear) == 0 and int(odds.furnace.durability) < 0, "the sect's furnace is borrowed and does not wear")
 	game.fortune = {"alchemy": 0.0, "alchemy_fine": 0.99}
 	var day := int(game.world.day)
 	game.brew(plan)
-	var made: int = game.item_count("liaoshang_pill")
-	check(made >= 2 and made <= 3 and game.item_count("huichun_grass") == 0 and int(game.world.day) == day + 3, "a brew takes the herbs and the days and gives pills")
+	check(game.item_count("liaoshang_pill") == 1 and game.item_count("huichun_grass") == 0 and int(game.world.day) == day + 3, "a brew takes the herbs and the days and gives a pill")
 	check(int(game.player.practice.liaoshang) == 1 and int(game.alchemy_odds(game.alchemy_plan("liaoshang")).success) == 73, "practice raises the odds a little")
-	game.set_item_count("huichun_grass", 4)
+	check(game.Alchemy.herb_known(game, "huichun_grass", "guide"), "a brew tells what a herb did as the 药引")
+	game.set_item_count("huichun_grass", 8)
+	var twice: Dictionary = game.alchemy_plan("liaoshang")
+	twice.batch = 2
+	check(game.Alchemy.cost(game, twice) == {"huichun_grass": 8} and game.alchemy_odds(twice).yield == [2, 2], "two pills at once take twice the herbs")
 	game.fortune = {"alchemy": 0.0, "alchemy_fine": 0.0}
-	game.brew(game.alchemy_plan("liaoshang"))
-	check(game.item_count("liaoshang_pill_fine") >= 2, "a fine roll makes the whole furnace fine")
+	game.brew(twice)
+	check(game.item_count("liaoshang_pill_fine") == 2, "a fine roll makes the whole furnace fine")
+	# 寒热: 凝露草 is cold, so the 药引 must be hot.
 	game.set_item_count("ninglu_grass", 2)
 	game.set_item_count("huichun_grass", 1)
-	var plain: Dictionary = game.alchemy_plan("huiqi")
-	var unbalanced: Dictionary = game.alchemy_odds(plain)
-	check(plain.guide == "" and not bool(unbalanced.balanced) and unbalanced.yield == [1, 2] and int(unbalanced.fine) == 0, "without a hot 药引 the cold herbs yield one fewer and never fine")
+	var cold: Dictionary = game.alchemy_plan("huiqi")
+	check(cold.guide.herb == "" and game.alchemy_block(cold).contains("热性药引"), "no hot herb held, the cold 辅药 cannot be balanced and the brew is refused")
 	game.set_item_count("chiyan_flower", 1)
-	check(game.alchemy_plan("huiqi").guide == "chiyan_flower" and bool(game.alchemy_odds(game.alchemy_plan("huiqi")).balanced), "a hot herb balances them")
+	check(game.alchemy_plan("huiqi").guide.herb == "chiyan_flower" and bool(game.alchemy_odds(game.alchemy_plan("huiqi")).balanced), "a hot herb balances them")
+	game.set_item_count("huichun_grass", 2)
+	var neutral := game.alchemy_plan("huiqi")
+	neutral.guide = {"herb": "huichun_grass", "count": 1}
+	check(game.alchemy_block(neutral).contains("寒热不平"), "a neutral 药引 does not")
 	game.fortune = {"alchemy": 0.99, "alchemy_fine": 0.0}
 	var hp := int(game.player.hp)
 	var before: int = game.item_count("huiqi_pill")
@@ -152,24 +187,91 @@ func _brewing() -> void:
 	hp = int(game.player.hp)
 	game.brew(fierce)
 	check(int(game.player.hp) == hp and game.item_count("kongho_fu") == 0, "and is used up, keeping the furnace whole")
+	# Power: too little is refused, more than asked comes out as 药渣, and the furnace holds so much.
+	game.set_item_count("huichun_grass", 12)
+	check(game.alchemy_block(_plan("liaoshang", ["huichun_grass", 1], [["huichun_grass", 1]], ["huichun_grass", 1])).contains("培元不足"), "too little 培元 is refused")
+	check(game.alchemy_block(_plan("liaoshang", ["huichun_grass", 7], [["huichun_grass", 2]], ["huichun_grass", 1])).contains("至多放 9 份"), "a 一品 furnace holds nine portions to a pill")
+	var rich := _plan("liaoshang", ["huichun_grass", 3], [["huichun_grass", 2]], ["huichun_grass", 1])
+	check(int(game.alchemy_odds(rich).dregs) == 2, "power beyond the recipe's is 药渣")
+	game.fortune = {"alchemy": 0.0, "alchemy_fine": 0.99}
+	game.brew(rich)
+	check(game.item_count("yaozha") == 2 and game.journal_lines()[-1].contains("药渣"), "and comes out of the furnace as such")
+	var stronger := _plan("liaoshang", ["xueling_shen", 1], [["huichun_grass", 2]], ["ninglu_grass", 1])
+	game.set_item_count("xueling_shen", 1)
+	game.set_item_count("ninglu_grass", 1)
+	game.set_item_count("huichun_grass", 2)
+	check(str(game.alchemy_odds(stronger).outcome) == "pill" and int(game.alchemy_odds(stronger).dregs) == 2, "any herb of the nature asked will do, a stronger one leaving 药渣")
+	check(str(game.alchemy_odds(stronger).assess.wanted) == "cold", "血灵参 is hot, so now the 药引 must be cold")
 	game.set_item_count("huichun_grass", 2)
 	check(game.alchemy_block(game.alchemy_plan("liaoshang")).contains("药材不足"), "a brew needs every herb")
 	game.player.location = "town"
 	check(game.alchemy_block(game.alchemy_plan("liaoshang")).contains("无处开炉"), "and a furnace")
 
+## Herbs set out without a recipe: what their natures meet is made and learned; else 废丹.
+func _free() -> void:
+	var game := _game()
+	game.set_item_count("snake_gall", 4)
+	game.set_item_count("chiyan_flower", 1)
+	var plan := _plan("", ["snake_gall", 1], [["snake_gall", 3]], ["chiyan_flower", 1])
+	var odds: Dictionary = game.alchemy_odds(plan)
+	check(str(odds.outcome) == "pill" and str(odds.pill) == "jiedu_dan" and game.alchemy_block(plan).is_empty(), "蛇胆 as 净血 and 解毒, a hot 药引: the natures meet the 解毒丹 recipe")
+	game.fortune = {"alchemy": 0.0, "alchemy_fine": 0.99}
+	game.brew(plan)
+	check(game.item_count("jiedu_dan") == 1 and game.known_recipes() == ["jiedu"] and game.journal_lines()[-1].contains("悟出"), "it is made, and its recipe learned")
+	game.set_item_count("huichun_grass", 3)
+	var stray := _plan("", ["huichun_grass", 1], [["huichun_grass", 1]], ["huichun_grass", 1])
+	check(str(game.alchemy_odds(stray).outcome) == "waste" and game.alchemy_block(stray).is_empty(), "natures that meet no recipe may still go in")
+	game.brew(stray)
+	check(game.item_count("feidan") == 1 and game.item_count("huichun_grass") == 0, "and make 废丹")
+	# Two aux natures at war (强金 and 强火), set up on a world of its own.
+	var war := _game()
+	war.content.items.tiegu_teng.aux = "qiang_metal"
+	war.set_item_count("chiyan_flower", 2)
+	war.set_item_count("tiegu_teng", 2)
+	war.set_item_count("snake_gall", 1)
+	var clash := _plan("", ["chiyan_flower", 1], [["chiyan_flower", 1], ["tiegu_teng", 1]], ["snake_gall", 1])
+	check(war.alchemy_odds(clash).assess.conflict == ["qiang_fire", "qiang_metal"] and str(war.alchemy_odds(clash).outcome) == "waste", "强火 and 强金 together make 废丹")
+
+## Furnaces: their grade, the portions they hold, the wear on them and their bursting.
 func _furnaces() -> void:
 	var game := _game()
-	Session.Events.apply(game, [{"recipe": "liaoshang"}])
+	Session.Events.apply(game, [{"recipe": "liaoshang"}, {"recipe": "foundation"}, {"recipe": "taisu_dan"}])
 	game.set_item_count("huichun_grass", 4)
 	var base: Dictionary = game.alchemy_odds(game.alchemy_plan("liaoshang"))
 	game.set_item_count("furnace_bronze", 1)
 	var bronze: Dictionary = game.alchemy_odds(game.alchemy_plan("liaoshang"))
-	check(bronze.furnace.item == "furnace_bronze" and int(bronze.success) == int(base.success) + 8 and int(bronze.fine) == int(base.fine) + 5, "a bronze furnace carried raises the odds")
+	check(bronze.furnace.item == "furnace_bronze" and int(bronze.furnace.grade) == 1 and int(bronze.success) == int(base.success) + 8 and int(bronze.fine) == int(base.fine) + 5, "a bronze furnace carried is used and raises the odds")
+	check(int(bronze.wear) == 2, "a 一品 pill in a 一品 furnace wears it by 2")
+	var borrowed := game.alchemy_plan("liaoshang")
+	borrowed.furnace = ""
+	check(int(game.alchemy_odds(borrowed).wear) == 0 and int(game.alchemy_odds(borrowed).success) == int(base.success), "the sect's own furnace may still be chosen")
+	game.fortune = {"alchemy": 0.0, "alchemy_fine": 0.99}
+	game.brew(game.alchemy_plan("liaoshang"))
+	check(game.Alchemy.durability(game, "furnace_bronze") == 98, "and the wear stays on the furnace")
 	game.set_item_count("furnace_purple", 1)
 	var purple: Dictionary = game.alchemy_odds(game.alchemy_plan("liaoshang"))
-	check(purple.furnace.item == "furnace_purple" and purple.yield == [3, 4], "the best furnace carried is used, and a better one yields more")
+	check(purple.furnace.item == "furnace_purple" and int(purple.wear) == 1 and game.Alchemy.capacity(game, game.alchemy_plan("liaoshang")) == 10, "a 二品 furnace is preferred: it holds ten portions and a lesser pill wears it by 1")
+	game.Dao.ensure(game).nodes = ["alchemy_herb", "alchemy_fire"]
+	check(int(game.alchemy_odds(game.alchemy_plan("liaoshang")).wear) == 0, "with 控火 a lesser pill does not wear it at all")
+	game.Dao.ensure(game).nodes = []
+	game.set_item_count("huichun_grass", 4)
 	game.player.talents = ["danqi"]
 	check(int(game.alchemy_odds(game.alchemy_plan("liaoshang")).success) == 95 and int(game.alchemy_odds(game.alchemy_plan("liaoshang")).fine) == int(purple.fine) + 15, "丹道奇才 brews far surer, up to the most a furnace allows")
+	game.player.talents = []
+	# A 二品 pill above a 一品 furnace wears it by 40; worn out, it bursts.
+	game.set_item_count("furnace_purple", 0)
+	for herb: Array in [["lingzhi", 1], ["xueling_shen", 2], ["huichun_grass", 3], ["bisi_lian", 1]]:
+		game.set_item_count(herb[0], herb[1])
+	var high: Dictionary = game.alchemy_plan("foundation")
+	check(int(game.alchemy_odds(high).wear) == 40 and not bool(game.alchemy_odds(high).breaks), "a 二品 pill in a 一品 furnace wears it by 40")
+	game.player.furnace_wear["furnace_bronze"] = 70
+	check(bool(game.alchemy_odds(high).breaks), "with 30 left the furnace would burst")
+	var hp := int(game.player.hp)
+	game.brew(high)
+	check(game.item_count("furnace_bronze") == 0 and game.item_count("foundation_pill") == 0 and game.item_count("lingzhi") == 0 and int(game.player.hp) < hp and game.journal_lines()[-1].contains("炸裂"), "and does: the furnace and the herbs are lost and the brewer burned")
+	check(not game.player.furnace_wear.has("furnace_bronze"), "a new furnace of the kind starts whole")
+	game.set_item_count("taisu_lian", 6)
+	check(game.alchemy_block(game.alchemy_plan("taisu_dan")).contains("炼不了"), "a 四品 pill is beyond a 一品 furnace")
 
 func _market() -> void:
 	var game := _game()
@@ -183,17 +285,29 @@ func _market() -> void:
 	var stones := int(game.player.stones)
 	game.fortune = {"alchemy": 0.0, "alchemy_fine": 0.99}
 	game.brew(game.alchemy_plan("liaoshang"))
-	check(int(game.player.stones) == stones - 10 and game.item_count("liaoshang_pill") >= 2, "the fee is paid")
+	check(int(game.player.stones) == stones - 10 and game.item_count("liaoshang_pill") == 1, "the fee is paid")
 	check(game.Sect.goods(game).any(func(good: Dictionary) -> bool: return good.item == "recipe_foundation" and str(good.block).contains("精英")), "the sect gives the 筑基丹 recipe only to its elite")
 	Session.Events.apply(game, [{"recipe": "ningqi"}])
 	check(game.Sect.goods(game).any(func(good: Dictionary) -> bool: return good.item == "recipe_ningqi" and str(good.block).contains("已通晓")), "nor a recipe already known")
+	# A 属性丹 at 长青谷's 丹坊, a 二品 furnace lent.
+	var valley := _game()
+	valley.player.location = "changqing_valley"
+	Session.Events.apply(valley, [{"recipe": "xisui_dan"}])
+	valley.set_item_count("yusui_lan", 5)
+	valley.set_item_count("duanjin_cao", 1)
+	var plan: Dictionary = valley.alchemy_plan("xisui_dan")
+	check(plan.guide.herb == "duanjin_cao" and valley.alchemy_block(plan).is_empty() and int(valley.alchemy_odds(plan).days) == 4, "玉髓兰 for 聚元 and 洗髓, a hot 二品 药引: a 洗髓丹 in four days")
+	valley.player.stones = 100
+	valley.fortune = {"alchemy": 0.0, "alchemy_fine": 0.0}
+	valley.brew(plan)
+	check(valley.item_count("xisui_dan") == 1, "a 属性丹 has no fine kind and comes out plain")
 
 func _determinism() -> void:
 	var game := _game()
 	Session.Events.apply(game, [{"recipe": "ningqi"}])
-	game.set_item_count("huichun_grass", 20)
+	game.set_item_count("ninglu_grass", 20)
+	game.set_item_count("qingxin_cao", 10)
 	game.set_item_count("chiyan_flower", 5)
-	game.set_item_count("ninglu_grass", 5)
 	var saved: Dictionary = game.snapshot()
 	var outcomes: Array = []
 	for attempt: int in 2:
@@ -202,8 +316,8 @@ func _determinism() -> void:
 		check(copy.restore(JSON.parse_string(JSON.stringify(saved))), "the journey loads")
 		for brew: int in 4:
 			copy.brew(copy.alchemy_plan("ningqi"))
-		outcomes.append([copy.item_count("ningqi_pill"), copy.item_count("ningqi_pill_fine"), copy.item_count("huichun_grass")])
-	check(outcomes[0] == outcomes[1], "loading a save does not change what the furnace gives")
+		outcomes.append([copy.item_count("ningqi_pill"), copy.item_count("ningqi_pill_fine"), copy.item_count("ninglu_grass")])
+	check(outcomes[0] == outcomes[1] and int(outcomes[0][2]) < 20, "loading a save does not change what the furnace gives")
 
 func _toxin() -> void:
 	var game := _game()
@@ -308,6 +422,16 @@ func _saves() -> void:
 	bad.player.recipes.append("phoenix")
 	var dropped := Session.new()
 	check(dropped.restore(bad) and dropped.known_recipes() == ["liaoshang"], "recipes no longer in the content are dropped")
+	game.Alchemy.reveal(game, "tiegu_teng", "aux")
+	game.player.furnace_wear["furnace_bronze"] = 12
+	var kept := Session.new()
+	check(kept.restore(JSON.parse_string(JSON.stringify(game.snapshot()))) and kept.Alchemy.herb_known(kept, "tiegu_teng", "aux") and int(kept.player.furnace_wear.furnace_bronze) == 12, "what is known of the herbs and the furnaces' wear save and load")
+	bad = JSON.parse_string(JSON.stringify(game.snapshot()))
+	bad.player.furnace_wear["furnace_bronze"] = 100
+	check(not Session.new().restore(bad), "a furnace worn past bursting is rejected")
+	bad = JSON.parse_string(JSON.stringify(game.snapshot()))
+	bad.player.herb_lore["tiegu_teng"] = ["smell"]
+	check(not Session.new().restore(bad), "a role nobody knows is rejected")
 
 func _broken(change: Callable) -> String:
 	var content := Content.new()
@@ -325,3 +449,6 @@ func _static_checks() -> void:
 	check(_broken(func(c) -> void: c.alchemy_data.places.erase("market")).contains("丹炉"), "a place with a furnace needs its numbers")
 	check(_broken(func(c) -> void: c.items.huiqi_pill.use = [{"recipe": "phoenix"}]).contains("效果无效"), "unknown recipes in effects reported")
 	check(_broken(func(c) -> void: c.alchemy_data.field.grades[1].erase("cost")).contains("灵田"), "a better field says what it costs")
+	check(_broken(func(c) -> void: c.alchemy_data.recipes.liaoshang.aux = {"peiyuan": 9}).contains("推荐配方不足"), "a recipe's standard herbs must meet it")
+	check(_broken(func(c) -> void: c.items.tiegu_teng.aux = "fly").contains("药性"), "a herb's aux nature must be known")
+	check(_broken(func(c) -> void: c.items.furnace_bronze.furnace.erase("grade")).contains("丹炉"), "a furnace has a grade")

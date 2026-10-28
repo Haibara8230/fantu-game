@@ -57,12 +57,17 @@ static func of(s, item_id: String) -> Array[Dictionary]:
 		var recipe: Dictionary = s.Alchemy.recipe(s, recipe_id)
 		if recipe.pill != item_id and str(recipe.get("fine", "")) != item_id:
 			continue
+		# The recipe's standard herbs (any herbs of the natures asked would do).
 		var parts: Array[String] = []
 		var ready := true
-		for herb_id: String in recipe.main:
+		var wanted := {}
+		for slot: Dictionary in [recipe.standard.main] + recipe.standard.aux:
+			for herb_id: String in slot:
+				wanted[herb_id] = int(wanted.get(herb_id, 0)) + int(slot[herb_id])
+		for herb_id: String in wanted:
 			var held: int = s.item_count(herb_id)
-			ready = ready and held >= int(recipe.main[herb_id])
-			parts.append("%s %d/%d" % [s.content.item(herb_id).name, held, int(recipe.main[herb_id])])
+			ready = ready and held >= int(wanted[herb_id])
+			parts.append("%s %d/%d" % [s.content.item(herb_id).name, held, int(wanted[herb_id])])
 		result.append({"kind": "recipe", "text": "自炼：" + "、".join(parts), "ready": ready})
 	return result
 

@@ -316,7 +316,7 @@ static func use_item(s, item_id: String) -> String:
 	Alchemy.add_toxin(s, item)
 	if item.has("battle_preparation"):
 		s.Prebattle.prepare(s, item_id)
-	var text: String = s.log_event("read_recipe" if item.category == "recipe" else "use_item", {"item": item_id})
+	var text: String = s.log_event("read_recipe" if item.category == "recipe" else ("read_book" if item.category == "tool" else "use_item"), {"item": item_id})
 	if item.has("elixir"):
 		text += " " + Elixirs.take(s, item_id)
 	Events.apply(s, pill_effects(s, item))

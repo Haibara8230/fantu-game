@@ -1,11 +1,14 @@
 extends RefCounted
-## 炼丹 and the 灵田, each a scroll of its own over the place. The alchemy page sets out one brew: the
-## recipe, its main herbs, the 药引 that balances them, the fire and a 控火符, with the odds before the
-## furnace is lit. The field page shows the plots of the 洞府's field, what grows there and when it
-## ripens, and what improving the field asks.
+## 炼丹 and the 灵田, each a scroll of its own over the place. The alchemy page sets out one brew after
+## 觅长生: a recipe (or none, to set herbs out freely), the main herb, two 辅药 and the 药引, each with
+## its portions, how many pills at once, the furnace, the fire and a 控火符; under them what the herbs
+## give against what the recipe asks, the 寒热 the 药引 must answer, the portions the furnace holds, the
+## 药渣 and the wear, and the odds before the furnace is lit. The field page shows the plots of the
+## 洞府's field, what grows there and when it ripens, and what improving the field asks.
 const Calendar = preload("res://scripts/core/calendar.gd")
 const ArtLibrary = preload("res://scripts/ui/art_library.gd")
 const WARN := Color("#e3c08a")
+const SLOT_NAMES := ["主药", "辅药一", "辅药二", "药引"]
 
 static func render(ui) -> void:
 	var session = ui.session
@@ -16,97 +19,64 @@ static func render(ui) -> void:
 	center.add_child(heading)
 	_decoration(heading, "alchemy")
 	heading.add_child(ui.label("炼 丹", 26, ui.GOLD))
-	if known.is_empty():
-		center.add_child(ui.paragraph("你还不会任何丹方。云溪坊市的丹铺卖疗伤丹、回气丹的方子；凝气丹、破障丹与筑基丹的方子，可到青云山执事堂以贡献兑换。买来的丹方在行囊里研读后便可开炉。"))
-		return
-	if not str(ui.alchemy_plan.get("recipe", "")) in known:
-		ui.alchemy_plan = session.alchemy_plan(known[0])
+	if ui.alchemy_plan.is_empty() or (not str(ui.alchemy_plan.get("recipe", "")).is_empty() and not str(ui.alchemy_plan.recipe) in known):
+		ui.alchemy_plan = session.alchemy_plan(known[0] if not known.is_empty() else "")
 	var plan: Dictionary = ui.alchemy_plan
 	var chances: Dictionary = session.alchemy_odds(plan)
-	heading.add_child(ui.label("丹炉 · %s" % chances.furnace.name, 17, ui.INK))
 	var toxin: int = session.toxin()
 	if toxin > 0:
 		heading.add_child(ui.label("丹毒 %d" % toxin, 15, ui.MUTED))
-	var recipes := HBoxContainer.new()
-	recipes.add_theme_constant_override("separation", 8)
+	if known.is_empty():
+		center.add_child(ui.paragraph("你还不会任何丹方。云溪坊市的丹铺卖疗伤丹、回气丹的方子；凝气丹、破障丹与筑基丹的方子，可到青云山执事堂以贡献兑换；长青谷丹坊与南明城卖属性丹的方子。不会丹方也能自行配药：药性对上哪张丹方，就炼出哪种丹。"))
+	var recipes := HFlowContainer.new()
+	recipes.add_theme_constant_override("h_separation", 8)
+	recipes.add_theme_constant_override("v_separation", 6)
 	center.add_child(recipes)
 	for recipe_id: String in known:
 		var chosen := recipe_id
 		var pill: Dictionary = session.content.item(str(session.content.alchemy_data.recipes[recipe_id].pill))
-		var tab: Button = ui.button(pill.name, func() -> void: ui.choose_recipe(chosen), str(pill.description))
+		var tab: Button = ui.button(pill.name, func() -> void: ui.choose_recipe(chosen), str(pill.description) + "\n" + session.Alchemy.needs_text(session, recipe_id))
 		ui.tint(tab, ui.grade_color(pill))
 		tab.disabled = recipe_id == str(plan.recipe)
 		tab.custom_minimum_size = Vector2(96, 36)
 		recipes.add_child(tab)
+	var free: Button = ui.button("自行配药", func() -> void: ui.choose_recipe(""), "不按丹方，自己放药：药性对上哪张丹方，就炼出哪种丹，并悟得此方；对不上则成废丹")
+	free.disabled = str(plan.recipe).is_empty()
+	recipes.add_child(free)
 	center.add_child(HSeparator.new())
-	_formula(ui, center, plan)
-	_herbs(ui, center, plan)
-	_guide(ui, center, plan)
+	if not str(plan.recipe).is_empty():
+		center.add_child(ui.label("丹方所需：" + session.Alchemy.needs_text(session, str(plan.recipe)), 16, ui.GOLD))
+	_slots(ui, center, plan)
+	_batch(ui, center, plan)
+	_furnaces(ui, center, plan)
+	_assessment(ui, center, plan, chances)
 	_fire(ui, center, plan)
 	center.add_child(HSeparator.new())
 	var outlook := "成丹把握 %d%%　·　上品 %d%%　·　成丹 %s 枚　·　耗时 %s" % [int(chances.success), int(chances.fine), _span(chances.yield), Calendar.duration_text(int(chances.days))]
+	if str(chances.outcome) != "pill":
+		outlook = "此炉只会炼出 %d 枚废丹　·　耗时 %s" % [int(chances.yield[0]), Calendar.duration_text(int(chances.days))]
 	if int(chances.fee) > 0:
 		outlook += "　·　借炉 %d 灵石" % int(chances.fee)
-	center.add_child(ui.label(outlook, 18, ui.GOLD))
-	var parts: Array[String] = []
-	for part: Array in chances.parts:
-		parts.append("%s %s" % [part[0], ("%+d" % int(part[1])) if parts.size() > 0 else str(int(part[1]))])
-	center.add_child(ui.paragraph("　".join(parts), ui.MUTED))
+	center.add_child(ui.label(outlook, 18, ui.GOLD if str(chances.outcome) == "pill" else WARN))
+	if str(chances.outcome) == "pill":
+		var parts: Array[String] = []
+		for part: Array in chances.parts:
+			parts.append("%s %s" % [part[0], ("%+d" % int(part[1])) if parts.size() > 0 else str(int(part[1]))])
+		center.add_child(ui.paragraph("　".join(parts), ui.MUTED))
 	if bool(chances.burst):
 		center.add_child(ui.paragraph("武火失手会炸炉：药材尽毁，自身也要受些灼伤。", WARN))
+	if bool(chances.breaks):
+		center.add_child(ui.paragraph("%s耐久只剩 %d，这一炉要耗 %d：丹炉会炸裂，药材尽毁。" % [chances.furnace.name, int(chances.furnace.durability), int(chances.wear)], WARN))
 	var reason: String = session.alchemy_block(plan)
 	var light: Button = ui.button("开炉 · %s" % Calendar.duration_text(int(chances.days)), func() -> void: ui.brew_now(), reason if not reason.is_empty() else "药材入炉，开始炼制")
 	light.disabled = not reason.is_empty()
 	light.custom_minimum_size = Vector2(180, 44)
 	center.add_child(light)
+	if not reason.is_empty():
+		center.add_child(ui.paragraph(reason, WARN))
 
 static func _span(pair: Array) -> String:
 	return str(int(pair[0])) if int(pair[0]) == int(pair[1]) else "%d–%d" % [int(pair[0]), int(pair[1])]
-
-static func _formula(ui, center: VBoxContainer, plan: Dictionary) -> void:
-	var s = ui.session
-	var row := HBoxContainer.new()
-	center.add_child(row)
-	var edit := CheckBox.new()
-	edit.text = "调整丹方"
-	edit.button_pressed = plan.has("main")
-	edit.toggled.connect(func(on: bool) -> void:
-		if on:
-			plan.main = s.content.alchemy_data.recipes[str(plan.recipe)].main.duplicate()
-		else:
-			plan.erase("main")
-		ui.render())
-	row.add_child(edit)
-	if not plan.has("main"):
-		return
-	var herbs: Dictionary = s.Alchemy.Formulation.main_for(s.content, plan)
-	var provided: Dictionary = s.Alchemy.Formulation.potency(s.content, herbs)
-	var required: Dictionary = s.Alchemy.Formulation.potency(s.content, s.content.alchemy_data.recipes[str(plan.recipe)].main)
-	var words: Array[String] = []
-	for key: String in required:
-		words.append("%s %d/%d" % [s.content.formulation_data.names[key], int(provided.get(key, 0)), int(required[key])])
-	row.add_child(ui.label("　".join(words), 15, ui.GOLD))
-	var grid := GridContainer.new()
-	grid.columns = 2
-	grid.add_theme_constant_override("h_separation", 16)
-	center.add_child(grid)
-	for id: String in s.content.formulation_data.properties:
-		if s.item_count(id) <= 0 and not herbs.has(id):
-			continue
-		var line := HBoxContainer.new()
-		grid.add_child(line)
-		line.add_child(ui.label("%s ×%d" % [s.content.item(id).name, int(herbs.get(id, 0))], 15))
-		for delta: int in [-1, 1]:
-			var change: Button = ui.button("−" if delta < 0 else "+", func() -> void:
-				var count := int(plan.main.get(id, 0)) + delta
-				if count <= 0:
-					plan.main.erase(id)
-				else:
-					plan.main[id] = count
-				ui.render())
-			change.custom_minimum_size = Vector2(34, 30)
-			change.disabled = int(herbs.get(id, 0)) <= 0 if delta < 0 else int(herbs.get(id, 0)) >= mini(20, s.item_count(id))
-			line.add_child(change)
 
 ## Ignore the source image's size so the illustration never stretches the scroll.
 static func _decoration(heading: HBoxContainer, art_id: String) -> void:
@@ -121,46 +91,147 @@ static func _decoration(heading: HBoxContainer, art_id: String) -> void:
 	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	heading.add_child(picture)
 
-## The main herbs the recipe takes, and how many are carried.
-static func _herbs(ui, center: VBoxContainer, plan: Dictionary) -> void:
-	var session = ui.session
-	var natures: Dictionary = session.content.alchemy_data.natures
-	var recipe: Dictionary = session.content.alchemy_data.recipes[str(plan.recipe)]
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 14)
-	center.add_child(row)
-	row.add_child(ui.label("主药", 17, ui.GOLD))
-	var main: Dictionary = session.Alchemy.Formulation.main_for(session.content, plan)
-	for herb_id: String in main:
-		var need := int(main[herb_id])
-		var have: int = session.item_count(herb_id)
-		var herb: Dictionary = session.content.item(herb_id)
-		row.add_child(ui.label("%s（%s）×%d　行囊 %d" % [herb.name, natures[herb.nature], need, have], 16, ui.INK if have >= need else WARN))
+## The slot of a plan by index: 0 the main herb, 1–2 the 辅药, 3 the 药引.
+static func _slot(plan: Dictionary, index: int) -> Dictionary:
+	if index == 0:
+		return plan.main
+	if index == 3:
+		return plan.guide
+	while plan.aux.size() < index:
+		plan.aux.append({"herb": "", "count": 0})
+	return plan.aux[index - 1]
 
-## The 药引: what the main herbs ask for, and the herbs carried that could go in.
-static func _guide(ui, center: VBoxContainer, plan: Dictionary) -> void:
+static func _role(index: int) -> String:
+	return "main" if index == 0 else ("guide" if index == 3 else "aux")
+
+## The four slots: which herb, how many portions, and what it gives there.
+static func _slots(ui, center: VBoxContainer, plan: Dictionary) -> void:
 	var session = ui.session
-	var natures: Dictionary = session.content.alchemy_data.natures
-	var recipe_id := str(plan.recipe)
-	var main: Dictionary = session.Alchemy.Formulation.main_for(session.content, plan)
-	var wanted: String = session.Alchemy.guide_nature(session, recipe_id, main)
-	var lean: String = session.Alchemy.lean(session, recipe_id, main)
-	var words := "主药寒热相济，以一株平性灵草作引即可。" if lean == "neutral" else "主药偏%s，须以一株%s性灵草作引，调和寒热。" % [natures[lean], natures[wanted]]
-	center.add_child(ui.paragraph(words + "寒热不调也能成丹，只是少成一枚，也出不了上品。"))
+	var grid := GridContainer.new()
+	grid.columns = 4
+	grid.add_theme_constant_override("h_separation", 12)
+	grid.add_theme_constant_override("v_separation", 6)
+	center.add_child(grid)
+	for index: int in 4:
+		var slot := _slot(plan, index)
+		var role := _role(index)
+		grid.add_child(ui.label(SLOT_NAMES[index], 17, ui.GOLD))
+		var pick := OptionButton.new()
+		pick.custom_minimum_size = Vector2(260, 34)
+		pick.add_item("（空）")
+		pick.set_item_metadata(0, "")
+		var choices: Array[String] = session.Alchemy.guide_options(session)
+		if not str(slot.herb).is_empty() and not str(slot.herb) in choices:
+			choices.append(str(slot.herb))
+		for herb_id: String in choices:
+			var known_here: bool = session.Alchemy.herb_known(session, herb_id, role)
+			pick.add_item("%s · %s · %s（余 %d）" % [session.content.item(herb_id).name, session.Alchemy.tier_name(session, int(session.content.item(herb_id).tier)), session.Alchemy.nature_word(session, herb_id, role) if known_here else "？", session.item_count(herb_id)])
+			pick.set_item_metadata(pick.item_count - 1, herb_id)
+			pick.set_item_tooltip(pick.item_count - 1, session.Alchemy.herb_text(session, herb_id))
+			if herb_id == str(slot.herb):
+				pick.select(pick.item_count - 1)
+		var at := index
+		pick.item_selected.connect(func(chosen: int) -> void:
+			var herb := str(pick.get_item_metadata(chosen))
+			var target := _slot(ui.alchemy_plan, at)
+			target.herb = herb
+			target.count = 0 if herb.is_empty() else maxi(1, int(target.count))
+			ui.render())
+		grid.add_child(pick)
+		var counts := HBoxContainer.new()
+		counts.add_theme_constant_override("separation", 4)
+		grid.add_child(counts)
+		for delta: int in [-1, 1]:
+			var change: Button = ui.button("−" if delta < 0 else "+", func() -> void:
+				var target := _slot(ui.alchemy_plan, at)
+				target.count = maxi(0, int(target.count) + delta)
+				if int(target.count) == 0:
+					target.herb = ""
+				ui.render())
+			change.custom_minimum_size = Vector2(34, 30)
+			change.disabled = str(slot.herb).is_empty() or (delta < 0 and int(slot.count) <= 0)
+			counts.add_child(change)
+			if delta < 0:
+				counts.add_child(ui.label("%d 份" % int(slot.count), 15))
+		var gives := ""
+		if not str(slot.herb).is_empty() and int(slot.count) > 0:
+			var herb_id := str(slot.herb)
+			gives = "%s %d" % [session.Alchemy.nature_word(session, herb_id, role), int(slot.count) * session.Alchemy.power(session, herb_id)]
+			if role != "guide":
+				gives += "　%s性" % session.content.alchemy_data.natures[session.Alchemy.nature(session, herb_id)]
+		grid.add_child(ui.label(gives, 15, ui.INK))
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
 	center.add_child(row)
-	row.add_child(ui.label("药引", 17, ui.GOLD))
-	for herb_id: String in session.Alchemy.guide_options(session, recipe_id, main):
-		var herb: Dictionary = session.content.item(herb_id)
-		var fits: bool = herb.nature == wanted
-		var picked := herb_id
-		var choice: Button = ui.button("%s（%s）%s" % [herb.name, natures[herb.nature], " ✓" if fits else ""], func() -> void: ui.set_alchemy("guide", picked), "寒热相合" if fits else "药性不合，寒热调不平")
-		choice.disabled = str(plan.guide) == herb_id
+	if not str(plan.recipe).is_empty():
+		row.add_child(ui.button("按丹方配药", func() -> void: ui.choose_recipe(str(plan.recipe)), "放回丹方上的推荐药材，并配上合适的药引"))
+	row.add_child(ui.button("配药引", func() -> void: session.Alchemy.fit_guide(session, ui.alchemy_plan); ui.render(), "从行囊里挑一味寒热相合、药力够的最便宜灵草作药引"))
+
+## How many pills at once.
+static func _batch(ui, center: VBoxContainer, plan: Dictionary) -> void:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 6)
+	center.add_child(row)
+	row.add_child(ui.label("一炉", 17, ui.GOLD))
+	for delta: int in [-1, 1]:
+		var change: Button = ui.button("−" if delta < 0 else "+", func() -> void:
+			ui.alchemy_plan.batch = clampi(int(ui.alchemy_plan.get("batch", 1)) + delta, 1, int(ui.session.content.alchemy_data.batch_most))
+			ui.render())
+		change.custom_minimum_size = Vector2(34, 30)
+		change.disabled = int(plan.get("batch", 1)) <= 1 if delta < 0 else int(plan.get("batch", 1)) >= int(ui.session.content.alchemy_data.batch_most)
+		row.add_child(change)
+		if delta < 0:
+			row.add_child(ui.label("%d 枚" % int(plan.get("batch", 1)), 16))
+	row.add_child(ui.label("药材与丹炉耐久按枚数加倍", 14, ui.MUTED))
+
+## The furnaces to choose from: those carried and the place's own.
+static func _furnaces(ui, center: VBoxContainer, plan: Dictionary) -> void:
+	var session = ui.session
+	var row := HFlowContainer.new()
+	row.add_theme_constant_override("h_separation", 8)
+	center.add_child(row)
+	row.add_child(ui.label("丹炉", 17, ui.GOLD))
+	var chosen: Dictionary = session.Alchemy.furnace(session, plan)
+	for option: Dictionary in session.Alchemy.furnaces(session):
+		var item_id := str(option.item)
+		var words := "%s · %s" % [option.name, session.Alchemy.tier_name(session, int(option.grade))]
+		words += (" · 耐久 %d/%d" % [int(option.durability), int(session.content.alchemy_data.wear.durability)]) if int(option.durability) >= 0 else " · 借用不耗耐久"
+		var choice: Button = ui.button(words, func() -> void: ui.set_alchemy("furnace", item_id), "一枚丹至多放 %d 份药材；炼比丹炉低一品的丹耗 1 耐久，同品耗 2，每高一品耗 40" % (int(session.content.alchemy_data.capacity_base) + int(option.grade)))
+		choice.disabled = item_id == str(chosen.item)
 		row.add_child(choice)
-	var none: Button = ui.button("不用药引", func() -> void: ui.set_alchemy("guide", ""), "省下一株灵草，成丹少一枚")
-	none.disabled = str(plan.guide).is_empty()
-	row.add_child(none)
+
+## What the herbs give against what the recipe asks, the 寒热, the portions, the 药渣 and the wear.
+static func _assessment(ui, center: VBoxContainer, plan: Dictionary, chances: Dictionary) -> void:
+	var session = ui.session
+	var rules: Dictionary = session.content.alchemy_data
+	var given: Dictionary = chances.assess
+	var words: Array[String] = []
+	for role: String in ["main", "aux"]:
+		var names: Dictionary = rules.main_natures if role == "main" else rules.aux_natures
+		var asked: Dictionary = session.Alchemy.recipe(session, str(plan.recipe)).get(role, {}) if not str(plan.recipe).is_empty() else {}
+		for nature_id: String in given[role]:
+			words.append("%s %d%s" % [names[nature_id], int(given[role][nature_id]), (" / %d" % int(asked[nature_id])) if asked.has(nature_id) else ""])
+		for nature_id: String in asked:
+			if not given[role].has(nature_id):
+				words.append("%s 0 / %d" % [names[nature_id], int(asked[nature_id])])
+	center.add_child(ui.label("药性　" + ("　".join(words) if not words.is_empty() else "尚未放药"), 16, ui.INK))
+	var heat := "寒 %d 种、热 %d 种，药引须%s性" % [int(given.cold), int(given.hot), rules.natures[given.wanted]]
+	if not str(given.guide.nature).is_empty():
+		heat += "；所放药引%s性、药力 %d" % [rules.natures[given.guide.nature], int(given.guide.power)]
+	heat += "　·　%s" % ("寒热相济" if bool(given.balanced) else "寒热不平")
+	center.add_child(ui.label(heat, 15, ui.INK if bool(given.balanced) else WARN))
+	var lines: Array[String] = ["每枚 %d / %d 份" % [session.Alchemy.portions(plan), session.Alchemy.capacity(session, plan)]]
+	if int(chances.dregs) > 0:
+		lines.append("药渣 %d 份" % int(chances.dregs))
+	if int(chances.wear) > 0:
+		lines.append("丹炉耐久 -%d" % int(chances.wear))
+	if str(chances.outcome) == "pill":
+		lines.append("成丹：%s" % session.content.item(str(chances.pill)).name)
+	elif not given.conflict.is_empty():
+		lines.append("辅药%s与%s相克，必成废丹" % [rules.aux_natures[given.conflict[0]], rules.aux_natures[given.conflict[1]]])
+	elif str(given.recipe).is_empty() and str(plan.recipe).is_empty():
+		lines.append("药性对不上任何丹方")
+	center.add_child(ui.label("　·　".join(lines), 15, ui.GOLD if str(chances.outcome) == "pill" else WARN))
 
 ## The fire, and a 控火符 when one is carried.
 static func _fire(ui, center: VBoxContainer, plan: Dictionary) -> void:

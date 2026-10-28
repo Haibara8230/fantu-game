@@ -772,13 +772,16 @@ func _run() -> void:
 	main.session.set_item_count("huichun_grass", 4)
 	main.open_alchemy()
 	var brew_text := _texts(main.center, "Label")
-	check(brew_text.contains("主药") and brew_text.contains("回春草（平）×3") and brew_text.contains("成丹把握 70%") and brew_text.contains("成丹 2–3 枚"), "the page shows the herbs and the odds")
-	_button("不用药引").pressed.emit()
-	check(_texts(main.center, "Label").contains("成丹 1–2 枚") and _texts(main.center, "Label").contains("上品 0%"), "leaving out the 药引 costs a pill and any fine one")
-	_button("回春草（平）").pressed.emit()
+	check(brew_text.contains("主药") and brew_text.contains("活血 1") and brew_text.contains("寒热相济") and brew_text.contains("成丹把握 70%") and brew_text.contains("成丹 1 枚"), "the page shows the four slots, what they give and the odds")
+	main.alchemy_plan.guide = {"herb": "", "count": 0}
+	main.render()
+	check(_texts(main.center, "Label").contains("寒热不平") and _button("开炉").disabled, "leaving out the 药引 would make 废丹, so the furnace stays cold")
+	_button("配药引").pressed.emit()
+	check(str(main.alchemy_plan.guide.herb) == "huichun_grass" and not _button("开炉").disabled, "配药引 puts a fitting herb back")
 	main.session.fortune = {"alchemy": 0.0, "alchemy_fine": 0.99}
+	var pills_before: int = main.session.item_count("liaoshang_pill")
 	_button("开炉").pressed.emit()
-	check(main.view == "alchemy" and main.session.item_count("liaoshang_pill") >= 2 and main.session.item_count("huichun_grass") == 0, "lighting the furnace brews and stays on the page")
+	check(main.view == "alchemy" and main.session.item_count("liaoshang_pill") == pills_before + 1 and main.session.item_count("huichun_grass") == 0, "lighting the furnace brews and stays on the page")
 	await _capture("alchemy")
 	main.session.fortune = {}
 	# The 灵田 at the 洞府, once an inner disciple.

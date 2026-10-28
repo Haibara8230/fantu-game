@@ -142,6 +142,8 @@ static func _item_row(ui, parent: VBoxContainer, item_id: String) -> void:
 	row.add_child(name_label)
 	var mastery: String = session.Arsenal.mastery_text(session.content, item, int(session.player.realm)) if item.get("category", "") == "equipment" else ""
 	var elixir: String = session.Elixirs.status_text(session, item_id) if item.has("elixir") else ""
+	if item.get("category", "") == "herb":
+		elixir = session.Alchemy.herb_text(session, item_id)
 	var details := "\n".join([item.description, elixir, session.Gear.refine_text(item), mastery, comparison_text(session, item_id)].filter(func(line: String) -> bool: return not line.is_empty()))
 	var text: Label = ui.paragraph(details)
 	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL

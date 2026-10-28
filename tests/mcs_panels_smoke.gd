@@ -74,8 +74,7 @@ func run() -> void:
 	main.session.add_item("huichun_grass", 8)
 	main.session.add_item("lingzhi", 2)
 	await settled("alchemy")
-	button("调整丹方").button_pressed = true
-	check(main.alchemy_plan.has("main") and words().contains("生机"), "custom formula toggle exposes potency and herb controls")
+	check(main.alchemy_plan.main.herb == "huichun_grass" and words().contains("药性") and words().contains("活血") and words().contains("辅药一") and button("自行配药") != null, "the alchemy page sets out the four slots, what they give and brewing freely")
 	main.session.player.location = "market"
 	main.session.add_item("ore_qinggang", 4)
 	main.session.add_item("silk_qing", 4)

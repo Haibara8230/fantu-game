@@ -1,23 +1,83 @@
 {
+  "reference": "https://wiki.biligame.com/mcs/炼丹入门",
+  "calibration": "仿《觅长生》炼丹：药材一至四品药力 1、3、9、36；一炉一味主药、两味辅药、一味药引，每枚丹至多放 8 + 丹炉品级份药材。丹方只定主药、辅药所需的药性与药力和药引的药力；先满足主辅药，再看寒热：主辅药中寒、热各有几种（按种类不按份数），药引取较少的一方，相同则用性平；药引不对或药力不足、辅药药性相克（强金克强木等）都成废丹。超出所需的药力每 1 点出 1 份药渣。不按丹方也能炼，药性对上哪张丹方就出哪种丹，并悟得此方。丹炉一至四品，耐久 100：炼低于丹炉品级的丹每枚耗 1、同品耗 2、每高一品耗 40，耗尽炸炉；借来的丹炉不耗耐久。成丹日数一品 3 日，每高一品多 1 日。成丹把握、文火武火、上品与熟能生巧为本项目原有，叠在其上；一次可炼多枚，药材与耐久按枚数加倍。",
   "natures": {"neutral": "平", "cold": "寒", "hot": "热"},
+  "main_natures": {"shengxi": "生息", "huoxue": "活血", "juyuan": "聚元", "jingxue": "净血"},
+  "aux_natures": {"hunyuan": "混元", "peiyuan": "培元", "guyuan": "固元", "yangqi": "养气", "lianqi": "练气", "kaiqiao": "开窍", "xisui": "洗髓", "shenxing": "神行", "yanghun": "养魂", "yishou": "益寿", "duanti": "锻体", "qingxin": "清心", "jiedu": "解毒", "tiaohe": "调和", "qiang_metal": "强金", "qiang_wood": "强木", "qiang_water": "强水", "qiang_fire": "强火", "qiang_earth": "强土"},
+  "conflicts": [["qiang_metal", "qiang_wood"], ["qiang_wood", "qiang_earth"], ["qiang_earth", "qiang_water"], ["qiang_water", "qiang_fire"], ["qiang_fire", "qiang_metal"]],
+  "powers": [1, 3, 9, 36],
+  "days": [3, 4, 5, 6],
+  "capacity_base": 8,
+  "wear": {"below": 1, "same": 2, "above": 40, "durability": 100},
+  "batch_most": 20,
+  "waste": "feidan",
+  "dregs": "yaozha",
+  "tiers": ["一品", "二品", "三品", "四品"],
+  "shops": {"market": [["herbal_1", 30]], "changqing_valley": [["herbal_1", 30], ["herbal_2", 150]], "canglan": [["herbal_2", 150], ["herbal_3", 800]], "nanming": [["herbal_3", 800], ["furnace_xuantie", 900], ["furnace_dihuo", 3200]]},
   "recipes": {
-    "liaoshang": {"pill": "liaoshang_pill", "fine": "liaoshang_pill_fine", "main": {"huichun_grass": 3}, "days": 3, "success": 70, "yield": [2, 3]},
-    "huiqi": {"pill": "huiqi_pill", "fine": "huiqi_pill_fine", "main": {"ninglu_grass": 2, "huichun_grass": 1}, "days": 3, "success": 70, "yield": [2, 3]},
-    "ningqi": {"pill": "ningqi_pill", "fine": "ningqi_pill_fine", "main": {"huichun_grass": 4, "chiyan_flower": 1}, "days": 5, "success": 55, "yield": [1, 2]},
-    "pozhang": {"pill": "pozhang_pill", "fine": "pozhang_pill_fine", "main": {"ninglu_grass": 2, "chiyan_flower": 2}, "days": 5, "success": 50, "yield": [1, 1]},
-    "foundation": {"pill": "foundation_pill", "fine": "foundation_pill_fine", "main": {"lingzhi": 1, "huichun_grass": 3, "ninglu_grass": 1, "chiyan_flower": 1}, "days": 7, "success": 40, "yield": [1, 1]},
-    "jiedu": {"pill": "jiedu_dan", "fine": "jiedu_dan_fine", "main": {"ninglu_grass": 2, "huichun_grass": 2}, "days": 3, "success": 65, "yield": [2, 3]}
+    "liaoshang": {"pill": "liaoshang_pill", "fine": "liaoshang_pill_fine", "tier": 1, "main": {"huoxue": 1}, "aux": {"peiyuan": 2}, "guide": 1, "success": 70, "standard": {"main": {"huichun_grass": 1}, "aux": [{"huichun_grass": 2}]}},
+    "huiqi": {"pill": "huiqi_pill", "fine": "huiqi_pill_fine", "tier": 1, "main": {"huoxue": 1}, "aux": {"yangqi": 2}, "guide": 1, "success": 70, "standard": {"main": {"huichun_grass": 1}, "aux": [{"ninglu_grass": 2}]}},
+    "ningqi": {"pill": "ningqi_pill", "fine": "ningqi_pill_fine", "tier": 1, "main": {"shengxi": 2}, "aux": {"yangqi": 2, "lianqi": 2}, "guide": 1, "success": 55, "standard": {"main": {"ninglu_grass": 2}, "aux": [{"ninglu_grass": 2}, {"qingxin_cao": 2}]}},
+    "pozhang": {"pill": "pozhang_pill", "fine": "pozhang_pill_fine", "tier": 1, "main": {"shengxi": 2}, "aux": {"lianqi": 2, "kaiqiao": 2}, "guide": 1, "success": 50, "standard": {"main": {"qingxin_cao": 2}, "aux": [{"qingxin_cao": 2}, {"mingqiao_hua": 2}]}},
+    "jiedu": {"pill": "jiedu_dan", "fine": "jiedu_dan_fine", "tier": 1, "main": {"jingxue": 1}, "aux": {"jiedu": 3}, "guide": 1, "success": 65, "standard": {"main": {"snake_gall": 1}, "aux": [{"snake_gall": 3}]}},
+    "foundation": {"pill": "foundation_pill", "fine": "foundation_pill_fine", "tier": 2, "main": {"juyuan": 9}, "aux": {"guyuan": 6, "peiyuan": 3}, "guide": 3, "success": 40, "standard": {"main": {"lingzhi": 1}, "aux": [{"xueling_shen": 2}, {"huichun_grass": 3}]}},
+    "xisui_dan": {"pill": "xisui_dan", "tier": 2, "main": {"juyuan": 6}, "aux": {"xisui": 9}, "guide": 3, "success": 45, "standard": {"main": {"yusui_lan": 2}, "aux": [{"yusui_lan": 3}]}, "scroll": {"price": 120, "rarity": 2, "shops": ["changqing_valley"]}},
+    "fasui_dan": {"pill": "fasui_dan", "tier": 3, "main": {"juyuan": 27}, "aux": {"xisui": 36}, "guide": 9, "success": 40, "standard": {"main": {"bingsui_hua": 3}, "aux": [{"bingsui_hua": 4}]}, "scroll": {"price": 500, "rarity": 3, "shops": ["nanming"]}},
+    "taisu_dan": {"pill": "taisu_dan", "tier": 4, "main": {"juyuan": 72}, "aux": {"xisui": 108}, "guide": 36, "success": 35, "standard": {"main": {"taisu_lian": 2}, "aux": [{"taisu_lian": 3}]}, "scroll": {"price": 1500, "rarity": 4, "shops": []}},
+    "mingxin_dan": {"pill": "mingxin_dan", "tier": 2, "main": {"juyuan": 6}, "aux": {"kaiqiao": 9}, "guide": 3, "success": 45, "standard": {"main": {"huiling_guo": 2}, "aux": [{"huiling_guo": 3}]}, "scroll": {"price": 120, "rarity": 2, "shops": ["changqing_valley"]}},
+    "qingling_dan": {"pill": "qingling_dan", "tier": 3, "main": {"juyuan": 27}, "aux": {"kaiqiao": 36}, "guide": 9, "success": 40, "standard": {"main": {"lingzhi": 3}, "aux": [{"wudao_cha": 4}]}, "scroll": {"price": 500, "rarity": 3, "shops": ["nanming"]}},
+    "tongxuan_dan": {"pill": "tongxuan_dan", "tier": 4, "main": {"juyuan": 72}, "aux": {"kaiqiao": 108}, "guide": 36, "success": 35, "standard": {"main": {"puti_zi": 2}, "aux": [{"puti_zi": 3}]}, "scroll": {"price": 1500, "rarity": 4, "shops": []}},
+    "guben_dan": {"pill": "guben_dan", "tier": 2, "main": {"juyuan": 6}, "aux": {"duanti": 9}, "guide": 3, "success": 45, "standard": {"main": {"duanjin_cao": 2}, "aux": [{"duanjin_cao": 3}]}, "scroll": {"price": 120, "rarity": 2, "shops": ["changqing_valley"]}},
+    "duangu_dan": {"pill": "duangu_dan", "tier": 3, "main": {"juyuan": 27}, "aux": {"duanti": 36}, "guide": 9, "success": 40, "standard": {"main": {"lingzhi": 3}, "aux": [{"jingang_teng": 4}]}, "scroll": {"price": 500, "rarity": 3, "shops": ["nanming"]}},
+    "jinshen_dan": {"pill": "jinshen_dan", "tier": 4, "main": {"juyuan": 72}, "aux": {"duanti": 108}, "guide": 36, "success": 35, "standard": {"main": {"jiuye_zhi": 2}, "aux": [{"longxue_cao": 3}]}, "scroll": {"price": 1500, "rarity": 4, "shops": []}},
+    "qingshen_dan": {"pill": "qingshen_dan", "tier": 2, "main": {"juyuan": 6}, "aux": {"shenxing": 9}, "guide": 3, "success": 45, "standard": {"main": {"duanjin_cao": 2}, "aux": [{"zhuifeng_teng": 3}]}, "scroll": {"price": 120, "rarity": 2, "shops": ["changqing_valley"]}},
+    "yufeng_dan": {"pill": "yufeng_dan", "tier": 3, "main": {"juyuan": 27}, "aux": {"shenxing": 36}, "guide": 9, "success": 40, "standard": {"main": {"tayun_cao": 3}, "aux": [{"tayun_cao": 4}]}, "scroll": {"price": 500, "rarity": 3, "shops": ["nanming"]}},
+    "liuyun_dan": {"pill": "liuyun_dan", "tier": 4, "main": {"juyuan": 72}, "aux": {"shenxing": 108}, "guide": 36, "success": 35, "standard": {"main": {"jiuye_zhi": 2}, "aux": [{"fenglei_zhu": 3}]}, "scroll": {"price": 1500, "rarity": 4, "shops": []}},
+    "ninghun_dan": {"pill": "ninghun_dan", "tier": 2, "main": {"juyuan": 6}, "aux": {"yanghun": 9}, "guide": 3, "success": 45, "standard": {"main": {"anhun_hua": 2}, "aux": [{"anhun_hua": 3}]}, "scroll": {"price": 120, "rarity": 2, "shops": ["changqing_valley"]}},
+    "lianshen_dan": {"pill": "lianshen_dan", "tier": 3, "main": {"juyuan": 27}, "aux": {"yanghun": 36}, "guide": 9, "success": 40, "standard": {"main": {"lingzhi": 3}, "aux": [{"dinghun_cao": 4}]}, "scroll": {"price": 500, "rarity": 3, "shops": ["nanming"]}},
+    "zifu_dan": {"pill": "zifu_dan", "tier": 4, "main": {"juyuan": 72}, "aux": {"yanghun": 108}, "guide": 36, "success": 35, "standard": {"main": {"hunzhi": 2}, "aux": [{"hunzhi": 3}]}, "scroll": {"price": 1500, "rarity": 4, "shops": []}},
+    "yishou_dan": {"pill": "yishou_dan", "tier": 2, "main": {"juyuan": 6}, "aux": {"yishou": 9}, "guide": 3, "success": 45, "standard": {"main": {"huiling_guo": 2}, "aux": [{"changsheng_ye": 3}]}, "scroll": {"price": 120, "rarity": 2, "shops": ["changqing_valley"]}},
+    "changchun_dan": {"pill": "changchun_dan", "tier": 3, "main": {"juyuan": 27}, "aux": {"yishou": 36}, "guide": 9, "success": 40, "standard": {"main": {"heshouwu": 3}, "aux": [{"heshouwu": 4}]}, "scroll": {"price": 500, "rarity": 3, "shops": ["nanming"]}},
+    "wanshou_dan": {"pill": "wanshou_dan", "tier": 4, "main": {"juyuan": 72}, "aux": {"yishou": 108}, "guide": 36, "success": 35, "standard": {"main": {"jiuye_zhi": 2}, "aux": [{"bulao_teng": 3}]}, "scroll": {"price": 1500, "rarity": 4, "shops": []}}
   },
   "places": {
-    "sect": {"name": "静室的公用丹炉", "success": 0, "fee": 0},
-    "changqing_valley": {"name": "借长青谷丹坊的药炉", "success": 12, "fee": 15, "help": "谷中丹师提点"},
-    "market": {"name": "借沈墨的药炉", "success": 10, "fee": 10, "needs_met": "shen_mo", "help": "沈墨提点"}, "canglan": {"name": "借丹会的药炉", "success": 12, "fee": 15, "help": "丹会丹师提点"},
-    "baihua": {"name": "香房的药炉", "success": 5, "fee": 0, "help": "梅三娘提点"}
+    "sect": {
+      "name": "静室的公用丹炉",
+      "success": 0,
+      "fee": 0,
+      "grade": 1
+    },
+    "changqing_valley": {
+      "name": "借长青谷丹坊的药炉",
+      "success": 12,
+      "fee": 15,
+      "help": "谷中丹师提点",
+      "grade": 2
+    },
+    "market": {
+      "name": "借沈墨的药炉",
+      "success": 10,
+      "fee": 10,
+      "needs_met": "shen_mo",
+      "help": "沈墨提点",
+      "grade": 1
+    },
+    "canglan": {
+      "name": "借丹会的药炉",
+      "success": 12,
+      "fee": 15,
+      "help": "丹会丹师提点",
+      "grade": 2
+    },
+    "baihua": {
+      "name": "香房的药炉",
+      "success": 5,
+      "fee": 0,
+      "help": "梅三娘提点",
+      "grade": 1
+    }
   },
-  "fires": {
-    "gentle": {"name": "文火", "success": 0, "fine": 0, "text": "火势平稳，不易失手"},
-    "fierce": {"name": "武火", "success": -10, "fine": 15, "burst": true, "text": "更易出上品，失手则炸炉，伤及自身"}
-  },
+  "fires": {"gentle": {"name": "文火", "success": 0, "fine": 0, "text": "火势平稳，不易失手"}, "fierce": {"name": "武火", "success": -10, "fine": 15, "burst": true, "text": "更易出上品，失手则炸炉，伤及自身"}},
   "success_range": [5, 95],
   "fine_base": 10,
   "fine_most": 80,
@@ -28,9 +88,40 @@
   "field": {
     "rank": "inner",
     "grades": [
-      {"name": "下品灵田", "plots": 2, "growth": 100, "bonus": 0},
-      {"name": "中品灵田", "plots": 3, "growth": 80, "bonus": 1, "cost": {"stones": 300, "contribution": 100}, "stage": [1, 1]},
-      {"name": "上品灵田", "plots": 4, "growth": 60, "bonus": 2, "cost": {"stones": 800, "contribution": 250}, "stage": [1, 2]}
+      {
+        "name": "下品灵田",
+        "plots": 2,
+        "growth": 100,
+        "bonus": 0
+      },
+      {
+        "name": "中品灵田",
+        "plots": 3,
+        "growth": 80,
+        "bonus": 1,
+        "cost": {
+          "stones": 300,
+          "contribution": 100
+        },
+        "stage": [
+          1,
+          1
+        ]
+      },
+      {
+        "name": "上品灵田",
+        "plots": 4,
+        "growth": 60,
+        "bonus": 2,
+        "cost": {
+          "stones": 800,
+          "contribution": 250
+        },
+        "stage": [
+          1,
+          2
+        ]
+      }
     ]
   }
 }

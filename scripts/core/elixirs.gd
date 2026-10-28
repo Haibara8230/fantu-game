@@ -36,7 +36,10 @@ static func taken(s, item_id: String) -> int:
 ## The share (percent) of its full effect the next pill of this kind brings, 0 once tolerance is full.
 static func next_share(s, item_id: String) -> int:
 	var tolerance: Array = data(s.content).tolerance
-	var count := taken(s, item_id)
+	# 丹道's 耐药 (dao.gd): so many more at full strength.
+	var count := maxi(0, taken(s, item_id) - int(s.Dao.value(s, "tolerance")))
+	if taken(s, item_id) >= tolerance.size() + int(s.Dao.value(s, "tolerance")):
+		return 0
 	return int(tolerance[count]) if count < tolerance.size() else 0
 
 ## What the next pill would add: its amount at the share left, after the talents for pills, and no more
@@ -159,7 +162,8 @@ static func valid_data(content) -> bool:
 	return true
 
 ## A saved player.elixirs, normalized, or null when malformed. Optional: {} before any pill. Counts of
-## pills no longer in the content are dropped; what they gave is kept.
+## pills no longer in the content are dropped; what they gave is kept. One more than the tolerance list
+## may have been taken under 丹道's 耐药.
 static func valid_state(content, saved: Variant) -> Variant:
 	if not saved is Dictionary:
 		return null
@@ -171,7 +175,7 @@ static func valid_state(content, saved: Variant) -> Variant:
 	var tolerance: Array = data(content).tolerance
 	for item_id: Variant in saved.taken:
 		var count: Variant = saved.taken[item_id]
-		if not item_id is String or not content._whole(count) or int(count) < 1 or int(count) > tolerance.size():
+		if not item_id is String or not content._whole(count) or int(count) < 1 or int(count) > tolerance.size() + 1:
 			return null
 		if is_elixir(content, item_id):
 			result.taken[item_id] = int(count)

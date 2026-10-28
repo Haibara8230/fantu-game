@@ -1162,6 +1162,32 @@ static func _valid_alchemy(content, saved_player: Dictionary, day: int) -> Varia
 			return null
 		plots.append({"herb": plot.herb, "day": int(plot.day)} if content.item(plot.herb).has("grow") else {})
 	result["field"] = {"grade": int(field.grade), "plots": plots}
+	# What is known of the herbs and the wear on the furnaces in use (optional: alchemy.gd). Herbs and
+	# furnaces no longer in the content are dropped.
+	var lore: Variant = saved_player.get("herb_lore", {})
+	if not lore is Dictionary:
+		return null
+	var known_lore := {}
+	for herb_id: Variant in lore:
+		if not herb_id is String or not lore[herb_id] is Array or lore[herb_id].any(func(role: Variant) -> bool: return not role in ["main", "aux", "guide"]):
+			return null
+		if content.item(herb_id).get("category", "") == "herb":
+			var roles: Array = []
+			for role: Variant in lore[herb_id]:
+				if not role in roles:
+					roles.append(str(role))
+			known_lore[herb_id] = roles
+	result["herb_lore"] = known_lore
+	var wear: Variant = saved_player.get("furnace_wear", {})
+	if not wear is Dictionary:
+		return null
+	var worn := {}
+	for item_id: Variant in wear:
+		if not item_id is String or not _whole_nonnegative(wear[item_id]) or int(wear[item_id]) >= int(content.alchemy_data.wear.durability):
+			return null
+		if content.item(item_id).has("furnace"):
+			worn[item_id] = int(wear[item_id])
+	result["furnace_wear"] = worn
 	return result
 
 ## The saved talents and flaws ({"talents", "flaws"}), {} when the save has none yet, or null when they

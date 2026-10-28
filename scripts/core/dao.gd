@@ -1,7 +1,7 @@
 extends RefCounted
 ## Independent understanding, insight and node allocation. No UI, filesystem or random draws.
 const LIMIT := 150000
-const KINDS := ["element_guard", "combo_damage", "element_draw", "combo_gather", "element_master", "orb_cap", "opening_draw", "attack_heal", "orb_draw", "max_hp", "first_hit_cut", "damage_cut", "sense", "sword_guard", "sword_damage", "sword_shield", "sword_scale", "sword_shatter", "array_drive", "array_gather", "gather_scale", "toxin_cut", "brew_scale", "forge_speed", "sigil_vermilion", "sigil_tiger"]
+const KINDS := ["element_guard", "combo_damage", "element_draw", "combo_gather", "element_master", "orb_cap", "opening_draw", "attack_heal", "orb_draw", "max_hp", "first_hit_cut", "damage_cut", "sense", "sword_guard", "sword_damage", "sword_shield", "sword_scale", "sword_shatter", "array_drive", "array_gather", "gather_scale", "toxin_cut", "brew_scale", "fire_control", "tolerance", "forge_speed", "sigil_vermilion", "sigil_tiger"]
 
 static func catalogue(content) -> Dictionary:
 	if not content.dao_nodes.is_empty():

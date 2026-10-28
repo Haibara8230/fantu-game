@@ -148,7 +148,7 @@ func new_game(character_name: String = "无名", seed_value: int = -1, roots: Ar
 		"talents": born.get("talents", []).duplicate(), "flaws": born.get("flaws", []).duplicate(),
 		"foundation_grade": 1, "core_grade": 0, "injury_until": 0, "wound_until": 0, "burned_years": 0, "lessons": 0, "boons": {}, "longevity": {}, "forged": 0, "duty": "", "duty_day": -1,
 		"rank": 0, "contribution": 0, "merit": 0, "stipend_day": 0, "exchanged": {}, "donated": {},
-		"recipes": [], "practice": {}, "toxin": 0, "toxin_day": 0, "field": {"grade": 0, "plots": []}, "elixirs": {},
+		"recipes": [], "practice": {}, "toxin": 0, "toxin_day": 0, "field": {"grade": 0, "plots": []}, "elixirs": {}, "herb_lore": {}, "furnace_wear": {},
 		"layers": {}, "gear": {}, "gear_serial": 0,
 	}
 	player.stones = maxi(0, int(player.stones) + talent_modifier("stones"))

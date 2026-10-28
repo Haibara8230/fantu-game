@@ -62,25 +62,28 @@ func run() -> void:
 	s.battle.clear()
 	s.begin_battle("disciple")
 	check(not s.battle.has("prepared_pills") and s.battle.shield == 0 and s.sense() == sense, "medicine cannot leak into the following fight")
-	# A costly substitute works by its actual potency; insufficient or malformed mixtures cost nothing.
+	# A costly substitute works by its actual potency (a hot 血灵参 asks a cold 药引); insufficient or
+	# malformed mixtures cost nothing.
 	s = game()
 	s.Alchemy.learn(s, "liaoshang")
-	s.add_item("lingzhi", 2)
+	s.add_item("xueling_shen", 2)
 	s.add_item("huichun_grass", 5)
+	s.add_item("ninglu_grass", 1)
 	var plan: Dictionary = s.alchemy_plan("liaoshang")
-	plan.main = {"lingzhi": 1}
-	plan.guide = "huichun_grass"
+	plan.main = {"herb": "xueling_shen", "count": 1}
+	plan.guide = {"herb": "ninglu_grass", "count": 1}
 	s.fortune.alchemy = 0.0
 	s.fortune.alchemy_fine = 0.99
 	check(s.alchemy_block(plan).is_empty(), "alternative main herb satisfies the recipe potency")
 	s.brew(plan)
-	check(s.item_count("lingzhi") == 1 and s.item_count("huichun_grass") == 4 and s.item_count("liaoshang_pill") > 0, "custom recipe consumes exactly its substitute and guide")
+	check(s.item_count("xueling_shen") == 1 and s.item_count("huichun_grass") == 3 and s.item_count("ninglu_grass") == 0 and s.item_count("liaoshang_pill") > 0, "custom recipe consumes exactly its substitute and guide")
+	s.add_item("ninglu_grass", 1)
 	var normal_yield: Array = s.alchemy_odds(plan).yield
 	s.Dao.ensure(s).nodes = ["alchemy_herb", "alchemy_antitoxin", "alchemy_sage"]
 	var double_yield: Array = s.alchemy_odds(plan).yield
 	check(int(double_yield[0]) == int(normal_yield[0]) * 2 and int(double_yield[1]) == int(normal_yield[1]) * 2, "alchemy mastery doubles the displayed yield range used by the actual brew")
 	s.Dao.ensure(s).nodes = []
-	for main: Variant in [{"huichun_grass": 1}, {"lingzhi": -1}, {"lingzhi": 0.5}, ["lingzhi"]]:
+	for main: Variant in [{"herb": "huichun_grass", "count": 0}, {"herb": "xueling_shen", "count": -1}, {"herb": "xueling_shen", "count": 0.5}, ["xueling_shen"], {"herb": "moonstone", "count": 1}, {"herb": "ninglu_grass", "count": 1}]:
 		plan.main = main
 		before = s.snapshot()
 		s.brew(plan)

@@ -274,6 +274,8 @@ static func apply(s, effects: Array) -> void:
 				s.Fortune.bestow(s, value)
 			"recipe":
 				s.Alchemy.learn(s, value)
+			"herb_lore":
+				s.Alchemy.learn_tier(s, int(value))
 			"longevity":
 				s.extend_life(str(value[0]), int(value[1]))
 			"herbs":
