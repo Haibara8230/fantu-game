@@ -110,7 +110,8 @@ static func next_life(content, world_seed: int, seat: int, previous: Dictionary,
 		life.cycle = stops.reduce(func(total: int, stop: Dictionary) -> int: return total + int(stop.days), 0)
 	return life
 
-## Realm, stage and age of a life on `day`.
+## Realm, stage and age of a life on `day` by the old rule (age alone): now only where a life stood when
+## the lives' rules took over (lives.gd `start`).
 static func standing(content, life: Dictionary, day: int) -> Dictionary:
 	var age := (day - int(life.birth)) / DAYS_PER_YEAR
 	var years := maxi(0, age - int(content.population_data.life.start_age[0]))
@@ -121,11 +122,13 @@ static func standing(content, life: Dictionary, day: int) -> Dictionary:
 		xp = (age - int(life.foundation_age)) * int(life.speed)
 	return {"age": age, "realm": realm, "stage": content.stage_index(realm, xp)}
 
-## The full profile of a life as seen on `day`, in the same shape as handwritten people.
-static func view(content, world_seed: int, life: Dictionary, day: int, loadout: Dictionary = {}) -> Dictionary:
+## The full profile of a life as seen on `day`, in the same shape as handwritten people; `now` is where
+## their doing has brought them (people.gd), else the old age-based rule.
+static func view(content, world_seed: int, life: Dictionary, day: int, loadout: Dictionary = {}, now: Dictionary = {}) -> Dictionary:
 	var data: Dictionary = content.population_data
 	var kind: Dictionary = data.kinds[life.kind]
-	var now := standing(content, life, day)
+	if now.is_empty():
+		now = standing(content, life, day)
 	var realm_text: String = content.realm_title(int(now.realm), int(now.stage))
 	if loadout.is_empty():
 		loadout = loadout_for(content, world_seed, life, int(now.realm), int(now.stage))

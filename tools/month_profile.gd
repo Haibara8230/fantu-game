@@ -31,7 +31,7 @@ func _initialize() -> void:
 	var steps := {}
 	for key: String in spent:
 		steps[key] = {"usec": spent[key], "calls": calls[key], "share": snappedf(float(spent[key]) / float(total), 0.001)}
-	print("MONTH_PROFILE " + JSON.stringify({"years": years, "span": span, "waits": waits, "usec": total, "per_wait_usec": total / maxi(1, waits), "steps": steps}))
+	print("MONTH_PROFILE " + JSON.stringify({"years": years, "span": span, "waits": waits, "usec": total, "per_wait_usec": total / maxi(1, waits), "steps": steps, "near": game.world.lives.near.size(), "states": game.world.lives.people.size(), "met": game.world.people.size()}))
 	# Timers placed inside the hot functions by hand while measuring (scripts/core/prof.gd), if any.
 	if ResourceLoader.exists("res://scripts/core/prof.gd"):
 		var prof = load("res://scripts/core/prof.gd")
@@ -94,6 +94,10 @@ func _advance(s: Session, days: int) -> Dictionary:
 	if s.ended.is_empty():
 		s.world.day = maxi(int(s.world.day), target)
 	var t := Time.get_ticks_usec()
+	if s.ended.is_empty():
+		Session.People.lives_catch_up(s)
+	_time("lives_catch_up", t)
+	t = Time.get_ticks_usec()
 	Session.Sect.pay_passive(s, start)
 	Session.Guest.pay_passive(s)
 	Session.Tianji.pay_passive(s)

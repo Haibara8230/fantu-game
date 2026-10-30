@@ -1,8 +1,10 @@
 extends RefCounted
 ## People. Operates on a Session; the population caches live on the Session and are not saved.
 ## Handwritten people live in content.people. Generated people are lives "g:<seat>:<generation>" computed
-## by Population from the world seed; only seats of built regions are tracked here. A person's view (age,
-## realm, loadout) is derived for the current day. Residents stay home, wanderers follow a schedule; the
+## by Population from the world seed; only seats of built regions are tracked here. What a generated
+## person makes of their life follows their own doing (lives.gd): those near the player are settled
+## action by action and saved in world.lives, everyone else is projected; their realm and the day they
+## die come from that. A person's view (age, realm, loadout) is derived for the current day. Residents stay home, wanderers follow a schedule; the
 ## player only sees who is where they stop, and anyone seen becomes an acquaintance whose whereabouts can
 ## be looked up. Nothing about people stops a journey.
 # What someone the player has had nothing to do with reads as, without making a record for them.
@@ -12,6 +14,7 @@ const Events = preload("res://scripts/core/events.gd")
 const Population = preload("res://scripts/core/population.gd")
 const Talents = preload("res://scripts/core/talents.gd")
 const Bonds = preload("res://scripts/core/bonds.gd")
+const Lives = preload("res://scripts/core/lives.gd")
 const TALK_COOLDOWN_DAYS := 30
 # How long someone stays away after leaving, when their data gives no time.
 const LONG_ABSENCE_DAYS := 3600
@@ -27,6 +30,9 @@ static func populate(s) -> void:
 	s._people_at = {}
 	s._index_cache.clear()
 	s._writers = -1
+	s._projections = {}
+	s._lives_next = -1
+	s._lives_due = {}
 	obituaries_changed(s)
 	s.content.person_lookup = s.person
 
@@ -44,11 +50,18 @@ static func is_person(s, person_id: String) -> bool:
 ## A seat's lives, extended until one is still alive after `day` or until `generation` exists.
 static func seat_lives(s, seat: int, day: int = -1, generation: int = -1) -> Array:
 	if not s._lives.has(seat):
-		s._lives[seat] = [Population.next_life(s.content, int(s.world.seed), seat, {}, _shaped(s))]
+		s._lives[seat] = [_attach(s, Population.next_life(s.content, int(s.world.seed), seat, {}, _shaped(s)))]
 	var lives: Array = s._lives[seat]
 	while (day >= 0 and int(lives.back().death) <= day) or (generation >= 0 and lives.size() <= generation):
-		lives.append(Population.next_life(s.content, int(s.world.seed), seat, lives.back(), _shaped(s)))
+		lives.append(_attach(s, Population.next_life(s.content, int(s.world.seed), seat, lives.back(), _shaped(s))))
 	return lives
+
+## A life as born, given the day it really ends (its doing decides it); the old rule's day is kept, for
+## those already living at the origin.
+static func _attach(s, life: Dictionary) -> Dictionary:
+	life["death_old"] = int(life.death)
+	life.death = death_of(s, life)
+	return life
 
 ## Whether talents shape the generated lives in this world (worlds begun with talents).
 static func _shaped(s) -> bool:
@@ -101,11 +114,13 @@ static func person(s, person_id: String) -> Dictionary:
 	if int(cached.get("day", -1)) == day:
 		return cached.view
 	var life := life_by_id(s, person_id)
-	var now: Dictionary = Population.standing(s.content, life, day)
+	if is_near(s, person_id):
+		_settle(s, life, day)
+	var now := life_standing(s, life, day)
 	var key := "%s:%d" % [person_id, int(now.realm)]
 	if not s._loadouts.has(key):
 		s._loadouts[key] = Population.loadout_for(s.content, int(s.world.seed), life, int(now.realm), int(now.stage))
-	var view: Dictionary = Population.view(s.content, int(s.world.seed), life, day, s._loadouts[key])
+	var view: Dictionary = Population.view(s.content, int(s.world.seed), life, day, s._loadouts[key], now)
 	s._views[person_id] = {"day": day, "view": view}
 	return view
 
@@ -546,3 +561,219 @@ static func interact(s, person_id: String, option_id: String) -> String:
 						s.battle.npc = person_id
 			text = s.log_event("npc", {"npc": person_id, "interaction": option_id})
 	return s.conclude(text)
+
+# --- Lives: what generated people make of their lives (batch 3) ---------------------------------
+# world.lives: {"origin": the day the lives' rules took over (a new world's first day, or the day a
+# journey from before them was loaded), "year": the last year whose near people were decided (-1 before
+# any), "near": {id: true}, "people": {id: state}} — a state for each life ever near, kept after they
+# leave so a projection goes on from it.
+
+static func _origin(s) -> int:
+	return int(s.world.lives.origin)
+
+static func life_state(s, person_id: String) -> Dictionary:
+	return s.world.lives.people.get(person_id, NO_RECORD)
+
+static func is_near(s, person_id: String) -> bool:
+	return s.world.lives.near.has(person_id)
+
+## The projection of a life not near: from its saved state if it has one, else from its start.
+static func projection(s, life: Dictionary) -> Dictionary:
+	if s._projections.has(life.id):
+		return s._projections[life.id]
+	var state := life_state(s, life.id)
+	var from: Dictionary = Lives.start(s.content, life, _origin(s)) if state.is_empty() else {"day": int(state.day), "realm": int(state.realm), "xp": int(state.xp), "lessons": int(state.lessons)}
+	var result := Lives.project(s.content, int(s.world.seed), life, from, _shaped(s), _origin(s))
+	s._projections[life.id] = result
+	return result
+
+## The day a life ends: a near (or fallen) state's, else its projection's.
+static func death_of(s, life: Dictionary) -> int:
+	var state := life_state(s, life.id)
+	if not state.is_empty() and (int(state.died) >= 0 or is_near(s, life.id)):
+		return Lives.near_death(s.content, int(s.world.seed), life, state, _shaped(s), _origin(s))
+	return int(projection(s, life).death)
+
+## Age, realm, xp and stage of a generated life on `day`.
+static func life_standing(s, life: Dictionary, day: int) -> Dictionary:
+	var state := life_state(s, life.id)
+	var held: Dictionary
+	if not state.is_empty() and (is_near(s, life.id) or int(state.died) >= 0):
+		held = {"realm": int(state.realm), "xp": int(state.xp)}
+	else:
+		held = Lives.at(s.content, life, projection(s, life), day)
+	return {"age": (day - int(life.birth)) / Calendar.DAYS_PER_YEAR, "realm": int(held.realm), "xp": int(held.xp), "stage": s.content.stage_index(int(held.realm), int(held.xp))}
+
+## The breakthroughs of a generated life up to today: [[day, realm], ...].
+static func milestones(s, person_id: String) -> Array:
+	var life := life_by_id(s, person_id)
+	var state := life_state(s, person_id)
+	var day := int(s.world.day)
+	if not state.is_empty() and (is_near(s, person_id) or int(state.died) >= 0):
+		return state.steps.duplicate(true)
+	var earlier: Array = [] if state.is_empty() else state.steps.duplicate(true)
+	return earlier + Lives.milestones(projection(s, life), day)
+
+## What a near person is doing and until when: {"doing", "name", "until"}, or {} for anyone else.
+static func doing_of(s, person_id: String) -> Dictionary:
+	if not is_generated(s, person_id) or not is_near(s, person_id):
+		return {}
+	_settle(s, life_by_id(s, person_id), int(s.world.day))
+	var state := life_state(s, person_id)
+	if str(state.doing).is_empty():
+		return {}
+	return {"doing": str(state.doing), "name": str(Lives.rules(s.content).near.actions[state.doing].name), "until": int(state.until)}
+
+## Settles a near person through `day`; the day they die is worked out again when it may have moved.
+static func _settle(s, life: Dictionary, day: int) -> void:
+	var state: Dictionary = s.world.lives.people[life.id]
+	# Still at what they are doing: nothing to settle (the common case, asked often).
+	if int(state.until) > day and not str(state.doing).is_empty():
+		return
+	var realm := int(state.realm)
+	var died := int(state.died)
+	var until := int(state.until)
+	Lives.settle(s.content, int(s.world.seed), life, state, day, int(s.world.lives.year), _shaped(s), _origin(s))
+	if int(state.until) != until or int(state.realm) != realm:
+		s._views.erase(life.id)
+		_queue(s, life.id)
+	if int(state.realm) != realm or int(state.died) != died:
+		_refresh_death(s, life)
+
+## Files a near person under the day their action ends, so only those due are settled as time passes.
+static func _queue(s, person_id: String) -> void:
+	var state: Dictionary = s.world.lives.people[person_id]
+	if str(state.doing).is_empty() or int(s._lives_next) < 0:
+		return
+	var until := int(state.until)
+	if not s._lives_due.has(until):
+		s._lives_due[until] = []
+	s._lives_due[until].append(person_id)
+	s._lives_next = mini(int(s._lives_next), until)
+
+## A life's end moved: the seat's later lives are born again after it, and what was built on them goes.
+static func _refresh_death(s, life: Dictionary) -> void:
+	s._projections.erase(life.id)
+	var death := death_of(s, life)
+	if death == int(life.death):
+		return
+	life.death = death
+	var lives: Array = s._lives.get(int(life.seat), [])
+	var keep := int(life.generation) + 1
+	for later: Dictionary in lives.slice(keep):
+		s._life_ids.erase(later.id)
+		s._views.erase(later.id)
+		s._projections.erase(later.id)
+	if lives.size() > keep:
+		lives.resize(keep)
+	s._views.erase(life.id)
+	# The indexes of who is where look at this seat again by then (sooner than needed, when it moved
+	# later); nothing else in them changes.
+	for cached: Dictionary in s._index_cache:
+		cached.until = mini(int(cached.until), death)
+		var entry: Dictionary = cached.seats.get(int(life.seat), {})
+		if not entry.is_empty():
+			entry.until = mini(int(entry.until), death)
+	obituaries_changed(s)
+
+## When who is near is next decided: at once in a world not yet decided, else at the next year's start.
+static func lives_due(s, from_day: int) -> int:
+	var year := int(s.world.lives.year)
+	return from_day if year < 0 else Calendar.to_day(year + 1, 1, 1)
+
+## Who is near this year: those the player has had dealings with (talked, given, traded, helped — not
+## only seen), the player's 道侣, 结义 and 弟子, and those who live where the player is.
+static func _near_now(s) -> Dictionary:
+	var day := int(s.world.day)
+	var here := str(s.player.get("location", ""))
+	var ids: Array = []
+	for person_id: String in s.world.people:
+		var progress: Dictionary = s.world.people[person_id]
+		if person_id.begins_with("g:") and not bool(progress.get("mourned", false)) and (int(progress.get("relation", 0)) != 0 or not progress.get("last", NO_RECORD).is_empty()):
+			ids.append(person_id)
+	for person_id: String in _people_on(s, day).get(here, []):
+		if is_generated(s, person_id) and str(life_by_id(s, person_id).get("home", "")) == here:
+			ids.append(person_id)
+	ids.append(str(s.world.get("companion", "")))
+	ids.append_array(s.world.get("sworn", []))
+	ids.append_array(s.world.get("disciples", []))
+	var result := {}
+	for person_id: Variant in ids:
+		if not person_id is String or result.has(person_id) or not is_generated(s, person_id):
+			continue
+		var life := life_by_id(s, person_id)
+		if int(life.appear) <= day and day < int(life.death):
+			result[person_id] = true
+	return result
+
+## The year's start (or a world's first decision): everyone near is brought to today under the old list,
+## then the list is drawn again; those leaving end what they are doing and go on by projection from where
+## they stand, those coming are taken up from where their projection puts them, and those staying carry
+## on.
+static func lives_year(s) -> Array[String]:
+	var day := int(s.world.day)
+	for person_id: String in s.world.lives.near.keys():
+		_settle(s, life_by_id(s, person_id), day)
+	var before: Dictionary = s.world.lives.near
+	var after := _near_now(s)
+	s.world.lives.year = Calendar.year(day)
+	s.world.lives.near = after
+	for person_id: String in before:
+		if not after.has(person_id):
+			var life := life_by_id(s, person_id)
+			Lives.cut(s.content, int(s.world.seed), life, s.world.lives.people[person_id], day, _shaped(s))
+			_refresh_death(s, life)
+	for person_id: String in after:
+		if before.has(person_id):
+			continue
+		var life := life_by_id(s, person_id)
+		var at := Lives.at(s.content, life, projection(s, life), day)
+		var steps: Array = []
+		var held := life_state(s, person_id)
+		if not held.is_empty():
+			steps = held.steps.duplicate(true)
+		steps.append_array(Lives.milestones(projection(s, life), day))
+		s.world.lives.people[person_id] = Lives.taken_up(s.content, int(s.world.seed), life, at, day, steps)
+		_refresh_death(s, life)
+		_settle(s, life, day)
+	s._lives_next = -1
+	return lives_catch_up(s)
+
+## After time passes: the near people whose action has ended are settled, and a death found among
+## acquaintances is told at once, so a long stay and many short ones mourn the same people.
+static func lives_catch_up(s) -> Array[String]:
+	var messages: Array[String] = []
+	var day := int(s.world.day)
+	# After a load (or a new list) everyone near is filed again.
+	if int(s._lives_next) < 0:
+		s._lives_due = {}
+		s._lives_next = 2147483647
+		for person_id: String in s.world.lives.near:
+			_queue(s, person_id)
+	while int(s._lives_next) <= day:
+		var due_day := int(s._lives_next)
+		var ids: Array = s._lives_due.get(due_day, [])
+		s._lives_due.erase(due_day)
+		for person_id: String in ids:
+			# Filed again since (settled early when looked at), or no longer near: passed over here.
+			if is_near(s, person_id) and int(s.world.lives.people[person_id].until) == due_day and not str(s.world.lives.people[person_id].doing).is_empty():
+				_settle(s, life_by_id(s, person_id), day)
+		s._lives_next = 2147483647
+		for filed: int in s._lives_due:
+			s._lives_next = mini(int(s._lives_next), filed)
+	while true:
+		var due := next_obituary(s, day)
+		if due.is_empty() or int(due.day) > day:
+			break
+		var told: Dictionary = Events.fire(s, {"kind": "obituary", "event": str(due.id), "day": day})
+		if not str(told.message).is_empty():
+			messages.append(told.message)
+	return messages
+
+## Whether a generated person has died by today (a near one settled first, since their doing may have
+## moved the day).
+static func confirm_death(s, person_id: String) -> bool:
+	var life := life_by_id(s, person_id)
+	if is_near(s, person_id):
+		_settle(s, life, int(s.world.day))
+	return int(life.death) <= int(s.world.day)

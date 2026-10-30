@@ -5,6 +5,7 @@ const Session = preload("res://scripts/core/session.gd")
 const Content = preload("res://scripts/core/content.gd")
 const Calendar = preload("res://scripts/core/calendar.gd")
 const Population = preload("res://scripts/core/population.gd")
+const Lives = preload("res://scripts/core/lives.gd")
 var checks := 0
 var failures := 0
 
@@ -142,15 +143,22 @@ func _population() -> void:
 
 func _lives() -> void:
 	var game := _game(77)
+	# Newcomers start at 炼气 with nothing; some reach 筑基 by their own doing (lives.gd), each when their
+	# own pace and luck bring it.
 	var risers: Array = []
+	var ages := {}
 	for seat: int in game._local_seats:
 		for life: Dictionary in game.seat_lives(seat, 200 * 360):
-			if int(life.generation) > 0 and int(life.foundation_age) > 0:
-				risers.append(life)
-	check(risers.size() > 10, "newcomers with talent break through later in life (%d)" % risers.size())
-	var riser: Dictionary = risers[0]
-	var breakthrough_day := int(riser.birth) + int(riser.foundation_age) * 360
-	check(game.Population.standing(game.content, riser, breakthrough_day - 360).realm == 0 and game.Population.standing(game.content, riser, breakthrough_day).realm == 1, "they reach 筑基 at their own pace")
+			if int(life.generation) == 0:
+				continue
+			var steps: Array = Lives.milestones(game.People.projection(game, life), 200 * 360)
+			if not steps.is_empty():
+				risers.append([life, steps[0]])
+				ages[(int(steps[0][0]) - int(life.birth)) / 360] = true
+	check(risers.size() > 10 and ages.size() > 5, "newcomers break through later in life, each at their own age (%d, %d ages)" % [risers.size(), ages.size()])
+	var riser: Dictionary = risers[0][0]
+	var breakthrough_day := int(risers[0][1][0])
+	check(game.People.life_standing(game, riser, breakthrough_day - 30).realm == 0 and game.People.life_standing(game, riser, breakthrough_day).realm == 1, "they reach 筑基 on that day and not before")
 	var first_lives: Variant = game._local_seats.map(func(seat: int) -> String: return str(game.life_at(seat, 0).get("id", "")))
 	game.encounters_enabled = false
 	game.travel("town")
@@ -161,7 +169,8 @@ func _lives() -> void:
 	for index: int in first_lives.size():
 		if first_lives[index] != later[index]:
 			replaced += 1
-	check(replaced > first_lives.size() * 0.8, "a century later most faces are new (%d of %d seats changed hands)" % [replaced, first_lives.size()])
+	# Those who reach 筑基 or beyond live two to four centuries (lives.gd), so some faces stay.
+	check(replaced > first_lives.size() * 0.65, "a century later most faces are new (%d of %d seats changed hands)" % [replaced, first_lives.size()])
 	var alive: Variant = later.filter(func(person_id: String) -> bool: return not person_id.is_empty()).size()
 	check(alive > first_lives.size() * 0.75, "the region stays populated as newcomers take empty seats (%d)" % alive)
 	var successor: Dictionary = game.life_at(game._local_seats[0], int(game.world.day))

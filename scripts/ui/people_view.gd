@@ -437,16 +437,14 @@ static func _option_name(person: Dictionary, option_id: String) -> String:
 			return str(interaction.label)
 	return option_id
 
-## A generated person's life up to today: birth, foundation, death.
+## A generated person's life up to today: birth, each realm reached, death.
 static func _life(session, person_id: String) -> Array[String]:
 	var life: Dictionary = session.life_by_id(person_id)
 	var today := int(session.world.day)
 	var birth := int(life.birth)
 	var result: Array[String] = ["生于" + _year_text(birth)]
-	if int(life.foundation_age) > 0:
-		var foundation := birth + int(life.foundation_age) * Calendar.DAYS_PER_YEAR
-		if foundation <= today:
-			result.append(_year_text(foundation) + "筑基")
+	for step: Array in session.People.milestones(session, person_id):
+		result.append(_year_text(int(step[0])) + str(session.content.realm(int(step[1])).name))
 	if int(life.death) <= today:
 		result.append("%s故去，享年 %d 岁" % [_year_text(int(life.death)), Calendar.age_years(birth, int(life.death))])
 	return result

@@ -6,6 +6,9 @@ const Calendar = preload("res://scripts/core/calendar.gd")
 # A guard against runaway costs, not a target: the storylines and tales checked after every action
 # took the month-by-month run from about 3.3 s to 4.1 s.
 const PERFORMANCE_BUDGET_MSEC := 5000
+# Batch 3 (lives.gd): sixty people of the region near the player for five centuries, both ways.
+const NEAR_LIVES := 60
+const NEAR_LIVES_BUDGET_MSEC := 7000
 var checks := 0
 var failures := 0
 
@@ -28,6 +31,7 @@ func _initialize() -> void:
 	_pending_event_rules()
 	_equivalence()
 	_long_simulation()
+	_near_lives()
 	_static_checks()
 	_v2_migration()
 	print("EVENTS: %d checks, %d failures" % [checks, failures])
@@ -340,6 +344,44 @@ func _long_simulation() -> void:
 	check(int(whole.world.events.qianlong_notice.count) == 99, "ninety-nine 潜龙会 notices in five centuries")
 	check(whole_msec + chunked_msec < PERFORMANCE_BUDGET_MSEC, "500-year simulations within budget (%d ms + %d ms)" % [whole_msec, chunked_msec])
 	print("EVENTS: 500 years in %d ms (long spans) / %d ms (monthly)" % [whole_msec, chunked_msec])
+
+## People the player has had dealings with (townspeople first, then others of the region) stay near (people.gd) and live by their own doing,
+## action by action: five centuries in long spans and month by month come out the same, within a budget
+## of their own (the long run above has nobody near, since there the player only looks on).
+func _near_lives() -> void:
+	var runs: Array = []
+	var spent: Array = []
+	var near := 0
+	for chunk: int in [3600, 30]:
+		var game := _game(12)
+		game.player.longevity = {"test": 600}
+		game.travel("town")
+		var picked := 0
+		var seen := {}
+		var places: Dictionary = game.People._people_on(game, int(game.world.day))
+		for person_id: String in places.get("town", []) + places.values().reduce(func(all: Array, ids: Array) -> Array: return all + ids, []):
+			if picked >= NEAR_LIVES or not game.is_generated(person_id) or seen.has(person_id):
+				continue
+			seen[person_id] = true
+			var progress: Dictionary = Session.Events.person(game, person_id)
+			progress.met = true
+			progress.last["talk"] = int(game.world.day)
+			picked += 1
+		var started := Time.get_ticks_msec()
+		while int(game.world.day) < 500 * 360 and game.pending_event.is_empty():
+			game.wait(mini(chunk, 500 * 360 - int(game.world.day)))
+		spent.append(Time.get_ticks_msec() - started)
+		near = maxi(near, picked)
+		runs.append(game)
+	var long: Session = runs[0]
+	check(near == NEAR_LIVES and long.world.lives.people.size() >= NEAR_LIVES, "sixty people are near and settled (%d picked, %d states)" % [near, long.world.lives.people.size()])
+	check(_comparable(runs[0]) == _comparable(runs[1]), "five centuries with people near: long spans equal month by month")
+	var steps := 0
+	for state: Dictionary in long.world.lives.people.values():
+		steps += state.steps.size()
+	check(steps > 5, "near people break through by their own doing (%d breakthroughs)" % steps)
+	print("EVENTS: near lives, 500 years in %d ms (long spans) / %d ms (monthly)" % spent)
+	check(int(spent[0]) + int(spent[1]) < NEAR_LIVES_BUDGET_MSEC, "near lives within budget (%d ms + %d ms)" % spent)
 
 func _broken(event: Dictionary) -> String:
 	var content := Content.new()

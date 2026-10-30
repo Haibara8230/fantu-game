@@ -10,6 +10,39 @@
     "lifespan_share": [0.75, 1.0],
     "successor_gap_days": [30, 720]
   },
+  "lives": {
+    "_note": "第 3 批：生成人物按自己的行动修行。cap_realm 为这批最高可到的境界；pace 为各境界每年修为（乘以人物的 speed）；far_pace 为远层（无人看着时）一年里实际修行的份额；odds 按目标境界、资质五等给出突破成功率；lesson 为每次失败的教训加成；fail_death 按当前境界给出突破失败身陨的几率；pill_years 为远层凑齐筑基丹所需年数；treasure_chance 为远层冲关前得到本境天材地宝的几率；treasure_scale 为天材地宝对人物的加成按玩家的几成算；stones 为每年按境界加一的灵石进项；near 为近层的行动（trade.found 为每月在坊市里找到所缺之物的几率，一次寻找最长 search_months 个月；impatience 为筑基以后不等天材地宝就冲关的几率）。",
+    "cap_realm": 3,
+    "pace": [1.0, 0.9, 1.2, 1.6],
+    "far_pace": 0.8,
+    "odds": [[0.02, 0.035, 0.055, 0.08, 0.11], [0.01, 0.02, 0.03, 0.045, 0.06], [0.004, 0.006, 0.01, 0.015, 0.02]],
+    "lesson": 0.01,
+    "treasure_scale": 0.2,
+    "fail_xp": 0.5,
+    "fail_death": [0.0, 0.08, 0.12],
+    "injury_months": [3, 12],
+    "pill_years": [4, 14],
+    "treasure_chance": 0.35,
+    "accident_age": [18, 110],
+    "stones": [20, 60],
+    "near": {
+      "noise": 0.5,
+      "impatience": 0.2,
+      "heal_item": "liaoshang_pill",
+      "herb_price": 4,
+      "actions": {
+        "retreat": {"name": "闭关", "months": [6, 60], "score": 1.0},
+        "gather": {"name": "采药", "months": [3, 8], "score": 0.3, "herbs": [1, 4]},
+        "trade": {"name": "去坊市买卖", "months": [3, 12], "score": 0.2, "found": 0.02, "search_months": 120},
+        "alchemy": {"name": "炼丹", "months": [2, 6], "score": 0.0, "herbs": 3, "chance": 0.05},
+        "commission": {"name": "接委托", "months": [3, 9], "score": 0.2, "stones": [5, 15]},
+        "discuss": {"name": "论道切磋", "months": [2, 8], "score": 0.3, "pace": 0.8},
+        "mijing": {"name": "探秘境", "months": [3, 9], "score": 0.1, "hurt": 0.2, "treasure": 0.3, "death": 0.02},
+        "heal": {"name": "养伤", "months": [1, 1], "score": 0.0},
+        "breakthrough": {"name": "冲关", "months": [1, 1], "score": 0.0}
+      }
+    }
+  },
   "surnames": ["林", "苏", "陆", "叶", "秦", "顾", "萧", "许", "韩", "江", "温", "宋", "程", "白", "方", "孟", "唐", "罗", "魏", "严", "楚", "沈", "谢", "柳", "吕", "崔", "邵", "范", "章", "褚"],
   "given": ["青", "远", "清", "岚", "舟", "松", "竹", "云", "川", "晚", "照", "璃", "衡", "砚", "墨", "朔", "澄", "迟", "离", "安", "若", "宁", "初", "霁", "临", "鹤", "棠", "蘅", "琢", "微", "辰", "昭", "珩", "瑾", "泽", "瑶", "知", "白", "寒", "星", "雪", "峰", "羽", "然", "笙", "歌", "怀", "月", "言", "思", "景", "南", "北", "秋", "春", "华", "玄", "绯", "黛", "芷"],
   "personalities": {

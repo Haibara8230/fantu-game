@@ -17,6 +17,7 @@ const Elixirs = preload("res://scripts/core/elixirs.gd")
 const Rapport = preload("res://scripts/core/rapport.gd")
 const Estate = preload("res://scripts/core/estate.gd")
 const Renown = preload("res://scripts/core/renown.gd")
+const Lives = preload("res://scripts/core/lives.gd")
 # More 祭炼 steps than any piece could use; a save above it is malformed.
 const MAX_REFINE := 20
 const PLAYER_COUNTS := ["realm", "xp", "hp", "qi", "stones", "cultivation_carry", "fatigue", "fatigue_day", "insight"]
@@ -488,6 +489,11 @@ static func restore(s, data: Variant) -> bool:
 	var renown: Variant = Renown.valid_state(content, saved_world.get("renown", {}), day)
 	if renown == null:
 		return false
+	# What generated people have made of their lives (lives.gd, optional: journeys from before start on
+	# the day they are loaded).
+	var lives: Variant = Lives.valid_world(content, saved_world.get("lives"), day)
+	if lives == null:
+		return false
 	s.world = {"day": day, "flags": saved_world.flags.duplicate(), "events": events, "people": people, "seed": int(seed_value) if _whole_nonnegative(seed_value) else 0, "stock_sold": sold, "rumors": rumors, "quests_taken": taken, "storylines": storylines, "letters": letters, "talent_lives": shaped, "invites": bonds.invites, "loans": bonds.loans, "visit_period": bonds.visit_period, "caves": caves, "market_supply": supply, "demand_supply": demand, "companion": companion, "party": party.duplicate(), "disciples": disciples.duplicate(), "sworn": sworn.duplicate()}
 	if not renown.is_empty():
 		s.world["renown"] = renown
@@ -508,6 +514,7 @@ static func restore(s, data: Variant) -> bool:
 	s.world["mijing"] = mijing
 	s.world["guishi"] = guishi
 	s.world["wuxiang"] = wuxiang
+	s.world["lives"] = lives
 	s.populate()
 	var player: Dictionary = saved_player.duplicate(true)
 	for key: String in PLAYER_COUNTS:

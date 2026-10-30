@@ -463,6 +463,8 @@ static func next_due(s, from_day: int) -> Dictionary:
 	if int(s.player.get("warned_for", -1)) != lifespan_end:
 		best = _earlier(best, {"day": maxi(from_day, warning_day), "kind": "lifespan_warning", "event": ""})
 	best = _earlier(best, {"day": maxi(from_day, lifespan_end), "kind": "lifespan_end", "event": ""})
+	# Who is near the player is decided at each year's start (people.gd).
+	best = _earlier(best, {"day": maxi(from_day, s.People.lives_due(s, from_day)), "kind": "lives", "event": ""})
 	var obituary: Dictionary = s.next_obituary(from_day)
 	if not obituary.is_empty():
 		best = _earlier(best, {"day": int(obituary.day), "kind": "obituary", "event": obituary.id})
@@ -535,6 +537,10 @@ static func fire(s, due: Dictionary) -> Dictionary:
 			var years: int = int(s.content.rules.lifespan_warning_years)
 			return {"interrupt": true, "message": s.log_event("lifespan_warning", {"years": years}, true)}
 		"obituary":
+			# A near person's doing may have put the day off (a breakthrough lengthens a life).
+			if not s.People.confirm_death(s, due.event):
+				s.obituaries_changed()
+				return {"interrupt": false, "message": ""}
 			var progress := _person(s, due.event)
 			progress.mourned = true
 			s.obituaries_changed()
@@ -551,6 +557,8 @@ static func fire(s, due: Dictionary) -> Dictionary:
 			return {"interrupt": true, "message": s.Leases.end(s, str(due.event))}
 		"visits":
 			return {"interrupt": false, "message": " ".join(s.Bonds.write_letters(s))}
+		"lives":
+			return {"interrupt": false, "message": " ".join(s.People.lives_year(s))}
 		"loan":
 			return {"interrupt": false, "message": " ".join(s.Bonds.settle_loans(s))}
 		"lifespan_end":

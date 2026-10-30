@@ -1084,6 +1084,36 @@ func _validate_forge() -> String:
 			return "炼器材料配置无效：" + material_id
 	return ""
 
+## The rules generated people live by (lives.gd): a pace per realm up to the cap, odds by 资质 for each
+## breakthrough below it, real items, and every near action named with a span of months.
+func _validate_lives() -> String:
+	var data: Variant = population_data.get("lives")
+	if not data is Dictionary:
+		return "人口配置缺少 lives。"
+	var cap: Variant = data.get("cap_realm")
+	if not _whole(cap) or int(cap) < 1 or int(cap) >= realms.size():
+		return "人物境界上限无效。"
+	var grades := int(talent_data.get("aptitude", []).size())
+	if not data.get("pace") is Array or data.pace.size() < int(cap) + 1 or not data.get("odds") is Array or data.odds.size() != int(cap) or not data.get("fail_death") is Array or data.fail_death.size() != int(cap):
+		return "人物修行配置的境界数不对。"
+	for row: Variant in data.odds:
+		if not row is Array or row.size() != grades or row.any(func(chance: Variant) -> bool: return not (chance is float or chance is int) or float(chance) < 0.0 or float(chance) > 1.0):
+			return "人物突破几率须按资质等级给出。"
+	for key: String in ["far_pace", "lesson", "fail_xp", "treasure_chance", "treasure_scale"]:
+		if not (data.get(key) is float or data.get(key) is int) or float(data[key]) < 0.0:
+			return "人物修行配置无效：" + key
+	for key: String in ["injury_months", "pill_years", "accident_age", "stones"]:
+		if not data.get(key) is Array or data[key].size() != 2 or not _whole(data[key][0]) or not _whole(data[key][1]) or int(data[key][0]) > int(data[key][1]):
+			return "人物修行配置无效：" + key
+	var near: Variant = data.get("near")
+	if not near is Dictionary or not items.has(str(near.get("heal_item", ""))) or not near.get("actions") is Dictionary:
+		return "人物近层行动配置无效。"
+	for action_id: String in ["retreat", "gather", "trade", "alchemy", "commission", "discuss", "mijing", "heal", "breakthrough"]:
+		var action: Variant = near.actions.get(action_id)
+		if not action is Dictionary or not action.get("name") is String or not action.get("months") is Array or action.months.size() != 2 or not _whole(action.months[0]) or int(action.months[0]) < 1 or int(action.months[1]) < int(action.months[0]):
+			return "人物行动配置无效：" + action_id
+	return ""
+
 ## Generated people: the regions with seats, and each kind living in or travelling through places of its
 ## own region; a region's own small talk covers every personality.
 func _validate_population() -> String:
@@ -1097,6 +1127,9 @@ func _validate_population() -> String:
 		total += float(shares[region_id])
 	if total > 1.0:
 		return "人口地区比例之和超过一。"
+	var lives_error := _validate_lives()
+	if not lives_error.is_empty():
+		return lives_error
 	var personalities: Array = population_data.personalities.keys()
 	for kind_id: String in population_data.kinds:
 		var kind: Dictionary = population_data.kinds[kind_id]
@@ -2927,6 +2960,25 @@ func rarity_color(rarity: int) -> Color:
 	return Color(str(talent_data.tiers[clampi(rarity, 0, talent_data.tiers.size() - 1)].color))
 
 ## The fine (上品) pill made beside a pill, or "".
+## The 天材地宝 that helps a breakthrough to a realm (the cheapest, then by id), or "": built once per
+## item table, since generated people ask it with every choice (lives.gd).
+var _treasure_for := {}
+var _treasure_source := -1
+
+func breakthrough_treasure(target: int) -> String:
+	if _treasure_source != items.size():
+		_treasure_source = items.size()
+		_treasure_for = {}
+		for item_id: String in items:
+			var item: Dictionary = items[item_id]
+			if not item.has("breakthrough"):
+				continue
+			var realm := int(item.breakthrough.get("realm", 1))
+			var best := str(_treasure_for.get(realm, ""))
+			if best.is_empty() or int(item.price) < int(items[best].price) or (int(item.price) == int(items[best].price) and item_id < best):
+				_treasure_for[realm] = item_id
+	return str(_treasure_for.get(target, ""))
+
 ## Pill -> its fine kind, built once per item table (conditions ask this every month).
 var _fine_of := {}
 var _fine_source := -1
