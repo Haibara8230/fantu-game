@@ -191,13 +191,15 @@ static func rob_won(s, person_id: String) -> String:
 	var held: int = s.People.purse_of(s, person_id)
 	var stones: int = s.Rapport.purse_left(s, person_id) if held < 0 else held
 	s.People.spend_of(s, person_id, stones)
+	# They fall by the player's hand (people.gd): mourned already, and what their death leaves follows.
+	var after: Array[String] = s.People.slay(s, person_id)
 	s.player.stones = int(s.player.stones) + stones
 	var progress: Dictionary = Events.person(s, person_id)
 	progress["absent_until"] = int(s.world.day) + int(data(s).rob.gone_days)
 	Events.apply(s, [{"relation": [person_id, int(data(s).rob.favor)]}])
 	deed(s, "rob")
 	s.People.obituaries_changed(s)
-	return s.log_event("rob_done", {"npc": person_id, "stones": stones, "loot": s.loot_code(loot) if not loot.is_empty() else ""})
+	return " ".join([s.log_event("rob_done", {"npc": person_id, "stones": stones, "loot": s.loot_code(loot) if not loot.is_empty() else ""})] + after)
 
 # --- Data and saves ---------------------------------------------------------------------------
 

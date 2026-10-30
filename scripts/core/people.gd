@@ -643,7 +643,11 @@ static func doing_of(s, person_id: String) -> Dictionary:
 	var state := life_state(s, person_id)
 	if str(state.doing).is_empty():
 		return {}
-	return {"doing": str(state.doing), "name": str(Lives.rules(s.content).near.actions[state.doing].name), "until": int(state.until)}
+	var name := str(Lives.rules(s.content).near.actions[state.doing].name)
+	# Out looking for what they lack, said as such.
+	if str(state.doing) == "trade" and not str(state.need).is_empty():
+		name = "四处寻访" + str(s.content.item(str(state.need)).get("name", ""))
+	return {"doing": str(state.doing), "name": name, "until": int(state.until)}
 
 ## Settles a near person through `day`; the day they die is worked out again when it may have moved.
 static func _settle(s, life: Dictionary, day: int) -> void:
@@ -941,3 +945,123 @@ static func _report_gifts(s) -> Array[String]:
 		if not kind.is_empty():
 			texts.append(s.Storylines.send_letter(s, person_id, {"kind": kind, "item": str(gift.item), "realm_name": str(s.content.realm(int(state.realm) + (0 if kind == "bond:used_rose" else 1)).name)}))
 	return texts
+
+# --- What a death leaves, and the news after a retreat (batch 3) ---------------------------------
+
+## How a generated person died: "age", "breakthrough", "mijing" or "slain".
+static func cause_of(s, person_id: String) -> String:
+	var life := life_by_id(s, person_id)
+	var state := life_state(s, person_id)
+	if not state.is_empty() and int(state.died) >= 0:
+		return str(state.cause)
+	if not state.is_empty() and is_near(s, person_id):
+		return "age"
+	return str(projection(s, life).cause)
+
+## The words for a cause (data `lives.legacy.causes`).
+static func cause_text(s, cause: String) -> String:
+	return str(Lives.rules(s.content).legacy.causes.get(cause, Lives.rules(s.content).legacy.causes.age))
+
+## What a death leaves (data `lives.legacy`): a friend close enough (`keepsake_favor`) is sent their
+## dearest thing; the seat's next holder may be their junior (`heir_chance`, drawn), who carries on part
+## of the favor (`heir_share`) — or, when the player killed them, a grudge (`grudge`).
+static func legacy(s, person_id: String) -> Array[String]:
+	var texts: Array[String] = []
+	var rules: Dictionary = Lives.rules(s.content).legacy
+	var life := life_by_id(s, person_id)
+	var slain := cause_of(s, person_id) == "slain"
+	var close := favor(s, person_id)
+	if not slain and close >= int(rules.keepsake_favor):
+		var keepsake := ""
+		var owned := belongings(s, person_id)
+		if not owned.is_empty():
+			keepsake = str(owned[0].item)
+		else:
+			var wares: Array = s.Rapport.goods(s, person_id)
+			wares.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a.price) > int(b.price) or (int(a.price) == int(b.price) and str(a.item) < str(b.item)))
+			if not wares.is_empty():
+				keepsake = str(wares[0].item)
+		if not keepsake.is_empty():
+			s.add_item(keepsake, 1)
+			texts.append(s.log_event("keepsake", {"npc": person_id, "item": keepsake}))
+	if close == 0 and not slain:
+		return texts
+	var heir: Dictionary = seat_lives(s, int(life.seat), -1, int(life.generation) + 1)[int(life.generation) + 1]
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([int(s.world.seed), heir.id, "heir"])
+	if rng.randf() >= float(rules.heir_chance):
+		return texts
+	var record: Dictionary = Events.person(s, heir.id)
+	if slain:
+		record.relation = int(record.get("relation", 0)) + int(rules.grudge)
+		texts.append(s.log_event("heir_grudge", {"npc": person_id, "heir_name": str(heir.name)}))
+	elif close > 0:
+		var share := int(round(float(close) * float(rules.heir_share)))
+		record.relation = int(record.get("relation", 0)) + share
+		texts.append(s.log_event("heir", {"npc": person_id, "heir_name": str(heir.name), "favor": share}))
+	return texts
+
+## 劫杀: the person falls by the player's hand — dead, mourned already (no word comes of it), and what
+## their death leaves follows.
+static func slay(s, person_id: String) -> Array[String]:
+	if not bring_near(s, person_id):
+		return []
+	var state: Dictionary = s.world.lives.people[person_id]
+	state.died = int(s.world.day)
+	state.cause = "slain"
+	state.memory = "死于你手"
+	state.doing = ""
+	Events.person(s, person_id).mourned = true
+	_refresh_death(s, life_by_id(s, person_id))
+	obituaries_changed(s)
+	return legacy(s, person_id)
+
+## Before a retreat: the people the player has most to do with (by favor, `brief.watch` of them), as they
+## stand, so what changed can be told on coming out.
+static func brief_watch(s) -> Dictionary:
+	var rules: Dictionary = Lives.rules(s.content).brief
+	var day := int(s.world.day)
+	var ids: Array = s.world.lives.near.keys().filter(func(person_id: String) -> bool:
+		return bool(s.world.people.get(person_id, NO_RECORD).get("met", false)) and favor(s, person_id) > 0)
+	ids.sort_custom(func(a: String, b: String) -> bool: return favor(s, a) > favor(s, b) or (favor(s, a) == favor(s, b) and a < b))
+	var watched := {}
+	for person_id: String in ids.slice(0, int(rules.watch)):
+		var life := life_by_id(s, person_id)
+		_settle(s, life, day)
+		var state: Dictionary = s.world.lives.people[person_id]
+		watched[person_id] = {"realm": int(state.realm), "lessons": int(state.lessons), "dead": int(life.death) <= day, "memory": str(state.memory), "gift": str(state.get("gift", NO_RECORD).get("item", "")), "hurt": int(state.hurt_until) > day}
+	return watched
+
+## After a retreat: what became of those watched, up to `brief.most`, each with why ("" when nothing did).
+static func brief(s, watched: Dictionary) -> String:
+	var rules: Dictionary = Lives.rules(s.content).brief
+	var day := int(s.world.day)
+	var news: Array[String] = []
+	for person_id: String in watched:
+		if news.size() >= int(rules.most):
+			break
+		var before: Dictionary = watched[person_id]
+		var life := life_by_id(s, person_id)
+		var state := life_state(s, person_id)
+		if is_near(s, person_id):
+			_settle(s, life, day)
+		var name := str(person(s, person_id).name)
+		if int(life.death) <= day:
+			if not bool(before.dead):
+				news.append("%s已故（%s）" % [name, cause_text(s, cause_of(s, person_id))])
+			continue
+		if state.is_empty():
+			continue
+		var gift := str(before.gift)
+		var used := not gift.is_empty() and int(state.items.get(gift, 0)) == 0
+		if int(state.realm) > int(before.realm):
+			var why := "用了你送的%s" % s.content.item(gift).name if used else "闭关有成"
+			news.append("%s突破%s（%s）" % [name, s.content.realm(int(state.realm)).name, why])
+		elif int(state.lessons) > int(before.lessons):
+			var why := "用了你送的%s也未成" % s.content.item(gift).name if used else "火候未到"
+			news.append("%s冲关失利，正在养伤（%s）" % [name, why])
+		elif str(state.memory) != str(before.memory) and str(state.memory) in ["秘境负伤", "秘境得宝"]:
+			news.append("%s%s" % [name, "探秘境负了伤" if str(state.memory) == "秘境负伤" else "在秘境里得了宝物"])
+	if news.is_empty():
+		return ""
+	return s.log_event("retreat_brief", {"news": "；".join(news)})

@@ -177,9 +177,9 @@ func _lives() -> void:
 	if not successor.is_empty():
 		var previous: Dictionary = game.life_by_id("g:%d:%d" % [int(successor.seat), maxi(0, int(successor.generation) - 1)])
 		check(int(successor.generation) == 0 or int(successor.appear) > int(previous.death), "a newcomer arrives after the last holder of the seat died")
-	check(game.journal_lines().any(func(line: String) -> bool: return line.contains("已经故去")), "news reaches the player when an acquaintance dies")
+	check(game.journal_lines().any(func(line: String) -> bool: return line.contains("传来消息") and line.contains("享年")), "news reaches the player when an acquaintance dies, with how")
 	var mourned: Variant = game.world.people.keys().filter(func(person_id: String) -> bool: return bool(game.world.people[person_id].get("mourned", false)))
-	var obituaries: Variant = game.chronicle.entries.filter(func(entry: Dictionary) -> bool: return entry.id == "obituary").size()
+	var obituaries: Variant = game.chronicle.entries.filter(func(entry: Dictionary) -> bool: return str(entry.id).begins_with("obituary")).size()
 	check(not mourned.is_empty() and obituaries <= mourned.size(), "each death is reported at most once (%d reports, %d mourned)" % [obituaries, mourned.size()])
 	var view: Dictionary = game.person(mourned[0])
 	check(game.npc_location(mourned[0]).is_empty() and not view.is_empty(), "the dead are no longer anywhere, but are remembered")

@@ -2,8 +2,10 @@ extends SceneTree
 ## 第 3 批 (lives.gd, people.gd): what the player does for and to generated people reaches their lives.
 ## One act of help changes what someone later has and does; a request asks for what they truly lack; what
 ## is handed over goes into their bag and is used, and how it went comes back by 传音; a better 宝物
-## sold to them is worn; 劫杀 takes what they really hold; their 近况 can be heard of; all of it survives
-## a save, and a save from before these rules starts them on its own day.
+## sold to them is worn; 劫杀 takes what they really hold; their 近况 can be heard of; a death is told
+## with its cause and leaves a keepsake and an heir (or a grudge); coming out of a long retreat tells what
+## became of the people the player knows and why; all of it survives a save, and a save from before these
+## rules starts them on its own day.
 const Session = preload("res://scripts/core/session.gd")
 const Lives = preload("res://scripts/core/lives.gd")
 const PILL := "foundation_pill"
@@ -22,6 +24,9 @@ func _initialize() -> void:
 	_requests()
 	_gear()
 	_robbery()
+	_legacy()
+	_slain()
+	_brief()
 	_saves()
 	print("LIVES: %d checks, %d failures" % [checks, failures])
 	quit(0 if failures == 0 else 1)
@@ -36,10 +41,10 @@ func _game(seed_value: int = 61) -> Session:
 
 ## A generated person of the sect, met, near and at 炼气圆满 with plenty of silver: they lack only the
 ## 筑基丹.
-func _ready_one(game: Session) -> String:
+func _ready_one(game: Session, skip: Array = []) -> String:
 	var person_id := ""
 	for candidate: String in game.present_npcs():
-		if game.is_generated(candidate) and game.person(candidate).attitude != "hostile" and int(game.person(candidate).realm) == 0:
+		if game.is_generated(candidate) and not candidate in skip and game.person(candidate).attitude != "hostile" and int(game.person(candidate).realm) == 0:
 			person_id = candidate
 			break
 	game.mark_met(person_id)
@@ -123,6 +128,60 @@ func _robbery() -> void:
 	var state: Dictionary = game.world.lives.people[person_id]
 	check(game.item_count("liaoshang_pill") == pills + 2 and int(game.player.stones) == stones + held, "劫杀 takes what they really held: their things and all %d stones" % held)
 	check(state.items.is_empty() and int(state.stones) == 0, "and leaves them nothing")
+
+## A close friend (亲密) dies in a 秘境: word comes with how, their dearest thing comes to the player,
+## and the junior who takes their seat carries on half the favor.
+func _legacy() -> void:
+	var game := _game()
+	game.content.population_data.lives.legacy.heir_chance = 1.0
+	var person_id := _ready_one(game)
+	game.People.give_to(game, person_id, "liaoshang_pill", 1)
+	Session.Events.person(game, person_id).relation = 200
+	var state: Dictionary = game.world.lives.people[person_id]
+	state.died = int(game.world.day)
+	state.cause = "mijing"
+	game.People._refresh_death(game, game.life_by_id(person_id))
+	var pills := game.item_count("liaoshang_pill")
+	game.wait(30)
+	var life: Dictionary = game.life_by_id(person_id)
+	var heir: Dictionary = game.seat_lives(int(life.seat), -1, int(life.generation) + 1)[int(life.generation) + 1]
+	check(bool(game.world.people[person_id].get("mourned", false)) and game.journal_lines().any(func(line: String) -> bool: return line.contains("陨于秘境")), "word of the death says how")
+	check(game.item_count("liaoshang_pill") == pills + 1, "their dearest thing comes to the player")
+	check(game.favor(heir.id) == 100 and game.journal_lines().any(func(line: String) -> bool: return line.contains(str(heir.name))), "the junior in their seat (%s) carries on half the favor" % heir.name)
+
+## 劫杀: the person is dead by the player's hand, already mourned (no word comes later), and their junior
+## swears revenge.
+func _slain() -> void:
+	var game := _game()
+	game.content.population_data.lives.legacy.heir_chance = 1.0
+	var person_id := _ready_one(game)
+	game.Renown.rob_won(game, person_id)
+	var life: Dictionary = game.life_by_id(person_id)
+	check(int(life.death) == int(game.world.day) and bool(game.world.people[person_id].mourned), "they fall by the player's hand")
+	var heir: Dictionary = game.seat_lives(int(life.seat), -1, int(life.generation) + 1)[int(life.generation) + 1]
+	check(game.favor(heir.id) < 0, "their junior bears a grudge")
+	var told: int = game.chronicle.entries.size()
+	game.wait(360)
+	check(not game.chronicle.entries.slice(told).any(func(entry: Dictionary) -> bool: return str(entry.id).begins_with("obituary") and str(entry.args.get("npc", "")) == person_id), "no word of their death comes afterwards")
+
+## Ten years in seclusion: on coming out, what became of those the player knows best comes first, each
+## with why.
+func _brief() -> void:
+	var game := _game()
+	var names: Array = []
+	var picked: Array = []
+	for index: int in 4:
+		var person_id := _ready_one(game, picked)
+		if person_id.is_empty():
+			break
+		picked.append(person_id)
+		game.People.give_to(game, person_id, PILL, 1)
+		Session.Events.person(game, person_id).relation = 60 - index
+		names.append(str(game.person(person_id).name))
+	var text := game.cultivate(3600)
+	var told: Array = names.filter(func(name: String) -> bool: return text.contains(name))
+	check(picked.size() == 4 and text.begins_with("出关后听闻故人近况") and told.size() >= 3, "coming out of ten years' seclusion tells of %d of the %d friends first: %s" % [told.size(), picked.size(), text.left(200)])
+	check(text.contains("你送的筑基丹"), "and why their lives changed")
 
 func _saves() -> void:
 	var game := _game()

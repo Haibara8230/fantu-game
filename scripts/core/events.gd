@@ -545,9 +545,14 @@ static func fire(s, due: Dictionary) -> Dictionary:
 			progress.mourned = true
 			s.obituaries_changed()
 			var life: Dictionary = s.life_by_id(due.event)
+			# How they died, then what the death leaves (people.gd: a keepsake, an heir).
+			var told: Array[String] = []
 			if str(s.world.get("companion", "")) == str(due.event):
-				return {"interrupt": true, "message": s.log_event("companion_gone", {"npc": due.event}, true)}
-			return {"interrupt": false, "message": s.log_event("obituary", {"npc": due.event, "age": (int(life.death) - int(life.birth)) / 360})}
+				told.append(s.log_event("companion_gone", {"npc": due.event}, true))
+			else:
+				told.append(s.log_event("obituary_cause", {"npc": due.event, "age": (int(life.death) - int(life.birth)) / 360, "cause": s.People.cause_text(s, s.People.cause_of(s, due.event))}))
+			told.append_array(s.People.legacy(s, due.event))
+			return {"interrupt": str(s.world.get("companion", "")) == str(due.event), "message": " ".join(told)}
 		"story":
 			return s.story_fire(due.event)
 		"wake":

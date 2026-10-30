@@ -600,6 +600,8 @@ func cultivate(days: int) -> String:
 	var tired := Cultivation.fatigue(self)
 	var plan := Cultivation.plan_retreat(self, days, tired)
 	var start := int(world.day)
+	# The people the player has most to do with, as they stand, to tell what changed (people.gd).
+	var watched := People.brief_watch(self)
 	var passed := advance_days(int(plan.days), true, true)
 	if not ended.is_empty():
 		return conclude("", passed)
@@ -630,6 +632,10 @@ func cultivate(days: int) -> String:
 		text = "闭关第 %d 日，修为已臻此境之极。%s" % [passed.elapsed, text]
 	elif int(passed.elapsed) < days:
 		text = "闭关第 %d 日，修为触及瓶颈，再难寸进，你出关寻求机缘。%s" % [passed.elapsed, text]
+	# What became of those people comes first on coming out, then the rest of the news.
+	var news := People.brief(self, watched)
+	if not news.is_empty():
+		text = news + " " + text
 	return conclude(text, passed)
 
 ## Stays where the player is. Interruptible like a retreat, but without cultivation.

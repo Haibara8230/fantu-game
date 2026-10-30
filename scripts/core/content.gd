@@ -1105,6 +1105,15 @@ func _validate_lives() -> String:
 	for key: String in ["injury_months", "pill_years", "accident_age", "stones"]:
 		if not data.get(key) is Array or data[key].size() != 2 or not _whole(data[key][0]) or not _whole(data[key][1]) or int(data[key][0]) > int(data[key][1]):
 			return "人物修行配置无效：" + key
+	var legacy: Variant = data.get("legacy")
+	if not legacy is Dictionary or not _whole(legacy.get("keepsake_favor")) or not _signed(legacy.get("grudge")) or not (legacy.get("heir_chance") is float or legacy.get("heir_chance") is int) or not (legacy.get("heir_share") is float or legacy.get("heir_share") is int) or not legacy.get("causes") is Dictionary:
+		return "人物身后事配置无效。"
+	for cause: String in ["age", "breakthrough", "mijing", "slain"]:
+		if not legacy.causes.get(cause) is String:
+			return "人物死因缺少说法：" + cause
+	var brief: Variant = data.get("brief")
+	if not brief is Dictionary or not _whole(brief.get("watch")) or not _whole(brief.get("most")) or int(brief.most) < 1 or int(brief.watch) < int(brief.most):
+		return "出关简报配置无效。"
 	var near: Variant = data.get("near")
 	if not near is Dictionary or not items.has(str(near.get("heal_item", ""))) or not near.get("actions") is Dictionary:
 		return "人物近层行动配置无效。"
