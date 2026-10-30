@@ -174,6 +174,20 @@ func _lives() -> void:
 	check(not mourned.is_empty() and obituaries <= mourned.size(), "each death is reported at most once (%d reports, %d mourned)" % [obituaries, mourned.size()])
 	var view: Dictionary = game.person(mourned[0])
 	check(game.npc_location(mourned[0]).is_empty() and not view.is_empty(), "the dead are no longer anywhere, but are remembered")
+	# Who can be where is moved on seat by seat as lives end and begin; each step must equal an index
+	# built afresh for that day, lists in the same order.
+	var walker := _game(77)
+	var steps := 0
+	var differ := 0
+	for month: int in range(1, 1200):
+		var day := month * 30
+		var before: Variant = null if walker._index_cache.is_empty() else walker._index_cache[0]
+		var map: Dictionary = walker.People._people_on(walker, day)
+		if before != null and not is_same(walker._index_cache[0], before) and day >= int(before.until):
+			steps += 1
+			if JSON.stringify(map) != JSON.stringify(walker.People._build_people_index(walker, day).map):
+				differ += 1
+	check(steps > 50 and differ == 0, "the index moved on seat by seat equals one built afresh (%d steps, %d differ)" % [steps, differ])
 
 func _a_disciple(game: Session) -> String:
 	return game.present_npcs().filter(func(person_id: String) -> bool: return person_id.begins_with("g:"))[0]

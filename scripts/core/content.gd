@@ -2927,13 +2927,21 @@ func rarity_color(rarity: int) -> Color:
 	return Color(str(talent_data.tiers[clampi(rarity, 0, talent_data.tiers.size() - 1)].color))
 
 ## The fine (上品) pill made beside a pill, or "".
+## Pill -> its fine kind, built once per item table (conditions ask this every month).
+var _fine_of := {}
+var _fine_source := -1
+
 func fine_pill(pill_id: String) -> String:
 	if pill_id.is_empty():
 		return ""
-	for item_id: String in items:
-		if str(items[item_id].get("fine_of", "")) == pill_id:
-			return item_id
-	return ""
+	if _fine_source != items.size():
+		_fine_source = items.size()
+		_fine_of = {}
+		for item_id: String in items:
+			var plain := str(items[item_id].get("fine_of", ""))
+			if not plain.is_empty() and not _fine_of.has(plain):
+				_fine_of[plain] = item_id
+	return str(_fine_of.get(pill_id, ""))
 
 ## Herb ids from cheapest to dearest (then by id), the order generic herb costs are paid in.
 func herbs_by_value() -> Array[String]:

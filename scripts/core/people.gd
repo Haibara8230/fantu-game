@@ -5,6 +5,8 @@ extends RefCounted
 ## realm, loadout) is derived for the current day. Residents stay home, wanderers follow a schedule; the
 ## player only sees who is where they stop, and anyone seen becomes an acquaintance whose whereabouts can
 ## be looked up. Nothing about people stops a journey.
+# What someone the player has had nothing to do with reads as, without making a record for them.
+const NO_RECORD := {}
 const Calendar = preload("res://scripts/core/calendar.gd")
 const Events = preload("res://scripts/core/events.gd")
 const Population = preload("res://scripts/core/population.gd")
@@ -136,7 +138,7 @@ static func view_on(s, person_id: String, day: int) -> Dictionary:
 ## Where a person is on a day (today by default), or "" when absent, dead, away or somewhere undiscovered.
 static func npc_location(s, person_id: String, on_day: int = -1) -> String:
 	var day := int(s.world.day) if on_day < 0 else on_day
-	if int(s.world.people.get(person_id, {}).get("absent_until", -1)) > day:
+	if int(s.world.people.get(person_id, NO_RECORD).get("absent_until", -1)) > day:
 		return ""
 	if is_generated(s, person_id):
 		var place := _detoured(s, Population.location_on(life_by_id(s, person_id), day))
@@ -170,7 +172,10 @@ static func _people_on(s, day: int) -> Dictionary:
 	for cached: Dictionary in s._index_cache:
 		if day >= int(cached.from) and day < int(cached.until):
 			return cached.map
-	var built := _build_people_index(s, day)
+	# Going on from the latest index, only the seats whose life ended or began since are placed again;
+	# an earlier day is indexed afresh.
+	var latest: Dictionary = {} if s._index_cache.is_empty() else s._index_cache[0]
+	var built := _advance_people_index(s, latest, day) if not latest.is_empty() and day >= int(latest.until) else _build_people_index(s, day)
 	s._index_cache.push_front(built)
 	if s._index_cache.size() > 2:
 		s._index_cache.pop_back()
@@ -178,31 +183,72 @@ static func _people_on(s, day: int) -> Dictionary:
 
 static func _build_people_index(s, day: int) -> Dictionary:
 	var map := {}
-	var until := 2147483647
+	var seats := {}
 	for person_id: String in s.content.people:
 		for place: String in s.content.person_places(person_id):
 			_index_add(map, place, person_id)
 	for seat: int in s._local_seats:
-		var lives := seat_lives(s, seat, day)
-		var current := life_at(s, seat, day)
-		if current.is_empty():
-			until = mini(until, int(lives.back().appear))
+		seats[seat] = _seat_entry(s, seat, day)
+		for place: String in seats[seat].places:
+			_index_add(map, place, seats[seat].id)
+	return {"from": day, "until": _index_until(seats), "map": map, "seats": seats}
+
+## The latest index moved on to `day`: each list keeps the order a fresh index has (handwritten people,
+## then seats in order).
+static func _advance_people_index(s, latest: Dictionary, day: int) -> Dictionary:
+	var map: Dictionary = latest.map.duplicate(true)
+	var seats: Dictionary = latest.seats.duplicate()
+	for seat: int in seats:
+		var held: Dictionary = seats[seat]
+		if int(held.until) > day:
 			continue
-		until = mini(until, int(current.death))
-		for place: String in ([current.home] if current.has("home") else current.schedule.map(func(stop: Dictionary) -> String: return stop.location)):
-			if place != "away":
-				_index_add(map, place, current.id)
-				# They may turn aside to the detour while their place is sealed.
-				var detour := str(s.content.locations.get(place, {}).get("detour", ""))
-				if not detour.is_empty():
-					_index_add(map, detour, current.id)
-	return {"from": day, "until": until, "map": map}
+		for place: String in held.places:
+			map[place].erase(held.id)
+			if map[place].is_empty():
+				map.erase(place)
+		seats[seat] = _seat_entry(s, seat, day)
+		for place: String in seats[seat].places:
+			_index_insert(map, place, seats[seat].id, seat)
+	return {"from": day, "until": _index_until(seats), "map": map, "seats": seats}
+
+## Who holds a seat on `day`, the places they may be found, and until when that holds.
+static func _seat_entry(s, seat: int, day: int) -> Dictionary:
+	var lives := seat_lives(s, seat, day)
+	var current := life_at(s, seat, day)
+	if current.is_empty():
+		return {"id": "", "until": int(lives.back().appear), "places": []}
+	var places: Array = []
+	for place: String in ([current.home] if current.has("home") else current.schedule.map(func(stop: Dictionary) -> String: return stop.location)):
+		if place != "away":
+			if not place in places:
+				places.append(place)
+			# They may turn aside to the detour while their place is sealed.
+			var detour := str(s.content.locations.get(place, {}).get("detour", ""))
+			if not detour.is_empty() and not detour in places:
+				places.append(detour)
+	return {"id": current.id, "until": int(current.death), "places": places}
+
+static func _index_until(seats: Dictionary) -> int:
+	var until := 2147483647
+	for seat: int in seats:
+		until = mini(until, int(seats[seat].until))
+	return until
 
 static func _index_add(map: Dictionary, place: String, person_id: String) -> void:
 	if not map.has(place):
 		map[place] = []
 	if not person_id in map[place]:
 		map[place].append(person_id)
+
+## Adds a generated person to a place's list before any later seat's.
+static func _index_insert(map: Dictionary, place: String, person_id: String, seat: int) -> void:
+	if not map.has(place):
+		map[place] = []
+	var ids: Array = map[place]
+	var at := ids.size()
+	while at > 0 and str(ids[at - 1]).begins_with("g:") and int(str(ids[at - 1]).get_slice(":", 1)) > seat:
+		at -= 1
+	ids.insert(at, person_id)
 
 static func present_npcs(s) -> Array[String]:
 	_refresh_people_index(s)
@@ -228,14 +274,25 @@ static func living_people(s) -> Array[String]:
 static func meet_during(s, first_day: int, last_day: int) -> void:
 	var here: String = s.player.location
 	for person_id: String in s.content.people:
-		if bool(s.world.people.get(person_id, {}).get("met", false)):
+		if bool(s.world.people.get(person_id, NO_RECORD).get("met", false)):
 			continue
 		if not here in s.content.person_places(person_id):
 			continue
-		for day: int in range(first_day, last_day + 1):
-			if npc_location(s, person_id, day) == here:
-				mark_met(s, person_id, day)
-				break
+		# Who they are (their 年表) changes only with the year, so a year they are gone from the world
+		# is passed over whole rather than day by day.
+		var day := first_day
+		var found := false
+		while day <= last_day and not found:
+			var year_last := mini(last_day, Calendar.to_day(Calendar.year(day) + 1, 1, 1) - 1)
+			var someone := view_on(s, person_id, day)
+			if Events.all_met(s, someone.get("present_if", [])):
+				for on_day: int in range(day, year_last + 1):
+					# Where they are is where their schedule puts them or nowhere: only those days are asked.
+					if s.content.person_base_location(person_id, on_day, someone) == here and npc_location(s, person_id, on_day) == here:
+						mark_met(s, person_id, on_day)
+						found = true
+						break
+			day = year_last + 1
 	# Lives last at least two years, so a short stay only needs the people indexed at its start and end;
 	# a long stay checks every seat.
 	var lives: Array = []
@@ -245,10 +302,10 @@ static func meet_during(s, first_day: int, last_day: int) -> void:
 		var end_map := _people_on(s, last_day)
 		for map: Dictionary in ([start_map] if start_map == end_map else [start_map, end_map]):
 			for person_id: String in map.get(here, []):
-				if not bool(s.world.people.get(person_id, {}).get("met", false)) and is_generated(s, person_id):
+				if not bool(s.world.people.get(person_id, NO_RECORD).get("met", false)) and is_generated(s, person_id):
 					ids[person_id] = true
 		for person_id: String in ids:
-			if not bool(s.world.people.get(person_id, {}).get("met", false)):
+			if not bool(s.world.people.get(person_id, NO_RECORD).get("met", false)):
 				lives.append(life_by_id(s, person_id))
 	else:
 		for seat: int in s._local_seats:
@@ -274,7 +331,7 @@ static func meet_present(s) -> void:
 	var covered: bool = s._met_through.get("location", "") == s.player.location and int(s._met_through.get("day", -1)) == int(s.world.day)
 	if covered:
 		for person_id: String in s.content.people:
-			if not bool(s.world.people.get(person_id, {}).get("met", false)) and s.player.location in s.content.person_places(person_id) and npc_location(s, person_id) == s.player.location:
+			if not bool(s.world.people.get(person_id, NO_RECORD).get("met", false)) and s.player.location in s.content.person_places(person_id) and npc_location(s, person_id) == s.player.location:
 				mark_met(s, person_id)
 		return
 	for person_id: String in present_npcs(s):
@@ -315,7 +372,7 @@ static func next_obituary(s, from_day: int) -> Dictionary:
 	return {} if best.is_empty() else {"day": maxi(from_day, int(best.day)), "id": best.id}
 
 static func favor(s, person_id: String) -> int:
-	return int(s.world.people.get(person_id, {}).get("relation", 0))
+	return int(s.world.people.get(person_id, NO_RECORD).get("relation", 0))
 
 ## The person goes away for their leave time (paid off, defeated, healed and moving on).
 static func npc_depart(s, person_id: String) -> void:
@@ -329,7 +386,7 @@ static func npc_depart(s, person_id: String) -> void:
 ## favor, a little silver and some mind. Drawn from the world seed, the person and the period, so
 ## nothing needs saving but the day it was answered.
 static func request_of(s, person_id: String) -> Dictionary:
-	if not is_generated(s, person_id) or not bool(s.world.people.get(person_id, {}).get("met", false)):
+	if not is_generated(s, person_id) or not bool(s.world.people.get(person_id, NO_RECORD).get("met", false)):
 		return {}
 	if str(person(s, person_id).get("attitude", "")) == "hostile":
 		return {}
@@ -349,7 +406,7 @@ static func request_open(s, person_id: String) -> bool:
 	var request := request_of(s, person_id)
 	if request.is_empty():
 		return false
-	var answered := int(s.world.people.get(person_id, {}).get("last", {}).get("help", -1))
+	var answered := int(s.world.people.get(person_id, NO_RECORD).get("last", {}).get("help", -1))
 	return answered < 0 or answered / int(s.content.rules.requests.period_days) != int(request.period)
 
 ## Everything the player could do with a person here: {"id", "label", "available", "reason"}.
@@ -363,7 +420,7 @@ static func npc_options(s, person_id: String) -> Array[Dictionary]:
 	if someone.attitude != "hostile" and int(someone.get("gift_favor", 0)) > 0:
 		options.append({"id": "gift", "label": "赠礼（情分 %d · 按价值长好感）" % s.Rapport.bond(s, person_id), "cooldown_days": TALK_COOLDOWN_DAYS})
 	# 探查 and 交易 (rapport.gd): with generated people, once met.
-	if someone.attitude != "hostile" and is_generated(s, person_id) and bool(s.world.people.get(person_id, {}).get("met", false)):
+	if someone.attitude != "hostile" and is_generated(s, person_id) and bool(s.world.people.get(person_id, NO_RECORD).get("met", false)):
 		if not s.Rapport.seen(s, person_id):
 			options.append({"id": "inspect", "label": "探查（比神识，约 %d 成把握）" % int(round(s.Rapport.inspect_chance(s, person_id) * 10.0)), "cooldown_days": int(s.Rapport.data(s).inspect.cooldown_days)})
 		if favor(s, person_id) >= int(s.Rapport.data(s).trade.favor):
@@ -380,7 +437,7 @@ static func npc_options(s, person_id: String) -> Array[Dictionary]:
 		options.append(interaction)
 	var result: Array[Dictionary] = []
 	var here: bool = npc_location(s, person_id) == str(s.player.get("location", ""))
-	var last: Dictionary = s.world.people.get(person_id, {}).get("last", {})
+	var last: Dictionary = s.world.people.get(person_id, NO_RECORD).get("last", {})
 	var blocked: String = s.blocked()
 	for option: Dictionary in options:
 		# Interactions repeat unless marked "once"; "cooldown_days" spaces repeats out.

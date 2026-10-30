@@ -5,6 +5,8 @@ extends RefCounted
 const Calendar = preload("res://scripts/core/calendar.gd")
 const NEVER := 2147483647
 const STATES := ["completed", "expired"]
+# What an event never touched reads as, without making a record for it.
+const NO_PROGRESS := {"state": ""}
 # A periodic dated event's next window to fire in, by event id: {"lo", "from", "to", "last"}. It follows
 # from the definition, the day asked from and the occurrence last fired alone, so it holds for any later
 # day up to the window's end while the event has not fired again (next_due asks it for every event on
@@ -90,33 +92,74 @@ static func all_met(s, conditions: Array) -> bool:
 	return true
 
 static func met(s, condition: Dictionary) -> bool:
-	var key: String = condition.keys()[0]
+	# A condition has one key; read without building a list of keys (this runs many times a month).
+	var key := ""
+	for first: String in condition:
+		key = first
+		break
 	var value: Variant = condition[key]
+	# The arms are tried in turn, so the keys the data uses most come first.
 	match key:
-		"all":
-			return all_met(s, value)
+		"flag":
+			return s.has_flag(value)
+		"not":
+			return not met(s, value)
+		"realm_at_least":
+			return int(s.player.realm) >= int(value)
+		"story_at":
+			return s.story_at(value[0], value[1])
 		"any":
 			for option: Dictionary in value:
 				if met(s, option):
 					return true
 			return false
-		"not":
-			return not met(s, value)
-		"realm_at_least":
-			return int(s.player.realm) >= int(value)
+		"item_at_least":
+			# A fine pill counts as the pill it is made beside.
+			return s.pill_count(value[0]) >= int(value[1])
+		"relation_at_least":
+			return int(s.world.people.get(value[0], {}).get("relation", 0)) >= int(value[1])
+		"stones_at_least":
+			return int(s.player.stones) >= int(value)
+		# The sect the player formally belongs to ("" for a wanderer).
+		"affiliation":
+			return str(s.player.get("affiliation", "")) == str(value)
+		"met":
+			return bool(s.world.people.get(value, {}).get("met", false))
+		"talent":
+			return s.has_talent(value)
+		"story_state":
+			return s.story_state(value[0]) == ("" if value[1] == "none" else value[1])
+		"year_at_least":
+			return Calendar.year(int(s.world.day)) >= int(value)
+		"stage_at_least":
+			return int(s.player.realm) > int(value[0]) or (int(s.player.realm) == int(value[0]) and int(s.player.stage) >= int(value[1]))
+		# 无相宝录 (wuxiang.gd): a page held or lost to 影七, a favor owed, how it ended.
+		"wuxiang":
+			return s.Wuxiang.met(s, str(value))
+		"sense_at_least":
+			return s.sense() >= int(value)
+		# [trial, score, within years]: a good enough sitting lately (trials.gd).
+		"trial_at_least":
+			return s.Trials.best(s, str(value[0]), int(value[2])) >= int(value[1])
+		"guest":
+			return s.Guest.is_guest(s, str(value))
+		"deed_at_least":
+			return s.deed_count(value[0]) >= int(value[1])
+		"holds_gear":
+			return s.Gear.holds(s, str(value))
+		# 心境 enough for the stage (or short of it, false).
+		"mind_ready":
+			return (int(s.player.get("mind", 0)) >= s.mind_needed()) == bool(value)
+		"party":
+			return s.Caves.party(s, str(value[0])) == str(value[1])
+		"all":
+			return all_met(s, value)
 		"grudge":
 			return s.Feuds.any(s) == bool(value)
 		"grudge_pay":
 			return (int(s.player.stones) >= s.Feuds.pay(s)) == bool(value)
 		"hunter_pay":
 			return (int(s.player.stones) >= s.Renown.pay(s)) == bool(value)
-		"flag":
-			return s.has_flag(value)
-		"item_at_least":
-			# A fine pill counts as the pill it is made beside.
-			return s.pill_count(value[0]) >= int(value[1])
-		"guest":
-			return s.Guest.is_guest(s, str(value))
 		# 天南散修盟 (league.gd): a member, its 副盟主, or one it cast out.
 		"league":
 			match str(value):
@@ -134,65 +177,29 @@ static func met(s, condition: Dictionary) -> bool:
 		# 萧家麒麟子 (rival.gd): how the bouts went, or what the player has heard.
 		"rival":
 			return s.Rival.met(s, str(value))
-		# 无相宝录 (wuxiang.gd): a page held or lost to 影七, a favor owed, how it ended.
-		"wuxiang":
-			return s.Wuxiang.met(s, str(value))
-		"holds_gear":
-			return s.Gear.holds(s, str(value))
 		"present":
 			# A handwritten person still in the world (not gone by their 年表's `present_if`).
 			return _present_in_world(s, str(value))
-		"party":
-			return s.Caves.party(s, str(value[0])) == str(value[1])
 		"work_at_least":
 			return _work_at_least(s, int(value))
-		"stones_at_least":
-			return int(s.player.stones) >= int(value)
-		"year_at_least":
-			return Calendar.year(int(s.world.day)) >= int(value)
-		# [trial, score, within years]: a good enough sitting lately (trials.gd).
-		"trial_at_least":
-			return s.Trials.best(s, str(value[0]), int(value[2])) >= int(value[1])
 		"herbs_at_least":
 			return s.herb_count() >= int(value)
-		"met":
-			return bool(s.world.people.get(value, {}).get("met", false))
-		"relation_at_least":
-			return int(s.world.people.get(value[0], {}).get("relation", 0)) >= int(value[1])
 		"mind_at_least":
 			return int(s.player.get("mind", 0)) >= int(value)
-		# 心境 enough for the stage (or short of it, false).
-		"mind_ready":
-			return (int(s.player.get("mind", 0)) >= s.mind_needed()) == bool(value)
-		"sense_at_least":
-			return s.sense() >= int(value)
-		"stage_at_least":
-			return int(s.player.realm) > int(value[0]) or (int(s.player.realm) == int(value[0]) and int(s.player.stage) >= int(value[1]))
 		"sect":
 			return str(s.player.get("sect", "")) == value
 		# [from, to] days of the month, both included: the full moon is the fifteenth.
 		"month_day":
 			var today := Calendar.day_of_month(int(s.world.day))
 			return today >= int(value[0]) and today <= int(value[1])
-		# The sect the player formally belongs to ("" for a wanderer).
-		"affiliation":
-			return str(s.player.get("affiliation", "")) == str(value)
 		"talked":
 			return int(s.world.people.get(value, {}).get("talks", 0)) > 0
 		"at_location":
 			return str(s.player.get("location", "")) == value
-		"deed_at_least":
-			return s.deed_count(value[0]) >= int(value[1])
-		"story_at":
-			return s.story_at(value[0], value[1])
-		"story_state":
-			return s.story_state(value[0]) == ("" if value[1] == "none" else value[1])
 		"event_state":
 			return str(s.world.events.get(value[0], {}).get("state", "")) == value[1]
 		"event_applied":
 			return applied(s, str(value))
-		"talent":
-			return s.has_talent(value)
 		"rank_at_least":
 			return int(s.player.get("rank", 0)) >= s.Sect.rank_index(s, value)
 		"recipe":
@@ -467,10 +474,20 @@ static func next_due(s, from_day: int) -> Dictionary:
 		best = _earlier(best, {"day": int(bond.day), "kind": str(bond.kind), "event": ""})
 	for event_id: String in s.content.scheduled_events():
 		var definition: Dictionary = s.content.events[event_id]
-		var progress := progress_of(s, event_id)
 		# Completed fixed windows cannot become due again. Avoid rebuilding their calendars.
-		if str(progress.state) in STATES and not definition.has("periodic"):
+		if str(s.world.events.get(event_id, NO_PROGRESS).state) in STATES and not definition.has("periodic"):
 			continue
+		# A dated event's fixed window: once over it is never due again; ahead, it is due when it opens.
+		# Worked out here once, as window_at and next_window would.
+		if definition.trigger == "date" and definition.has("window") and not definition.has("periodic"):
+			var fixed := _fixed_window(definition)
+			if from_day > int(fixed.to):
+				continue
+			if from_day < int(fixed.from):
+				if best.is_empty() or int(fixed.from) < int(best.day):
+					best = {"day": int(fixed.from), "kind": "date", "event": event_id}
+				continue
+		var progress := progress_of(s, event_id)
 		if definition.trigger == "date" and definition.has("periodic"):
 			var held: Dictionary = _due_windows.get(event_id, {})
 			if held.is_empty() or from_day < int(held.lo) or from_day > int(held.to) or int(held.last) != int(progress.last_occurrence):
@@ -479,7 +496,9 @@ static func next_due(s, from_day: int) -> Dictionary:
 					found = next_window(definition, from_day + 1) if not found.is_empty() else next_window(definition, from_day)
 				held = {"lo": from_day, "from": int(found.from), "to": int(found.to), "last": int(progress.last_occurrence)}
 				_due_windows[event_id] = held
-			best = _earlier(best, {"day": maxi(from_day, int(held.from)), "kind": "date", "event": event_id})
+			var due_day := maxi(from_day, int(held.from))
+			if best.is_empty() or due_day < int(best.day):
+				best = {"day": due_day, "kind": "date", "event": event_id}
 			continue
 		var window := window_at(definition, from_day)
 		if window.is_empty() or not open_for(s, event_id, window, from_day):
@@ -584,6 +603,10 @@ static func check_location(s, passing: bool = false) -> Array[String]:
 			continue
 		var group: String = definition.get("group", "")
 		if not group.is_empty() and used_groups.has(group):
+			continue
+		# One done for good (neither periodic nor repeating) is passed over before its windows are
+		# worked out; open_for would refuse it anyway.
+		if not definition.has("periodic") and not definition.has("repeat") and s.world.events.has(event_id) and str(s.world.events[event_id].state) in STATES:
 			continue
 		var window := window_at(definition, day)
 		if window.is_empty() or venue(definition, window) != str(s.player.location) or not open_for(s, event_id, window, day) or not all_met(s, definition.get("conditions", [])):

@@ -32,6 +32,13 @@ func _initialize() -> void:
 	for key: String in spent:
 		steps[key] = {"usec": spent[key], "calls": calls[key], "share": snappedf(float(spent[key]) / float(total), 0.001)}
 	print("MONTH_PROFILE " + JSON.stringify({"years": years, "span": span, "waits": waits, "usec": total, "per_wait_usec": total / maxi(1, waits), "steps": steps}))
+	# Timers placed inside the hot functions by hand while measuring (scripts/core/prof.gd), if any.
+	if ResourceLoader.exists("res://scripts/core/prof.gd"):
+		var prof = load("res://scripts/core/prof.gd")
+		var inner := {}
+		for key: String in prof.spent:
+			inner[key] = {"usec": prof.spent[key], "calls": prof.calls[key]}
+		print("MONTH_PROFILE_INNER " + JSON.stringify(inner))
 	quit(0)
 
 func _time(key: String, started: int) -> void:

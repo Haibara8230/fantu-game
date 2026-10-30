@@ -11,6 +11,8 @@ extends RefCounted
 ## (start_story) or by itself once its `begin_if` holds.
 ## The guided storyline (`guide`) holds the player to its current step: travel only toward the step's
 ## place, retreats only where the step allows them, and no ambushes on the road meanwhile.
+# What a storyline not yet begun reads as, without making a record for it.
+const NOT_BEGUN := {}
 const Events = preload("res://scripts/core/events.gd")
 const STATES := ["active", "done", "closed"]
 # Updates that keep finding something to do are cut off here; content checks keep real chains short.
@@ -148,9 +150,11 @@ static func update(s) -> Array[String]:
 		return texts
 	for round: int in MAX_ROUNDS:
 		var moved := false
-		for story_id: String in definitions(s):
-			var definition: Dictionary = definitions(s)[story_id]
-			var saved: Dictionary = s.world.storylines.get(story_id, {})
+		var stories := definitions(s)
+		for story_id: String in stories:
+			var definition: Dictionary = stories[story_id]
+			# Read only: a storyline not begun gets its own record below.
+			var saved: Dictionary = s.world.storylines.get(story_id, NOT_BEGUN)
 			var now := str(saved.get("state", ""))
 			if now.is_empty():
 				if definition.has("begin_if") and Events.all_met(s, definition.begin_if):
