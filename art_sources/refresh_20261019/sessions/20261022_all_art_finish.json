@@ -1,0 +1,1783 @@
+{
+  "date": "2026-10-22",
+  "tool_mode": "built-in image_gen; separate calls per asset/edit; no API/CLI fallback",
+  "generated_accepted_this_session": 111,
+  "generated_attempts_this_session": 140,
+  "rejected_attempts_preserved": 29,
+  "accepted_by_batch": {
+    "04_beast_actions": 9,
+    "05_locations": 19,
+    "06_scenes": 36,
+    "07_battle_backgrounds": 15,
+    "09_events": 32
+  },
+  "pending_confirmed_tasks": 0,
+  "global_counts": {
+    "delivered_generated": 461,
+    "excluded_retired_no_consumer": 1,
+    "delivered_reuse": 276,
+    "excluded_unconfirmed_enemy": 1,
+    "delivered_vector": 4
+  },
+  "global_exclusions": [
+    {
+      "source": "assets/art/cultivator_atlas_v1.png",
+      "status": "excluded_retired_no_consumer",
+      "reason": "01 TASK.md: archive inactive atlases separately, do not redraw for coverage. No actor in current data/art.json and no scripts/data/scenes/tools/tests reference this obsolete v1 file."
+    },
+    {
+      "source": "assets/art/battle/yanjia_xi.png",
+      "status": "excluded_unconfirmed_enemy",
+      "reason": "Optional concept without confirmed gameplay consumer; do not invent a new enemy."
+    }
+  ],
+  "checks": {
+    "all_new_tool_logical_physical_candidate_hashes_equal": true,
+    "all_actual_reference_hashes_verified": true,
+    "all_frozen_technical_source_hashes_match": true,
+    "all_current_prompts_present": true,
+    "all_rejected_pngs_and_prompts_preserved": true,
+    "protected_runtime_data_script_files_checked": 989,
+    "protected_files_changed": [],
+    "head_unchanged": true,
+    "godot_launched": false
+  },
+  "integration_remaining": {
+    "native_dimension_adaptation_count": 52,
+    "native_dimension_adaptation_ids": [
+      "29a3fbc01ac1aad6",
+      "08baec4efda8a238",
+      "22713d21cf61414e",
+      "7a4ef36d564a86fc",
+      "375f6dfa56acf05a",
+      "9b2a53caf1533d6e",
+      "6709bd37655bcf4a",
+      "bdf72e08c3a47e0c",
+      "27c1d71f151ad54d",
+      "c053a5c0d5ba145d",
+      "adedc91c019000c3",
+      "536a62b3a0278fba",
+      "c9d4ff8b41279a7f",
+      "6761d2a11063e673",
+      "31dec34cc38981a7",
+      "09a02c838615e251",
+      "24a03bda12b820f3",
+      "b0145d55e2a88431",
+      "81983f2012205105",
+      "c638730fb70cf33e",
+      "0ede4f1a06c707ee",
+      "d75671a0851e8500",
+      "cb9473f2fd1ae569",
+      "d4e4455fa956a540",
+      "580e75d111643829",
+      "b50c9e134104b249",
+      "7c546ff2896a21bb",
+      "abfcdb6c5b2ecbae",
+      "4e1c78d54646a8fa",
+      "3087a1f934a555b4",
+      "29cc3469bac30d17",
+      "85abd5ade865306d",
+      "08a19137d4484bcb",
+      "ef2d1237539904c8",
+      "e3056b8b303feba4",
+      "62ebcf0b1ba52cb3",
+      "7416719c9d76d49c",
+      "ad2332ff1f24e794",
+      "f3f21dab5b3d490a",
+      "50aa4d8a4efe9fa3",
+      "fced84f5c3142e51",
+      "139d0765d8261f9d",
+      "e7aac9e62a35e7dd",
+      "bb432d998fd8fa0f",
+      "eee859879d3d158e",
+      "d6d097784c464209",
+      "557f01a9daa48a13",
+      "7e1c04c93cf8c9c7",
+      "f0716a42cbc57aa1",
+      "589bdf1149625e30",
+      "deba944bb073cb5d",
+      "63e61f9d832319fd"
+    ],
+    "beast_scale_baseline_adaptation_count": 9,
+    "beast_scale_baseline_adaptation_ids": [
+      "6b88ae3577cf5766",
+      "b06469d49fbe8675",
+      "1f86c602cd140632",
+      "b94553913063a3a3",
+      "dc29ec6c65964239",
+      "db432b6b1bcf5820",
+      "2bea2cdc5dc4e2ed",
+      "91f22b40b87c5a1f",
+      "e594103d9d01e6ee"
+    ],
+    "scope_note": "Candidate production complete. Existing runtime integration markers preserved. This session did not install candidates, edit gameplay/saves, or claim in-game acceptance. Native files remain unaltered."
+  },
+  "review_gallery": "art_sources/refresh_20261019/sessions/20261022_review.html",
+  "jobs": [
+    {
+      "id": "6b88ae3577cf5766",
+      "source": "assets/art/battle/bear_king.png",
+      "output": "art_sources/refresh_20261019/batches/04_beast_actions/output/existing/art/battle/bear_king.png",
+      "prompt_path": "art_sources/refresh_20261019/batches/04_beast_actions/output/prompts/6b88ae3577cf5766.txt",
+      "sha256": "663bdb36fd0963fda2b2fc35dd825b6ab7333487427a9f2817036d01b3cb942c",
+      "native_dimensions": [
+        1536,
+        1024
+      ],
+      "target_dimensions": [
+        1536,
+        1024
+      ]
+    },
+    {
+      "id": "b06469d49fbe8675",
+      "source": "assets/art/battle/chilian_snake.png",
+      "output": "art_sources/refresh_20261019/batches/04_beast_actions/output/existing/art/battle/chilian_snake.png",
+      "prompt_path": "art_sources/refresh_20261019/batches/04_beast_actions/output/prompts/b06469d49fbe8675.txt",
+      "sha256": "c740be2324a1f8f9ed4f547b520692cb372e349b7e6712c9a6e631d73e12bcde",
+      "native_dimensions": [
+        1536,
+        1024
+      ],
+      "target_dimensions": [
+        1536,
+        1024
+      ]
+    },
+    {
+      "id": "1f86c602cd140632",
+      "source": "assets/art/battle/huo_xi.png",
+      "output": "art_sources/refresh_20261019/batches/04_beast_actions/output/existing/art/battle/huo_xi.png",
+      "prompt_path": "art_sources/refresh_20261019/batches/04_beast_actions/output/prompts/1f86c602cd140632.txt",
+      "sha256": "63b4fb89ff0a7d8f866a5b74fce035ed04e8a239cfbd91fa70db0e891ac1adfc",
+      "native_dimensions": [
+        1536,
+        1024
+      ],
+      "target_dimensions": [
+        1536,
+        1024
+      ]
+    },
+    {
+      "id": "b94553913063a3a3",
+      "source": "assets/art/battle/huo_ya.png",
+      "output": "art_sources/refresh_20261019/batches/04_beast_actions/output/existing/art/battle/huo_ya.png",
+      "prompt_path": "art_sources/refresh_20261019/batches/04_beast_actions/output/prompts/b94553913063a3a3.txt",
+      "sha256": "0a672a799951fdb2c5d36238f09b0aa2c04fd738bd644998bd9353a06711e50c",
+      "native_dimensions": [
+        1536,
+        1024
+      ],
+      "target_dimensions": [
+        1536,
+        1024
+      ]
+    },
+    {
+      "id": "dc29ec6c65964239",
+      "source": "assets/art/battle/qinglin_snake.png",
+      "output": "art_sources/refresh_20261019/batches/04_beast_actions/output/existing/art/battle/qinglin_snake.png",
+      "prompt_path": "art_sources/refresh_20261019/batches/04_beast_actions/output/prompts/dc29ec6c65964239.txt",
+      "sha256": "076c567712bc8daf1c386649ac0958b442169a55e5a4965fabb39aea009f6ba5",
+      "native_dimensions": [
+        1536,
+        1024
+      ],
+      "target_dimensions": [
+        1536,
+        1024
+      ]
+    },
+    {
+      "id": "db432b6b1bcf5820",
+      "source": "assets/art/battle/shan_xiao.png",
+      "output": "art_sources/refresh_20261019/batches/04_beast_actions/output/existing/art/battle/shan_xiao.png",
+      "prompt_path": "art_sources/refresh_20261019/batches/04_beast_actions/output/prompts/db432b6b1bcf5820.txt",
+      "sha256": "7426c66eea75979574560554baf1a0aa741a73fd880400c228ccecddbb303013",
+      "native_dimensions": [
+        1536,
+        1024
+      ],
+      "target_dimensions": [
+        1536,
+        1024
+      ]
+    },
+    {
+      "id": "2bea2cdc5dc4e2ed",
+      "source": "assets/art/battle/wolf_pack.png",
+      "output": "art_sources/refresh_20261019/batches/04_beast_actions/output/existing/art/battle/wolf_pack.png",
+      "prompt_path": "art_sources/refresh_20261019/batches/04_beast_actions/output/prompts/2bea2cdc5dc4e2ed.txt",
+      "sha256": "63555ecb36f2985febf764012e863181d567f96cc6af3c68ad22042a90777bf6",
+      "native_dimensions": [
+        1536,
+        1024
+      ],
+      "target_dimensions": [
+        1536,
+        1024
+      ]
+    },
+    {
+      "id": "91f22b40b87c5a1f",
+      "source": "assets/art/battle/yanjia_xi.png",
+      "output": "art_sources/refresh_20261019/batches/04_beast_actions/output/existing/art/battle/yanjia_xi.png",
+      "prompt_path": "art_sources/refresh_20261019/batches/04_beast_actions/output/prompts/91f22b40b87c5a1f.txt",
+      "sha256": "feaa1442fb80cf5c4663e6717b52bf736f4fd91780911c2289355ff73e2bb94d",
+      "native_dimensions": [
+        1536,
+        1024
+      ],
+      "target_dimensions": [
+        1536,
+        1024
+      ]
+    },
+    {
+      "id": "e594103d9d01e6ee",
+      "source": "assets/art/beasts_atlas_v1.png",
+      "output": "art_sources/refresh_20261019/batches/04_beast_actions/output/existing/art/beasts_atlas_v1.png",
+      "prompt_path": "art_sources/refresh_20261019/batches/04_beast_actions/output/prompts/e594103d9d01e6ee.txt",
+      "sha256": "8dc7aa4a5ec3ef5df7277d33018f35bde35c47610d32ec292eb6965dd2fcb440",
+      "native_dimensions": [
+        1536,
+        1024
+      ],
+      "target_dimensions": [
+        1536,
+        1024
+      ]
+    },
+    {
+      "id": "391b54dd476043e8",
+      "source": "assets/art/locations/canglan_pavilion_fullscreen.png",
+      "output": "art_sources/refresh_20261019/batches/05_locations/output/existing/art/locations/canglan_pavilion_fullscreen.png",
+      "prompt_path": "art_sources/refresh_20261019/batches/05_locations/output/prompts/391b54dd476043e8.txt",
+      "sha256": "aef87b9d63d2edc786630d79fa7443af3d424d5c3dc52ea51a655623d92895df",
+      "native_dimensions": [
+        1672,
+        941
+      ],
+      "target_dimensions": [
+        1672,
+        941
+      ]
+    },
+    {
+      "id": "d611f9df3edee3d8",
+      "source": "assets/art/locations/changqing_valley_fullscreen.png",
+      "output": "art_sources/refresh_20261019/batches/05_locations/output/existing/art/locations/changqing_valley_fullscreen.png",
+      "prompt_path": "art_sources/refresh_20261019/batches/05_locations/output/prompts/d611f9df3edee3d8.txt",
+      "sha256": "05711298120d54045daecbef9af5784015fcf7f81c0febc513054a1967b104bf",
+      "native_dimensions": [
+        1672,
+        941
+      ],
+      "target_dimensions": [
+        1672,
+        941
+      ]
+    },
+    {
+      "id": "c5ff70a2a9954bef",
+      "source": "assets/art/locations/chifeng_fullscreen.png",
+      "output": "art_sources/refresh_20261019/batches/05_locations/output/existing/art/locations/chifeng_fullscreen.png",
+      "prompt_path": "art_sources/refresh_20261019/batches/05_locations/output/prompts/c5ff70a2a9954bef.txt",
+      "sha256": "86e296e275de7948fa31c76ce2f8ddb41d1ce5dbe1216a49db988465f82e3e8e",
+      "native_dimensions": [
+        1672,
+        941
+      ],
+      "target_dimensions": [
+        1672,
+        941
+      ]
+    },
+    {
+      "id": "4b45957ea7cdc43f",
+      "source": "assets/art/locations/chixiao_gate_fullscreen.png",
+      "output": "art_sources/refresh_20261019/batches/05_locations/output/existing/art/locations/chixiao_gate_fullscreen.png",
+      "prompt_path": "art_sources/refresh_20261019/batches/05_locations/output/prompts/4b45957ea7cdc43f.txt",
+      "sha256": "5c29ce460a81fb41900bb139ff7045d3c836d0406aa22c36b8bd56a6b73a4c32",
+      "native_dimensions": [
+        1672,
+        941
+      ],
+      "target_dimensions": [
+        1672,
+        941
+      ]
+    },
+    {
+      "id": "29a3fbc01ac1aad6",
+      "source": "assets/art/locations/ferry.png",
+      "output": "art_sources/refresh_20261019/batches/05_locations/output/existing/art/locations/ferry.png",
+      "prompt_path": "art_sources/refresh_20261019/batches/05_locations/output/prompts/29a3fbc01ac1aad6.txt",
+      "sha256": "f01479f850ebc6e4ad97e991d44b5816980cbb459bdc2cc5095ec63e34665af7",
+      "native_dimensions": [
+        2048,
+        768
+      ],
+      "target_dimensions": [
+        2400,
+        600
+      ]
+    },
+    {
+      "id": "8323f226010da50b",
+      "source": "assets/art/locations/ferry_fullscreen.png",
+      "output": "art_sources/refresh_20261019/batches/05_locations/output/existing/art/locations/ferry_fullscreen.png",
+      "prompt_path": "art_sources/refresh_20261019/batches/05_locations/output/prompts/8323f226010da50b.txt",
+      "sha256": "e0d67a0ea222703f8278f8f182868ac1e6c4268b8335cadb47f9aca7ecf9d6e9",
+      "native_dimensions": [
+        1672,
+        941
+      ],
+      "target_dimensions": [
+        1672,
+        941
+      ]
+    },
+    {
+      "id": "08baec4efda8a238",
+      "source": "assets/art/locations/market.png",
+      "output": "art_sources/refresh_20261019/batches/05_locations/output/existing/art/locations/market.png",
+      "prompt_path": "art_sources/refresh_20261019/batches/05_locations/output/prompts/08baec4efda8a238.txt",
+      "sha256": "fa4feaba326e6bcbf68da9efae5eb3486c481b39a2de1ae47f87390442a2ba7a",
+      "native_dimensions": [
+        2149,
+        732
+      ],
+      "target_dimensions": [
+        2400,
+        600
+      ]
+    },
+    {
+      "id": "2b2e6bbc6a9c3342",
+      "source": "assets/art/locations/market_fullscreen.png",
+      "output": "art_sources/refresh_20261019/batches/05_locations/output/existing/art/locations/market_fullscreen.png",
+      "prompt_path": "art_sources/refresh_20261019/batches/05_locations/output/prompts/2b2e6bbc6a9c3342.txt",
+      "sha256": "3784b66572aff00a672eacc8a3998ca0d42e907a1f9fd3b4c5c6b1a514fc84b8",
+      "native_dimensions": [
+        1672,
+        941
+      ],
+      "target_dimensions": [
+        1672,
+        941
+      ]
+    },
+    {
+      "id": "f19cc73d75d11d5b",
+      "source": "assets/art/locations/nanming_fullscreen.png",
+      "output": "art_sources/refresh_20261019/batches/05_locations/output/existing/art/locations/nanming_fullscreen.png",
+      "prompt_path": "art_sources/refresh_20261019/batches/05_locations/output/prompts/f19cc73d75d11d5b.txt",
+      "sha256": "9345cdc8a1d2a00c457ad5c011516acc5a324a7be10b1e3db2be054f7bbcf8cb",
+      "native_dimensions": [
+        1672,
+        941
+      ],
+      "target_dimensions": [
+        1672,
+        941
+      ]
+    },
+    {
+      "id": "22713d21cf61414e",
+      "source": "assets/art/locations/ridge.png",
+      "output": "art_sources/refresh_20261019/batches/05_locations/output/existing/art/locations/ridge.png",
+      "prompt_path": "art_sources/refresh_20261019/batches/05_locations/output/prompts/22713d21cf61414e.txt",
+      "sha256": "030420030c5cf956f935ba705b4146f097a3b833829d794a8b599e5a52d25c4e",
+      "native_dimensions": [
+        2172,
+        724
+      ],
+      "target_dimensions": [
+        2400,
+        600
+      ]
+    },
+    {
+      "id": "5acc2602123c70bb",
+      "source": "assets/art/locations/ridge_fullscreen.png",
+      "output": "art_sources/refresh_20261019/batches/05_locations/output/existing/art/locations/ridge_fullscreen.png",
+      "prompt_path": "art_sources/refresh_20261019/batches/05_locations/output/prompts/5acc2602123c70bb.txt",
+      "sha256": "26271f6f7b1ec802b9db457ee11e9b110cebaca7e27c9680b6c6a117eb10238b",
+      "native_dimensions": [
+        1672,
+        941
+      ],
+      "target_dimensions": [
+        1672,
+        941
+      ]
+    },
+    {
+      "id": "7a4ef36d564a86fc",
+      "source": "assets/art/locations/ruin.png",
+      "output": "art_sources/refresh_20261019/batches/05_locations/output/existing/art/locations/ruin.png",
+      "prompt_path": "art_sources/refresh_20261019/batches/05_locations/output/prompts/7a4ef36d564a86fc.txt",
+      "sha256": "eb707042184fb8033752b0409e044cf9023f9a0fc011722ab6468a651944ae05",
+      "native_dimensions": [
+        2172,
+        724
+      ],
+      "target_dimensions": [
+        2400,
+        600
+      ]
+    },
+    {
+      "id": "61ada393cfe23a06",
+      "source": "assets/art/locations/ruin_fullscreen.png",
+      "output": "art_sources/refresh_20261019/batches/05_locations/output/existing/art/locations/ruin_fullscreen.png",
+      "prompt_path": "art_sources/refresh_20261019/batches/05_locations/output/prompts/61ada393cfe23a06.txt",
+      "sha256": "de4f3d99a715468656004ee3c27b6e53b2f6fe680268f2b7c6695175daf7fe2f",
+      "native_dimensions": [
+        1672,
+        941
+      ],
+      "target_dimensions": [
+        1672,
+        941
+      ]
+    },
+    {
+      "id": "375f6dfa56acf05a",
+      "source": "assets/art/locations/sect.png",
+      "output": "art_sources/refresh_20261019/batches/05_locations/output/existing/art/locations/sect.png",
+      "prompt_path": "art_sources/refresh_20261019/batches/05_locations/output/prompts/375f6dfa56acf05a.txt",
+      "sha256": "befc1d3cc4164054fa0a8a78c04b8d299a83aff140d14ce5a8730c1f18ed05b5",
+      "native_dimensions": [
+        1983,
+        793
+      ],
+      "target_dimensions": [
+        2400,
+        600
+      ]
+    },
+    {
+      "id": "9b2a53caf1533d6e",
+      "source": "assets/art/locations/town.png",
+      "output": "art_sources/refresh_20261019/batches/05_locations/output/existing/art/locations/town.png",
+      "prompt_path": "art_sources/refresh_20261019/batches/05_locations/output/prompts/9b2a53caf1533d6e.txt",
+      "sha256": "e124a94722908ad7dd5ec1c6eb31c337107dcb9dadbaf4523522177c6d83ff08",
+      "native_dimensions": [
+        2172,
+        724
+      ],
+      "target_dimensions": [
+        2400,
+        600
+      ]
+    },
+    {
+      "id": "80619ae86ea77f30",
+      "source": "assets/art/locations/town_fullscreen.png",
+      "output": "art_sources/refresh_20261019/batches/05_locations/output/existing/art/locations/town_fullscreen.png",
+      "prompt_path": "art_sources/refresh_20261019/batches/05_locations/output/prompts/80619ae86ea77f30.txt",
+      "sha256": "3ead191b64ff8bd735a868aa2e3cebf2a5720108955e6470c3570bca290d0945",
+      "native_dimensions": [
+        1672,
+        941
+      ],
+      "target_dimensions": [
+        1672,
+        941
+      ]
+    },
+    {
+      "id": "6709bd37655bcf4a",
+      "source": "assets/art/locations/wild.png",
+      "output": "art_sources/refresh_20261019/batches/05_locations/output/existing/art/locations/wild.png",
+      "prompt_path": "art_sources/refresh_20261019/batches/05_locations/output/prompts/6709bd37655bcf4a.txt",
+      "sha256": "436f55165d65ce31ca85c2910c801b61fd6f9374c785be7fadeaaf464e4f6c47",
+      "native_dimensions": [
+        2172,
+        724
+      ],
+      "target_dimensions": [
+        2400,
+        600
+      ]
+    },
+    {
+      "id": "688d3772b651f90f",
+      "source": "assets/art/locations/wild_fullscreen.png",
+      "output": "art_sources/refresh_20261019/batches/05_locations/output/existing/art/locations/wild_fullscreen.png",
+      "prompt_path": "art_sources/refresh_20261019/batches/05_locations/output/prompts/688d3772b651f90f.txt",
+      "sha256": "ef84e131df146aeadbb7df329404edd787ad80bf6608cf914aebcdf414102013",
+      "native_dimensions": [
+        1672,
+        941
+      ],
+      "target_dimensions": [
+        1672,
+        941
+      ]
+    },
+    {
+      "id": "42cc2174fb2740e7",
+      "source": "assets/art/locations/xuanyue_gate_fullscreen.png",
+      "output": "art_sources/refresh_20261019/batches/05_locations/output/existing/art/locations/xuanyue_gate_fullscreen.png",
+      "prompt_path": "art_sources/refresh_20261019/batches/05_locations/output/prompts/42cc2174fb2740e7.txt",
+      "sha256": "a9d5d1c67314f83ddb74b9279b1d0c384fa71d2278fa2debeceb68b1d573c513",
+      "native_dimensions": [
+        1672,
+        941
+      ],
+      "target_dimensions": [
+        1672,
+        941
+      ]
+    },
+    {
+      "id": "bdf72e08c3a47e0c",
+      "source": "assets/art/scenes/canglan_pavilion_library.png",
+      "output": "art_sources/refresh_20261019/batches/06_scenes/output/existing/art/scenes/canglan_pavilion_library.png",
+      "prompt_path": "art_sources/refresh_20261019/batches/06_scenes/output/prompts/bdf72e08c3a47e0c.txt",
+      "sha256": "a37f1ccd3c1f3d75bfb391597b35c6368386e12d40aa289fa0a4511a19f63ec7",
+      "native_dimensions": [
+        2171,
+        724
+      ],
+      "target_dimensions": [
+        2172,
+        724
+      ]
+    },
+    {
+      "id": "27c1d71f151ad54d",
+      "source": "assets/art/scenes/canglan_pavilion_tide_terrace.png",
+      "output": "art_sources/refresh_20261019/batches/06_scenes/output/existing/art/scenes/canglan_pavilion_tide_terrace.png",
+      "prompt_path": "art_sources/refresh_20261019/batches/06_scenes/output/prompts/27c1d71f151ad54d.txt",
+      "sha256": "d5fc4fba3fce03933124b2e8dcf5467865117a9139435663020eae8cf54f7d85",
+      "native_dimensions": [
+        2171,
+        724
+      ],
+      "target_dimensions": [
+        2172,
+        724
+      ]
+    },
+    {
+      "id": "c053a5c0d5ba145d",
+      "source": "assets/art/scenes/changqing_valley_garden.png",
+      "output": "art_sources/refresh_20261019/batches/06_scenes/output/existing/art/scenes/changqing_valley_garden.png",
+      "prompt_path": "art_sources/refresh_20261019/batches/06_scenes/output/prompts/c053a5c0d5ba145d.txt",
+      "sha256": "6db2a4d9b810918539f0e83836e10f14ef9439915034b626464fb6c9ab220e54",
+      "native_dimensions": [
+        2171,
+        724
+      ],
+      "target_dimensions": [
+        2172,
+        724
+      ]
+    },
+    {
+      "id": "adedc91c019000c3",
+      "source": "assets/art/scenes/changqing_valley_pill_hall.png",
+      "output": "art_sources/refresh_20261019/batches/06_scenes/output/existing/art/scenes/changqing_valley_pill_hall.png",
+      "prompt_path": "art_sources/refresh_20261019/batches/06_scenes/output/prompts/adedc91c019000c3.txt",
+      "sha256": "973aed02d91f0624867136be980df960c0ecdf66145ae8251d032f2ca7a34736",
+      "native_dimensions": [
+        2171,
+        724
+      ],
+      "target_dimensions": [
+        1983,
+        793
+      ]
+    },
+    {
+      "id": "bad0fd73eb7ce593",
+      "source": "assets/art/scenes/chifeng_cavern.png",
+      "output": "art_sources/refresh_20261019/batches/06_scenes/output/existing/art/scenes/chifeng_cavern.png",
+      "prompt_path": "art_sources/refresh_20261019/batches/06_scenes/output/prompts/bad0fd73eb7ce593.txt",
+      "sha256": "4d4ad90ba91a807fba67d745eb4aadcefa4a506612f5a7141e64804c29724707",
+      "native_dimensions": [
+        1983,
+        793
+      ],
+      "target_dimensions": [
+        1983,
+        793
+      ]
+    },
+    {
+      "id": "536a62b3a0278fba",
+      "source": "assets/art/scenes/chifeng_maples.png",
+      "output": "art_sources/refresh_20261019/batches/06_scenes/output/existing/art/scenes/chifeng_maples.png",
+      "prompt_path": "art_sources/refresh_20261019/batches/06_scenes/output/prompts/536a62b3a0278fba.txt",
+      "sha256": "49c8b4d6866397f2e0a362799767a3f592b566b2e698caac3d3a3bf71d45a995",
+      "native_dimensions": [
+        2171,
+        724
+      ],
+      "target_dimensions": [
+        2172,
+        724
+      ]
+    },
+    {
+      "id": "e2beb1f6a2cf311b",
+      "source": "assets/art/scenes/chifeng_stage.png",
+      "output": "art_sources/refresh_20261019/batches/06_scenes/output/existing/art/scenes/chifeng_stage.png",
+      "prompt_path": "art_sources/refresh_20261019/batches/06_scenes/output/prompts/e2beb1f6a2cf311b.txt",
+      "sha256": "1c408413bc1417b99785ea517bf8e03075a31da4c11aa4a6e2d7c2d96dec5976",
+      "native_dimensions": [
+        2172,
+        724
+      ],
+      "target_dimensions": [
+        2172,
+        724
+      ]
+    },
+    {
+      "id": "c9d4ff8b41279a7f",
+      "source": "assets/art/scenes/chixiao_gate_foundry.png",
+      "output": "art_sources/refresh_20261019/batches/06_scenes/output/existing/art/scenes/chixiao_gate_foundry.png",
+      "prompt_path": "art_sources/refresh_20261019/batches/06_scenes/output/prompts/c9d4ff8b41279a7f.txt",
+      "sha256": "c89adb9a1f72ab16a1cc80e9ef2caab45999035cc0ce7c9279bc450c24d89f83",
+      "native_dimensions": [
+        2171,
+        724
+      ],
+      "target_dimensions": [
+        2172,
+        724
+      ]
+    },
+    {
+      "id": "6761d2a11063e673",
+      "source": "assets/art/scenes/chixiao_gate_pavilion.png",
+      "output": "art_sources/refresh_20261019/batches/06_scenes/output/existing/art/scenes/chixiao_gate_pavilion.png",
+      "prompt_path": "art_sources/refresh_20261019/batches/06_scenes/output/prompts/6761d2a11063e673.txt",
+      "sha256": "5de4cfd0e2b82ea1f5edb01bfacb550465723812f52be523f8e3d8a7641b6d33",
+      "native_dimensions": [
+        2170,
+        725
+      ],
+      "target_dimensions": [
+        1983,
+        793
+      ]
+    },
+    {
+      "id": "9b0cfec5877d8769",
+      "source": "assets/art/scenes/ferry_crossing.png",
+      "output": "art_sources/refresh_20261019/batches/06_scenes/output/existing/art/scenes/ferry_crossing.png",
+      "prompt_path": "art_sources/refresh_20261019/batches/06_scenes/output/prompts/9b0cfec5877d8769.txt",
+      "sha256": "16913fa0e3970960980f062c6dd37946c9c4927d070b1af63ff1ece9a870a75d",
+      "native_dimensions": [
+        2172,
+        724
+      ],
+      "target_dimensions": [
+        2172,
+        724
+      ]
+    },
+    {
+      "id": "31dec34cc38981a7",
+      "source": "assets/art/scenes/ferry_dock.png",
+      "output": "art_sources/refresh_20261019/batches/06_scenes/output/existing/art/scenes/ferry_dock.png",
+      "prompt_path": "art_sources/refresh_20261019/batches/06_scenes/output/prompts/31dec34cc38981a7.txt",
+      "sha256": "a79c1acf139944ef27970b7868ae777aa1cbe2309ae4138cad447e644fe0d56a",
+      "native_dimensions": [
+        2170,
+        725
+      ],
+      "target_dimensions": [
+        2400,
+        600
+      ]
+    },
+    {
+      "id": "09a02c838615e251",
+      "source": "assets/art/scenes/market_pharmacy.png",
+      "output": "art_sources/refresh_20261019/batches/06_scenes/output/existing/art/scenes/market_pharmacy.png",
+      "prompt_path": "art_sources/refresh_20261019/batches/06_scenes/output/prompts/09a02c838615e251.txt",
+      "sha256": "0e299d998b64469a3be7ed926f29c41477a44c2d05b42719162cdd4fe036e558",
+      "native_dimensions": [
+        2172,
+        724
+      ],
+      "target_dimensions": [
+        2400,
+        600
+      ]
+    },
+    {
+      "id": "24a03bda12b820f3",
+      "source": "assets/art/scenes/market_street.png",
+      "output": "art_sources/refresh_20261019/batches/06_scenes/output/existing/art/scenes/market_street.png",
+      "prompt_path": "art_sources/refresh_20261019/batches/06_scenes/output/prompts/24a03bda12b820f3.txt",
+      "sha256": "66263f2fa28a6a0e0af2b217650e269580fe53e53601a3c3fa72a83178784bf0",
+      "native_dimensions": [
+        2172,
+        724
+      ],
+      "target_dimensions": [
+        2400,
+        600
+      ]
+    },
+    {
+      "id": "b0145d55e2a88431",
+      "source": "assets/art/scenes/nanming_abode.png",
+      "output": "art_sources/refresh_20261019/batches/06_scenes/output/existing/art/scenes/nanming_abode.png",
+      "prompt_path": "art_sources/refresh_20261019/batches/06_scenes/output/prompts/b0145d55e2a88431.txt",
+      "sha256": "9091f46600852360f8eda0fc33577faf1aa476bbb8afe5a8c54210b440780b3c",
+      "native_dimensions": [
+        2171,
+        724
+      ],
+      "target_dimensions": [
+        2172,
+        724
+      ]
+    },
+    {
+      "id": "34c0a52e952274b8",
+      "source": "assets/art/scenes/nanming_broker.png",
+      "output": "art_sources/refresh_20261019/batches/06_scenes/output/existing/art/scenes/nanming_broker.png",
+      "prompt_path": "art_sources/refresh_20261019/batches/06_scenes/output/prompts/34c0a52e952274b8.txt",
+      "sha256": "6f73ba6ebf21fd2bbed93e354399f37c773fac82378606658e5211ac59cb1312",
+      "native_dimensions": [
+        1983,
+        793
+      ],
+      "target_dimensions": [
+        1983,
+        793
+      ]
+    },
+    {
+      "id": "81983f2012205105",
+      "source": "assets/art/scenes/nanming_teahouse.png",
+      "output": "art_sources/refresh_20261019/batches/06_scenes/output/existing/art/scenes/nanming_teahouse.png",
+      "prompt_path": "art_sources/refresh_20261019/batches/06_scenes/output/prompts/81983f2012205105.txt",
+      "sha256": "db84639c040bc95c7f5d36ebad655fc1631ec692718849d524c80b39adf48a0e",
+      "native_dimensions": [
+        2172,
+        724
+      ],
+      "target_dimensions": [
+        1983,
+        793
+      ]
+    },
+    {
+      "id": "c638730fb70cf33e",
+      "source": "assets/art/scenes/nanming_wanbao.png",
+      "output": "art_sources/refresh_20261019/batches/06_scenes/output/existing/art/scenes/nanming_wanbao.png",
+      "prompt_path": "art_sources/refresh_20261019/batches/06_scenes/output/prompts/c638730fb70cf33e.txt",
+      "sha256": "389d8ebd026449ef7d829a966f8826238c5abd04169707672583e198f3173eee",
+      "native_dimensions": [
+        2171,
+        724
+      ],
+      "target_dimensions": [
+        2172,
+        724
+      ]
+    },
+    {
+      "id": "0ede4f1a06c707ee",
+      "source": "assets/art/scenes/ridge_pines.png",
+      "output": "art_sources/refresh_20261019/batches/06_scenes/output/existing/art/scenes/ridge_pines.png",
+      "prompt_path": "art_sources/refresh_20261019/batches/06_scenes/output/prompts/0ede4f1a06c707ee.txt",
+      "sha256": "6fd5c150c743aac143158873cb42632829f29be07b0cfe77d57083d7d7cfc554",
+      "native_dimensions": [
+        2172,
+        724
+      ],
+      "target_dimensions": [
+        2400,
+        600
+      ]
+    },
+    {
+      "id": "2a44258ea4de90a2",
+      "source": "assets/art/scenes/ruin_depths.png",
+      "output": "art_sources/refresh_20261019/batches/06_scenes/output/existing/art/scenes/ruin_depths.png",
+      "prompt_path": "art_sources/refresh_20261019/batches/06_scenes/output/prompts/2a44258ea4de90a2.txt",
+      "sha256": "341fdda6958d0400f5f5be51689c96e0b6b0e4231dbd7bae77f8587172a95643",
+      "native_dimensions": [
+        2172,
+        724
+      ],
+      "target_dimensions": [
+        2172,
+        724
+      ]
+    },
+    {
+      "id": "d75671a0851e8500",
+      "source": "assets/art/scenes/ruin_stone_room.png",
+      "output": "art_sources/refresh_20261019/batches/06_scenes/output/existing/art/scenes/ruin_stone_room.png",
+      "prompt_path": "art_sources/refresh_20261019/batches/06_scenes/output/prompts/d75671a0851e8500.txt",
+      "sha256": "378deda8a8faf67977997baa88cb719fb9fc796c76a987751e6b849f00bcaf73",
+      "native_dimensions": [
+        1983,
+        793
+      ],
+      "target_dimensions": [
+        2400,
+        600
+      ]
+    },
+    {
+      "id": "ed1533bcc7081c37",
+      "source": "assets/art/scenes/sect_abode.png",
+      "output": "art_sources/refresh_20261019/batches/06_scenes/output/existing/art/scenes/sect_abode.png",
+      "prompt_path": "art_sources/refresh_20261019/batches/06_scenes/output/prompts/ed1533bcc7081c37.txt",
+      "sha256": "6558d13390263caf0a09f3d32fa70cce77f031384f1137493087bd81c76b8e17",
+      "native_dimensions": [
+        1983,
+        793
+      ],
+      "target_dimensions": [
+        1983,
+        793
+      ]
+    },
+    {
+      "id": "cb9473f2fd1ae569",
+      "source": "assets/art/scenes/sect_arena.png",
+      "output": "art_sources/refresh_20261019/batches/06_scenes/output/existing/art/scenes/sect_arena.png",
+      "prompt_path": "art_sources/refresh_20261019/batches/06_scenes/output/prompts/cb9473f2fd1ae569.txt",
+      "sha256": "a90370d28bf2168f4e417c59963b7555d49baa0c4e32611a22a00e5d136b64c7",
+      "native_dimensions": [
+        2172,
+        724
+      ],
+      "target_dimensions": [
+        2400,
+        600
+      ]
+    },
+    {
+      "id": "d4e4455fa956a540",
+      "source": "assets/art/scenes/sect_chamber.png",
+      "output": "art_sources/refresh_20261019/batches/06_scenes/output/existing/art/scenes/sect_chamber.png",
+      "prompt_path": "art_sources/refresh_20261019/batches/06_scenes/output/prompts/d4e4455fa956a540.txt",
+      "sha256": "229e3a8e604a6eb2fd23923ad4f9011694ae57e9fab236f7ac3930c8f900b5c1",
+      "native_dimensions": [
+        2172,
+        724
+      ],
+      "target_dimensions": [
+        2400,
+        600
+      ]
+    },
+    {
+      "id": "36dd618cf5f31505",
+      "source": "assets/art/scenes/sect_gate.png",
+      "output": "art_sources/refresh_20261019/batches/06_scenes/output/existing/art/scenes/sect_gate.png",
+      "prompt_path": "art_sources/refresh_20261019/batches/06_scenes/output/prompts/36dd618cf5f31505.txt",
+      "sha256": "72a609e6e27d453ce9118b47399c4a77f47bc0ad3c0c78a815e5aa2403040aa0",
+      "native_dimensions": [
+        2172,
+        724
+      ],
+      "target_dimensions": [
+        2172,
+        724
+      ]
+    },
+    {
+      "id": "580e75d111643829",
+      "source": "assets/art/scenes/sect_hall.png",
+      "output": "art_sources/refresh_20261019/batches/06_scenes/output/existing/art/scenes/sect_hall.png",
+      "prompt_path": "art_sources/refresh_20261019/batches/06_scenes/output/prompts/580e75d111643829.txt",
+      "sha256": "c97024712467848ed1c6f4d04b2b6966ea059163df27cd0da831961942e196f6",
+      "native_dimensions": [
+        2170,
+        725
+      ],
+      "target_dimensions": [
+        2400,
+        600
+      ]
+    },
+    {
+      "id": "b50c9e134104b249",
+      "source": "assets/art/scenes/sect_office.png",
+      "output": "art_sources/refresh_20261019/batches/06_scenes/output/existing/art/scenes/sect_office.png",
+      "prompt_path": "art_sources/refresh_20261019/batches/06_scenes/output/prompts/b50c9e134104b249.txt",
+      "sha256": "95646aa808fb6f93666919949eb5fee5406f8a77da3f7c21b08c340ddd906334",
+      "native_dimensions": [
+        2170,
+        725
+      ],
+      "target_dimensions": [
+        1672,
+        941
+      ]
+    },
+    {
+      "id": "7c546ff2896a21bb",
+      "source": "assets/art/scenes/town_inn.png",
+      "output": "art_sources/refresh_20261019/batches/06_scenes/output/existing/art/scenes/town_inn.png",
+      "prompt_path": "art_sources/refresh_20261019/batches/06_scenes/output/prompts/7c546ff2896a21bb.txt",
+      "sha256": "9f41e121aa321301d8bd8675ce4696c9be2d5eb514da6e5ffdf1760d749cb15f",
+      "native_dimensions": [
+        2172,
+        724
+      ],
+      "target_dimensions": [
+        2400,
+        600
+      ]
+    },
+    {
+      "id": "abfcdb6c5b2ecbae",
+      "source": "assets/art/scenes/town_palisade.png",
+      "output": "art_sources/refresh_20261019/batches/06_scenes/output/existing/art/scenes/town_palisade.png",
+      "prompt_path": "art_sources/refresh_20261019/batches/06_scenes/output/prompts/abfcdb6c5b2ecbae.txt",
+      "sha256": "701b333f2abe99dd21d1bf1bd9e2d09ffa9dd5186451a3970bd8f8bbf138d93e",
+      "native_dimensions": [
+        2170,
+        725
+      ],
+      "target_dimensions": [
+        2172,
+        724
+      ]
+    },
+    {
+      "id": "4e1c78d54646a8fa",
+      "source": "assets/art/scenes/town_teahouse.png",
+      "output": "art_sources/refresh_20261019/batches/06_scenes/output/existing/art/scenes/town_teahouse.png",
+      "prompt_path": "art_sources/refresh_20261019/batches/06_scenes/output/prompts/4e1c78d54646a8fa.txt",
+      "sha256": "4a3d602fbbd16d91fbb11d7a5ac70ccfc6e7cc2b789540444345dc977bdd07d8",
+      "native_dimensions": [
+        2169,
+        725
+      ],
+      "target_dimensions": [
+        2400,
+        600
+      ]
+    },
+    {
+      "id": "864b0dc23e8bbeef",
+      "source": "assets/art/scenes/wild_chenxia.png",
+      "output": "art_sources/refresh_20261019/batches/06_scenes/output/existing/art/scenes/wild_chenxia.png",
+      "prompt_path": "art_sources/refresh_20261019/batches/06_scenes/output/prompts/864b0dc23e8bbeef.txt",
+      "sha256": "e4628a9b7afc93120db90e9cdd71985134f6fb924e52f3cbc67e2caf39a47552",
+      "native_dimensions": [
+        1983,
+        793
+      ],
+      "target_dimensions": [
+        1983,
+        793
+      ]
+    },
+    {
+      "id": "3087a1f934a555b4",
+      "source": "assets/art/scenes/wild_entrance.png",
+      "output": "art_sources/refresh_20261019/batches/06_scenes/output/existing/art/scenes/wild_entrance.png",
+      "prompt_path": "art_sources/refresh_20261019/batches/06_scenes/output/prompts/3087a1f934a555b4.txt",
+      "sha256": "465d1b7c9e6b1dfb30c8d1cc1b3c8260cd874a10810b419c713b4a76f515e2cd",
+      "native_dimensions": [
+        2172,
+        724
+      ],
+      "target_dimensions": [
+        2400,
+        600
+      ]
+    },
+    {
+      "id": "37cb6b47c87d023b",
+      "source": "assets/art/scenes/wild_eye.png",
+      "output": "art_sources/refresh_20261019/batches/06_scenes/output/existing/art/scenes/wild_eye.png",
+      "prompt_path": "art_sources/refresh_20261019/batches/06_scenes/output/prompts/37cb6b47c87d023b.txt",
+      "sha256": "e7ffecadba7822871209d3b97234599430202c7e068d90c4f5a27940e69e04d8",
+      "native_dimensions": [
+        1672,
+        941
+      ],
+      "target_dimensions": [
+        1672,
+        941
+      ]
+    },
+    {
+      "id": "29cc3469bac30d17",
+      "source": "assets/art/scenes/wild_slope.png",
+      "output": "art_sources/refresh_20261019/batches/06_scenes/output/existing/art/scenes/wild_slope.png",
+      "prompt_path": "art_sources/refresh_20261019/batches/06_scenes/output/prompts/29cc3469bac30d17.txt",
+      "sha256": "d6be04a4ba53dc6c90538099c30dec37e58810b9dc6def67b6a2dff8b9a5b5ef",
+      "native_dimensions": [
+        2149,
+        732
+      ],
+      "target_dimensions": [
+        2400,
+        600
+      ]
+    },
+    {
+      "id": "85abd5ade865306d",
+      "source": "assets/art/scenes/wild_spring.png",
+      "output": "art_sources/refresh_20261019/batches/06_scenes/output/existing/art/scenes/wild_spring.png",
+      "prompt_path": "art_sources/refresh_20261019/batches/06_scenes/output/prompts/85abd5ade865306d.txt",
+      "sha256": "081d1aa20918de7b35a453816efd2b200753f19f41b6004d950f147a7d10d0e4",
+      "native_dimensions": [
+        2172,
+        724
+      ],
+      "target_dimensions": [
+        2400,
+        600
+      ]
+    },
+    {
+      "id": "08a19137d4484bcb",
+      "source": "assets/art/scenes/xuanyue_gate_stone_hall.png",
+      "output": "art_sources/refresh_20261019/batches/06_scenes/output/existing/art/scenes/xuanyue_gate_stone_hall.png",
+      "prompt_path": "art_sources/refresh_20261019/batches/06_scenes/output/prompts/08a19137d4484bcb.txt",
+      "sha256": "e31402b955cafe9d23232d77055d13a1c8adf60e4d800fcc9913c161137bf589",
+      "native_dimensions": [
+        2170,
+        725
+      ],
+      "target_dimensions": [
+        2172,
+        724
+      ]
+    },
+    {
+      "id": "ef2d1237539904c8",
+      "source": "assets/art/scenes/xuanyue_gate_training_ground.png",
+      "output": "art_sources/refresh_20261019/batches/06_scenes/output/existing/art/scenes/xuanyue_gate_training_ground.png",
+      "prompt_path": "art_sources/refresh_20261019/batches/06_scenes/output/prompts/ef2d1237539904c8.txt",
+      "sha256": "eecac2ed867ec0b133e1bec46951b10fb39a3bb4c528a2a982b6748bb4ed4e3e",
+      "native_dimensions": [
+        2171,
+        724
+      ],
+      "target_dimensions": [
+        2172,
+        724
+      ]
+    },
+    {
+      "id": "e3056b8b303feba4",
+      "source": "assets/art/bamboo_arena_v1.png",
+      "output": "art_sources/refresh_20261019/batches/07_battle_backgrounds/output/existing/art/bamboo_arena_v1.png",
+      "prompt_path": "art_sources/refresh_20261019/batches/07_battle_backgrounds/output/prompts/e3056b8b303feba4.txt",
+      "sha256": "ff741d4c3c93732b167abd582bbc59657bab88fb9c6a34f99124872b3732d091",
+      "native_dimensions": [
+        1915,
+        821
+      ],
+      "target_dimensions": [
+        1916,
+        821
+      ]
+    },
+    {
+      "id": "3b1f9849df376d03",
+      "source": "assets/art/battle/canglan_pavilion.png",
+      "output": "art_sources/refresh_20261019/batches/07_battle_backgrounds/output/existing/art/battle/canglan_pavilion.png",
+      "prompt_path": "art_sources/refresh_20261019/batches/07_battle_backgrounds/output/prompts/3b1f9849df376d03.txt",
+      "sha256": "5cbef476709dac7d1debe67272a1a5a3d34548d810735471c2449bb617e7e432",
+      "native_dimensions": [
+        1672,
+        941
+      ],
+      "target_dimensions": [
+        1672,
+        941
+      ]
+    },
+    {
+      "id": "613425a3d3aff18c",
+      "source": "assets/art/battle/changqing_valley.png",
+      "output": "art_sources/refresh_20261019/batches/07_battle_backgrounds/output/existing/art/battle/changqing_valley.png",
+      "prompt_path": "art_sources/refresh_20261019/batches/07_battle_backgrounds/output/prompts/613425a3d3aff18c.txt",
+      "sha256": "4de7407d555a9a89f4e1da2f1ec025d4a29d3ac22b4b0f89fa3be98021a6520b",
+      "native_dimensions": [
+        1672,
+        941
+      ],
+      "target_dimensions": [
+        1672,
+        941
+      ]
+    },
+    {
+      "id": "e8713dd65f7560ea",
+      "source": "assets/art/battle/chifeng.png",
+      "output": "art_sources/refresh_20261019/batches/07_battle_backgrounds/output/existing/art/battle/chifeng.png",
+      "prompt_path": "art_sources/refresh_20261019/batches/07_battle_backgrounds/output/prompts/e8713dd65f7560ea.txt",
+      "sha256": "359b220197505e935d3561d5975c25a1501258c0b22f69fea761c0d02744e4ca",
+      "native_dimensions": [
+        1672,
+        941
+      ],
+      "target_dimensions": [
+        1672,
+        941
+      ]
+    },
+    {
+      "id": "265280a14ec643ff",
+      "source": "assets/art/battle/chixiao_gate.png",
+      "output": "art_sources/refresh_20261019/batches/07_battle_backgrounds/output/existing/art/battle/chixiao_gate.png",
+      "prompt_path": "art_sources/refresh_20261019/batches/07_battle_backgrounds/output/prompts/265280a14ec643ff.txt",
+      "sha256": "e9ee2169e2fe2c55d7cfe70b6e3de14785782e61885715ea402b2698d962bab7",
+      "native_dimensions": [
+        1672,
+        941
+      ],
+      "target_dimensions": [
+        1672,
+        941
+      ]
+    },
+    {
+      "id": "62ebcf0b1ba52cb3",
+      "source": "assets/art/battle/ferry.png",
+      "output": "art_sources/refresh_20261019/batches/07_battle_backgrounds/output/existing/art/battle/ferry.png",
+      "prompt_path": "art_sources/refresh_20261019/batches/07_battle_backgrounds/output/prompts/62ebcf0b1ba52cb3.txt",
+      "sha256": "b6dea442eb2596edc06c5cadb2b6c81cba9c4757a3d512d784d8333f43873dad",
+      "native_dimensions": [
+        1916,
+        821
+      ],
+      "target_dimensions": [
+        1792,
+        768
+      ]
+    },
+    {
+      "id": "7416719c9d76d49c",
+      "source": "assets/art/battle/market.png",
+      "output": "art_sources/refresh_20261019/batches/07_battle_backgrounds/output/existing/art/battle/market.png",
+      "prompt_path": "art_sources/refresh_20261019/batches/07_battle_backgrounds/output/prompts/7416719c9d76d49c.txt",
+      "sha256": "d8be6d24e85760dc715612f0fc3ff4f117b8c938c4012c91e9950ff870517c1e",
+      "native_dimensions": [
+        1915,
+        821
+      ],
+      "target_dimensions": [
+        1792,
+        768
+      ]
+    },
+    {
+      "id": "ad2332ff1f24e794",
+      "source": "assets/art/battle/nanming.png",
+      "output": "art_sources/refresh_20261019/batches/07_battle_backgrounds/output/existing/art/battle/nanming.png",
+      "prompt_path": "art_sources/refresh_20261019/batches/07_battle_backgrounds/output/prompts/ad2332ff1f24e794.txt",
+      "sha256": "95513c84df32c1f0e4ed3ab8d95dee1cc4bf98ca6afd112c1548a6dbe21a75f4",
+      "native_dimensions": [
+        1672,
+        941
+      ],
+      "target_dimensions": [
+        1672,
+        940
+      ]
+    },
+    {
+      "id": "f3f21dab5b3d490a",
+      "source": "assets/art/battle/ridge.png",
+      "output": "art_sources/refresh_20261019/batches/07_battle_backgrounds/output/existing/art/battle/ridge.png",
+      "prompt_path": "art_sources/refresh_20261019/batches/07_battle_backgrounds/output/prompts/f3f21dab5b3d490a.txt",
+      "sha256": "4fd7af7acc9ff1ad394a76b148caae972db230310269dcf3e2518837ca684e41",
+      "native_dimensions": [
+        1915,
+        821
+      ],
+      "target_dimensions": [
+        1792,
+        768
+      ]
+    },
+    {
+      "id": "50aa4d8a4efe9fa3",
+      "source": "assets/art/battle/road.png",
+      "output": "art_sources/refresh_20261019/batches/07_battle_backgrounds/output/existing/art/battle/road.png",
+      "prompt_path": "art_sources/refresh_20261019/batches/07_battle_backgrounds/output/prompts/50aa4d8a4efe9fa3.txt",
+      "sha256": "981ff0aab396b9add8a792b900f075dc86fd14bbe7869be287dd97dafca6d9d2",
+      "native_dimensions": [
+        1915,
+        821
+      ],
+      "target_dimensions": [
+        1792,
+        768
+      ]
+    },
+    {
+      "id": "fced84f5c3142e51",
+      "source": "assets/art/battle/ruin.png",
+      "output": "art_sources/refresh_20261019/batches/07_battle_backgrounds/output/existing/art/battle/ruin.png",
+      "prompt_path": "art_sources/refresh_20261019/batches/07_battle_backgrounds/output/prompts/fced84f5c3142e51.txt",
+      "sha256": "8cc4714bd3ea2206536ee8a10d10b25d54a68e9c4862b5bc9bf8e444522702b6",
+      "native_dimensions": [
+        1915,
+        821
+      ],
+      "target_dimensions": [
+        1792,
+        768
+      ]
+    },
+    {
+      "id": "139d0765d8261f9d",
+      "source": "assets/art/battle/sect.png",
+      "output": "art_sources/refresh_20261019/batches/07_battle_backgrounds/output/existing/art/battle/sect.png",
+      "prompt_path": "art_sources/refresh_20261019/batches/07_battle_backgrounds/output/prompts/139d0765d8261f9d.txt",
+      "sha256": "d77e2737faab2b53f46312409076963f3d5222a43729e2ce99b33feffa5a0920",
+      "native_dimensions": [
+        1915,
+        821
+      ],
+      "target_dimensions": [
+        1792,
+        768
+      ]
+    },
+    {
+      "id": "e7aac9e62a35e7dd",
+      "source": "assets/art/battle/town.png",
+      "output": "art_sources/refresh_20261019/batches/07_battle_backgrounds/output/existing/art/battle/town.png",
+      "prompt_path": "art_sources/refresh_20261019/batches/07_battle_backgrounds/output/prompts/e7aac9e62a35e7dd.txt",
+      "sha256": "2adc46f7cf47815d751c46a9ef257ffa02a956c907bf648b4a2ced0326f6c978",
+      "native_dimensions": [
+        1915,
+        821
+      ],
+      "target_dimensions": [
+        1792,
+        768
+      ]
+    },
+    {
+      "id": "bb432d998fd8fa0f",
+      "source": "assets/art/battle/wild.png",
+      "output": "art_sources/refresh_20261019/batches/07_battle_backgrounds/output/existing/art/battle/wild.png",
+      "prompt_path": "art_sources/refresh_20261019/batches/07_battle_backgrounds/output/prompts/bb432d998fd8fa0f.txt",
+      "sha256": "46e105193ad2144ff5075c9245cfd61e64c021b8d675c350e46e9bd5bfa7fee5",
+      "native_dimensions": [
+        1915,
+        821
+      ],
+      "target_dimensions": [
+        1792,
+        768
+      ]
+    },
+    {
+      "id": "22e88bb88b9aedaa",
+      "source": "assets/art/battle/xuanyue_gate.png",
+      "output": "art_sources/refresh_20261019/batches/07_battle_backgrounds/output/existing/art/battle/xuanyue_gate.png",
+      "prompt_path": "art_sources/refresh_20261019/batches/07_battle_backgrounds/output/prompts/22e88bb88b9aedaa.txt",
+      "sha256": "b72c1886253e17be41324c7f6085fb0df2f821232a02980f0ab29b8b63ca01f8",
+      "native_dimensions": [
+        1672,
+        941
+      ],
+      "target_dimensions": [
+        1672,
+        941
+      ]
+    },
+    {
+      "id": "7fecac857fcb7b6c",
+      "source": "assets/art/events/ascension_opens.png",
+      "output": "art_sources/refresh_20261019/batches/09_events/output/existing/art/events/ascension_opens.png",
+      "prompt_path": "art_sources/refresh_20261019/batches/09_events/output/prompts/7fecac857fcb7b6c.txt",
+      "sha256": "8ea3eecce2aee37353cf7b96a155bd3eb7252b71167edde4e9bb633e4831e4d5",
+      "native_dimensions": [
+        1672,
+        941
+      ],
+      "target_dimensions": [
+        1672,
+        941
+      ]
+    },
+    {
+      "id": "9f647e96ecd036a5",
+      "source": "assets/art/events/epiphany.png",
+      "output": "art_sources/refresh_20261019/batches/09_events/output/existing/art/events/epiphany.png",
+      "prompt_path": "art_sources/refresh_20261019/batches/09_events/output/prompts/9f647e96ecd036a5.txt",
+      "sha256": "b29b12e748e0d559e66d1e9433914c619327cf6870e458a7677d9ec90bc35152",
+      "native_dimensions": [
+        1672,
+        941
+      ],
+      "target_dimensions": [
+        1672,
+        941
+      ]
+    },
+    {
+      "id": "bfda0d4daaf3b6db",
+      "source": "assets/art/events/heart_demon.png",
+      "output": "art_sources/refresh_20261019/batches/09_events/output/existing/art/events/heart_demon.png",
+      "prompt_path": "art_sources/refresh_20261019/batches/09_events/output/prompts/bfda0d4daaf3b6db.txt",
+      "sha256": "c68ef9daa59905b59a82d2b727ba200b43d8663afd4942b6ed6c0d118c8b9921",
+      "native_dimensions": [
+        1672,
+        941
+      ],
+      "target_dimensions": [
+        1672,
+        941
+      ]
+    },
+    {
+      "id": "eee859879d3d158e",
+      "source": "assets/art/events/outer_tournament.png",
+      "output": "art_sources/refresh_20261019/batches/09_events/output/existing/art/events/outer_tournament.png",
+      "prompt_path": "art_sources/refresh_20261019/batches/09_events/output/prompts/eee859879d3d158e.txt",
+      "sha256": "7b0f5ecde0aac6dc7b09804c92837bd20f3496054cf7592ce75021cc391b5f2d",
+      "native_dimensions": [
+        1672,
+        941
+      ],
+      "target_dimensions": [
+        1600,
+        900
+      ]
+    },
+    {
+      "id": "a0d1d3a599585528",
+      "source": "assets/art/events/remnant_soul.png",
+      "output": "art_sources/refresh_20261019/batches/09_events/output/existing/art/events/remnant_soul.png",
+      "prompt_path": "art_sources/refresh_20261019/batches/09_events/output/prompts/a0d1d3a599585528.txt",
+      "sha256": "4166ed0730cbc2d230cdda14e3e95c586e88dc87a3311cdf56bcdb018ab36355",
+      "native_dimensions": [
+        1672,
+        941
+      ],
+      "target_dimensions": [
+        1672,
+        941
+      ]
+    },
+    {
+      "id": "d6d097784c464209",
+      "source": "assets/art/events/rogue_ambush.png",
+      "output": "art_sources/refresh_20261019/batches/09_events/output/existing/art/events/rogue_ambush.png",
+      "prompt_path": "art_sources/refresh_20261019/batches/09_events/output/prompts/d6d097784c464209.txt",
+      "sha256": "efcdc8064da47239359b0f45e8e97d872796e2984b9cb069fae7b71b9db3938d",
+      "native_dimensions": [
+        1672,
+        941
+      ],
+      "target_dimensions": [
+        1600,
+        900
+      ]
+    },
+    {
+      "id": "557f01a9daa48a13",
+      "source": "assets/art/events/serpent_rampage.png",
+      "output": "art_sources/refresh_20261019/batches/09_events/output/existing/art/events/serpent_rampage.png",
+      "prompt_path": "art_sources/refresh_20261019/batches/09_events/output/prompts/557f01a9daa48a13.txt",
+      "sha256": "475919bcf094e04633380767e4a1f90572f57435a3db8245cbaa2dde5573db22",
+      "native_dimensions": [
+        1672,
+        941
+      ],
+      "target_dimensions": [
+        1600,
+        900
+      ]
+    },
+    {
+      "id": "ad14261918dc5fc9",
+      "source": "assets/art/events/spirit_eye.png",
+      "output": "art_sources/refresh_20261019/batches/09_events/output/existing/art/events/spirit_eye.png",
+      "prompt_path": "art_sources/refresh_20261019/batches/09_events/output/prompts/ad14261918dc5fc9.txt",
+      "sha256": "c6bbd03daffc32df03e2c675852388c65a08dd9e0cc09fe44e9d0357f4ad16bf",
+      "native_dimensions": [
+        1672,
+        941
+      ],
+      "target_dimensions": [
+        1672,
+        941
+      ]
+    },
+    {
+      "id": "d6e408ef35554467",
+      "source": "assets/art/events/talent_bulao.png",
+      "output": "art_sources/refresh_20261019/batches/09_events/output/existing/art/events/talent_bulao.png",
+      "prompt_path": "art_sources/refresh_20261019/batches/09_events/output/prompts/d6e408ef35554467.txt",
+      "sha256": "a741677b95107b3329f84bb5491536996f263a5dec6d224dc1f72dacfbbfc1bd",
+      "native_dimensions": [
+        1672,
+        941
+      ],
+      "target_dimensions": [
+        1672,
+        941
+      ]
+    },
+    {
+      "id": "a960608006a67200",
+      "source": "assets/art/events/talent_bumie.png",
+      "output": "art_sources/refresh_20261019/batches/09_events/output/existing/art/events/talent_bumie.png",
+      "prompt_path": "art_sources/refresh_20261019/batches/09_events/output/prompts/a960608006a67200.txt",
+      "sha256": "1493edce4b77d0e12f0ab179a88cc1736516fcf7ebfe52610419bd1ab372da39",
+      "native_dimensions": [
+        1672,
+        941
+      ],
+      "target_dimensions": [
+        1672,
+        941
+      ]
+    },
+    {
+      "id": "7e1c04c93cf8c9c7",
+      "source": "assets/art/events/talent_danqi.png",
+      "output": "art_sources/refresh_20261019/batches/09_events/output/existing/art/events/talent_danqi.png",
+      "prompt_path": "art_sources/refresh_20261019/batches/09_events/output/prompts/7e1c04c93cf8c9c7.txt",
+      "sha256": "408c64a61554a615ad5bb71072e6d9513a17ae4b6aefcd99c0b0e2541e43d8c6",
+      "native_dimensions": [
+        1671,
+        941
+      ],
+      "target_dimensions": [
+        1672,
+        941
+      ]
+    },
+    {
+      "id": "1921eadb50514b81",
+      "source": "assets/art/events/talent_daqiyun.png",
+      "output": "art_sources/refresh_20261019/batches/09_events/output/existing/art/events/talent_daqiyun.png",
+      "prompt_path": "art_sources/refresh_20261019/batches/09_events/output/prompts/1921eadb50514b81.txt",
+      "sha256": "b9b6aecdb2ab40111222a120c7e24fde648a2a2b36c2ec18ce57d73411221b05",
+      "native_dimensions": [
+        1672,
+        941
+      ],
+      "target_dimensions": [
+        1672,
+        941
+      ]
+    },
+    {
+      "id": "22719b4381162706",
+      "source": "assets/art/events/talent_fuze.png",
+      "output": "art_sources/refresh_20261019/batches/09_events/output/existing/art/events/talent_fuze.png",
+      "prompt_path": "art_sources/refresh_20261019/batches/09_events/output/prompts/22719b4381162706.txt",
+      "sha256": "0f4e5461c26b8979f7cf7355fd71ca048e0e622e99a4d1ce72236b674f610f66",
+      "native_dimensions": [
+        1672,
+        941
+      ],
+      "target_dimensions": [
+        1672,
+        941
+      ]
+    },
+    {
+      "id": "9e397d0d9f4032ef",
+      "source": "assets/art/events/talent_huigen.png",
+      "output": "art_sources/refresh_20261019/batches/09_events/output/existing/art/events/talent_huigen.png",
+      "prompt_path": "art_sources/refresh_20261019/batches/09_events/output/prompts/9e397d0d9f4032ef.txt",
+      "sha256": "3daa7ff8b0699190920840ac0d2eae9cb47ac2b85d92aef55785daa686d011e9",
+      "native_dimensions": [
+        1672,
+        941
+      ],
+      "target_dimensions": [
+        1672,
+        941
+      ]
+    },
+    {
+      "id": "d87a3b845c9da1d7",
+      "source": "assets/art/events/talent_hunyuan.png",
+      "output": "art_sources/refresh_20261019/batches/09_events/output/existing/art/events/talent_hunyuan.png",
+      "prompt_path": "art_sources/refresh_20261019/batches/09_events/output/prompts/d87a3b845c9da1d7.txt",
+      "sha256": "c1a8fba587db71386f7947648d444033f975f151d66880e65a374ca09b060202",
+      "native_dimensions": [
+        1672,
+        941
+      ],
+      "target_dimensions": [
+        1672,
+        941
+      ]
+    },
+    {
+      "id": "1e8b9a598a0bc272",
+      "source": "assets/art/events/talent_jiandan.png",
+      "output": "art_sources/refresh_20261019/batches/09_events/output/existing/art/events/talent_jiandan.png",
+      "prompt_path": "art_sources/refresh_20261019/batches/09_events/output/prompts/1e8b9a598a0bc272.txt",
+      "sha256": "6b89277223ac0e3218da0c0c2ddab75b1d64af86b614aa8c7d862279b2746ad8",
+      "native_dimensions": [
+        1672,
+        941
+      ],
+      "target_dimensions": [
+        1672,
+        941
+      ]
+    },
+    {
+      "id": "9db177dbfbae6c89",
+      "source": "assets/art/events/talent_jiangu.png",
+      "output": "art_sources/refresh_20261019/batches/09_events/output/existing/art/events/talent_jiangu.png",
+      "prompt_path": "art_sources/refresh_20261019/batches/09_events/output/prompts/9db177dbfbae6c89.txt",
+      "sha256": "26d79c5c2fbd217895d623d1a6a10322df18d5bcc58f18b102aba78bb381a08c",
+      "native_dimensions": [
+        1672,
+        941
+      ],
+      "target_dimensions": [
+        1672,
+        941
+      ]
+    },
+    {
+      "id": "e9bd0db783809337",
+      "source": "assets/art/events/talent_linglong.png",
+      "output": "art_sources/refresh_20261019/batches/09_events/output/existing/art/events/talent_linglong.png",
+      "prompt_path": "art_sources/refresh_20261019/batches/09_events/output/prompts/e9bd0db783809337.txt",
+      "sha256": "f45a3b6eaa3037bf1cb4aa24da1687ed919b21c5de272144d1324b176d392c0c",
+      "native_dimensions": [
+        1672,
+        941
+      ],
+      "target_dimensions": [
+        1672,
+        941
+      ]
+    },
+    {
+      "id": "c08d896240040fa4",
+      "source": "assets/art/events/talent_lingqiao_tian.png",
+      "output": "art_sources/refresh_20261019/batches/09_events/output/existing/art/events/talent_lingqiao_tian.png",
+      "prompt_path": "art_sources/refresh_20261019/batches/09_events/output/prompts/c08d896240040fa4.txt",
+      "sha256": "58a183373a97677914dd4f90d6ee04f9c18bde8dd2af1ee847322b137ebd67ed",
+      "native_dimensions": [
+        1672,
+        941
+      ],
+      "target_dimensions": [
+        1672,
+        941
+      ]
+    },
+    {
+      "id": "862a04fdd991a9ca",
+      "source": "assets/art/events/talent_qiyun_zhizi.png",
+      "output": "art_sources/refresh_20261019/batches/09_events/output/existing/art/events/talent_qiyun_zhizi.png",
+      "prompt_path": "art_sources/refresh_20261019/batches/09_events/output/prompts/862a04fdd991a9ca.txt",
+      "sha256": "80caf04a331a03fc0c58defad0003ff122aa4063eb654032d699af485b7e622e",
+      "native_dimensions": [
+        1672,
+        941
+      ],
+      "target_dimensions": [
+        1672,
+        941
+      ]
+    },
+    {
+      "id": "777a6be9fa56cd81",
+      "source": "assets/art/events/talent_shouxing.png",
+      "output": "art_sources/refresh_20261019/batches/09_events/output/existing/art/events/talent_shouxing.png",
+      "prompt_path": "art_sources/refresh_20261019/batches/09_events/output/prompts/777a6be9fa56cd81.txt",
+      "sha256": "14ae0a5538253dff42797b14156626729785888bdc3c655d3b51cb75a57bc8f0",
+      "native_dimensions": [
+        1672,
+        941
+      ],
+      "target_dimensions": [
+        1672,
+        941
+      ]
+    },
+    {
+      "id": "5a8f034fbee5f110",
+      "source": "assets/art/events/talent_shouyou.png",
+      "output": "art_sources/refresh_20261019/batches/09_events/output/existing/art/events/talent_shouyou.png",
+      "prompt_path": "art_sources/refresh_20261019/batches/09_events/output/prompts/5a8f034fbee5f110.txt",
+      "sha256": "9c432272afcaf7526393b5bf60e99693b487f2a7bc8376c481af32ae2cdffc3d",
+      "native_dimensions": [
+        1672,
+        941
+      ],
+      "target_dimensions": [
+        1672,
+        941
+      ]
+    },
+    {
+      "id": "31b734a36d7a19e4",
+      "source": "assets/art/events/talent_tianyan.png",
+      "output": "art_sources/refresh_20261019/batches/09_events/output/existing/art/events/talent_tianyan.png",
+      "prompt_path": "art_sources/refresh_20261019/batches/09_events/output/prompts/31b734a36d7a19e4.txt",
+      "sha256": "666e4fe49a519bc6f2efde65abda31804800d077dbeef4cf5d15006bd03083ad",
+      "native_dimensions": [
+        1672,
+        941
+      ],
+      "target_dimensions": [
+        1672,
+        941
+      ]
+    },
+    {
+      "id": "65d399c5ae48c170",
+      "source": "assets/art/events/talent_tongming.png",
+      "output": "art_sources/refresh_20261019/batches/09_events/output/existing/art/events/talent_tongming.png",
+      "prompt_path": "art_sources/refresh_20261019/batches/09_events/output/prompts/65d399c5ae48c170.txt",
+      "sha256": "96a8626cc77a1b3df67d198c65f2aacebc70c2956ac3e6148707f3e775311863",
+      "native_dimensions": [
+        1672,
+        941
+      ],
+      "target_dimensions": [
+        1672,
+        941
+      ]
+    },
+    {
+      "id": "78d915c1a13dcf6a",
+      "source": "assets/art/events/talent_wanfa.png",
+      "output": "art_sources/refresh_20261019/batches/09_events/output/existing/art/events/talent_wanfa.png",
+      "prompt_path": "art_sources/refresh_20261019/batches/09_events/output/prompts/78d915c1a13dcf6a.txt",
+      "sha256": "7ebae16a36f51f339e50a21b26b0869b244639f2fbda36701204c7968b25c0dd",
+      "native_dimensions": [
+        1672,
+        941
+      ],
+      "target_dimensions": [
+        1672,
+        941
+      ]
+    },
+    {
+      "id": "66783e22381fedd5",
+      "source": "assets/art/events/talent_xiantian_daoti.png",
+      "output": "art_sources/refresh_20261019/batches/09_events/output/existing/art/events/talent_xiantian_daoti.png",
+      "prompt_path": "art_sources/refresh_20261019/batches/09_events/output/prompts/66783e22381fedd5.txt",
+      "sha256": "21816daa4a44db053ece07df489847b60313f34545ad1702f2d0e0f1b4545a2b",
+      "native_dimensions": [
+        1672,
+        941
+      ],
+      "target_dimensions": [
+        1672,
+        941
+      ]
+    },
+    {
+      "id": "7d970b70e39e7994",
+      "source": "assets/art/events/talent_yinyang.png",
+      "output": "art_sources/refresh_20261019/batches/09_events/output/existing/art/events/talent_yinyang.png",
+      "prompt_path": "art_sources/refresh_20261019/batches/09_events/output/prompts/7d970b70e39e7994.txt",
+      "sha256": "532db7ecc0e97c701a39a8531b01dba4eef3b89eee4a1e665bc55c3ca3667c72",
+      "native_dimensions": [
+        1672,
+        941
+      ],
+      "target_dimensions": [
+        1672,
+        941
+      ]
+    },
+    {
+      "id": "bb1dfd2beab15f8c",
+      "source": "assets/art/events/talent_zhanti.png",
+      "output": "art_sources/refresh_20261019/batches/09_events/output/existing/art/events/talent_zhanti.png",
+      "prompt_path": "art_sources/refresh_20261019/batches/09_events/output/prompts/bb1dfd2beab15f8c.txt",
+      "sha256": "aa50d4cd5db7905b06b88e0c68e05fba55cdff207636b8116a843e74eb42db85",
+      "native_dimensions": [
+        1672,
+        941
+      ],
+      "target_dimensions": [
+        1672,
+        941
+      ]
+    },
+    {
+      "id": "f0716a42cbc57aa1",
+      "source": "assets/art/events/teahouse_story.png",
+      "output": "art_sources/refresh_20261019/batches/09_events/output/existing/art/events/teahouse_story.png",
+      "prompt_path": "art_sources/refresh_20261019/batches/09_events/output/prompts/f0716a42cbc57aa1.txt",
+      "sha256": "036a61e14bb91b9fdcbbea962cd7f562c97014040383e3e3e554386bb6f36255",
+      "native_dimensions": [
+        1672,
+        941
+      ],
+      "target_dimensions": [
+        1600,
+        900
+      ]
+    },
+    {
+      "id": "589bdf1149625e30",
+      "source": "assets/art/events/wounded_in_pines.png",
+      "output": "art_sources/refresh_20261019/batches/09_events/output/existing/art/events/wounded_in_pines.png",
+      "prompt_path": "art_sources/refresh_20261019/batches/09_events/output/prompts/589bdf1149625e30.txt",
+      "sha256": "68879372bc9c588ed64b5f97eeacc6d3a6b516d10852259154d481232a70789a",
+      "native_dimensions": [
+        1672,
+        941
+      ],
+      "target_dimensions": [
+        1600,
+        900
+      ]
+    },
+    {
+      "id": "deba944bb073cb5d",
+      "source": "assets/art/events/yunxi_auction.png",
+      "output": "art_sources/refresh_20261019/batches/09_events/output/existing/art/events/yunxi_auction.png",
+      "prompt_path": "art_sources/refresh_20261019/batches/09_events/output/prompts/deba944bb073cb5d.txt",
+      "sha256": "e424753b639908b06591b6bb483f9336b12dea18a98979dcb698dad71fa513ae",
+      "native_dimensions": [
+        1672,
+        941
+      ],
+      "target_dimensions": [
+        1600,
+        900
+      ]
+    },
+    {
+      "id": "63e61f9d832319fd",
+      "source": "assets/art/events/yunxi_night_market.png",
+      "output": "art_sources/refresh_20261019/batches/09_events/output/existing/art/events/yunxi_night_market.png",
+      "prompt_path": "art_sources/refresh_20261019/batches/09_events/output/prompts/63e61f9d832319fd.txt",
+      "sha256": "27160e99e4c3c107bd262b3e2fd1a78cef48b4ef448c1270348cc30d8ba92ee8",
+      "native_dimensions": [
+        1672,
+        941
+      ],
+      "target_dimensions": [
+        1600,
+        900
+      ]
+    }
+  ]
+}

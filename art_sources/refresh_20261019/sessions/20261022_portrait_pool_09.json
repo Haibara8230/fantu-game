@@ -1,0 +1,2441 @@
+{
+  "date": "2026-10-22",
+  "tool_mode": "built-in image_gen; one image per asset with individual visual review",
+  "physical_generated_image_storage": "D:\\claude\\flash\\.tmp\\imagegen_storage\\generated_images",
+  "scope": "candidate delivery only; runtime assets, gameplay and saves unchanged; no game/editor launch",
+  "session_generated": 31,
+  "session_tool_outputs": 32,
+  "session_rejected_attempts_preserved": 1,
+  "completed_milestone": "female_young_02 31/31; complete portrait pool 246/246",
+  "portrait_pool_counts": {
+    "delivered_generated": 246
+  },
+  "checks": "All logical/physical/output SHA-256 values match. Reference hashes match either current files or immutable git 56abf12 originals. PNGs decode. Exact subbatch input set and full 246-person pool verified. Individually reviewed faces, age, skin, hair, costume, props, hands, framing and C drawing language.",
+  "concurrent_workspace_changes": {
+    "observed_commits": [
+      "49ef016",
+      "e021c6d",
+      "3c544c4",
+      "913657f",
+      "56abf12"
+    ],
+    "protected_baseline_count": 938,
+    "changed_since_baseline": [
+      "assets/art/cultivator_atlas_v2.png",
+      "assets/local/portraits/gu_changgeng.png",
+      "assets/local/portraits/xu_qinghe.png",
+      "assets/local/portraits/pool/female_middle/disciple_female_middle_01.png",
+      "assets/local/portraits/pool/female_middle/disciple_female_middle_02.png",
+      "assets/local/portraits/pool/female_middle/disciple_female_middle_03.png",
+      "assets/local/portraits/pool/female_middle/disciple_female_middle_04.png",
+      "assets/local/portraits/pool/female_middle/disciple_female_middle_05.png",
+      "assets/local/portraits/pool/female_middle/disciple_female_middle_06.png",
+      "assets/local/portraits/pool/female_middle/disciple_female_middle_07.png",
+      "assets/local/portraits/pool/female_middle/disciple_female_middle_08.png",
+      "assets/local/portraits/pool/female_middle/disciple_female_middle_09.png",
+      "assets/local/portraits/pool/female_middle/gatherer_female_middle_01.png",
+      "assets/local/portraits/pool/female_middle/gatherer_female_middle_02.png",
+      "assets/local/portraits/pool/female_middle/gatherer_female_middle_03.png",
+      "assets/local/portraits/pool/female_middle/gatherer_female_middle_04.png",
+      "assets/local/portraits/pool/female_middle/trader_female_middle_01.png",
+      "assets/local/portraits/pool/female_middle/trader_female_middle_02.png",
+      "assets/local/portraits/pool/female_middle/trader_female_middle_03.png",
+      "assets/local/portraits/pool/female_middle/trader_female_middle_04.png",
+      "assets/local/portraits/pool/female_middle/trader_female_middle_05.png",
+      "assets/local/portraits/pool/female_middle/trader_female_middle_06.png",
+      "assets/local/portraits/pool/female_middle/visitor_female_middle_01.png",
+      "assets/local/portraits/pool/female_middle/visitor_female_middle_02.png",
+      "assets/local/portraits/pool/female_middle/wanderer_female_middle_01.png",
+      "assets/local/portraits/pool/female_middle/wanderer_female_middle_02.png",
+      "assets/local/portraits/pool/female_middle/wanderer_female_middle_03.png",
+      "assets/local/portraits/pool/female_middle/wanderer_female_middle_04.png",
+      "assets/local/portraits/pool/female_middle/wanderer_female_middle_05.png",
+      "assets/local/portraits/pool/female_middle/wanderer_female_middle_06.png",
+      "assets/local/portraits/pool/female_middle/wanderer_female_middle_07.png",
+      "assets/local/portraits/pool/female_middle/wanderer_female_middle_08.png",
+      "assets/local/portraits/pool/female_middle/wanderer_female_middle_09.png",
+      "assets/local/portraits/pool/female_old/disciple_female_old_01.png",
+      "assets/local/portraits/pool/female_old/disciple_female_old_02.png",
+      "assets/local/portraits/pool/female_old/disciple_female_old_03.png",
+      "assets/local/portraits/pool/female_old/disciple_female_old_04.png",
+      "assets/local/portraits/pool/female_old/disciple_female_old_05.png",
+      "assets/local/portraits/pool/female_old/disciple_female_old_06.png",
+      "assets/local/portraits/pool/female_old/disciple_female_old_07.png",
+      "assets/local/portraits/pool/female_old/gatherer_female_old_01.png",
+      "assets/local/portraits/pool/female_old/gatherer_female_old_02.png",
+      "assets/local/portraits/pool/female_old/gatherer_female_old_03.png",
+      "assets/local/portraits/pool/female_old/gatherer_female_old_04.png",
+      "assets/local/portraits/pool/female_old/gatherer_female_old_05.png",
+      "assets/local/portraits/pool/female_old/trader_female_old_01.png",
+      "assets/local/portraits/pool/female_old/trader_female_old_02.png",
+      "assets/local/portraits/pool/female_old/trader_female_old_03.png",
+      "assets/local/portraits/pool/female_old/trader_female_old_04.png",
+      "assets/local/portraits/pool/female_old/trader_female_old_05.png",
+      "assets/local/portraits/pool/female_old/trader_female_old_06.png",
+      "assets/local/portraits/pool/female_old/visitor_female_old_01.png",
+      "assets/local/portraits/pool/female_old/visitor_female_old_02.png",
+      "assets/local/portraits/pool/female_old/wanderer_female_old_01.png",
+      "assets/local/portraits/pool/female_old/wanderer_female_old_02.png",
+      "assets/local/portraits/pool/female_old/wanderer_female_old_03.png",
+      "assets/local/portraits/pool/female_old/wanderer_female_old_04.png",
+      "assets/local/portraits/pool/female_old/wanderer_female_old_05.png",
+      "assets/local/portraits/pool/female_old/wanderer_female_old_06.png",
+      "assets/local/portraits/pool/female_old/wanderer_female_old_07.png",
+      "assets/local/portraits/pool/female_old/wanderer_female_old_08.png",
+      "assets/local/portraits/pool/female_old/wanderer_female_old_09.png",
+      "assets/local/portraits/pool/female_old/wanderer_female_old_10.png",
+      "assets/local/portraits/pool/female_young/disciple_female_young_01.png",
+      "assets/local/portraits/pool/female_young/disciple_female_young_02.png",
+      "assets/local/portraits/pool/female_young/disciple_female_young_03.png",
+      "assets/local/portraits/pool/female_young/disciple_female_young_04.png",
+      "assets/local/portraits/pool/female_young/disciple_female_young_05.png",
+      "assets/local/portraits/pool/female_young/disciple_female_young_06.png",
+      "assets/local/portraits/pool/female_young/disciple_female_young_07.png",
+      "assets/local/portraits/pool/female_young/disciple_female_young_08.png",
+      "assets/local/portraits/pool/female_young/disciple_female_young_09.png",
+      "assets/local/portraits/pool/female_young/disciple_female_young_10.png",
+      "assets/local/portraits/pool/female_young/disciple_female_young_11.png",
+      "assets/local/portraits/pool/female_young/disciple_female_young_12.png",
+      "assets/local/portraits/pool/female_young/disciple_female_young_13.png",
+      "assets/local/portraits/pool/female_young/disciple_female_young_14.png",
+      "assets/local/portraits/pool/female_young/disciple_female_young_beautiful_01.png",
+      "assets/local/portraits/pool/female_young/disciple_female_young_beautiful_02.png",
+      "assets/local/portraits/pool/female_young/disciple_female_young_ethereal_01.png",
+      "assets/local/portraits/pool/female_young/disciple_female_young_high_b03_01.png",
+      "assets/local/portraits/pool/female_young/disciple_female_young_high_b03_02.png",
+      "assets/local/portraits/pool/female_young/disciple_female_young_high_b03_03.png",
+      "assets/local/portraits/pool/female_young/disciple_female_young_high_b03_04.png",
+      "assets/local/portraits/pool/female_young/disciple_female_young_high_b03_05.png",
+      "assets/local/portraits/pool/female_young/gatherer_female_young_01.png",
+      "assets/local/portraits/pool/female_young/gatherer_female_young_02.png",
+      "assets/local/portraits/pool/female_young/gatherer_female_young_03.png",
+      "assets/local/portraits/pool/female_young/gatherer_female_young_04.png",
+      "assets/local/portraits/pool/female_young/gatherer_female_young_beautiful_01.png",
+      "assets/local/portraits/pool/female_young/gatherer_female_young_high_b03_01.png",
+      "assets/local/portraits/pool/female_young/gatherer_female_young_high_b03_02.png",
+      "assets/local/portraits/pool/female_young/gatherer_female_young_high_b03_03.png",
+      "assets/local/portraits/pool/female_young/gatherer_female_young_high_b03_04.png",
+      "assets/local/portraits/pool/female_young/gatherer_female_young_high_b03_05.png",
+      "assets/local/portraits/pool/female_young/trader_female_young_01.png",
+      "assets/local/portraits/pool/female_young/trader_female_young_02.png",
+      "assets/local/portraits/pool/female_young/trader_female_young_03.png",
+      "assets/local/portraits/pool/female_young/trader_female_young_beautiful_01.png",
+      "assets/local/portraits/pool/female_young/trader_female_young_high_b03_01.png",
+      "assets/local/portraits/pool/female_young/trader_female_young_high_b03_02.png",
+      "assets/local/portraits/pool/female_young/trader_female_young_high_b03_03.png",
+      "assets/local/portraits/pool/female_young/trader_female_young_high_b03_04.png",
+      "assets/local/portraits/pool/female_young/trader_female_young_high_b03_05.png",
+      "assets/local/portraits/pool/female_young/visitor_female_young_01.png",
+      "assets/local/portraits/pool/female_young/visitor_female_young_02.png",
+      "assets/local/portraits/pool/female_young/visitor_female_young_beautiful_01.png",
+      "assets/local/portraits/pool/female_young/visitor_female_young_beautiful_02.png",
+      "assets/local/portraits/pool/female_young/visitor_female_young_high_b03_01.png",
+      "assets/local/portraits/pool/female_young/visitor_female_young_high_b03_02.png",
+      "assets/local/portraits/pool/female_young/visitor_female_young_high_b03_03.png",
+      "assets/local/portraits/pool/female_young/visitor_female_young_high_b03_04.png",
+      "assets/local/portraits/pool/female_young/visitor_female_young_high_b03_05.png",
+      "assets/local/portraits/pool/female_young/wanderer_female_young_01.png",
+      "assets/local/portraits/pool/female_young/wanderer_female_young_02.png",
+      "assets/local/portraits/pool/female_young/wanderer_female_young_03.png",
+      "assets/local/portraits/pool/female_young/wanderer_female_young_04.png",
+      "assets/local/portraits/pool/male_middle/disciple_male_middle_01.png",
+      "assets/local/portraits/pool/male_middle/disciple_male_middle_02.png",
+      "assets/local/portraits/pool/male_middle/disciple_male_middle_03.png",
+      "assets/local/portraits/pool/male_middle/disciple_male_middle_04.png",
+      "assets/local/portraits/pool/male_middle/disciple_male_middle_05.png",
+      "assets/local/portraits/pool/male_middle/disciple_male_middle_06.png",
+      "assets/local/portraits/pool/male_middle/disciple_male_middle_07.png",
+      "assets/local/portraits/pool/male_middle/disciple_male_middle_08.png",
+      "assets/local/portraits/pool/male_middle/disciple_male_middle_09.png",
+      "assets/local/portraits/pool/male_middle/gatherer_male_middle_01.png",
+      "assets/local/portraits/pool/male_middle/gatherer_male_middle_02.png",
+      "assets/local/portraits/pool/male_middle/gatherer_male_middle_03.png",
+      "assets/local/portraits/pool/male_middle/gatherer_male_middle_04.png",
+      "assets/local/portraits/pool/male_middle/trader_male_middle_01.png",
+      "assets/local/portraits/pool/male_middle/trader_male_middle_02.png",
+      "assets/local/portraits/pool/male_middle/trader_male_middle_03.png",
+      "assets/local/portraits/pool/male_middle/trader_male_middle_04.png",
+      "assets/local/portraits/pool/male_middle/trader_male_middle_05.png",
+      "assets/local/portraits/pool/male_middle/trader_male_middle_06.png",
+      "assets/local/portraits/pool/male_middle/visitor_male_middle_01.png",
+      "assets/local/portraits/pool/male_middle/visitor_male_middle_02.png",
+      "assets/local/portraits/pool/male_middle/wanderer_male_middle_01.png",
+      "assets/local/portraits/pool/male_middle/wanderer_male_middle_02.png",
+      "assets/local/portraits/pool/male_middle/wanderer_male_middle_03.png",
+      "assets/local/portraits/pool/male_middle/wanderer_male_middle_04.png",
+      "assets/local/portraits/pool/male_middle/wanderer_male_middle_05.png",
+      "assets/local/portraits/pool/male_middle/wanderer_male_middle_06.png",
+      "assets/local/portraits/pool/male_middle/wanderer_male_middle_07.png",
+      "assets/local/portraits/pool/male_middle/wanderer_male_middle_08.png",
+      "assets/local/portraits/pool/male_middle/wanderer_male_middle_09.png",
+      "assets/local/portraits/pool/male_old/disciple_male_old_01.png",
+      "assets/local/portraits/pool/male_old/disciple_male_old_02.png",
+      "assets/local/portraits/pool/male_old/disciple_male_old_03.png",
+      "assets/local/portraits/pool/male_old/disciple_male_old_04.png",
+      "assets/local/portraits/pool/male_old/disciple_male_old_05.png",
+      "assets/local/portraits/pool/male_old/disciple_male_old_06.png",
+      "assets/local/portraits/pool/male_old/disciple_male_old_07.png",
+      "assets/local/portraits/pool/male_old/gatherer_male_old_01.png",
+      "assets/local/portraits/pool/male_old/gatherer_male_old_02.png",
+      "assets/local/portraits/pool/male_old/gatherer_male_old_03.png",
+      "assets/local/portraits/pool/male_old/gatherer_male_old_04.png",
+      "assets/local/portraits/pool/male_old/gatherer_male_old_05.png",
+      "assets/local/portraits/pool/male_old/trader_male_old_01.png",
+      "assets/local/portraits/pool/male_old/trader_male_old_02.png",
+      "assets/local/portraits/pool/male_old/trader_male_old_03.png",
+      "assets/local/portraits/pool/male_old/trader_male_old_04.png",
+      "assets/local/portraits/pool/male_old/trader_male_old_05.png",
+      "assets/local/portraits/pool/male_old/trader_male_old_06.png",
+      "assets/local/portraits/pool/male_old/visitor_male_old_01.png",
+      "assets/local/portraits/pool/male_old/visitor_male_old_02.png",
+      "assets/local/portraits/pool/male_old/wanderer_male_old_01.png",
+      "assets/local/portraits/pool/male_old/wanderer_male_old_02.png",
+      "assets/local/portraits/pool/male_old/wanderer_male_old_03.png",
+      "assets/local/portraits/pool/male_old/wanderer_male_old_04.png",
+      "assets/local/portraits/pool/male_old/wanderer_male_old_05.png",
+      "assets/local/portraits/pool/male_old/wanderer_male_old_06.png",
+      "assets/local/portraits/pool/male_old/wanderer_male_old_07.png",
+      "assets/local/portraits/pool/male_old/wanderer_male_old_08.png",
+      "assets/local/portraits/pool/male_old/wanderer_male_old_09.png",
+      "assets/local/portraits/pool/male_old/wanderer_male_old_10.png",
+      "assets/local/portraits/pool/male_young/disciple_male_young_01.png",
+      "assets/local/portraits/pool/male_young/disciple_male_young_02.png",
+      "assets/local/portraits/pool/male_young/disciple_male_young_03.png",
+      "assets/local/portraits/pool/male_young/disciple_male_young_04.png",
+      "assets/local/portraits/pool/male_young/disciple_male_young_05.png",
+      "assets/local/portraits/pool/male_young/disciple_male_young_06.png",
+      "assets/local/portraits/pool/male_young/disciple_male_young_07.png",
+      "assets/local/portraits/pool/male_young/disciple_male_young_08.png",
+      "assets/local/portraits/pool/male_young/disciple_male_young_09.png",
+      "assets/local/portraits/pool/male_young/disciple_male_young_10.png",
+      "assets/local/portraits/pool/male_young/disciple_male_young_11.png",
+      "assets/local/portraits/pool/male_young/disciple_male_young_12.png",
+      "assets/local/portraits/pool/male_young/disciple_male_young_13.png",
+      "assets/local/portraits/pool/male_young/disciple_male_young_14.png",
+      "assets/local/portraits/pool/male_young/disciple_male_young_ethereal_01.png",
+      "assets/local/portraits/pool/male_young/disciple_male_young_handsome_01.png",
+      "assets/local/portraits/pool/male_young/disciple_male_young_handsome_02.png",
+      "assets/local/portraits/pool/male_young/disciple_male_young_high_b03_01.png",
+      "assets/local/portraits/pool/male_young/disciple_male_young_high_b03_02.png",
+      "assets/local/portraits/pool/male_young/disciple_male_young_high_b03_03.png",
+      "assets/local/portraits/pool/male_young/disciple_male_young_high_b03_04.png",
+      "assets/local/portraits/pool/male_young/disciple_male_young_high_b03_05.png",
+      "assets/local/portraits/pool/male_young/gatherer_male_young_01.png",
+      "assets/local/portraits/pool/male_young/gatherer_male_young_02.png",
+      "assets/local/portraits/pool/male_young/gatherer_male_young_03.png",
+      "assets/local/portraits/pool/male_young/gatherer_male_young_04.png",
+      "assets/local/portraits/pool/male_young/gatherer_male_young_handsome_01.png",
+      "assets/local/portraits/pool/male_young/gatherer_male_young_high_b03_01.png",
+      "assets/local/portraits/pool/male_young/gatherer_male_young_high_b03_02.png",
+      "assets/local/portraits/pool/male_young/gatherer_male_young_high_b03_03.png",
+      "assets/local/portraits/pool/male_young/gatherer_male_young_high_b03_04.png",
+      "assets/local/portraits/pool/male_young/gatherer_male_young_high_b03_05.png",
+      "assets/local/portraits/pool/male_young/trader_male_young_01.png",
+      "assets/local/portraits/pool/male_young/trader_male_young_02.png",
+      "assets/local/portraits/pool/male_young/trader_male_young_03.png",
+      "assets/local/portraits/pool/male_young/trader_male_young_handsome_01.png",
+      "assets/local/portraits/pool/male_young/trader_male_young_high_b03_01.png",
+      "assets/local/portraits/pool/male_young/trader_male_young_high_b03_02.png",
+      "assets/local/portraits/pool/male_young/trader_male_young_high_b03_03.png",
+      "assets/local/portraits/pool/male_young/trader_male_young_high_b03_04.png",
+      "assets/local/portraits/pool/male_young/trader_male_young_high_b03_05.png",
+      "assets/local/portraits/pool/male_young/visitor_male_young_01.png",
+      "assets/local/portraits/pool/male_young/visitor_male_young_02.png",
+      "assets/local/portraits/pool/male_young/visitor_male_young_handsome_01.png",
+      "assets/local/portraits/pool/male_young/visitor_male_young_high_b03_01.png",
+      "assets/local/portraits/pool/male_young/visitor_male_young_high_b03_02.png",
+      "assets/local/portraits/pool/male_young/visitor_male_young_high_b03_03.png",
+      "assets/local/portraits/pool/male_young/visitor_male_young_high_b03_04.png",
+      "assets/local/portraits/pool/male_young/visitor_male_young_high_b03_05.png",
+      "assets/local/portraits/pool/male_young/wanderer_male_young_01.png",
+      "assets/local/portraits/pool/male_young/wanderer_male_young_02.png",
+      "assets/local/portraits/pool/male_young/wanderer_male_young_03.png",
+      "assets/local/portraits/pool/male_young/wanderer_male_young_04.png",
+      "assets/local/portraits/pool/male_young/wanderer_male_young_05.png",
+      "assets/local/portraits/pool/male_young/wanderer_male_young_06.png",
+      "assets/local/portraits/pool/male_young/wanderer_male_young_07.png",
+      "assets/local/portraits/pool/male_young/wanderer_male_young_ethereal_01.png",
+      "assets/local/portraits/pool/male_young/wanderer_male_young_handsome_01.png",
+      "assets/local/portraits/pool/male_young/wanderer_male_young_high_b03_01.png",
+      "assets/local/portraits/pool/male_young/wanderer_male_young_high_b03_02.png",
+      "assets/local/portraits/pool/male_young/wanderer_male_young_high_b03_03.png",
+      "assets/local/portraits/pool/male_young/wanderer_male_young_high_b03_04.png",
+      "assets/local/portraits/pool/male_young/wanderer_male_young_high_b03_05.png",
+      "assets/art/actors/hero_meditate.png",
+      "assets/art/battle/tribulation.png",
+      "assets/art/locations/market_fullscreen.png",
+      "assets/art/locations/nanming_fullscreen.png",
+      "assets/art/locations/sect_fullscreen.png",
+      "assets/art/map/region_qingyun.png",
+      "assets/art/map/region_tiannan.png",
+      "assets/art/portraits/azhi.png",
+      "assets/art/portraits/azhi_unique.png",
+      "assets/art/portraits/boatman.png",
+      "assets/art/portraits/gu_changgeng_unique.png",
+      "assets/art/portraits/han_jin_unique.png",
+      "assets/art/portraits/peddler.png",
+      "assets/art/portraits/rogue.png",
+      "assets/art/portraits/shen_mo.png",
+      "assets/art/portraits/squatter.png",
+      "assets/art/portraits/storyteller.png",
+      "assets/art/portraits/wounded.png",
+      "assets/art/portraits/xu_qinghe_unique.png",
+      "assets/art/portraits/yuan_chifeng_unique.png",
+      "assets/art/ui/alchemy_vignette.png",
+      "assets/art/ui/rite_furnace.png",
+      "assets/art/ui/scroll_panel.png",
+      "assets/art/ui/spirit_field_vignette.png",
+      "data/art.json",
+      "data/caves.json",
+      "data/chronicle.json",
+      "data/chronicle_groups.json",
+      "data/equipment.json",
+      "data/events.json",
+      "data/items.json",
+      "data/mijing.json",
+      "data/storylines.json",
+      "data/world.json",
+      "scripts/core/arsenal.gd",
+      "scripts/core/breakthrough.gd",
+      "scripts/core/combat.gd",
+      "scripts/core/content.gd",
+      "scripts/core/cultivation.gd",
+      "scripts/core/events.gd",
+      "scripts/core/guishi.gd",
+      "scripts/core/inventory.gd",
+      "scripts/core/loadout.gd",
+      "scripts/core/save_restore.gd",
+      "scripts/core/session.gd",
+      "scripts/presentation/battle_stage.gd",
+      "scripts/ui/battle_view.gd",
+      "scripts/ui/main.gd",
+      "scripts/ui/ui_skin.gd",
+      "scripts/ui/welcome_screen.gd"
+    ],
+    "note": "Another task committed gameplay and art integration while generation was running. These changes were preserved; this session only wrote candidates, art bookkeeping, D-drive review aids and the junction verification script. Does not claim the shared runtime tree stayed unchanged."
+  },
+  "historical_input_versions": [
+    {
+      "job_id": "402eebd5f6bd5901",
+      "path": "assets/local/portraits/pool/female_young/trader_female_young_01.png",
+      "input_commit": "56abf12",
+      "sha256": "0f8b5fa93885ea8aa5b5bb06cfb3e2cc50a12878aaa414c81dc111f40b29e620",
+      "current_sha256": "147ef687aa5406c91ac518d3a7e6f4fa95b9adc0312359e9b7c91d9895204fbe"
+    },
+    {
+      "job_id": "7b5ac8b5db80deb0",
+      "path": "assets/local/portraits/pool/female_young/trader_female_young_02.png",
+      "input_commit": "56abf12",
+      "sha256": "5681362b80a95726b1d3c8be16eec6ec499efd9b04841cde6aa8110b721eee6f",
+      "current_sha256": "d83e52efd137b514c3393560d4fd0a645e7989baef73eceaa08a134eebdb4c59"
+    },
+    {
+      "job_id": "e5a22bf0d9621066",
+      "path": "assets/local/portraits/pool/female_young/trader_female_young_03.png",
+      "input_commit": "56abf12",
+      "sha256": "73935f20361dc5ab6ae73d2b20832ba7ddd8cbb75d9e802f49e3b2199a151dc8",
+      "current_sha256": "4df628f6b1cf6e6173f4cda9ebe36bcdd038aa81fe86f037adcad1b4ab909c02"
+    },
+    {
+      "job_id": "81386632a7e2ee0f",
+      "path": "assets/local/portraits/pool/female_young/trader_female_young_beautiful_01.png",
+      "input_commit": "56abf12",
+      "sha256": "7b273285e77570c2a95815d1c3b9a9c96295394c19b46c9d2a709bd5c583fb9b",
+      "current_sha256": "6132794451fae54261a337facbd87cae2421deaf34f8ccd5e764fa6f203e8e82"
+    },
+    {
+      "job_id": "20fa50c8eb96a042",
+      "path": "assets/local/portraits/pool/female_young/trader_female_young_high_b03_01.png",
+      "input_commit": "56abf12",
+      "sha256": "be186e75e4f21a1c7d6fd6bc0ed8988728be02439f7fe3e58cf24b93d83fd654",
+      "current_sha256": "5a1a3b8be3a1a22cf38f20576e8dd0cb19a54e17c81f991fd483fd4ae9e3eb49"
+    },
+    {
+      "job_id": "2ec2440b57d4361f",
+      "path": "assets/local/portraits/pool/female_young/trader_female_young_high_b03_02.png",
+      "input_commit": "56abf12",
+      "sha256": "d149584a501264401caf5fa33a2dcbd5f3020d3389399d0e6e958ad9187c099b",
+      "current_sha256": "ee4fbbcf10e8df49ce603f455c1758d7ba24c37fced7a851c68ee80e6f379ab9"
+    },
+    {
+      "job_id": "ba9339a693d8b8e7",
+      "path": "assets/local/portraits/pool/female_young/trader_female_young_high_b03_03.png",
+      "input_commit": "56abf12",
+      "sha256": "16e24f57d2e05bb6916cea8526cbaf38e3a1c5c39bf81d6d47e105012df92388",
+      "current_sha256": "0a8adc700ca6d25e6091c778c1589395e5a5e88577510ac3e2923685c9d183de"
+    },
+    {
+      "job_id": "89194ce99ffe5409",
+      "path": "assets/local/portraits/pool/female_young/trader_female_young_high_b03_04.png",
+      "input_commit": "56abf12",
+      "sha256": "e095fcdc59c7727f07fadf4e1c4395c30cae6054d0794a22a288c36327f20880",
+      "current_sha256": "32bf13a893019459e98392b2fec132584296debdaf5f693a836a6fb371757fdf"
+    },
+    {
+      "job_id": "e7bba5d0d78f77b0",
+      "path": "assets/local/portraits/pool/female_young/trader_female_young_high_b03_05.png",
+      "input_commit": "56abf12",
+      "sha256": "7f8a06f416f3d45bfa6847d7991268281bd1e42cdc2b5c3d412657c7e0025bd2",
+      "current_sha256": "08974a3574f24e81dd96581263829b297b9acb368dddaeb9fc95274691fc7f81"
+    },
+    {
+      "job_id": "81f6f3019de54805",
+      "path": "assets/local/portraits/pool/female_young/visitor_female_young_01.png",
+      "input_commit": "56abf12",
+      "sha256": "bd390b8c116f5599ddeeeaee549a72d4137974152f84e36ab2c12ff194108e73",
+      "current_sha256": "a8f153aa2df51e47677497aa69e4eb88cd399bd7e52428fa8971717ba03a0cd9"
+    },
+    {
+      "job_id": "172d8278e632ef25",
+      "path": "assets/local/portraits/pool/female_young/visitor_female_young_02.png",
+      "input_commit": "56abf12",
+      "sha256": "b12554ae375795970cf17be0d45322acfeddda175e069511d93cfe4b52828948",
+      "current_sha256": "f96a8185a0968a53bf6cc9d58e7ad1bbd2776998298ac1ef491c41aacb045671"
+    },
+    {
+      "job_id": "da6e9381e7809ab3",
+      "path": "assets/local/portraits/pool/female_young/visitor_female_young_beautiful_01.png",
+      "input_commit": "56abf12",
+      "sha256": "b8f4961ad4559a203e71a95756493c985bafa58ba804275063a1f2325766e36a",
+      "current_sha256": "aecb69c8fee704514cf53a7177ca907a72b946eeac640d4969173250bfe4963b"
+    },
+    {
+      "job_id": "14faeeb9baa394eb",
+      "path": "assets/local/portraits/pool/female_young/visitor_female_young_beautiful_02.png",
+      "input_commit": "56abf12",
+      "sha256": "5bd9470b88e2d6bd521f33ffe224df84601c510c9ce22c2c39b31a76ef948b6e",
+      "current_sha256": "df1681f5645147913fcea97763ac8a03df55195d97619354d06ada9c00d78c69"
+    },
+    {
+      "job_id": "50c1896822b4b11c",
+      "path": "assets/local/portraits/pool/female_young/visitor_female_young_high_b03_01.png",
+      "input_commit": "56abf12",
+      "sha256": "cd09d507630292f9bbb4e08189fcb470587db1b6377e4f2ed6adf3b7f29c9e1d",
+      "current_sha256": "491b04accd1bb6157bdc80185b441167b1042d3ad827ac95dacc135bff2efe99"
+    },
+    {
+      "job_id": "feacf800cc6f3915",
+      "path": "assets/local/portraits/pool/female_young/visitor_female_young_high_b03_02.png",
+      "input_commit": "56abf12",
+      "sha256": "9f126aac22fa90cf5dfdefb965f3109275ac8254db7bbc2195c67c346e5e3ee0",
+      "current_sha256": "de3be2dac778170202a4eab31ae9aabd56c62a2a225822e635afa17b2edad752"
+    },
+    {
+      "job_id": "9138d2937c851770",
+      "path": "assets/local/portraits/pool/female_young/visitor_female_young_high_b03_03.png",
+      "input_commit": "56abf12",
+      "sha256": "f40f0cd4c63e0ffa08df0a7db45aa4c9693d0cfccffae7aa1493b5b2e6976ddc",
+      "current_sha256": "6a37756d2b36f61bbae16a4ba2506f3946f4f05b40af55fa30c43b5a459be494"
+    },
+    {
+      "job_id": "fa511f4d8b391b0c",
+      "path": "assets/local/portraits/pool/female_young/visitor_female_young_high_b03_04.png",
+      "input_commit": "56abf12",
+      "sha256": "0463c5c8ac5bcd54f0091c358bfb6c2bffd7a6a7e665cd24b2231d4840a6eeec",
+      "current_sha256": "24d8d421d38db8abe0d5ac6d621b2ff6a83398f4b5710a91a60d3ce23e826eaf"
+    },
+    {
+      "job_id": "cbfb0a5a01713d5a",
+      "path": "assets/local/portraits/pool/female_young/visitor_female_young_high_b03_05.png",
+      "input_commit": "56abf12",
+      "sha256": "8e1300c7459cce5d6d668f643176953ed13dbed45e7e6164644553f8f666e3f4",
+      "current_sha256": "7fbbd5b69fccd85948425f48a322bb2752b22ac3766be7d24fe1ba264e21eb7b"
+    },
+    {
+      "job_id": "1352a4bd262632ab",
+      "path": "assets/local/portraits/pool/female_young/wanderer_female_young_01.png",
+      "input_commit": "56abf12",
+      "sha256": "29fb9f3b5749c482f2863d5ac49bac76ffe7b480abab5524a276e77b063262dc",
+      "current_sha256": "8271e9585bbcf54bf1a3129fa838d5758ee6d54c593f5cb7096c9439f169770f"
+    },
+    {
+      "job_id": "b03503cc7329828d",
+      "path": "assets/local/portraits/pool/female_young/wanderer_female_young_02.png",
+      "input_commit": "56abf12",
+      "sha256": "3359baaf88015864b17157ce4a9a45023f6defec02f8739d7a7ace3afaeef27b",
+      "current_sha256": "dbfaf5371eca6ff9000667bcadc33770f9def81760bce8531c6c98fa54b6b492"
+    },
+    {
+      "job_id": "fa1056a5d75c7fb2",
+      "path": "assets/local/portraits/pool/female_young/wanderer_female_young_03.png",
+      "input_commit": "56abf12",
+      "sha256": "1448a3e4d1fe8b309e769601e522ac0f328c258ec78f04a8407e5821bbadd5f8",
+      "current_sha256": "c00adcf96a33048823f27a77bacfce494ecb22657538b5931d4ae1a588acab84"
+    },
+    {
+      "job_id": "f9fd539f337c6e3f",
+      "path": "assets/local/portraits/pool/female_young/wanderer_female_young_04.png",
+      "input_commit": "56abf12",
+      "sha256": "7b0d389561dac95990dfd32898727129e582da21adcb58e026f8222b7e5494dd",
+      "current_sha256": "86ae0f68fa20184337b41a61f42b948a82a512b991b75a79fcdb9f4881569178"
+    }
+  ],
+  "backdrop_exceptions_preserved": [
+    "visitor_female_young_beautiful_01: blue"
+  ],
+  "repairs": "trader_female_young_beautiful_01 lower supporting fingers clipped; regenerated farther back with both hands and full book. Rejected original and exact prompt retained.",
+  "native_sizes": {
+    "1122x1402": 23,
+    "1062x1481": 1,
+    "1072x1467": 6,
+    "1071x1468": 1
+  },
+  "integration_note": "Native tool bytes retained. Per-image target dimensions, actual dimensions and integration differences recorded; runtime resize/crop not claimed.",
+  "jobs": [
+    {
+      "id": "402eebd5f6bd5901",
+      "batch": "03_portrait_pool",
+      "kind": "existing",
+      "label": "assets/local/portraits/pool/female_young/trader_female_young_01.png",
+      "source": "assets/local/portraits/pool/female_young/trader_female_young_01.png",
+      "output": "art_sources/refresh_20261019/batches/03_portrait_pool/output/existing/local/portraits/pool/female_young/trader_female_young_01.png",
+      "brief": "Redraw the existing asset while preserving its actual identity, purpose and technical registration. Inspect the supplied original; filenames are not an excuse to invent its content.",
+      "spec": {
+        "path": "assets/local/portraits/pool/female_young/trader_female_young_01.png",
+        "sha256": "0f8b5fa93885ea8aa5b5bb06cfb3e2cc50a12878aaa414c81dc111f40b29e620",
+        "format": "PNG",
+        "dimensions": [
+          512,
+          640
+        ],
+        "mode": "RGB",
+        "background": "opaque",
+        "native_vector_required": false,
+        "aspect_ratio": [
+          4,
+          5
+        ],
+        "actor_layouts": [],
+        "actor_layout_note": "No actor atlas definition on this technical source."
+      },
+      "status": "delivered_generated",
+      "tool_refs": [
+        "assets/local/portraits/pool/female_young/trader_female_young_01.png",
+        "art_sources/refresh_20261019/approved_samples/02_portrait.png"
+      ],
+      "prompt_path": "art_sources/refresh_20261019/batches/03_portrait_pool/output/prompts/402eebd5f6bd5901.txt",
+      "newly_generated": true,
+      "sha256": "a6e480e05ee563ea1e12da236d21e700e30c701f0a79da497af8e742aaaf05a7",
+      "native_dimensions": [
+        1122,
+        1402
+      ],
+      "native_mode": "RGB",
+      "alpha_extrema": null,
+      "tool_logical_path": "C:\\Users\\Kuroro\\.codex\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-7b1ab3ce-eab4-432c-bbf1-1729fb10dbad.png",
+      "tool_physical_path": "D:\\claude\\flash\\.tmp\\imagegen_storage\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-7b1ab3ce-eab4-432c-bbf1-1729fb10dbad.png",
+      "input_hashes": [
+        {
+          "path": "assets/local/portraits/pool/female_young/trader_female_young_01.png",
+          "sha256": "0f8b5fa93885ea8aa5b5bb06cfb3e2cc50a12878aaa414c81dc111f40b29e620"
+        },
+        {
+          "path": "art_sources/refresh_20261019/approved_samples/02_portrait.png",
+          "sha256": "139f85deb18db95d129b9e3e31db95460f47b934a7a68a4f006b95f8ad53c3fe"
+        }
+      ],
+      "review": "Visually checked identity/content, category style and complete composition; integration separate.",
+      "target_dimensions": [
+        512,
+        640
+      ],
+      "size_matches_technical_source": false,
+      "integration_status": "runtime_installed",
+      "runtime_targets": [
+        "assets/local/portraits/pool/female_young/trader_female_young_01.png"
+      ],
+      "size_note": "Native bytes retained; runtime crop/scale or atlas registration must be resolved separately. Target dimensions are not claimed as delivered dimensions."
+    },
+    {
+      "id": "7b5ac8b5db80deb0",
+      "batch": "03_portrait_pool",
+      "kind": "existing",
+      "label": "assets/local/portraits/pool/female_young/trader_female_young_02.png",
+      "source": "assets/local/portraits/pool/female_young/trader_female_young_02.png",
+      "output": "art_sources/refresh_20261019/batches/03_portrait_pool/output/existing/local/portraits/pool/female_young/trader_female_young_02.png",
+      "brief": "Redraw the existing asset while preserving its actual identity, purpose and technical registration. Inspect the supplied original; filenames are not an excuse to invent its content.",
+      "spec": {
+        "path": "assets/local/portraits/pool/female_young/trader_female_young_02.png",
+        "sha256": "5681362b80a95726b1d3c8be16eec6ec499efd9b04841cde6aa8110b721eee6f",
+        "format": "PNG",
+        "dimensions": [
+          512,
+          640
+        ],
+        "mode": "RGB",
+        "background": "opaque",
+        "native_vector_required": false,
+        "aspect_ratio": [
+          4,
+          5
+        ],
+        "actor_layouts": [],
+        "actor_layout_note": "No actor atlas definition on this technical source."
+      },
+      "status": "delivered_generated",
+      "tool_refs": [
+        "assets/local/portraits/pool/female_young/trader_female_young_02.png",
+        "art_sources/refresh_20261019/approved_samples/02_portrait.png"
+      ],
+      "prompt_path": "art_sources/refresh_20261019/batches/03_portrait_pool/output/prompts/7b5ac8b5db80deb0.txt",
+      "newly_generated": true,
+      "sha256": "ea91387a45da435248cc189c2126cb75d61cb51c1cf3193ffdb373a601fae08b",
+      "native_dimensions": [
+        1122,
+        1402
+      ],
+      "native_mode": "RGB",
+      "alpha_extrema": null,
+      "tool_logical_path": "C:\\Users\\Kuroro\\.codex\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-17c0a8bd-222d-4257-8476-bea889d7f624.png",
+      "tool_physical_path": "D:\\claude\\flash\\.tmp\\imagegen_storage\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-17c0a8bd-222d-4257-8476-bea889d7f624.png",
+      "input_hashes": [
+        {
+          "path": "assets/local/portraits/pool/female_young/trader_female_young_02.png",
+          "sha256": "5681362b80a95726b1d3c8be16eec6ec499efd9b04841cde6aa8110b721eee6f"
+        },
+        {
+          "path": "art_sources/refresh_20261019/approved_samples/02_portrait.png",
+          "sha256": "139f85deb18db95d129b9e3e31db95460f47b934a7a68a4f006b95f8ad53c3fe"
+        }
+      ],
+      "review": "Visually checked identity/content, category style and complete composition; integration separate.",
+      "target_dimensions": [
+        512,
+        640
+      ],
+      "size_matches_technical_source": false,
+      "integration_status": "runtime_installed",
+      "runtime_targets": [
+        "assets/local/portraits/pool/female_young/trader_female_young_02.png"
+      ],
+      "size_note": "Native bytes retained; runtime crop/scale or atlas registration must be resolved separately. Target dimensions are not claimed as delivered dimensions."
+    },
+    {
+      "id": "e5a22bf0d9621066",
+      "batch": "03_portrait_pool",
+      "kind": "existing",
+      "label": "assets/local/portraits/pool/female_young/trader_female_young_03.png",
+      "source": "assets/local/portraits/pool/female_young/trader_female_young_03.png",
+      "output": "art_sources/refresh_20261019/batches/03_portrait_pool/output/existing/local/portraits/pool/female_young/trader_female_young_03.png",
+      "brief": "Redraw the existing asset while preserving its actual identity, purpose and technical registration. Inspect the supplied original; filenames are not an excuse to invent its content.",
+      "spec": {
+        "path": "assets/local/portraits/pool/female_young/trader_female_young_03.png",
+        "sha256": "73935f20361dc5ab6ae73d2b20832ba7ddd8cbb75d9e802f49e3b2199a151dc8",
+        "format": "PNG",
+        "dimensions": [
+          512,
+          640
+        ],
+        "mode": "RGB",
+        "background": "opaque",
+        "native_vector_required": false,
+        "aspect_ratio": [
+          4,
+          5
+        ],
+        "actor_layouts": [],
+        "actor_layout_note": "No actor atlas definition on this technical source."
+      },
+      "status": "delivered_generated",
+      "tool_refs": [
+        "assets/local/portraits/pool/female_young/trader_female_young_03.png",
+        "art_sources/refresh_20261019/approved_samples/02_portrait.png"
+      ],
+      "prompt_path": "art_sources/refresh_20261019/batches/03_portrait_pool/output/prompts/e5a22bf0d9621066.txt",
+      "newly_generated": true,
+      "sha256": "98cb979d4338163dbdfc1862f8c0304872a25358408df1f6924469225282a82f",
+      "native_dimensions": [
+        1122,
+        1402
+      ],
+      "native_mode": "RGB",
+      "alpha_extrema": null,
+      "tool_logical_path": "C:\\Users\\Kuroro\\.codex\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-e7b5aafe-c42f-4c74-8a8f-cab457eb774f.png",
+      "tool_physical_path": "D:\\claude\\flash\\.tmp\\imagegen_storage\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-e7b5aafe-c42f-4c74-8a8f-cab457eb774f.png",
+      "input_hashes": [
+        {
+          "path": "assets/local/portraits/pool/female_young/trader_female_young_03.png",
+          "sha256": "73935f20361dc5ab6ae73d2b20832ba7ddd8cbb75d9e802f49e3b2199a151dc8"
+        },
+        {
+          "path": "art_sources/refresh_20261019/approved_samples/02_portrait.png",
+          "sha256": "139f85deb18db95d129b9e3e31db95460f47b934a7a68a4f006b95f8ad53c3fe"
+        }
+      ],
+      "review": "Visually checked identity/content, category style and complete composition; integration separate.",
+      "target_dimensions": [
+        512,
+        640
+      ],
+      "size_matches_technical_source": false,
+      "integration_status": "runtime_installed",
+      "runtime_targets": [
+        "assets/local/portraits/pool/female_young/trader_female_young_03.png"
+      ],
+      "size_note": "Native bytes retained; runtime crop/scale or atlas registration must be resolved separately. Target dimensions are not claimed as delivered dimensions."
+    },
+    {
+      "id": "81386632a7e2ee0f",
+      "batch": "03_portrait_pool",
+      "kind": "existing",
+      "label": "assets/local/portraits/pool/female_young/trader_female_young_beautiful_01.png",
+      "source": "assets/local/portraits/pool/female_young/trader_female_young_beautiful_01.png",
+      "output": "art_sources/refresh_20261019/batches/03_portrait_pool/output/existing/local/portraits/pool/female_young/trader_female_young_beautiful_01.png",
+      "brief": "Redraw the existing asset while preserving its actual identity, purpose and technical registration. Inspect the supplied original; filenames are not an excuse to invent its content.",
+      "spec": {
+        "path": "assets/local/portraits/pool/female_young/trader_female_young_beautiful_01.png",
+        "sha256": "7b273285e77570c2a95815d1c3b9a9c96295394c19b46c9d2a709bd5c583fb9b",
+        "format": "PNG",
+        "dimensions": [
+          1122,
+          1402
+        ],
+        "mode": "RGB",
+        "background": "opaque",
+        "native_vector_required": false,
+        "aspect_ratio": [
+          561,
+          701
+        ],
+        "actor_layouts": [],
+        "actor_layout_note": "No actor atlas definition on this technical source."
+      },
+      "status": "delivered_generated",
+      "tool_refs": [
+        "assets/local/portraits/pool/female_young/trader_female_young_beautiful_01.png",
+        "art_sources/refresh_20261019/approved_samples/02_portrait.png"
+      ],
+      "prompt_path": "art_sources/refresh_20261019/batches/03_portrait_pool/output/prompts/81386632a7e2ee0f.txt",
+      "rejected_attempts": [
+        {
+          "path": "art_sources/refresh_20261019/batches/03_portrait_pool/output/existing/local/portraits/pool/female_young/originals/trader_female_young_beautiful_01_rejected_daea9d64.png",
+          "sha256": "daea9d64edefa4846b26bf084019e51bc3dc702c88854a8f2309d12bc98a1825",
+          "reason": "Supporting hand at bottom is clipped by canvas; insufficient headroom. Pull composition back to include complete fingers/book and at least 8 percent clear background above hair.",
+          "tool_physical_path": "D:\\claude\\flash\\.tmp\\imagegen_storage\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-d4ed05cb-3d5f-46bf-84a6-2b4d140dc144.png",
+          "prompt_path": "art_sources/refresh_20261019/batches/03_portrait_pool/output/existing/local/portraits/pool/female_young/originals/trader_female_young_beautiful_01_rejected_daea9d64.prompt.txt"
+        }
+      ],
+      "newly_generated": true,
+      "sha256": "2d0c3af2ccde6a141f1777246d380b05992d6f9aca9a3f4961e3d5c96d712144",
+      "native_dimensions": [
+        1122,
+        1402
+      ],
+      "native_mode": "RGB",
+      "alpha_extrema": null,
+      "tool_logical_path": "C:\\Users\\Kuroro\\.codex\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-41d14df8-8696-4056-975d-c77d7d12c42a.png",
+      "tool_physical_path": "D:\\claude\\flash\\.tmp\\imagegen_storage\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-41d14df8-8696-4056-975d-c77d7d12c42a.png",
+      "input_hashes": [
+        {
+          "path": "assets/local/portraits/pool/female_young/trader_female_young_beautiful_01.png",
+          "sha256": "7b273285e77570c2a95815d1c3b9a9c96295394c19b46c9d2a709bd5c583fb9b"
+        },
+        {
+          "path": "art_sources/refresh_20261019/approved_samples/02_portrait.png",
+          "sha256": "139f85deb18db95d129b9e3e31db95460f47b934a7a68a4f006b95f8ad53c3fe"
+        }
+      ],
+      "review": "Visually checked identity/content, category style and complete composition; integration separate.",
+      "target_dimensions": [
+        1122,
+        1402
+      ],
+      "size_matches_technical_source": true,
+      "integration_status": "runtime_installed",
+      "runtime_targets": [
+        "assets/local/portraits/pool/female_young/trader_female_young_beautiful_01.png"
+      ]
+    },
+    {
+      "id": "20fa50c8eb96a042",
+      "batch": "03_portrait_pool",
+      "kind": "existing",
+      "label": "assets/local/portraits/pool/female_young/trader_female_young_high_b03_01.png",
+      "source": "assets/local/portraits/pool/female_young/trader_female_young_high_b03_01.png",
+      "output": "art_sources/refresh_20261019/batches/03_portrait_pool/output/existing/local/portraits/pool/female_young/trader_female_young_high_b03_01.png",
+      "brief": "Redraw the existing asset while preserving its actual identity, purpose and technical registration. Inspect the supplied original; filenames are not an excuse to invent its content.",
+      "spec": {
+        "path": "assets/local/portraits/pool/female_young/trader_female_young_high_b03_01.png",
+        "sha256": "be186e75e4f21a1c7d6fd6bc0ed8988728be02439f7fe3e58cf24b93d83fd654",
+        "format": "PNG",
+        "dimensions": [
+          1122,
+          1402
+        ],
+        "mode": "RGB",
+        "background": "opaque",
+        "native_vector_required": false,
+        "aspect_ratio": [
+          561,
+          701
+        ],
+        "actor_layouts": [],
+        "actor_layout_note": "No actor atlas definition on this technical source."
+      },
+      "status": "delivered_generated",
+      "tool_refs": [
+        "assets/local/portraits/pool/female_young/trader_female_young_high_b03_01.png",
+        "art_sources/refresh_20261019/approved_samples/02_portrait.png"
+      ],
+      "prompt_path": "art_sources/refresh_20261019/batches/03_portrait_pool/output/prompts/20fa50c8eb96a042.txt",
+      "newly_generated": true,
+      "sha256": "a32f5b41fdc7e57f71c0f1964219265b35a74d6cc78de38645f78d9ab7c56fbe",
+      "native_dimensions": [
+        1062,
+        1481
+      ],
+      "native_mode": "RGB",
+      "alpha_extrema": null,
+      "tool_logical_path": "C:\\Users\\Kuroro\\.codex\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-03f58383-5d56-4959-9827-1933e7c44891.png",
+      "tool_physical_path": "D:\\claude\\flash\\.tmp\\imagegen_storage\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-03f58383-5d56-4959-9827-1933e7c44891.png",
+      "input_hashes": [
+        {
+          "path": "assets/local/portraits/pool/female_young/trader_female_young_high_b03_01.png",
+          "sha256": "be186e75e4f21a1c7d6fd6bc0ed8988728be02439f7fe3e58cf24b93d83fd654"
+        },
+        {
+          "path": "art_sources/refresh_20261019/approved_samples/02_portrait.png",
+          "sha256": "139f85deb18db95d129b9e3e31db95460f47b934a7a68a4f006b95f8ad53c3fe"
+        }
+      ],
+      "review": "Visually checked identity/content, category style and complete composition; integration separate.",
+      "target_dimensions": [
+        1122,
+        1402
+      ],
+      "size_matches_technical_source": false,
+      "integration_status": "runtime_installed",
+      "size_note": "Native bytes retained; runtime crop/scale or atlas registration must be resolved separately. Target dimensions are not claimed as delivered dimensions.",
+      "runtime_targets": [
+        "assets/local/portraits/pool/female_young/trader_female_young_high_b03_01.png"
+      ]
+    },
+    {
+      "id": "2ec2440b57d4361f",
+      "batch": "03_portrait_pool",
+      "kind": "existing",
+      "label": "assets/local/portraits/pool/female_young/trader_female_young_high_b03_02.png",
+      "source": "assets/local/portraits/pool/female_young/trader_female_young_high_b03_02.png",
+      "output": "art_sources/refresh_20261019/batches/03_portrait_pool/output/existing/local/portraits/pool/female_young/trader_female_young_high_b03_02.png",
+      "brief": "Redraw the existing asset while preserving its actual identity, purpose and technical registration. Inspect the supplied original; filenames are not an excuse to invent its content.",
+      "spec": {
+        "path": "assets/local/portraits/pool/female_young/trader_female_young_high_b03_02.png",
+        "sha256": "d149584a501264401caf5fa33a2dcbd5f3020d3389399d0e6e958ad9187c099b",
+        "format": "PNG",
+        "dimensions": [
+          1122,
+          1402
+        ],
+        "mode": "RGB",
+        "background": "opaque",
+        "native_vector_required": false,
+        "aspect_ratio": [
+          561,
+          701
+        ],
+        "actor_layouts": [],
+        "actor_layout_note": "No actor atlas definition on this technical source."
+      },
+      "status": "delivered_generated",
+      "tool_refs": [
+        "assets/local/portraits/pool/female_young/trader_female_young_high_b03_02.png",
+        "art_sources/refresh_20261019/approved_samples/02_portrait.png"
+      ],
+      "prompt_path": "art_sources/refresh_20261019/batches/03_portrait_pool/output/prompts/2ec2440b57d4361f.txt",
+      "newly_generated": true,
+      "sha256": "d78355ca56388dc9a3aa8c4a61087001d800b5906acebbc53bb5ea48a12d85c9",
+      "native_dimensions": [
+        1072,
+        1467
+      ],
+      "native_mode": "RGB",
+      "alpha_extrema": null,
+      "tool_logical_path": "C:\\Users\\Kuroro\\.codex\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-60d6444c-69b1-4f6f-9be2-c8530caa52a1.png",
+      "tool_physical_path": "D:\\claude\\flash\\.tmp\\imagegen_storage\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-60d6444c-69b1-4f6f-9be2-c8530caa52a1.png",
+      "input_hashes": [
+        {
+          "path": "assets/local/portraits/pool/female_young/trader_female_young_high_b03_02.png",
+          "sha256": "d149584a501264401caf5fa33a2dcbd5f3020d3389399d0e6e958ad9187c099b"
+        },
+        {
+          "path": "art_sources/refresh_20261019/approved_samples/02_portrait.png",
+          "sha256": "139f85deb18db95d129b9e3e31db95460f47b934a7a68a4f006b95f8ad53c3fe"
+        }
+      ],
+      "review": "Visually checked identity/content, category style and complete composition; integration separate.",
+      "target_dimensions": [
+        1122,
+        1402
+      ],
+      "size_matches_technical_source": false,
+      "integration_status": "runtime_installed",
+      "size_note": "Native bytes retained; runtime crop/scale or atlas registration must be resolved separately. Target dimensions are not claimed as delivered dimensions.",
+      "runtime_targets": [
+        "assets/local/portraits/pool/female_young/trader_female_young_high_b03_02.png"
+      ]
+    },
+    {
+      "id": "ba9339a693d8b8e7",
+      "batch": "03_portrait_pool",
+      "kind": "existing",
+      "label": "assets/local/portraits/pool/female_young/trader_female_young_high_b03_03.png",
+      "source": "assets/local/portraits/pool/female_young/trader_female_young_high_b03_03.png",
+      "output": "art_sources/refresh_20261019/batches/03_portrait_pool/output/existing/local/portraits/pool/female_young/trader_female_young_high_b03_03.png",
+      "brief": "Redraw the existing asset while preserving its actual identity, purpose and technical registration. Inspect the supplied original; filenames are not an excuse to invent its content.",
+      "spec": {
+        "path": "assets/local/portraits/pool/female_young/trader_female_young_high_b03_03.png",
+        "sha256": "16e24f57d2e05bb6916cea8526cbaf38e3a1c5c39bf81d6d47e105012df92388",
+        "format": "PNG",
+        "dimensions": [
+          1122,
+          1402
+        ],
+        "mode": "RGB",
+        "background": "opaque",
+        "native_vector_required": false,
+        "aspect_ratio": [
+          561,
+          701
+        ],
+        "actor_layouts": [],
+        "actor_layout_note": "No actor atlas definition on this technical source."
+      },
+      "status": "delivered_generated",
+      "tool_refs": [
+        "assets/local/portraits/pool/female_young/trader_female_young_high_b03_03.png",
+        "art_sources/refresh_20261019/approved_samples/02_portrait.png"
+      ],
+      "prompt_path": "art_sources/refresh_20261019/batches/03_portrait_pool/output/prompts/ba9339a693d8b8e7.txt",
+      "newly_generated": true,
+      "sha256": "368afd34f45bd547820d0f49b28056c0f1be4cbeb0749abad38a3e2d34ee6238",
+      "native_dimensions": [
+        1122,
+        1402
+      ],
+      "native_mode": "RGB",
+      "alpha_extrema": null,
+      "tool_logical_path": "C:\\Users\\Kuroro\\.codex\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-a51aec6b-a78e-4e09-95bb-b180fba82a38.png",
+      "tool_physical_path": "D:\\claude\\flash\\.tmp\\imagegen_storage\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-a51aec6b-a78e-4e09-95bb-b180fba82a38.png",
+      "input_hashes": [
+        {
+          "path": "assets/local/portraits/pool/female_young/trader_female_young_high_b03_03.png",
+          "sha256": "16e24f57d2e05bb6916cea8526cbaf38e3a1c5c39bf81d6d47e105012df92388"
+        },
+        {
+          "path": "art_sources/refresh_20261019/approved_samples/02_portrait.png",
+          "sha256": "139f85deb18db95d129b9e3e31db95460f47b934a7a68a4f006b95f8ad53c3fe"
+        }
+      ],
+      "review": "Visually checked identity/content, category style and complete composition; integration separate.",
+      "target_dimensions": [
+        1122,
+        1402
+      ],
+      "size_matches_technical_source": true,
+      "integration_status": "runtime_installed",
+      "runtime_targets": [
+        "assets/local/portraits/pool/female_young/trader_female_young_high_b03_03.png"
+      ]
+    },
+    {
+      "id": "89194ce99ffe5409",
+      "batch": "03_portrait_pool",
+      "kind": "existing",
+      "label": "assets/local/portraits/pool/female_young/trader_female_young_high_b03_04.png",
+      "source": "assets/local/portraits/pool/female_young/trader_female_young_high_b03_04.png",
+      "output": "art_sources/refresh_20261019/batches/03_portrait_pool/output/existing/local/portraits/pool/female_young/trader_female_young_high_b03_04.png",
+      "brief": "Redraw the existing asset while preserving its actual identity, purpose and technical registration. Inspect the supplied original; filenames are not an excuse to invent its content.",
+      "spec": {
+        "path": "assets/local/portraits/pool/female_young/trader_female_young_high_b03_04.png",
+        "sha256": "e095fcdc59c7727f07fadf4e1c4395c30cae6054d0794a22a288c36327f20880",
+        "format": "PNG",
+        "dimensions": [
+          1122,
+          1402
+        ],
+        "mode": "RGB",
+        "background": "opaque",
+        "native_vector_required": false,
+        "aspect_ratio": [
+          561,
+          701
+        ],
+        "actor_layouts": [],
+        "actor_layout_note": "No actor atlas definition on this technical source."
+      },
+      "status": "delivered_generated",
+      "tool_refs": [
+        "assets/local/portraits/pool/female_young/trader_female_young_high_b03_04.png",
+        "art_sources/refresh_20261019/approved_samples/02_portrait.png"
+      ],
+      "prompt_path": "art_sources/refresh_20261019/batches/03_portrait_pool/output/prompts/89194ce99ffe5409.txt",
+      "newly_generated": true,
+      "sha256": "4155697b574bfff0d34a3380ce90921bf4b236fdfd94375844c72bec1ab99efc",
+      "native_dimensions": [
+        1122,
+        1402
+      ],
+      "native_mode": "RGB",
+      "alpha_extrema": null,
+      "tool_logical_path": "C:\\Users\\Kuroro\\.codex\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-30385ac2-cd09-4111-a77b-733e777a63ec.png",
+      "tool_physical_path": "D:\\claude\\flash\\.tmp\\imagegen_storage\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-30385ac2-cd09-4111-a77b-733e777a63ec.png",
+      "input_hashes": [
+        {
+          "path": "assets/local/portraits/pool/female_young/trader_female_young_high_b03_04.png",
+          "sha256": "e095fcdc59c7727f07fadf4e1c4395c30cae6054d0794a22a288c36327f20880"
+        },
+        {
+          "path": "art_sources/refresh_20261019/approved_samples/02_portrait.png",
+          "sha256": "139f85deb18db95d129b9e3e31db95460f47b934a7a68a4f006b95f8ad53c3fe"
+        }
+      ],
+      "review": "Visually checked identity/content, category style and complete composition; integration separate.",
+      "target_dimensions": [
+        1122,
+        1402
+      ],
+      "size_matches_technical_source": true,
+      "integration_status": "runtime_installed",
+      "runtime_targets": [
+        "assets/local/portraits/pool/female_young/trader_female_young_high_b03_04.png"
+      ]
+    },
+    {
+      "id": "e7bba5d0d78f77b0",
+      "batch": "03_portrait_pool",
+      "kind": "existing",
+      "label": "assets/local/portraits/pool/female_young/trader_female_young_high_b03_05.png",
+      "source": "assets/local/portraits/pool/female_young/trader_female_young_high_b03_05.png",
+      "output": "art_sources/refresh_20261019/batches/03_portrait_pool/output/existing/local/portraits/pool/female_young/trader_female_young_high_b03_05.png",
+      "brief": "Redraw the existing asset while preserving its actual identity, purpose and technical registration. Inspect the supplied original; filenames are not an excuse to invent its content.",
+      "spec": {
+        "path": "assets/local/portraits/pool/female_young/trader_female_young_high_b03_05.png",
+        "sha256": "7f8a06f416f3d45bfa6847d7991268281bd1e42cdc2b5c3d412657c7e0025bd2",
+        "format": "PNG",
+        "dimensions": [
+          1122,
+          1402
+        ],
+        "mode": "RGB",
+        "background": "opaque",
+        "native_vector_required": false,
+        "aspect_ratio": [
+          561,
+          701
+        ],
+        "actor_layouts": [],
+        "actor_layout_note": "No actor atlas definition on this technical source."
+      },
+      "status": "delivered_generated",
+      "tool_refs": [
+        "assets/local/portraits/pool/female_young/trader_female_young_high_b03_05.png",
+        "art_sources/refresh_20261019/approved_samples/02_portrait.png"
+      ],
+      "prompt_path": "art_sources/refresh_20261019/batches/03_portrait_pool/output/prompts/e7bba5d0d78f77b0.txt",
+      "newly_generated": true,
+      "sha256": "b76a512713367b40ab6f6dad6843b80c3c85da5b958e658c2a90b6cc25cb9146",
+      "native_dimensions": [
+        1072,
+        1467
+      ],
+      "native_mode": "RGB",
+      "alpha_extrema": null,
+      "tool_logical_path": "C:\\Users\\Kuroro\\.codex\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-4312914b-42d3-4f42-a1a1-970cf492b7bf.png",
+      "tool_physical_path": "D:\\claude\\flash\\.tmp\\imagegen_storage\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-4312914b-42d3-4f42-a1a1-970cf492b7bf.png",
+      "input_hashes": [
+        {
+          "path": "assets/local/portraits/pool/female_young/trader_female_young_high_b03_05.png",
+          "sha256": "7f8a06f416f3d45bfa6847d7991268281bd1e42cdc2b5c3d412657c7e0025bd2"
+        },
+        {
+          "path": "art_sources/refresh_20261019/approved_samples/02_portrait.png",
+          "sha256": "139f85deb18db95d129b9e3e31db95460f47b934a7a68a4f006b95f8ad53c3fe"
+        }
+      ],
+      "review": "Visually checked identity/content, category style and complete composition; integration separate.",
+      "target_dimensions": [
+        1122,
+        1402
+      ],
+      "size_matches_technical_source": false,
+      "integration_status": "runtime_installed",
+      "size_note": "Native bytes retained; runtime crop/scale or atlas registration must be resolved separately. Target dimensions are not claimed as delivered dimensions.",
+      "runtime_targets": [
+        "assets/local/portraits/pool/female_young/trader_female_young_high_b03_05.png"
+      ]
+    },
+    {
+      "id": "81f6f3019de54805",
+      "batch": "03_portrait_pool",
+      "kind": "existing",
+      "label": "assets/local/portraits/pool/female_young/visitor_female_young_01.png",
+      "source": "assets/local/portraits/pool/female_young/visitor_female_young_01.png",
+      "output": "art_sources/refresh_20261019/batches/03_portrait_pool/output/existing/local/portraits/pool/female_young/visitor_female_young_01.png",
+      "brief": "Redraw the existing asset while preserving its actual identity, purpose and technical registration. Inspect the supplied original; filenames are not an excuse to invent its content.",
+      "spec": {
+        "path": "assets/local/portraits/pool/female_young/visitor_female_young_01.png",
+        "sha256": "bd390b8c116f5599ddeeeaee549a72d4137974152f84e36ab2c12ff194108e73",
+        "format": "PNG",
+        "dimensions": [
+          512,
+          640
+        ],
+        "mode": "RGB",
+        "background": "opaque",
+        "native_vector_required": false,
+        "aspect_ratio": [
+          4,
+          5
+        ],
+        "actor_layouts": [],
+        "actor_layout_note": "No actor atlas definition on this technical source."
+      },
+      "status": "delivered_generated",
+      "tool_refs": [
+        "assets/local/portraits/pool/female_young/visitor_female_young_01.png",
+        "art_sources/refresh_20261019/approved_samples/02_portrait.png"
+      ],
+      "prompt_path": "art_sources/refresh_20261019/batches/03_portrait_pool/output/prompts/81f6f3019de54805.txt",
+      "newly_generated": true,
+      "sha256": "73fd43a160667792fab1a189a00020eec246d2133016aa4c0b89b9121bd940f0",
+      "native_dimensions": [
+        1122,
+        1402
+      ],
+      "native_mode": "RGB",
+      "alpha_extrema": null,
+      "tool_logical_path": "C:\\Users\\Kuroro\\.codex\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-053b77f7-6686-4145-becf-97dee151e5ce.png",
+      "tool_physical_path": "D:\\claude\\flash\\.tmp\\imagegen_storage\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-053b77f7-6686-4145-becf-97dee151e5ce.png",
+      "input_hashes": [
+        {
+          "path": "assets/local/portraits/pool/female_young/visitor_female_young_01.png",
+          "sha256": "bd390b8c116f5599ddeeeaee549a72d4137974152f84e36ab2c12ff194108e73"
+        },
+        {
+          "path": "art_sources/refresh_20261019/approved_samples/02_portrait.png",
+          "sha256": "139f85deb18db95d129b9e3e31db95460f47b934a7a68a4f006b95f8ad53c3fe"
+        }
+      ],
+      "review": "Visually checked identity/content, category style and complete composition; integration separate.",
+      "target_dimensions": [
+        512,
+        640
+      ],
+      "size_matches_technical_source": false,
+      "integration_status": "runtime_installed",
+      "size_note": "Native bytes retained; runtime crop/scale or atlas registration must be resolved separately. Target dimensions are not claimed as delivered dimensions.",
+      "runtime_targets": [
+        "assets/local/portraits/pool/female_young/visitor_female_young_01.png"
+      ]
+    },
+    {
+      "id": "172d8278e632ef25",
+      "batch": "03_portrait_pool",
+      "kind": "existing",
+      "label": "assets/local/portraits/pool/female_young/visitor_female_young_02.png",
+      "source": "assets/local/portraits/pool/female_young/visitor_female_young_02.png",
+      "output": "art_sources/refresh_20261019/batches/03_portrait_pool/output/existing/local/portraits/pool/female_young/visitor_female_young_02.png",
+      "brief": "Redraw the existing asset while preserving its actual identity, purpose and technical registration. Inspect the supplied original; filenames are not an excuse to invent its content.",
+      "spec": {
+        "path": "assets/local/portraits/pool/female_young/visitor_female_young_02.png",
+        "sha256": "b12554ae375795970cf17be0d45322acfeddda175e069511d93cfe4b52828948",
+        "format": "PNG",
+        "dimensions": [
+          512,
+          640
+        ],
+        "mode": "RGB",
+        "background": "opaque",
+        "native_vector_required": false,
+        "aspect_ratio": [
+          4,
+          5
+        ],
+        "actor_layouts": [],
+        "actor_layout_note": "No actor atlas definition on this technical source."
+      },
+      "status": "delivered_generated",
+      "tool_refs": [
+        "assets/local/portraits/pool/female_young/visitor_female_young_02.png",
+        "art_sources/refresh_20261019/approved_samples/02_portrait.png"
+      ],
+      "prompt_path": "art_sources/refresh_20261019/batches/03_portrait_pool/output/prompts/172d8278e632ef25.txt",
+      "newly_generated": true,
+      "sha256": "71a737b4621cb74944f65db27b47eec8174d23fffbc5c68f9229ba838bb38600",
+      "native_dimensions": [
+        1122,
+        1402
+      ],
+      "native_mode": "RGB",
+      "alpha_extrema": null,
+      "tool_logical_path": "C:\\Users\\Kuroro\\.codex\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-488306ed-0728-490e-bd8b-22778b81f9d8.png",
+      "tool_physical_path": "D:\\claude\\flash\\.tmp\\imagegen_storage\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-488306ed-0728-490e-bd8b-22778b81f9d8.png",
+      "input_hashes": [
+        {
+          "path": "assets/local/portraits/pool/female_young/visitor_female_young_02.png",
+          "sha256": "b12554ae375795970cf17be0d45322acfeddda175e069511d93cfe4b52828948"
+        },
+        {
+          "path": "art_sources/refresh_20261019/approved_samples/02_portrait.png",
+          "sha256": "139f85deb18db95d129b9e3e31db95460f47b934a7a68a4f006b95f8ad53c3fe"
+        }
+      ],
+      "review": "Visually checked identity/content, category style and complete composition; integration separate.",
+      "target_dimensions": [
+        512,
+        640
+      ],
+      "size_matches_technical_source": false,
+      "integration_status": "runtime_installed",
+      "size_note": "Native bytes retained; runtime crop/scale or atlas registration must be resolved separately. Target dimensions are not claimed as delivered dimensions.",
+      "runtime_targets": [
+        "assets/local/portraits/pool/female_young/visitor_female_young_02.png"
+      ]
+    },
+    {
+      "id": "da6e9381e7809ab3",
+      "batch": "03_portrait_pool",
+      "kind": "existing",
+      "label": "assets/local/portraits/pool/female_young/visitor_female_young_beautiful_01.png",
+      "source": "assets/local/portraits/pool/female_young/visitor_female_young_beautiful_01.png",
+      "output": "art_sources/refresh_20261019/batches/03_portrait_pool/output/existing/local/portraits/pool/female_young/visitor_female_young_beautiful_01.png",
+      "brief": "Redraw the existing asset while preserving its actual identity, purpose and technical registration. Inspect the supplied original; filenames are not an excuse to invent its content.",
+      "spec": {
+        "path": "assets/local/portraits/pool/female_young/visitor_female_young_beautiful_01.png",
+        "sha256": "b8f4961ad4559a203e71a95756493c985bafa58ba804275063a1f2325766e36a",
+        "format": "PNG",
+        "dimensions": [
+          1122,
+          1402
+        ],
+        "mode": "RGB",
+        "background": "opaque",
+        "native_vector_required": false,
+        "aspect_ratio": [
+          561,
+          701
+        ],
+        "actor_layouts": [],
+        "actor_layout_note": "No actor atlas definition on this technical source."
+      },
+      "status": "delivered_generated",
+      "tool_refs": [
+        "assets/local/portraits/pool/female_young/visitor_female_young_beautiful_01.png",
+        "art_sources/refresh_20261019/approved_samples/02_portrait.png"
+      ],
+      "prompt_path": "art_sources/refresh_20261019/batches/03_portrait_pool/output/prompts/da6e9381e7809ab3.txt",
+      "newly_generated": true,
+      "sha256": "6452fe72eb2b4788d30559aacaf54a8b2ba4fa6e009df862d3b7f179be67bab1",
+      "native_dimensions": [
+        1122,
+        1402
+      ],
+      "native_mode": "RGB",
+      "alpha_extrema": null,
+      "tool_logical_path": "C:\\Users\\Kuroro\\.codex\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-1ee85634-f0c3-4056-9cf5-d32a4dcad93c.png",
+      "tool_physical_path": "D:\\claude\\flash\\.tmp\\imagegen_storage\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-1ee85634-f0c3-4056-9cf5-d32a4dcad93c.png",
+      "input_hashes": [
+        {
+          "path": "assets/local/portraits/pool/female_young/visitor_female_young_beautiful_01.png",
+          "sha256": "b8f4961ad4559a203e71a95756493c985bafa58ba804275063a1f2325766e36a"
+        },
+        {
+          "path": "art_sources/refresh_20261019/approved_samples/02_portrait.png",
+          "sha256": "139f85deb18db95d129b9e3e31db95460f47b934a7a68a4f006b95f8ad53c3fe"
+        }
+      ],
+      "review": "Visually checked identity/content, category style and complete composition; integration separate.",
+      "target_dimensions": [
+        1122,
+        1402
+      ],
+      "size_matches_technical_source": true,
+      "integration_status": "runtime_installed",
+      "runtime_targets": [
+        "assets/local/portraits/pool/female_young/visitor_female_young_beautiful_01.png"
+      ]
+    },
+    {
+      "id": "14faeeb9baa394eb",
+      "batch": "03_portrait_pool",
+      "kind": "existing",
+      "label": "assets/local/portraits/pool/female_young/visitor_female_young_beautiful_02.png",
+      "source": "assets/local/portraits/pool/female_young/visitor_female_young_beautiful_02.png",
+      "output": "art_sources/refresh_20261019/batches/03_portrait_pool/output/existing/local/portraits/pool/female_young/visitor_female_young_beautiful_02.png",
+      "brief": "Redraw the existing asset while preserving its actual identity, purpose and technical registration. Inspect the supplied original; filenames are not an excuse to invent its content.",
+      "spec": {
+        "path": "assets/local/portraits/pool/female_young/visitor_female_young_beautiful_02.png",
+        "sha256": "5bd9470b88e2d6bd521f33ffe224df84601c510c9ce22c2c39b31a76ef948b6e",
+        "format": "PNG",
+        "dimensions": [
+          1122,
+          1402
+        ],
+        "mode": "RGB",
+        "background": "opaque",
+        "native_vector_required": false,
+        "aspect_ratio": [
+          561,
+          701
+        ],
+        "actor_layouts": [],
+        "actor_layout_note": "No actor atlas definition on this technical source."
+      },
+      "status": "delivered_generated",
+      "tool_refs": [
+        "assets/local/portraits/pool/female_young/visitor_female_young_beautiful_02.png",
+        "art_sources/refresh_20261019/approved_samples/02_portrait.png"
+      ],
+      "prompt_path": "art_sources/refresh_20261019/batches/03_portrait_pool/output/prompts/14faeeb9baa394eb.txt",
+      "newly_generated": true,
+      "sha256": "1099fef92c0aba50ec59cc18ec11eefaaa08244529dbea7ea0beed5a837e3a59",
+      "native_dimensions": [
+        1122,
+        1402
+      ],
+      "native_mode": "RGB",
+      "alpha_extrema": null,
+      "tool_logical_path": "C:\\Users\\Kuroro\\.codex\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-69cf6d71-99ab-48b4-bc2a-4893c346b8d3.png",
+      "tool_physical_path": "D:\\claude\\flash\\.tmp\\imagegen_storage\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-69cf6d71-99ab-48b4-bc2a-4893c346b8d3.png",
+      "input_hashes": [
+        {
+          "path": "assets/local/portraits/pool/female_young/visitor_female_young_beautiful_02.png",
+          "sha256": "5bd9470b88e2d6bd521f33ffe224df84601c510c9ce22c2c39b31a76ef948b6e"
+        },
+        {
+          "path": "art_sources/refresh_20261019/approved_samples/02_portrait.png",
+          "sha256": "139f85deb18db95d129b9e3e31db95460f47b934a7a68a4f006b95f8ad53c3fe"
+        }
+      ],
+      "review": "Visually checked identity/content, category style and complete composition; integration separate.",
+      "target_dimensions": [
+        1122,
+        1402
+      ],
+      "size_matches_technical_source": true,
+      "integration_status": "runtime_installed",
+      "runtime_targets": [
+        "assets/local/portraits/pool/female_young/visitor_female_young_beautiful_02.png"
+      ]
+    },
+    {
+      "id": "50c1896822b4b11c",
+      "batch": "03_portrait_pool",
+      "kind": "existing",
+      "label": "assets/local/portraits/pool/female_young/visitor_female_young_high_b03_01.png",
+      "source": "assets/local/portraits/pool/female_young/visitor_female_young_high_b03_01.png",
+      "output": "art_sources/refresh_20261019/batches/03_portrait_pool/output/existing/local/portraits/pool/female_young/visitor_female_young_high_b03_01.png",
+      "brief": "Redraw the existing asset while preserving its actual identity, purpose and technical registration. Inspect the supplied original; filenames are not an excuse to invent its content.",
+      "spec": {
+        "path": "assets/local/portraits/pool/female_young/visitor_female_young_high_b03_01.png",
+        "sha256": "cd09d507630292f9bbb4e08189fcb470587db1b6377e4f2ed6adf3b7f29c9e1d",
+        "format": "PNG",
+        "dimensions": [
+          1122,
+          1402
+        ],
+        "mode": "RGB",
+        "background": "opaque",
+        "native_vector_required": false,
+        "aspect_ratio": [
+          561,
+          701
+        ],
+        "actor_layouts": [],
+        "actor_layout_note": "No actor atlas definition on this technical source."
+      },
+      "status": "delivered_generated",
+      "tool_refs": [
+        "assets/local/portraits/pool/female_young/visitor_female_young_high_b03_01.png",
+        "art_sources/refresh_20261019/approved_samples/02_portrait.png"
+      ],
+      "prompt_path": "art_sources/refresh_20261019/batches/03_portrait_pool/output/prompts/50c1896822b4b11c.txt",
+      "newly_generated": true,
+      "sha256": "cd7d135eab9fe2467fa378d1fb116302bc441c06e651fb7c5196dbc92ceac480",
+      "native_dimensions": [
+        1122,
+        1402
+      ],
+      "native_mode": "RGB",
+      "alpha_extrema": null,
+      "tool_logical_path": "C:\\Users\\Kuroro\\.codex\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-14d3928d-bbc4-474e-aba3-b325d6dbd281.png",
+      "tool_physical_path": "D:\\claude\\flash\\.tmp\\imagegen_storage\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-14d3928d-bbc4-474e-aba3-b325d6dbd281.png",
+      "input_hashes": [
+        {
+          "path": "assets/local/portraits/pool/female_young/visitor_female_young_high_b03_01.png",
+          "sha256": "cd09d507630292f9bbb4e08189fcb470587db1b6377e4f2ed6adf3b7f29c9e1d"
+        },
+        {
+          "path": "art_sources/refresh_20261019/approved_samples/02_portrait.png",
+          "sha256": "139f85deb18db95d129b9e3e31db95460f47b934a7a68a4f006b95f8ad53c3fe"
+        }
+      ],
+      "review": "Visually checked identity/content, category style and complete composition; integration separate.",
+      "target_dimensions": [
+        1122,
+        1402
+      ],
+      "size_matches_technical_source": true,
+      "integration_status": "runtime_installed",
+      "runtime_targets": [
+        "assets/local/portraits/pool/female_young/visitor_female_young_high_b03_01.png"
+      ]
+    },
+    {
+      "id": "feacf800cc6f3915",
+      "batch": "03_portrait_pool",
+      "kind": "existing",
+      "label": "assets/local/portraits/pool/female_young/visitor_female_young_high_b03_02.png",
+      "source": "assets/local/portraits/pool/female_young/visitor_female_young_high_b03_02.png",
+      "output": "art_sources/refresh_20261019/batches/03_portrait_pool/output/existing/local/portraits/pool/female_young/visitor_female_young_high_b03_02.png",
+      "brief": "Redraw the existing asset while preserving its actual identity, purpose and technical registration. Inspect the supplied original; filenames are not an excuse to invent its content.",
+      "spec": {
+        "path": "assets/local/portraits/pool/female_young/visitor_female_young_high_b03_02.png",
+        "sha256": "9f126aac22fa90cf5dfdefb965f3109275ac8254db7bbc2195c67c346e5e3ee0",
+        "format": "PNG",
+        "dimensions": [
+          1122,
+          1402
+        ],
+        "mode": "RGB",
+        "background": "opaque",
+        "native_vector_required": false,
+        "aspect_ratio": [
+          561,
+          701
+        ],
+        "actor_layouts": [],
+        "actor_layout_note": "No actor atlas definition on this technical source."
+      },
+      "status": "delivered_generated",
+      "tool_refs": [
+        "assets/local/portraits/pool/female_young/visitor_female_young_high_b03_02.png",
+        "art_sources/refresh_20261019/approved_samples/02_portrait.png"
+      ],
+      "prompt_path": "art_sources/refresh_20261019/batches/03_portrait_pool/output/prompts/feacf800cc6f3915.txt",
+      "newly_generated": true,
+      "sha256": "4a77b0e0133715c6c483988997fb9f38ab4f9e19124411e14a3e25df4c651a3f",
+      "native_dimensions": [
+        1122,
+        1402
+      ],
+      "native_mode": "RGB",
+      "alpha_extrema": null,
+      "tool_logical_path": "C:\\Users\\Kuroro\\.codex\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-d4003be4-e4c2-4ed2-815e-be6f433c323a.png",
+      "tool_physical_path": "D:\\claude\\flash\\.tmp\\imagegen_storage\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-d4003be4-e4c2-4ed2-815e-be6f433c323a.png",
+      "input_hashes": [
+        {
+          "path": "assets/local/portraits/pool/female_young/visitor_female_young_high_b03_02.png",
+          "sha256": "9f126aac22fa90cf5dfdefb965f3109275ac8254db7bbc2195c67c346e5e3ee0"
+        },
+        {
+          "path": "art_sources/refresh_20261019/approved_samples/02_portrait.png",
+          "sha256": "139f85deb18db95d129b9e3e31db95460f47b934a7a68a4f006b95f8ad53c3fe"
+        }
+      ],
+      "review": "Visually checked identity/content, category style and complete composition; integration separate.",
+      "target_dimensions": [
+        1122,
+        1402
+      ],
+      "size_matches_technical_source": true,
+      "integration_status": "runtime_installed",
+      "runtime_targets": [
+        "assets/local/portraits/pool/female_young/visitor_female_young_high_b03_02.png"
+      ]
+    },
+    {
+      "id": "9138d2937c851770",
+      "batch": "03_portrait_pool",
+      "kind": "existing",
+      "label": "assets/local/portraits/pool/female_young/visitor_female_young_high_b03_03.png",
+      "source": "assets/local/portraits/pool/female_young/visitor_female_young_high_b03_03.png",
+      "output": "art_sources/refresh_20261019/batches/03_portrait_pool/output/existing/local/portraits/pool/female_young/visitor_female_young_high_b03_03.png",
+      "brief": "Redraw the existing asset while preserving its actual identity, purpose and technical registration. Inspect the supplied original; filenames are not an excuse to invent its content.",
+      "spec": {
+        "path": "assets/local/portraits/pool/female_young/visitor_female_young_high_b03_03.png",
+        "sha256": "f40f0cd4c63e0ffa08df0a7db45aa4c9693d0cfccffae7aa1493b5b2e6976ddc",
+        "format": "PNG",
+        "dimensions": [
+          1122,
+          1402
+        ],
+        "mode": "RGB",
+        "background": "opaque",
+        "native_vector_required": false,
+        "aspect_ratio": [
+          561,
+          701
+        ],
+        "actor_layouts": [],
+        "actor_layout_note": "No actor atlas definition on this technical source."
+      },
+      "status": "delivered_generated",
+      "tool_refs": [
+        "assets/local/portraits/pool/female_young/visitor_female_young_high_b03_03.png",
+        "art_sources/refresh_20261019/approved_samples/02_portrait.png"
+      ],
+      "prompt_path": "art_sources/refresh_20261019/batches/03_portrait_pool/output/prompts/9138d2937c851770.txt",
+      "newly_generated": true,
+      "sha256": "073c8b99c9bd6784ab979d9c5d1f6c2f1c279f3ee4e292094269f0d37bece5ea",
+      "native_dimensions": [
+        1122,
+        1402
+      ],
+      "native_mode": "RGB",
+      "alpha_extrema": null,
+      "tool_logical_path": "C:\\Users\\Kuroro\\.codex\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-315a927b-5b2b-4bd4-b93e-de2cca66a73e.png",
+      "tool_physical_path": "D:\\claude\\flash\\.tmp\\imagegen_storage\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-315a927b-5b2b-4bd4-b93e-de2cca66a73e.png",
+      "input_hashes": [
+        {
+          "path": "assets/local/portraits/pool/female_young/visitor_female_young_high_b03_03.png",
+          "sha256": "f40f0cd4c63e0ffa08df0a7db45aa4c9693d0cfccffae7aa1493b5b2e6976ddc"
+        },
+        {
+          "path": "art_sources/refresh_20261019/approved_samples/02_portrait.png",
+          "sha256": "139f85deb18db95d129b9e3e31db95460f47b934a7a68a4f006b95f8ad53c3fe"
+        }
+      ],
+      "review": "Visually checked identity/content, category style and complete composition; integration separate.",
+      "target_dimensions": [
+        1122,
+        1402
+      ],
+      "size_matches_technical_source": true,
+      "integration_status": "runtime_installed",
+      "runtime_targets": [
+        "assets/local/portraits/pool/female_young/visitor_female_young_high_b03_03.png"
+      ]
+    },
+    {
+      "id": "fa511f4d8b391b0c",
+      "batch": "03_portrait_pool",
+      "kind": "existing",
+      "label": "assets/local/portraits/pool/female_young/visitor_female_young_high_b03_04.png",
+      "source": "assets/local/portraits/pool/female_young/visitor_female_young_high_b03_04.png",
+      "output": "art_sources/refresh_20261019/batches/03_portrait_pool/output/existing/local/portraits/pool/female_young/visitor_female_young_high_b03_04.png",
+      "brief": "Redraw the existing asset while preserving its actual identity, purpose and technical registration. Inspect the supplied original; filenames are not an excuse to invent its content.",
+      "spec": {
+        "path": "assets/local/portraits/pool/female_young/visitor_female_young_high_b03_04.png",
+        "sha256": "0463c5c8ac5bcd54f0091c358bfb6c2bffd7a6a7e665cd24b2231d4840a6eeec",
+        "format": "PNG",
+        "dimensions": [
+          1122,
+          1402
+        ],
+        "mode": "RGB",
+        "background": "opaque",
+        "native_vector_required": false,
+        "aspect_ratio": [
+          561,
+          701
+        ],
+        "actor_layouts": [],
+        "actor_layout_note": "No actor atlas definition on this technical source."
+      },
+      "status": "delivered_generated",
+      "tool_refs": [
+        "assets/local/portraits/pool/female_young/visitor_female_young_high_b03_04.png",
+        "art_sources/refresh_20261019/approved_samples/02_portrait.png"
+      ],
+      "prompt_path": "art_sources/refresh_20261019/batches/03_portrait_pool/output/prompts/fa511f4d8b391b0c.txt",
+      "newly_generated": true,
+      "sha256": "4ccabba6b8a2f7cb6a56997c27b0c090733d04c2bcf2d4bd845aedbd76faf3e3",
+      "native_dimensions": [
+        1122,
+        1402
+      ],
+      "native_mode": "RGB",
+      "alpha_extrema": null,
+      "tool_logical_path": "C:\\Users\\Kuroro\\.codex\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-25dd47b6-1b39-4e18-a702-bf551473af0b.png",
+      "tool_physical_path": "D:\\claude\\flash\\.tmp\\imagegen_storage\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-25dd47b6-1b39-4e18-a702-bf551473af0b.png",
+      "input_hashes": [
+        {
+          "path": "assets/local/portraits/pool/female_young/visitor_female_young_high_b03_04.png",
+          "sha256": "0463c5c8ac5bcd54f0091c358bfb6c2bffd7a6a7e665cd24b2231d4840a6eeec"
+        },
+        {
+          "path": "art_sources/refresh_20261019/approved_samples/02_portrait.png",
+          "sha256": "139f85deb18db95d129b9e3e31db95460f47b934a7a68a4f006b95f8ad53c3fe"
+        }
+      ],
+      "review": "Visually checked identity/content, category style and complete composition; integration separate.",
+      "target_dimensions": [
+        1122,
+        1402
+      ],
+      "size_matches_technical_source": true,
+      "integration_status": "runtime_installed",
+      "runtime_targets": [
+        "assets/local/portraits/pool/female_young/visitor_female_young_high_b03_04.png"
+      ]
+    },
+    {
+      "id": "cbfb0a5a01713d5a",
+      "batch": "03_portrait_pool",
+      "kind": "existing",
+      "label": "assets/local/portraits/pool/female_young/visitor_female_young_high_b03_05.png",
+      "source": "assets/local/portraits/pool/female_young/visitor_female_young_high_b03_05.png",
+      "output": "art_sources/refresh_20261019/batches/03_portrait_pool/output/existing/local/portraits/pool/female_young/visitor_female_young_high_b03_05.png",
+      "brief": "Redraw the existing asset while preserving its actual identity, purpose and technical registration. Inspect the supplied original; filenames are not an excuse to invent its content.",
+      "spec": {
+        "path": "assets/local/portraits/pool/female_young/visitor_female_young_high_b03_05.png",
+        "sha256": "8e1300c7459cce5d6d668f643176953ed13dbed45e7e6164644553f8f666e3f4",
+        "format": "PNG",
+        "dimensions": [
+          1122,
+          1402
+        ],
+        "mode": "RGB",
+        "background": "opaque",
+        "native_vector_required": false,
+        "aspect_ratio": [
+          561,
+          701
+        ],
+        "actor_layouts": [],
+        "actor_layout_note": "No actor atlas definition on this technical source."
+      },
+      "status": "delivered_generated",
+      "tool_refs": [
+        "assets/local/portraits/pool/female_young/visitor_female_young_high_b03_05.png",
+        "art_sources/refresh_20261019/approved_samples/02_portrait.png"
+      ],
+      "prompt_path": "art_sources/refresh_20261019/batches/03_portrait_pool/output/prompts/cbfb0a5a01713d5a.txt",
+      "newly_generated": true,
+      "sha256": "67dbd0ce2ec2429f922a004a9b418c758a3612bfbd78bb168bc1e051e2f6cf1d",
+      "native_dimensions": [
+        1122,
+        1402
+      ],
+      "native_mode": "RGB",
+      "alpha_extrema": null,
+      "tool_logical_path": "C:\\Users\\Kuroro\\.codex\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-413fbaa0-f893-4599-9b5d-ebd7e2ce4242.png",
+      "tool_physical_path": "D:\\claude\\flash\\.tmp\\imagegen_storage\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-413fbaa0-f893-4599-9b5d-ebd7e2ce4242.png",
+      "input_hashes": [
+        {
+          "path": "assets/local/portraits/pool/female_young/visitor_female_young_high_b03_05.png",
+          "sha256": "8e1300c7459cce5d6d668f643176953ed13dbed45e7e6164644553f8f666e3f4"
+        },
+        {
+          "path": "art_sources/refresh_20261019/approved_samples/02_portrait.png",
+          "sha256": "139f85deb18db95d129b9e3e31db95460f47b934a7a68a4f006b95f8ad53c3fe"
+        }
+      ],
+      "review": "Visually checked identity/content, category style and complete composition; integration separate.",
+      "target_dimensions": [
+        1122,
+        1402
+      ],
+      "size_matches_technical_source": true,
+      "integration_status": "runtime_installed",
+      "runtime_targets": [
+        "assets/local/portraits/pool/female_young/visitor_female_young_high_b03_05.png"
+      ]
+    },
+    {
+      "id": "1352a4bd262632ab",
+      "batch": "03_portrait_pool",
+      "kind": "existing",
+      "label": "assets/local/portraits/pool/female_young/wanderer_female_young_01.png",
+      "source": "assets/local/portraits/pool/female_young/wanderer_female_young_01.png",
+      "output": "art_sources/refresh_20261019/batches/03_portrait_pool/output/existing/local/portraits/pool/female_young/wanderer_female_young_01.png",
+      "brief": "Redraw the existing asset while preserving its actual identity, purpose and technical registration. Inspect the supplied original; filenames are not an excuse to invent its content.",
+      "spec": {
+        "path": "assets/local/portraits/pool/female_young/wanderer_female_young_01.png",
+        "sha256": "29fb9f3b5749c482f2863d5ac49bac76ffe7b480abab5524a276e77b063262dc",
+        "format": "PNG",
+        "dimensions": [
+          512,
+          640
+        ],
+        "mode": "RGB",
+        "background": "opaque",
+        "native_vector_required": false,
+        "aspect_ratio": [
+          4,
+          5
+        ],
+        "actor_layouts": [],
+        "actor_layout_note": "No actor atlas definition on this technical source."
+      },
+      "status": "delivered_generated",
+      "tool_refs": [
+        "assets/local/portraits/pool/female_young/wanderer_female_young_01.png",
+        "art_sources/refresh_20261019/approved_samples/02_portrait.png"
+      ],
+      "prompt_path": "art_sources/refresh_20261019/batches/03_portrait_pool/output/prompts/1352a4bd262632ab.txt",
+      "newly_generated": true,
+      "sha256": "068f379ee8a7afe956588bed3ded01fbc55a21e4f6e3eeb0a171b69967530789",
+      "native_dimensions": [
+        1122,
+        1402
+      ],
+      "native_mode": "RGB",
+      "alpha_extrema": null,
+      "tool_logical_path": "C:\\Users\\Kuroro\\.codex\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-150768d0-9805-4323-a33f-987ce9dd9062.png",
+      "tool_physical_path": "D:\\claude\\flash\\.tmp\\imagegen_storage\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-150768d0-9805-4323-a33f-987ce9dd9062.png",
+      "input_hashes": [
+        {
+          "path": "assets/local/portraits/pool/female_young/wanderer_female_young_01.png",
+          "sha256": "29fb9f3b5749c482f2863d5ac49bac76ffe7b480abab5524a276e77b063262dc"
+        },
+        {
+          "path": "art_sources/refresh_20261019/approved_samples/02_portrait.png",
+          "sha256": "139f85deb18db95d129b9e3e31db95460f47b934a7a68a4f006b95f8ad53c3fe"
+        }
+      ],
+      "review": "Visually checked identity/content, category style and complete composition; integration separate.",
+      "target_dimensions": [
+        512,
+        640
+      ],
+      "size_matches_technical_source": false,
+      "integration_status": "runtime_installed",
+      "size_note": "Native bytes retained; runtime crop/scale or atlas registration must be resolved separately. Target dimensions are not claimed as delivered dimensions.",
+      "runtime_targets": [
+        "assets/local/portraits/pool/female_young/wanderer_female_young_01.png"
+      ]
+    },
+    {
+      "id": "b03503cc7329828d",
+      "batch": "03_portrait_pool",
+      "kind": "existing",
+      "label": "assets/local/portraits/pool/female_young/wanderer_female_young_02.png",
+      "source": "assets/local/portraits/pool/female_young/wanderer_female_young_02.png",
+      "output": "art_sources/refresh_20261019/batches/03_portrait_pool/output/existing/local/portraits/pool/female_young/wanderer_female_young_02.png",
+      "brief": "Redraw the existing asset while preserving its actual identity, purpose and technical registration. Inspect the supplied original; filenames are not an excuse to invent its content.",
+      "spec": {
+        "path": "assets/local/portraits/pool/female_young/wanderer_female_young_02.png",
+        "sha256": "3359baaf88015864b17157ce4a9a45023f6defec02f8739d7a7ace3afaeef27b",
+        "format": "PNG",
+        "dimensions": [
+          512,
+          640
+        ],
+        "mode": "RGB",
+        "background": "opaque",
+        "native_vector_required": false,
+        "aspect_ratio": [
+          4,
+          5
+        ],
+        "actor_layouts": [],
+        "actor_layout_note": "No actor atlas definition on this technical source."
+      },
+      "status": "delivered_generated",
+      "tool_refs": [
+        "assets/local/portraits/pool/female_young/wanderer_female_young_02.png",
+        "art_sources/refresh_20261019/approved_samples/02_portrait.png"
+      ],
+      "prompt_path": "art_sources/refresh_20261019/batches/03_portrait_pool/output/prompts/b03503cc7329828d.txt",
+      "newly_generated": true,
+      "sha256": "b7775f1699621b86bacde6e5cfbcbf4972a8edeb81d4ccb2688d0acb8150fc45",
+      "native_dimensions": [
+        1122,
+        1402
+      ],
+      "native_mode": "RGB",
+      "alpha_extrema": null,
+      "tool_logical_path": "C:\\Users\\Kuroro\\.codex\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-a4ca5b46-2571-4f0f-84e0-a9dcf448c962.png",
+      "tool_physical_path": "D:\\claude\\flash\\.tmp\\imagegen_storage\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-a4ca5b46-2571-4f0f-84e0-a9dcf448c962.png",
+      "input_hashes": [
+        {
+          "path": "assets/local/portraits/pool/female_young/wanderer_female_young_02.png",
+          "sha256": "3359baaf88015864b17157ce4a9a45023f6defec02f8739d7a7ace3afaeef27b"
+        },
+        {
+          "path": "art_sources/refresh_20261019/approved_samples/02_portrait.png",
+          "sha256": "139f85deb18db95d129b9e3e31db95460f47b934a7a68a4f006b95f8ad53c3fe"
+        }
+      ],
+      "review": "Visually checked identity/content, category style and complete composition; integration separate.",
+      "target_dimensions": [
+        512,
+        640
+      ],
+      "size_matches_technical_source": false,
+      "integration_status": "runtime_installed",
+      "size_note": "Native bytes retained; runtime crop/scale or atlas registration must be resolved separately. Target dimensions are not claimed as delivered dimensions.",
+      "runtime_targets": [
+        "assets/local/portraits/pool/female_young/wanderer_female_young_02.png"
+      ]
+    },
+    {
+      "id": "fa1056a5d75c7fb2",
+      "batch": "03_portrait_pool",
+      "kind": "existing",
+      "label": "assets/local/portraits/pool/female_young/wanderer_female_young_03.png",
+      "source": "assets/local/portraits/pool/female_young/wanderer_female_young_03.png",
+      "output": "art_sources/refresh_20261019/batches/03_portrait_pool/output/existing/local/portraits/pool/female_young/wanderer_female_young_03.png",
+      "brief": "Redraw the existing asset while preserving its actual identity, purpose and technical registration. Inspect the supplied original; filenames are not an excuse to invent its content.",
+      "spec": {
+        "path": "assets/local/portraits/pool/female_young/wanderer_female_young_03.png",
+        "sha256": "1448a3e4d1fe8b309e769601e522ac0f328c258ec78f04a8407e5821bbadd5f8",
+        "format": "PNG",
+        "dimensions": [
+          512,
+          640
+        ],
+        "mode": "RGB",
+        "background": "opaque",
+        "native_vector_required": false,
+        "aspect_ratio": [
+          4,
+          5
+        ],
+        "actor_layouts": [],
+        "actor_layout_note": "No actor atlas definition on this technical source."
+      },
+      "status": "delivered_generated",
+      "tool_refs": [
+        "assets/local/portraits/pool/female_young/wanderer_female_young_03.png",
+        "art_sources/refresh_20261019/approved_samples/02_portrait.png"
+      ],
+      "prompt_path": "art_sources/refresh_20261019/batches/03_portrait_pool/output/prompts/fa1056a5d75c7fb2.txt",
+      "newly_generated": true,
+      "sha256": "2b6b3c3deed77fff53154a8dfcc4bb4eb3cc40a73221d3272b3d8e96da940341",
+      "native_dimensions": [
+        1122,
+        1402
+      ],
+      "native_mode": "RGB",
+      "alpha_extrema": null,
+      "tool_logical_path": "C:\\Users\\Kuroro\\.codex\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-7cd3a061-1a93-463b-8f0d-ee8ecac99b95.png",
+      "tool_physical_path": "D:\\claude\\flash\\.tmp\\imagegen_storage\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-7cd3a061-1a93-463b-8f0d-ee8ecac99b95.png",
+      "input_hashes": [
+        {
+          "path": "assets/local/portraits/pool/female_young/wanderer_female_young_03.png",
+          "sha256": "1448a3e4d1fe8b309e769601e522ac0f328c258ec78f04a8407e5821bbadd5f8"
+        },
+        {
+          "path": "art_sources/refresh_20261019/approved_samples/02_portrait.png",
+          "sha256": "139f85deb18db95d129b9e3e31db95460f47b934a7a68a4f006b95f8ad53c3fe"
+        }
+      ],
+      "review": "Visually checked identity/content, category style and complete composition; integration separate.",
+      "target_dimensions": [
+        512,
+        640
+      ],
+      "size_matches_technical_source": false,
+      "integration_status": "runtime_installed",
+      "size_note": "Native bytes retained; runtime crop/scale or atlas registration must be resolved separately. Target dimensions are not claimed as delivered dimensions.",
+      "runtime_targets": [
+        "assets/local/portraits/pool/female_young/wanderer_female_young_03.png"
+      ]
+    },
+    {
+      "id": "f9fd539f337c6e3f",
+      "batch": "03_portrait_pool",
+      "kind": "existing",
+      "label": "assets/local/portraits/pool/female_young/wanderer_female_young_04.png",
+      "source": "assets/local/portraits/pool/female_young/wanderer_female_young_04.png",
+      "output": "art_sources/refresh_20261019/batches/03_portrait_pool/output/existing/local/portraits/pool/female_young/wanderer_female_young_04.png",
+      "brief": "Redraw the existing asset while preserving its actual identity, purpose and technical registration. Inspect the supplied original; filenames are not an excuse to invent its content.",
+      "spec": {
+        "path": "assets/local/portraits/pool/female_young/wanderer_female_young_04.png",
+        "sha256": "7b0d389561dac95990dfd32898727129e582da21adcb58e026f8222b7e5494dd",
+        "format": "PNG",
+        "dimensions": [
+          512,
+          640
+        ],
+        "mode": "RGB",
+        "background": "opaque",
+        "native_vector_required": false,
+        "aspect_ratio": [
+          4,
+          5
+        ],
+        "actor_layouts": [],
+        "actor_layout_note": "No actor atlas definition on this technical source."
+      },
+      "status": "delivered_generated",
+      "tool_refs": [
+        "assets/local/portraits/pool/female_young/wanderer_female_young_04.png",
+        "art_sources/refresh_20261019/approved_samples/02_portrait.png"
+      ],
+      "prompt_path": "art_sources/refresh_20261019/batches/03_portrait_pool/output/prompts/f9fd539f337c6e3f.txt",
+      "newly_generated": true,
+      "sha256": "978a60320cc7d0d1839c7be6994ab6f0d867c468b73a7ab2061b1b9f71c0992f",
+      "native_dimensions": [
+        1122,
+        1402
+      ],
+      "native_mode": "RGB",
+      "alpha_extrema": null,
+      "tool_logical_path": "C:\\Users\\Kuroro\\.codex\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-49afd75b-8021-4b7a-a17a-46e02da14c62.png",
+      "tool_physical_path": "D:\\claude\\flash\\.tmp\\imagegen_storage\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-49afd75b-8021-4b7a-a17a-46e02da14c62.png",
+      "input_hashes": [
+        {
+          "path": "assets/local/portraits/pool/female_young/wanderer_female_young_04.png",
+          "sha256": "7b0d389561dac95990dfd32898727129e582da21adcb58e026f8222b7e5494dd"
+        },
+        {
+          "path": "art_sources/refresh_20261019/approved_samples/02_portrait.png",
+          "sha256": "139f85deb18db95d129b9e3e31db95460f47b934a7a68a4f006b95f8ad53c3fe"
+        }
+      ],
+      "review": "Visually checked identity/content, category style and complete composition; integration separate.",
+      "target_dimensions": [
+        512,
+        640
+      ],
+      "size_matches_technical_source": false,
+      "integration_status": "runtime_installed",
+      "size_note": "Native bytes retained; runtime crop/scale or atlas registration must be resolved separately. Target dimensions are not claimed as delivered dimensions.",
+      "runtime_targets": [
+        "assets/local/portraits/pool/female_young/wanderer_female_young_04.png"
+      ]
+    },
+    {
+      "id": "f34418c54ede1a10",
+      "batch": "03_portrait_pool",
+      "kind": "existing",
+      "label": "assets/local/portraits/pool/female_young/wanderer_female_young_05.png",
+      "source": "assets/local/portraits/pool/female_young/wanderer_female_young_05.png",
+      "output": "art_sources/refresh_20261019/batches/03_portrait_pool/output/existing/local/portraits/pool/female_young/wanderer_female_young_05.png",
+      "brief": "Redraw the existing asset while preserving its actual identity, purpose and technical registration. Inspect the supplied original; filenames are not an excuse to invent its content.",
+      "spec": {
+        "path": "assets/local/portraits/pool/female_young/wanderer_female_young_05.png",
+        "sha256": "8e65c1710562f0650fc3d1816da4844326218d6be5d0464c9d06d48fbdb66fc3",
+        "format": "PNG",
+        "dimensions": [
+          512,
+          640
+        ],
+        "mode": "RGB",
+        "background": "opaque",
+        "native_vector_required": false,
+        "aspect_ratio": [
+          4,
+          5
+        ],
+        "actor_layouts": [],
+        "actor_layout_note": "No actor atlas definition on this technical source."
+      },
+      "status": "delivered_generated",
+      "tool_refs": [
+        "assets/local/portraits/pool/female_young/wanderer_female_young_05.png",
+        "art_sources/refresh_20261019/approved_samples/02_portrait.png"
+      ],
+      "prompt_path": "art_sources/refresh_20261019/batches/03_portrait_pool/output/prompts/f34418c54ede1a10.txt",
+      "newly_generated": true,
+      "sha256": "ffb0ebdc5ce6bbb88604c10aa858c0bfb8adb2a84053131003b7e850e2a55c0e",
+      "native_dimensions": [
+        1122,
+        1402
+      ],
+      "native_mode": "RGB",
+      "alpha_extrema": null,
+      "tool_logical_path": "C:\\Users\\Kuroro\\.codex\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-4dad52e5-5f22-4212-9a2c-4cb4d76f6be0.png",
+      "tool_physical_path": "D:\\claude\\flash\\.tmp\\imagegen_storage\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-4dad52e5-5f22-4212-9a2c-4cb4d76f6be0.png",
+      "input_hashes": [
+        {
+          "path": "assets/local/portraits/pool/female_young/wanderer_female_young_05.png",
+          "sha256": "8e65c1710562f0650fc3d1816da4844326218d6be5d0464c9d06d48fbdb66fc3"
+        },
+        {
+          "path": "art_sources/refresh_20261019/approved_samples/02_portrait.png",
+          "sha256": "139f85deb18db95d129b9e3e31db95460f47b934a7a68a4f006b95f8ad53c3fe"
+        }
+      ],
+      "review": "Visually checked identity/content, category style and complete composition; integration separate.",
+      "target_dimensions": [
+        512,
+        640
+      ],
+      "size_matches_technical_source": false,
+      "integration_status": "candidate_only_not_runtime_integrated",
+      "size_note": "Native bytes retained; runtime crop/scale or atlas registration must be resolved separately. Target dimensions are not claimed as delivered dimensions."
+    },
+    {
+      "id": "aa76d928b69c25c4",
+      "batch": "03_portrait_pool",
+      "kind": "existing",
+      "label": "assets/local/portraits/pool/female_young/wanderer_female_young_06.png",
+      "source": "assets/local/portraits/pool/female_young/wanderer_female_young_06.png",
+      "output": "art_sources/refresh_20261019/batches/03_portrait_pool/output/existing/local/portraits/pool/female_young/wanderer_female_young_06.png",
+      "brief": "Redraw the existing asset while preserving its actual identity, purpose and technical registration. Inspect the supplied original; filenames are not an excuse to invent its content.",
+      "spec": {
+        "path": "assets/local/portraits/pool/female_young/wanderer_female_young_06.png",
+        "sha256": "d292a1bbd5091919b6bfc8d0f505f92d8bb364baefec59451b120fe516dd8165",
+        "format": "PNG",
+        "dimensions": [
+          512,
+          640
+        ],
+        "mode": "RGB",
+        "background": "opaque",
+        "native_vector_required": false,
+        "aspect_ratio": [
+          4,
+          5
+        ],
+        "actor_layouts": [],
+        "actor_layout_note": "No actor atlas definition on this technical source."
+      },
+      "status": "delivered_generated",
+      "tool_refs": [
+        "assets/local/portraits/pool/female_young/wanderer_female_young_06.png",
+        "art_sources/refresh_20261019/approved_samples/02_portrait.png"
+      ],
+      "prompt_path": "art_sources/refresh_20261019/batches/03_portrait_pool/output/prompts/aa76d928b69c25c4.txt",
+      "newly_generated": true,
+      "sha256": "532071770881c62b9b1f9841d7e0b5104d49379924b564d69f75b06b37c624db",
+      "native_dimensions": [
+        1122,
+        1402
+      ],
+      "native_mode": "RGB",
+      "alpha_extrema": null,
+      "tool_logical_path": "C:\\Users\\Kuroro\\.codex\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-8b0aa888-2cb3-4f04-b0b8-e4c545d92298.png",
+      "tool_physical_path": "D:\\claude\\flash\\.tmp\\imagegen_storage\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-8b0aa888-2cb3-4f04-b0b8-e4c545d92298.png",
+      "input_hashes": [
+        {
+          "path": "assets/local/portraits/pool/female_young/wanderer_female_young_06.png",
+          "sha256": "d292a1bbd5091919b6bfc8d0f505f92d8bb364baefec59451b120fe516dd8165"
+        },
+        {
+          "path": "art_sources/refresh_20261019/approved_samples/02_portrait.png",
+          "sha256": "139f85deb18db95d129b9e3e31db95460f47b934a7a68a4f006b95f8ad53c3fe"
+        }
+      ],
+      "review": "Visually checked identity/content, category style and complete composition; integration separate.",
+      "target_dimensions": [
+        512,
+        640
+      ],
+      "size_matches_technical_source": false,
+      "integration_status": "candidate_only_not_runtime_integrated",
+      "size_note": "Native bytes retained; runtime crop/scale or atlas registration must be resolved separately. Target dimensions are not claimed as delivered dimensions."
+    },
+    {
+      "id": "ba79e2c1f0971af4",
+      "batch": "03_portrait_pool",
+      "kind": "existing",
+      "label": "assets/local/portraits/pool/female_young/wanderer_female_young_07.png",
+      "source": "assets/local/portraits/pool/female_young/wanderer_female_young_07.png",
+      "output": "art_sources/refresh_20261019/batches/03_portrait_pool/output/existing/local/portraits/pool/female_young/wanderer_female_young_07.png",
+      "brief": "Redraw the existing asset while preserving its actual identity, purpose and technical registration. Inspect the supplied original; filenames are not an excuse to invent its content.",
+      "spec": {
+        "path": "assets/local/portraits/pool/female_young/wanderer_female_young_07.png",
+        "sha256": "a3bb66e3c66844c986dba7652c33f8b73762b438dee92f5c694370b8b4a321b6",
+        "format": "PNG",
+        "dimensions": [
+          512,
+          640
+        ],
+        "mode": "RGB",
+        "background": "opaque",
+        "native_vector_required": false,
+        "aspect_ratio": [
+          4,
+          5
+        ],
+        "actor_layouts": [],
+        "actor_layout_note": "No actor atlas definition on this technical source."
+      },
+      "status": "delivered_generated",
+      "tool_refs": [
+        "assets/local/portraits/pool/female_young/wanderer_female_young_07.png",
+        "art_sources/refresh_20261019/approved_samples/02_portrait.png"
+      ],
+      "prompt_path": "art_sources/refresh_20261019/batches/03_portrait_pool/output/prompts/ba79e2c1f0971af4.txt",
+      "newly_generated": true,
+      "sha256": "b643876a5fd427480d12803fab5d0dbdbf084d5659fd78c1ee4520b24f0d53b1",
+      "native_dimensions": [
+        1122,
+        1402
+      ],
+      "native_mode": "RGB",
+      "alpha_extrema": null,
+      "tool_logical_path": "C:\\Users\\Kuroro\\.codex\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-9bc192fc-867a-4c0b-b95a-031d66af260d.png",
+      "tool_physical_path": "D:\\claude\\flash\\.tmp\\imagegen_storage\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-9bc192fc-867a-4c0b-b95a-031d66af260d.png",
+      "input_hashes": [
+        {
+          "path": "assets/local/portraits/pool/female_young/wanderer_female_young_07.png",
+          "sha256": "a3bb66e3c66844c986dba7652c33f8b73762b438dee92f5c694370b8b4a321b6"
+        },
+        {
+          "path": "art_sources/refresh_20261019/approved_samples/02_portrait.png",
+          "sha256": "139f85deb18db95d129b9e3e31db95460f47b934a7a68a4f006b95f8ad53c3fe"
+        }
+      ],
+      "review": "Visually checked identity/content, category style and complete composition; integration separate.",
+      "target_dimensions": [
+        512,
+        640
+      ],
+      "size_matches_technical_source": false,
+      "integration_status": "candidate_only_not_runtime_integrated",
+      "size_note": "Native bytes retained; runtime crop/scale or atlas registration must be resolved separately. Target dimensions are not claimed as delivered dimensions."
+    },
+    {
+      "id": "ae31572c2eb1ea05",
+      "batch": "03_portrait_pool",
+      "kind": "existing",
+      "label": "assets/local/portraits/pool/female_young/wanderer_female_young_ethereal_01.png",
+      "source": "assets/local/portraits/pool/female_young/wanderer_female_young_ethereal_01.png",
+      "output": "art_sources/refresh_20261019/batches/03_portrait_pool/output/existing/local/portraits/pool/female_young/wanderer_female_young_ethereal_01.png",
+      "brief": "Redraw the existing asset while preserving its actual identity, purpose and technical registration. Inspect the supplied original; filenames are not an excuse to invent its content.",
+      "spec": {
+        "path": "assets/local/portraits/pool/female_young/wanderer_female_young_ethereal_01.png",
+        "sha256": "1c25d56f325e89bc2204b2f6bb0b1dda7f0cb361a7831f27c17866eaeabd2bdb",
+        "format": "PNG",
+        "dimensions": [
+          1122,
+          1402
+        ],
+        "mode": "RGB",
+        "background": "opaque",
+        "native_vector_required": false,
+        "aspect_ratio": [
+          561,
+          701
+        ],
+        "actor_layouts": [],
+        "actor_layout_note": "No actor atlas definition on this technical source."
+      },
+      "status": "delivered_generated",
+      "tool_refs": [
+        "assets/local/portraits/pool/female_young/wanderer_female_young_ethereal_01.png",
+        "art_sources/refresh_20261019/approved_samples/02_portrait.png"
+      ],
+      "prompt_path": "art_sources/refresh_20261019/batches/03_portrait_pool/output/prompts/ae31572c2eb1ea05.txt",
+      "newly_generated": true,
+      "sha256": "1a5cb7290c577c55eb3d9dddf17f1712b4231acfff608dfdad4fb00d1ce4cbf0",
+      "native_dimensions": [
+        1072,
+        1467
+      ],
+      "native_mode": "RGB",
+      "alpha_extrema": null,
+      "tool_logical_path": "C:\\Users\\Kuroro\\.codex\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-50b658c0-901a-4c3f-8bf1-e455019fc70a.png",
+      "tool_physical_path": "D:\\claude\\flash\\.tmp\\imagegen_storage\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-50b658c0-901a-4c3f-8bf1-e455019fc70a.png",
+      "input_hashes": [
+        {
+          "path": "assets/local/portraits/pool/female_young/wanderer_female_young_ethereal_01.png",
+          "sha256": "1c25d56f325e89bc2204b2f6bb0b1dda7f0cb361a7831f27c17866eaeabd2bdb"
+        },
+        {
+          "path": "art_sources/refresh_20261019/approved_samples/02_portrait.png",
+          "sha256": "139f85deb18db95d129b9e3e31db95460f47b934a7a68a4f006b95f8ad53c3fe"
+        }
+      ],
+      "review": "Visually checked identity/content, category style and complete composition; integration separate.",
+      "target_dimensions": [
+        1122,
+        1402
+      ],
+      "size_matches_technical_source": false,
+      "integration_status": "candidate_only_not_runtime_integrated",
+      "size_note": "Native bytes retained; runtime crop/scale or atlas registration must be resolved separately. Target dimensions are not claimed as delivered dimensions."
+    },
+    {
+      "id": "237f777ea48d325b",
+      "batch": "03_portrait_pool",
+      "kind": "existing",
+      "label": "assets/local/portraits/pool/female_young/wanderer_female_young_high_b03_01.png",
+      "source": "assets/local/portraits/pool/female_young/wanderer_female_young_high_b03_01.png",
+      "output": "art_sources/refresh_20261019/batches/03_portrait_pool/output/existing/local/portraits/pool/female_young/wanderer_female_young_high_b03_01.png",
+      "brief": "Redraw the existing asset while preserving its actual identity, purpose and technical registration. Inspect the supplied original; filenames are not an excuse to invent its content.",
+      "spec": {
+        "path": "assets/local/portraits/pool/female_young/wanderer_female_young_high_b03_01.png",
+        "sha256": "ae5b7efcc1c259ae607af95c7022fe0d51796815298b1718bb0ef3585b3b9523",
+        "format": "PNG",
+        "dimensions": [
+          1122,
+          1402
+        ],
+        "mode": "RGB",
+        "background": "opaque",
+        "native_vector_required": false,
+        "aspect_ratio": [
+          561,
+          701
+        ],
+        "actor_layouts": [],
+        "actor_layout_note": "No actor atlas definition on this technical source."
+      },
+      "status": "delivered_generated",
+      "tool_refs": [
+        "assets/local/portraits/pool/female_young/wanderer_female_young_high_b03_01.png",
+        "art_sources/refresh_20261019/approved_samples/02_portrait.png"
+      ],
+      "prompt_path": "art_sources/refresh_20261019/batches/03_portrait_pool/output/prompts/237f777ea48d325b.txt",
+      "newly_generated": true,
+      "sha256": "c053041e8da621f4112946bca6a82b150a4418f29458f199d808506a51ecc0b4",
+      "native_dimensions": [
+        1072,
+        1467
+      ],
+      "native_mode": "RGB",
+      "alpha_extrema": null,
+      "tool_logical_path": "C:\\Users\\Kuroro\\.codex\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-a7dcf4d0-15a2-4218-8c2b-36a8b4094f23.png",
+      "tool_physical_path": "D:\\claude\\flash\\.tmp\\imagegen_storage\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-a7dcf4d0-15a2-4218-8c2b-36a8b4094f23.png",
+      "input_hashes": [
+        {
+          "path": "assets/local/portraits/pool/female_young/wanderer_female_young_high_b03_01.png",
+          "sha256": "ae5b7efcc1c259ae607af95c7022fe0d51796815298b1718bb0ef3585b3b9523"
+        },
+        {
+          "path": "art_sources/refresh_20261019/approved_samples/02_portrait.png",
+          "sha256": "139f85deb18db95d129b9e3e31db95460f47b934a7a68a4f006b95f8ad53c3fe"
+        }
+      ],
+      "review": "Visually checked identity/content, category style and complete composition; integration separate.",
+      "target_dimensions": [
+        1122,
+        1402
+      ],
+      "size_matches_technical_source": false,
+      "integration_status": "candidate_only_not_runtime_integrated",
+      "size_note": "Native bytes retained; runtime crop/scale or atlas registration must be resolved separately. Target dimensions are not claimed as delivered dimensions."
+    },
+    {
+      "id": "cf5a676c9a6407e2",
+      "batch": "03_portrait_pool",
+      "kind": "existing",
+      "label": "assets/local/portraits/pool/female_young/wanderer_female_young_high_b03_02.png",
+      "source": "assets/local/portraits/pool/female_young/wanderer_female_young_high_b03_02.png",
+      "output": "art_sources/refresh_20261019/batches/03_portrait_pool/output/existing/local/portraits/pool/female_young/wanderer_female_young_high_b03_02.png",
+      "brief": "Redraw the existing asset while preserving its actual identity, purpose and technical registration. Inspect the supplied original; filenames are not an excuse to invent its content.",
+      "spec": {
+        "path": "assets/local/portraits/pool/female_young/wanderer_female_young_high_b03_02.png",
+        "sha256": "f8bfee943c30803ef1084a8107625dbb360f3c894512ab9139cebf2a8b0ec6db",
+        "format": "PNG",
+        "dimensions": [
+          1122,
+          1402
+        ],
+        "mode": "RGB",
+        "background": "opaque",
+        "native_vector_required": false,
+        "aspect_ratio": [
+          561,
+          701
+        ],
+        "actor_layouts": [],
+        "actor_layout_note": "No actor atlas definition on this technical source."
+      },
+      "status": "delivered_generated",
+      "tool_refs": [
+        "assets/local/portraits/pool/female_young/wanderer_female_young_high_b03_02.png",
+        "art_sources/refresh_20261019/approved_samples/02_portrait.png"
+      ],
+      "prompt_path": "art_sources/refresh_20261019/batches/03_portrait_pool/output/prompts/cf5a676c9a6407e2.txt",
+      "newly_generated": true,
+      "sha256": "37355dda3863714d2d36ab0fa52d6bf5ef2c7337994a3d3252d13fcdbbbbd627",
+      "native_dimensions": [
+        1072,
+        1467
+      ],
+      "native_mode": "RGB",
+      "alpha_extrema": null,
+      "tool_logical_path": "C:\\Users\\Kuroro\\.codex\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-cf71f289-e240-45f6-8ef9-982d63698893.png",
+      "tool_physical_path": "D:\\claude\\flash\\.tmp\\imagegen_storage\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-cf71f289-e240-45f6-8ef9-982d63698893.png",
+      "input_hashes": [
+        {
+          "path": "assets/local/portraits/pool/female_young/wanderer_female_young_high_b03_02.png",
+          "sha256": "f8bfee943c30803ef1084a8107625dbb360f3c894512ab9139cebf2a8b0ec6db"
+        },
+        {
+          "path": "art_sources/refresh_20261019/approved_samples/02_portrait.png",
+          "sha256": "139f85deb18db95d129b9e3e31db95460f47b934a7a68a4f006b95f8ad53c3fe"
+        }
+      ],
+      "review": "Visually checked identity/content, category style and complete composition; integration separate.",
+      "target_dimensions": [
+        1122,
+        1402
+      ],
+      "size_matches_technical_source": false,
+      "integration_status": "candidate_only_not_runtime_integrated",
+      "size_note": "Native bytes retained; runtime crop/scale or atlas registration must be resolved separately. Target dimensions are not claimed as delivered dimensions."
+    },
+    {
+      "id": "977bf468af80661b",
+      "batch": "03_portrait_pool",
+      "kind": "existing",
+      "label": "assets/local/portraits/pool/female_young/wanderer_female_young_high_b03_03.png",
+      "source": "assets/local/portraits/pool/female_young/wanderer_female_young_high_b03_03.png",
+      "output": "art_sources/refresh_20261019/batches/03_portrait_pool/output/existing/local/portraits/pool/female_young/wanderer_female_young_high_b03_03.png",
+      "brief": "Redraw the existing asset while preserving its actual identity, purpose and technical registration. Inspect the supplied original; filenames are not an excuse to invent its content.",
+      "spec": {
+        "path": "assets/local/portraits/pool/female_young/wanderer_female_young_high_b03_03.png",
+        "sha256": "201fb0ecd0a5177080fe5ff2abc49bc879b69fb6e39482478026a3e4a583b5aa",
+        "format": "PNG",
+        "dimensions": [
+          1122,
+          1402
+        ],
+        "mode": "RGB",
+        "background": "opaque",
+        "native_vector_required": false,
+        "aspect_ratio": [
+          561,
+          701
+        ],
+        "actor_layouts": [],
+        "actor_layout_note": "No actor atlas definition on this technical source."
+      },
+      "status": "delivered_generated",
+      "tool_refs": [
+        "assets/local/portraits/pool/female_young/wanderer_female_young_high_b03_03.png",
+        "art_sources/refresh_20261019/approved_samples/02_portrait.png"
+      ],
+      "prompt_path": "art_sources/refresh_20261019/batches/03_portrait_pool/output/prompts/977bf468af80661b.txt",
+      "newly_generated": true,
+      "sha256": "66cc51ab8e3b7054a6deb7bdb59ca58a78ec156aa9dffdc5a433cdd234cc5831",
+      "native_dimensions": [
+        1122,
+        1402
+      ],
+      "native_mode": "RGB",
+      "alpha_extrema": null,
+      "tool_logical_path": "C:\\Users\\Kuroro\\.codex\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-7141dcac-842a-4ffe-ad85-b4a19e3acf7e.png",
+      "tool_physical_path": "D:\\claude\\flash\\.tmp\\imagegen_storage\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-7141dcac-842a-4ffe-ad85-b4a19e3acf7e.png",
+      "input_hashes": [
+        {
+          "path": "assets/local/portraits/pool/female_young/wanderer_female_young_high_b03_03.png",
+          "sha256": "201fb0ecd0a5177080fe5ff2abc49bc879b69fb6e39482478026a3e4a583b5aa"
+        },
+        {
+          "path": "art_sources/refresh_20261019/approved_samples/02_portrait.png",
+          "sha256": "139f85deb18db95d129b9e3e31db95460f47b934a7a68a4f006b95f8ad53c3fe"
+        }
+      ],
+      "review": "Visually checked identity/content, category style and complete composition; integration separate.",
+      "target_dimensions": [
+        1122,
+        1402
+      ],
+      "size_matches_technical_source": true,
+      "integration_status": "candidate_only_not_runtime_integrated"
+    },
+    {
+      "id": "284d36165d2ddbcc",
+      "batch": "03_portrait_pool",
+      "kind": "existing",
+      "label": "assets/local/portraits/pool/female_young/wanderer_female_young_high_b03_04.png",
+      "source": "assets/local/portraits/pool/female_young/wanderer_female_young_high_b03_04.png",
+      "output": "art_sources/refresh_20261019/batches/03_portrait_pool/output/existing/local/portraits/pool/female_young/wanderer_female_young_high_b03_04.png",
+      "brief": "Redraw the existing asset while preserving its actual identity, purpose and technical registration. Inspect the supplied original; filenames are not an excuse to invent its content.",
+      "spec": {
+        "path": "assets/local/portraits/pool/female_young/wanderer_female_young_high_b03_04.png",
+        "sha256": "5c36861aa5780a6bc42f2d25419a96103fd1612d2238faf0baf961951f416488",
+        "format": "PNG",
+        "dimensions": [
+          1122,
+          1402
+        ],
+        "mode": "RGB",
+        "background": "opaque",
+        "native_vector_required": false,
+        "aspect_ratio": [
+          561,
+          701
+        ],
+        "actor_layouts": [],
+        "actor_layout_note": "No actor atlas definition on this technical source."
+      },
+      "status": "delivered_generated",
+      "tool_refs": [
+        "assets/local/portraits/pool/female_young/wanderer_female_young_high_b03_04.png",
+        "art_sources/refresh_20261019/approved_samples/02_portrait.png"
+      ],
+      "prompt_path": "art_sources/refresh_20261019/batches/03_portrait_pool/output/prompts/284d36165d2ddbcc.txt",
+      "newly_generated": true,
+      "sha256": "32c09ef9bef27da738916ba9b83d2baaa35ce73407947f6b8bafdcbaaaa8e857",
+      "native_dimensions": [
+        1072,
+        1467
+      ],
+      "native_mode": "RGB",
+      "alpha_extrema": null,
+      "tool_logical_path": "C:\\Users\\Kuroro\\.codex\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-f5e87860-ff49-4dbe-a6d0-ba44b0cd3ab1.png",
+      "tool_physical_path": "D:\\claude\\flash\\.tmp\\imagegen_storage\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-f5e87860-ff49-4dbe-a6d0-ba44b0cd3ab1.png",
+      "input_hashes": [
+        {
+          "path": "assets/local/portraits/pool/female_young/wanderer_female_young_high_b03_04.png",
+          "sha256": "5c36861aa5780a6bc42f2d25419a96103fd1612d2238faf0baf961951f416488"
+        },
+        {
+          "path": "art_sources/refresh_20261019/approved_samples/02_portrait.png",
+          "sha256": "139f85deb18db95d129b9e3e31db95460f47b934a7a68a4f006b95f8ad53c3fe"
+        }
+      ],
+      "review": "Visually checked identity/content, category style and complete composition; integration separate.",
+      "target_dimensions": [
+        1122,
+        1402
+      ],
+      "size_matches_technical_source": false,
+      "integration_status": "candidate_only_not_runtime_integrated",
+      "size_note": "Native bytes retained; runtime crop/scale or atlas registration must be resolved separately. Target dimensions are not claimed as delivered dimensions."
+    },
+    {
+      "id": "ad66113c796169a7",
+      "batch": "03_portrait_pool",
+      "kind": "existing",
+      "label": "assets/local/portraits/pool/female_young/wanderer_female_young_high_b03_05.png",
+      "source": "assets/local/portraits/pool/female_young/wanderer_female_young_high_b03_05.png",
+      "output": "art_sources/refresh_20261019/batches/03_portrait_pool/output/existing/local/portraits/pool/female_young/wanderer_female_young_high_b03_05.png",
+      "brief": "Redraw the existing asset while preserving its actual identity, purpose and technical registration. Inspect the supplied original; filenames are not an excuse to invent its content.",
+      "spec": {
+        "path": "assets/local/portraits/pool/female_young/wanderer_female_young_high_b03_05.png",
+        "sha256": "e39deea735ab9643cc781ddc6832ba4edbec04759e37a4c9f2b1eedee4fb94ad",
+        "format": "PNG",
+        "dimensions": [
+          1122,
+          1402
+        ],
+        "mode": "RGB",
+        "background": "opaque",
+        "native_vector_required": false,
+        "aspect_ratio": [
+          561,
+          701
+        ],
+        "actor_layouts": [],
+        "actor_layout_note": "No actor atlas definition on this technical source."
+      },
+      "status": "delivered_generated",
+      "tool_refs": [
+        "assets/local/portraits/pool/female_young/wanderer_female_young_high_b03_05.png",
+        "art_sources/refresh_20261019/approved_samples/02_portrait.png"
+      ],
+      "prompt_path": "art_sources/refresh_20261019/batches/03_portrait_pool/output/prompts/ad66113c796169a7.txt",
+      "newly_generated": true,
+      "sha256": "38891d29b8d73f458907b616a4e57ba7da5eb0792e4ca9a32bd77c9d8da3439c",
+      "native_dimensions": [
+        1071,
+        1468
+      ],
+      "native_mode": "RGB",
+      "alpha_extrema": null,
+      "tool_logical_path": "C:\\Users\\Kuroro\\.codex\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-43245946-a51e-48d1-b5be-a6c8e72e0980.png",
+      "tool_physical_path": "D:\\claude\\flash\\.tmp\\imagegen_storage\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-43245946-a51e-48d1-b5be-a6c8e72e0980.png",
+      "input_hashes": [
+        {
+          "path": "assets/local/portraits/pool/female_young/wanderer_female_young_high_b03_05.png",
+          "sha256": "e39deea735ab9643cc781ddc6832ba4edbec04759e37a4c9f2b1eedee4fb94ad"
+        },
+        {
+          "path": "art_sources/refresh_20261019/approved_samples/02_portrait.png",
+          "sha256": "139f85deb18db95d129b9e3e31db95460f47b934a7a68a4f006b95f8ad53c3fe"
+        }
+      ],
+      "review": "Visually checked identity/content, category style and complete composition; integration separate.",
+      "target_dimensions": [
+        1122,
+        1402
+      ],
+      "size_matches_technical_source": false,
+      "integration_status": "candidate_only_not_runtime_integrated",
+      "size_note": "Native bytes retained; runtime crop/scale or atlas registration must be resolved separately. Target dimensions are not claimed as delivered dimensions."
+    }
+  ]
+}

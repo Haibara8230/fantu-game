@@ -152,12 +152,20 @@
       "sha256": "6200fd6696f03cf012c3231285cb24ffd552e30f529e369e00915c889fe6d641"
     },
     "technical:assets/art/locations/market_fullscreen.png": {
-      "path": "assets/art/locations/market_fullscreen.png",
-      "sha256": "7c861a3a3a70403723354dbec9021fa69e3b4c88770ab9f8eea8d7b373d2948f"
+      "path": "art_sources/refresh_20261019/batches/05_locations/output/inputs/2b2e6bbc6a9c3342/market_fullscreen.png",
+      "sha256": "7c861a3a3a70403723354dbec9021fa69e3b4c88770ab9f8eea8d7b373d2948f",
+      "original_path": "assets/art/locations/market_fullscreen.png",
+      "original_version_commit": "56abf12",
+      "state": "frozen_original_technical_anchor",
+      "version_note": "Reviewed original matching old production spec archived because integrated runtime source changed. Runtime path remains untouched."
     },
     "technical:assets/art/locations/nanming_fullscreen.png": {
-      "path": "assets/art/locations/nanming_fullscreen.png",
-      "sha256": "01833159ef664bb9b5e7963047e194bcb33e7ddad4b4d798f015af320513bdac"
+      "path": "art_sources/refresh_20261019/batches/05_locations/output/inputs/f19cc73d75d11d5b/nanming_fullscreen.png",
+      "sha256": "01833159ef664bb9b5e7963047e194bcb33e7ddad4b4d798f015af320513bdac",
+      "original_path": "assets/art/locations/nanming_fullscreen.png",
+      "original_version_commit": "56abf12",
+      "state": "frozen_original_technical_anchor",
+      "version_note": "Reviewed original matching old production spec archived because integrated runtime source changed. Runtime path remains untouched."
     },
     "technical:assets/art/scenes/sect_chamber.png": {
       "path": "assets/art/scenes/sect_chamber.png",
@@ -322,12 +330,47 @@
       "path": "art_sources/refresh_20261019/batches/02_key_portraits/output/yan_wujiu.png",
       "sha256": "f031258709ed34c6225076d900209d55ddad54800cf94795871438b036b9246c",
       "state": "generated_identity_candidate"
+    },
+    "storyteller": {
+      "path": "art_sources/refresh_20261019/batches/02_key_portraits/output/existing/art/portraits/storyteller.png",
+      "sha256": "16557adcc9548322df1c3187ebb929f8e71c65a078d28bd9c0581c1a2b38d4ba",
+      "state": "generated_identity_candidate",
+      "owned_by": "02_key_portraits",
+      "review_note": "Existing delivered portrait visually reviewed as explicit identity anchor for remaining event candidates; no final-user-design approval implied."
+    },
+    "boatman": {
+      "path": "art_sources/refresh_20261019/batches/02_key_portraits/output/existing/art/portraits/boatman.png",
+      "sha256": "236496e8b33f2d4cd9cc07200a90a446a08c69c8b67037f6cf3c5eba77acb0d8",
+      "state": "generated_identity_candidate",
+      "owned_by": "02_key_portraits",
+      "review_note": "Existing delivered portrait visually reviewed as explicit identity anchor for remaining event candidates; no final-user-design approval implied."
+    },
+    "gu_changgeng": {
+      "path": "art_sources/refresh_20261019/batches/02_key_portraits/output/existing/art/portraits/gu_changgeng_unique.png",
+      "sha256": "1a1ebffc3a602fe1fae912d35dfa33120fe428f7ec843ba680bf56d6296a28a6",
+      "state": "generated_identity_candidate",
+      "owned_by": "02_key_portraits",
+      "review_note": "Existing delivered portrait visually reviewed as explicit identity anchor for remaining event candidates; no final-user-design approval implied."
+    },
+    "rogue": {
+      "path": "art_sources/refresh_20261019/batches/02_key_portraits/output/existing/art/portraits/rogue.png",
+      "sha256": "aa000d10edf4f3429315ead505f8575db68520842bb5e586e55ae46de77a819e",
+      "state": "generated_identity_candidate",
+      "owned_by": "02_key_portraits",
+      "review_note": "Existing delivered portrait visually reviewed as explicit identity anchor for remaining event candidates; no final-user-design approval implied."
     }
   },
   "identity_exceptions": {
     "liu_hanzhou_wounded": {
-      "path": "assets/art/portraits/wounded.png",
-      "sha256": "4e34ea7fb14f66cef9e887a24fc0972055cf92367adc921cc86a2bd28200c685"
+      "path": "art_sources/refresh_20261019/batches/02_key_portraits/output/existing/art/portraits/wounded.png",
+      "sha256": "351b7a279ec6946feb78fc35c4ec919752efc234e1d44a324d5544f605c252fe",
+      "state": "generated_wounded_identity_candidate",
+      "owned_by": "02_key_portraits",
+      "previous_reference": {
+        "path": "assets/art/portraits/wounded.png",
+        "sha256": "4e34ea7fb14f66cef9e887a24fc0972055cf92367adc921cc86a2bd28200c685"
+      },
+      "review_note": "Delivered injured Liu identity visually reviewed; former runtime portrait reference retained in history because runtime source was replaced by integration."
     },
     "yan_wujiu": {
       "path": "art_sources/refresh_20261019/batches/02_key_portraits/output/yan_wujiu.png",

@@ -1,0 +1,5085 @@
+{
+  "date": "2026-10-22",
+  "tool_mode": "built-in image_gen; separate per-asset calls and targeted re-edits",
+  "scope": "candidate production only; no runtime art/gameplay/save edits and no Godot launch in this session",
+  "generated_accepted": 16,
+  "generated_attempts": 27,
+  "rejected_attempts_preserved": 11,
+  "excluded_legacy": {
+    "path": "assets/art/cultivator_atlas_v1.png",
+    "reason": "01 TASK.md: archive inactive atlases separately, do not redraw for coverage. No actor in current data/art.json and no scripts/data/scenes/tools/tests reference this obsolete v1 file."
+  },
+  "checks": "All native files1536x1024; original tool/output/logical hashes equal; actual edit/reference hashes verified; true alpha checked; every silhouette fits every actual consumer frame with transparent boundary. Individual identity/sex/costume/weapon/action/facing review complete.",
+  "integration_remaining": "Per-frame feet baseline and scale differ from originals and remain explicit integration work. No runtime-ready claim.",
+  "jobs": [
+    {
+      "id": "ac43416963bd98b4",
+      "batch": "01_human_actions",
+      "kind": "existing",
+      "label": "assets/art/actors/cultivator_canglan_female.png",
+      "source": "assets/art/actors/cultivator_canglan_female.png",
+      "output": "art_sources/refresh_20261019/batches/01_human_actions/output/existing/art/actors/cultivator_canglan_female.png",
+      "brief": "Redraw the existing asset while preserving its actual identity, purpose and technical registration. Inspect the supplied original; filenames are not an excuse to invent its content.",
+      "spec": {
+        "path": "assets/art/actors/cultivator_canglan_female.png",
+        "sha256": "d6aa241c08491702955375429c166a1395d8f9e2d8e33fe963f0db5ea1a6009d",
+        "format": "PNG",
+        "dimensions": [
+          1536,
+          1024
+        ],
+        "mode": "RGBA",
+        "background": "transparent_required",
+        "native_vector_required": false,
+        "aspect_ratio": [
+          3,
+          2
+        ],
+        "actor_layouts": [
+          {
+            "actor_id": "cultivator",
+            "source_role": "look",
+            "definition": {
+              "texture": "res://assets/art/actors/cultivator_canglan_female.png",
+              "look": "res://assets/art/actors/cultivator_%s_%s.png",
+              "columns": 3,
+              "rows": 2,
+              "frames": {
+                "idle": 0,
+                "prepare": 1,
+                "attack": 2,
+                "cast": 3,
+                "hit": 4,
+                "guard": 5
+              },
+              "faces_right": true,
+              "height_ratio": 0.85
+            }
+          }
+        ],
+        "actor_layout_note": "For source_role=preferred, apply preferred_layout overrides, including removal of null frame_regions; do not use fallback-sheet cropping."
+      },
+      "status": "delivered_generated",
+      "tool_refs": [
+        "assets/art/actors/cultivator_canglan_female.png",
+        "art_sources/refresh_20261019/approved_samples/01_hero.png"
+      ],
+      "prompt_path": "art_sources/refresh_20261019/batches/01_human_actions/output/prompts/ac43416963bd98b4.txt",
+      "rejected_attempts": [
+        {
+          "path": "art_sources/refresh_20261019/batches/01_human_actions/output/existing/art/actors/originals/cultivator_canglan_female_rejected_b399c9ba.png",
+          "sha256": "b399c9baef2d2f2db0b9bb206e517897999c5f446bebfbae82e95642cd8f8fbd",
+          "reason": "Prepare pose sword extends across the first/second column boundary; unsafe frame registration and insufficient cell margins. True alpha verified on light background, but pose scale must be reduced so every silhouette fits its own frame.",
+          "tool_physical_path": "D:\\claude\\flash\\.tmp\\imagegen_storage\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-323b1f5d-2434-460a-83ee-8f90cac62d5d.png",
+          "prompt_path": "art_sources/refresh_20261019/batches/01_human_actions/output/existing/art/actors/originals/cultivator_canglan_female_rejected_b399c9ba.prompt.txt"
+        }
+      ],
+      "newly_generated": true,
+      "sha256": "dcb0a8629b42d5a3dbbc5c56018fad6766ba63321fe90ce623e786b90b92d293",
+      "native_dimensions": [
+        1536,
+        1024
+      ],
+      "native_mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        254
+      ],
+      "tool_logical_path": "C:\\Users\\Kuroro\\.codex\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-c267b948-c40d-4e20-ab23-2eb3a8ffd3a7.png",
+      "tool_physical_path": "D:\\claude\\flash\\.tmp\\imagegen_storage\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-c267b948-c40d-4e20-ab23-2eb3a8ffd3a7.png",
+      "input_hashes": [
+        {
+          "path": "assets/art/actors/cultivator_canglan_female.png",
+          "sha256": "d6aa241c08491702955375429c166a1395d8f9e2d8e33fe963f0db5ea1a6009d"
+        },
+        {
+          "path": "art_sources/refresh_20261019/approved_samples/01_hero.png",
+          "sha256": "a5fecf58591caffadaf51389955aaa2aa46c911cf2a8114f5785357d10f1f63d"
+        }
+      ],
+      "review": "Visually checked identity/content, category style and complete composition; integration separate.",
+      "layout_validation": {
+        "basis": "current data/art.json, preferred overrides only for preferred source; alpha threshold16; transparent frame-edge tests plus individual visual review",
+        "consumer_config_sha256": "42ccec7873054048b04ef6e6f0bfa723c13a6560e1d9c7987a8bd4afdf78683e",
+        "consumers": [
+          {
+            "actor_id": "cultivator",
+            "source_role": "look",
+            "faces_right": true
+          }
+        ],
+        "registrations": [
+          {
+            "frames": [
+              {
+                "rect": [
+                  0,
+                  0,
+                  512,
+                  512
+                ],
+                "native_opaque_bounds": [
+                  169,
+                  104,
+                  352,
+                  491
+                ],
+                "source_opaque_bounds": [
+                  171,
+                  94,
+                  340,
+                  471
+                ],
+                "native_baseline_y": 490,
+                "source_baseline_y": 470,
+                "boundary_clear": true
+              },
+              {
+                "rect": [
+                  512,
+                  0,
+                  512,
+                  512
+                ],
+                "native_opaque_bounds": [
+                  127,
+                  135,
+                  399,
+                  492
+                ],
+                "source_opaque_bounds": [
+                  84,
+                  106,
+                  427,
+                  471
+                ],
+                "native_baseline_y": 491,
+                "source_baseline_y": 470,
+                "boundary_clear": true
+              },
+              {
+                "rect": [
+                  1024,
+                  0,
+                  512,
+                  512
+                ],
+                "native_opaque_bounds": [
+                  94,
+                  159,
+                  457,
+                  488
+                ],
+                "source_opaque_bounds": [
+                  35,
+                  139,
+                  478,
+                  471
+                ],
+                "native_baseline_y": 487,
+                "source_baseline_y": 470,
+                "boundary_clear": true
+              },
+              {
+                "rect": [
+                  0,
+                  512,
+                  512,
+                  512
+                ],
+                "native_opaque_bounds": [
+                  142,
+                  109,
+                  390,
+                  463
+                ],
+                "source_opaque_bounds": [
+                  127,
+                  114,
+                  385,
+                  472
+                ],
+                "native_baseline_y": 462,
+                "source_baseline_y": 471,
+                "boundary_clear": true
+              },
+              {
+                "rect": [
+                  512,
+                  512,
+                  512,
+                  512
+                ],
+                "native_opaque_bounds": [
+                  127,
+                  125,
+                  423,
+                  454
+                ],
+                "source_opaque_bounds": [
+                  90,
+                  124,
+                  421,
+                  471
+                ],
+                "native_baseline_y": 453,
+                "source_baseline_y": 470,
+                "boundary_clear": true
+              },
+              {
+                "rect": [
+                  1024,
+                  512,
+                  512,
+                  512
+                ],
+                "native_opaque_bounds": [
+                  130,
+                  116,
+                  417,
+                  454
+                ],
+                "source_opaque_bounds": [
+                  104,
+                  135,
+                  408,
+                  471
+                ],
+                "native_baseline_y": 453,
+                "source_baseline_y": 470,
+                "boundary_clear": true
+              }
+            ]
+          }
+        ],
+        "true_alpha": true,
+        "native_dimensions_match": true,
+        "all_six_frames_complete": true,
+        "requires_baseline_registration": true,
+        "integration_note": "Native candidate only. Feet differ from old registrations; row baselines/scale need deliberate integration adaptation before runtime installation. No claim of baseline match or in-game acceptance."
+      },
+      "archived_edit_inputs": []
+    },
+    {
+      "id": "983f62bcaac6fb5e",
+      "batch": "01_human_actions",
+      "kind": "existing",
+      "label": "assets/art/actors/cultivator_canglan_male.png",
+      "source": "assets/art/actors/cultivator_canglan_male.png",
+      "output": "art_sources/refresh_20261019/batches/01_human_actions/output/existing/art/actors/cultivator_canglan_male.png",
+      "brief": "Redraw the existing asset while preserving its actual identity, purpose and technical registration. Inspect the supplied original; filenames are not an excuse to invent its content.",
+      "spec": {
+        "path": "assets/art/actors/cultivator_canglan_male.png",
+        "sha256": "ce2c3b591120c9c535ed1453095de5ba2a61121192bb74ab87d42d3426b53f03",
+        "format": "PNG",
+        "dimensions": [
+          1536,
+          1024
+        ],
+        "mode": "RGBA",
+        "background": "transparent_required",
+        "native_vector_required": false,
+        "aspect_ratio": [
+          3,
+          2
+        ],
+        "actor_layouts": [
+          {
+            "actor_id": "cultivator",
+            "source_role": "look",
+            "definition": {
+              "texture": "res://assets/art/actors/cultivator_canglan_male.png",
+              "look": "res://assets/art/actors/cultivator_%s_%s.png",
+              "columns": 3,
+              "rows": 2,
+              "frames": {
+                "idle": 0,
+                "prepare": 1,
+                "attack": 2,
+                "cast": 3,
+                "hit": 4,
+                "guard": 5
+              },
+              "faces_right": true,
+              "height_ratio": 0.85
+            }
+          }
+        ],
+        "actor_layout_note": "For source_role=preferred, apply preferred_layout overrides, including removal of null frame_regions; do not use fallback-sheet cropping."
+      },
+      "status": "delivered_generated",
+      "tool_refs": [
+        "assets/art/actors/cultivator_canglan_male.png",
+        "art_sources/refresh_20261019/approved_samples/01_hero.png"
+      ],
+      "prompt_path": "art_sources/refresh_20261019/batches/01_human_actions/output/prompts/983f62bcaac6fb5e.txt",
+      "rejected_attempts": [
+        {
+          "path": "art_sources/refresh_20261019/batches/01_human_actions/output/existing/art/actors/originals/cultivator_canglan_male_rejected_99f73035.png",
+          "sha256": "99f73035ddee206d6ef04cf26e5725b19887df2a5fc0c10a69758e384bb3ca2a",
+          "reason": "Prepare pose sword extends across the first/second column boundary; unsafe frame registration and insufficient cell margins. True alpha verified on light background, but pose scale must be reduced so every silhouette fits its own frame.",
+          "tool_physical_path": "D:\\claude\\flash\\.tmp\\imagegen_storage\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-a3c05364-d516-47bd-b49f-a0f45481e29e.png",
+          "prompt_path": "art_sources/refresh_20261019/batches/01_human_actions/output/existing/art/actors/originals/cultivator_canglan_male_rejected_99f73035.prompt.txt"
+        }
+      ],
+      "newly_generated": true,
+      "sha256": "61adbeb12ffb31f496ac9cc949d6514a295e0d8a2eda47e846e99a37577290bd",
+      "native_dimensions": [
+        1536,
+        1024
+      ],
+      "native_mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        254
+      ],
+      "tool_logical_path": "C:\\Users\\Kuroro\\.codex\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-e76713f7-671b-4137-9f78-f1a21443178e.png",
+      "tool_physical_path": "D:\\claude\\flash\\.tmp\\imagegen_storage\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-e76713f7-671b-4137-9f78-f1a21443178e.png",
+      "input_hashes": [
+        {
+          "path": "assets/art/actors/cultivator_canglan_male.png",
+          "sha256": "ce2c3b591120c9c535ed1453095de5ba2a61121192bb74ab87d42d3426b53f03"
+        },
+        {
+          "path": "art_sources/refresh_20261019/approved_samples/01_hero.png",
+          "sha256": "a5fecf58591caffadaf51389955aaa2aa46c911cf2a8114f5785357d10f1f63d"
+        }
+      ],
+      "review": "Visually checked identity/content, category style and complete composition; integration separate.",
+      "layout_validation": {
+        "basis": "current data/art.json, preferred overrides only for preferred source; alpha threshold16; transparent frame-edge tests plus individual visual review",
+        "consumer_config_sha256": "42ccec7873054048b04ef6e6f0bfa723c13a6560e1d9c7987a8bd4afdf78683e",
+        "consumers": [
+          {
+            "actor_id": "cultivator",
+            "source_role": "look",
+            "faces_right": true
+          },
+          {
+            "actor_id": "shouchuan_wei",
+            "source_role": "preferred",
+            "faces_right": true
+          },
+          {
+            "actor_id": "shouchuan_lead",
+            "source_role": "preferred",
+            "faces_right": true
+          },
+          {
+            "actor_id": "yan_wujiu_boss",
+            "source_role": "preferred",
+            "faces_right": true
+          },
+          {
+            "actor_id": "wuxiang_guard2",
+            "source_role": "preferred",
+            "faces_right": true
+          },
+          {
+            "actor_id": "wuxiang_guard6",
+            "source_role": "preferred",
+            "faces_right": true
+          }
+        ],
+        "registrations": [
+          {
+            "frames": [
+              {
+                "rect": [
+                  0,
+                  0,
+                  512,
+                  512
+                ],
+                "native_opaque_bounds": [
+                  160,
+                  123,
+                  369,
+                  498
+                ],
+                "source_opaque_bounds": [
+                  151,
+                  103,
+                  361,
+                  472
+                ],
+                "native_baseline_y": 497,
+                "source_baseline_y": 471,
+                "boundary_clear": true
+              },
+              {
+                "rect": [
+                  512,
+                  0,
+                  512,
+                  512
+                ],
+                "native_opaque_bounds": [
+                  133,
+                  147,
+                  386,
+                  498
+                ],
+                "source_opaque_bounds": [
+                  96,
+                  129,
+                  415,
+                  472
+                ],
+                "native_baseline_y": 497,
+                "source_baseline_y": 471,
+                "boundary_clear": true
+              },
+              {
+                "rect": [
+                  1024,
+                  0,
+                  512,
+                  512
+                ],
+                "native_opaque_bounds": [
+                  47,
+                  165,
+                  461,
+                  497
+                ],
+                "source_opaque_bounds": [
+                  35,
+                  141,
+                  477,
+                  472
+                ],
+                "native_baseline_y": 496,
+                "source_baseline_y": 471,
+                "boundary_clear": true
+              },
+              {
+                "rect": [
+                  0,
+                  512,
+                  512,
+                  512
+                ],
+                "native_opaque_bounds": [
+                  152,
+                  81,
+                  391,
+                  429
+                ],
+                "source_opaque_bounds": [
+                  126,
+                  120,
+                  386,
+                  471
+                ],
+                "native_baseline_y": 428,
+                "source_baseline_y": 470,
+                "boundary_clear": true
+              },
+              {
+                "rect": [
+                  512,
+                  512,
+                  512,
+                  512
+                ],
+                "native_opaque_bounds": [
+                  103,
+                  101,
+                  412,
+                  429
+                ],
+                "source_opaque_bounds": [
+                  102,
+                  140,
+                  410,
+                  472
+                ],
+                "native_baseline_y": 428,
+                "source_baseline_y": 471,
+                "boundary_clear": true
+              },
+              {
+                "rect": [
+                  1024,
+                  512,
+                  512,
+                  512
+                ],
+                "native_opaque_bounds": [
+                  117,
+                  99,
+                  393,
+                  429
+                ],
+                "source_opaque_bounds": [
+                  110,
+                  149,
+                  401,
+                  471
+                ],
+                "native_baseline_y": 428,
+                "source_baseline_y": 470,
+                "boundary_clear": true
+              }
+            ]
+          }
+        ],
+        "true_alpha": true,
+        "native_dimensions_match": true,
+        "all_six_frames_complete": true,
+        "requires_baseline_registration": true,
+        "integration_note": "Native candidate only. Feet differ from old registrations; row baselines/scale need deliberate integration adaptation before runtime installation. No claim of baseline match or in-game acceptance."
+      },
+      "archived_edit_inputs": []
+    },
+    {
+      "id": "9cf629f5729d5568",
+      "batch": "01_human_actions",
+      "kind": "existing",
+      "label": "assets/art/actors/cultivator_changqing_female.png",
+      "source": "assets/art/actors/cultivator_changqing_female.png",
+      "output": "art_sources/refresh_20261019/batches/01_human_actions/output/existing/art/actors/cultivator_changqing_female.png",
+      "brief": "Redraw the existing asset while preserving its actual identity, purpose and technical registration. Inspect the supplied original; filenames are not an excuse to invent its content.",
+      "spec": {
+        "path": "assets/art/actors/cultivator_changqing_female.png",
+        "sha256": "39541b6832cfddab542172788591a1b2d5d96d13ed3d04127998a17425f19e72",
+        "format": "PNG",
+        "dimensions": [
+          1536,
+          1024
+        ],
+        "mode": "RGBA",
+        "background": "transparent_required",
+        "native_vector_required": false,
+        "aspect_ratio": [
+          3,
+          2
+        ],
+        "actor_layouts": [
+          {
+            "actor_id": "cultivator",
+            "source_role": "look",
+            "definition": {
+              "texture": "res://assets/art/actors/cultivator_changqing_female.png",
+              "look": "res://assets/art/actors/cultivator_%s_%s.png",
+              "columns": 3,
+              "rows": 2,
+              "frames": {
+                "idle": 0,
+                "prepare": 1,
+                "attack": 2,
+                "cast": 3,
+                "hit": 4,
+                "guard": 5
+              },
+              "faces_right": true,
+              "height_ratio": 0.85
+            }
+          }
+        ],
+        "actor_layout_note": "For source_role=preferred, apply preferred_layout overrides, including removal of null frame_regions; do not use fallback-sheet cropping."
+      },
+      "status": "delivered_generated",
+      "tool_refs": [
+        "assets/art/actors/cultivator_changqing_female.png",
+        "art_sources/refresh_20261019/approved_samples/01_hero.png"
+      ],
+      "prompt_path": "art_sources/refresh_20261019/batches/01_human_actions/output/prompts/9cf629f5729d5568.txt",
+      "rejected_attempts": [
+        {
+          "path": "art_sources/refresh_20261019/batches/01_human_actions/output/existing/art/actors/originals/cultivator_changqing_female_rejected_e902fca6.png",
+          "sha256": "e902fca65dd5e26e43c7debc50e75d9942dc026534fd90a658efef36ce761a39",
+          "reason": "Nonempty alpha at column boundary between PREPARE and ATTACK: trailing clothing or long weapon crosses into neighbour. Individual-frame crop would clip silhouette; make every pose much smaller with large empty gutters.",
+          "tool_physical_path": "D:\\claude\\flash\\.tmp\\imagegen_storage\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-5ce378b6-87bd-43e5-84a0-d002ca8f998d.png",
+          "prompt_path": "art_sources/refresh_20261019/batches/01_human_actions/output/existing/art/actors/originals/cultivator_changqing_female_rejected_e902fca6.prompt.txt"
+        }
+      ],
+      "newly_generated": true,
+      "sha256": "069723f09400e5b9ffbed1b5d59d6b93f660688c8dc3cfe66fff66022bd52e86",
+      "native_dimensions": [
+        1536,
+        1024
+      ],
+      "native_mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        254
+      ],
+      "tool_logical_path": "C:\\Users\\Kuroro\\.codex\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-2ff1d220-532a-4fa5-9c2f-94624a84c1a5.png",
+      "tool_physical_path": "D:\\claude\\flash\\.tmp\\imagegen_storage\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-2ff1d220-532a-4fa5-9c2f-94624a84c1a5.png",
+      "input_hashes": [
+        {
+          "path": "assets/art/actors/cultivator_changqing_female.png",
+          "sha256": "39541b6832cfddab542172788591a1b2d5d96d13ed3d04127998a17425f19e72"
+        },
+        {
+          "path": "art_sources/refresh_20261019/approved_samples/01_hero.png",
+          "sha256": "a5fecf58591caffadaf51389955aaa2aa46c911cf2a8114f5785357d10f1f63d"
+        }
+      ],
+      "review": "Visually checked identity/content, category style and complete composition; integration separate.",
+      "layout_validation": {
+        "basis": "current data/art.json, preferred overrides only for preferred source; alpha threshold16; transparent frame-edge tests plus individual visual review",
+        "consumer_config_sha256": "42ccec7873054048b04ef6e6f0bfa723c13a6560e1d9c7987a8bd4afdf78683e",
+        "consumers": [
+          {
+            "actor_id": "cultivator",
+            "source_role": "look",
+            "faces_right": true
+          }
+        ],
+        "registrations": [
+          {
+            "frames": [
+              {
+                "rect": [
+                  0,
+                  0,
+                  512,
+                  512
+                ],
+                "native_opaque_bounds": [
+                  157,
+                  122,
+                  350,
+                  478
+                ],
+                "source_opaque_bounds": [
+                  151,
+                  77,
+                  360,
+                  471
+                ],
+                "native_baseline_y": 477,
+                "source_baseline_y": 470,
+                "boundary_clear": true
+              },
+              {
+                "rect": [
+                  512,
+                  0,
+                  512,
+                  512
+                ],
+                "native_opaque_bounds": [
+                  107,
+                  140,
+                  406,
+                  476
+                ],
+                "source_opaque_bounds": [
+                  100,
+                  97,
+                  412,
+                  471
+                ],
+                "native_baseline_y": 475,
+                "source_baseline_y": 470,
+                "boundary_clear": true
+              },
+              {
+                "rect": [
+                  1024,
+                  0,
+                  512,
+                  512
+                ],
+                "native_opaque_bounds": [
+                  74,
+                  161,
+                  478,
+                  478
+                ],
+                "source_opaque_bounds": [
+                  41,
+                  133,
+                  471,
+                  471
+                ],
+                "native_baseline_y": 477,
+                "source_baseline_y": 470,
+                "boundary_clear": true
+              },
+              {
+                "rect": [
+                  0,
+                  512,
+                  512,
+                  512
+                ],
+                "native_opaque_bounds": [
+                  151,
+                  74,
+                  352,
+                  436
+                ],
+                "source_opaque_bounds": [
+                  157,
+                  81,
+                  354,
+                  471
+                ],
+                "native_baseline_y": 435,
+                "source_baseline_y": 470,
+                "boundary_clear": true
+              },
+              {
+                "rect": [
+                  512,
+                  512,
+                  512,
+                  512
+                ],
+                "native_opaque_bounds": [
+                  94,
+                  121,
+                  411,
+                  430
+                ],
+                "source_opaque_bounds": [
+                  97,
+                  125,
+                  415,
+                  472
+                ],
+                "native_baseline_y": 429,
+                "source_baseline_y": 471,
+                "boundary_clear": true
+              },
+              {
+                "rect": [
+                  1024,
+                  512,
+                  512,
+                  512
+                ],
+                "native_opaque_bounds": [
+                  117,
+                  113,
+                  397,
+                  431
+                ],
+                "source_opaque_bounds": [
+                  114,
+                  124,
+                  398,
+                  471
+                ],
+                "native_baseline_y": 430,
+                "source_baseline_y": 470,
+                "boundary_clear": true
+              }
+            ]
+          }
+        ],
+        "true_alpha": true,
+        "native_dimensions_match": true,
+        "all_six_frames_complete": true,
+        "requires_baseline_registration": true,
+        "integration_note": "Native candidate only. Feet differ from old registrations; row baselines/scale need deliberate integration adaptation before runtime installation. No claim of baseline match or in-game acceptance."
+      },
+      "archived_edit_inputs": []
+    },
+    {
+      "id": "778d4fe81e26a30f",
+      "batch": "01_human_actions",
+      "kind": "existing",
+      "label": "assets/art/actors/cultivator_changqing_male.png",
+      "source": "assets/art/actors/cultivator_changqing_male.png",
+      "output": "art_sources/refresh_20261019/batches/01_human_actions/output/existing/art/actors/cultivator_changqing_male.png",
+      "brief": "Redraw the existing asset while preserving its actual identity, purpose and technical registration. Inspect the supplied original; filenames are not an excuse to invent its content.",
+      "spec": {
+        "path": "assets/art/actors/cultivator_changqing_male.png",
+        "sha256": "9005e267296757d30fd82072a3487379c3eee9a63186c4755c99d8f5a0d9b88b",
+        "format": "PNG",
+        "dimensions": [
+          1536,
+          1024
+        ],
+        "mode": "RGBA",
+        "background": "transparent_required",
+        "native_vector_required": false,
+        "aspect_ratio": [
+          3,
+          2
+        ],
+        "actor_layouts": [
+          {
+            "actor_id": "cultivator",
+            "source_role": "look",
+            "definition": {
+              "texture": "res://assets/art/actors/cultivator_changqing_male.png",
+              "look": "res://assets/art/actors/cultivator_%s_%s.png",
+              "columns": 3,
+              "rows": 2,
+              "frames": {
+                "idle": 0,
+                "prepare": 1,
+                "attack": 2,
+                "cast": 3,
+                "hit": 4,
+                "guard": 5
+              },
+              "faces_right": true,
+              "height_ratio": 0.85
+            }
+          }
+        ],
+        "actor_layout_note": "For source_role=preferred, apply preferred_layout overrides, including removal of null frame_regions; do not use fallback-sheet cropping."
+      },
+      "status": "delivered_generated",
+      "tool_refs": [
+        "assets/art/actors/cultivator_changqing_male.png",
+        "art_sources/refresh_20261019/approved_samples/01_hero.png"
+      ],
+      "prompt_path": "art_sources/refresh_20261019/batches/01_human_actions/output/prompts/778d4fe81e26a30f.txt",
+      "rejected_attempts": [
+        {
+          "path": "art_sources/refresh_20261019/batches/01_human_actions/output/existing/art/actors/originals/cultivator_changqing_male_rejected_d8091128.png",
+          "sha256": "d80911288ab3b358d43c733ba97b48a514d5f3d7192446b781a4ae1002fdae62",
+          "reason": "Nonempty alpha at column boundary between PREPARE and ATTACK: trailing clothing or long weapon crosses into neighbour. Individual-frame crop would clip silhouette; make every pose much smaller with large empty gutters.",
+          "tool_physical_path": "D:\\claude\\flash\\.tmp\\imagegen_storage\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-f95ab6bc-b5a1-49e3-9ecb-d2b313d11fd1.png",
+          "prompt_path": "art_sources/refresh_20261019/batches/01_human_actions/output/existing/art/actors/originals/cultivator_changqing_male_rejected_d8091128.prompt.txt"
+        }
+      ],
+      "newly_generated": true,
+      "sha256": "3c1f5d752057589177e8a844d77e1dde8dd842df95623190780e27f59837f9ce",
+      "native_dimensions": [
+        1536,
+        1024
+      ],
+      "native_mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        254
+      ],
+      "tool_logical_path": "C:\\Users\\Kuroro\\.codex\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-e4fa5637-2abe-4e67-9b93-5c6212bdb970.png",
+      "tool_physical_path": "D:\\claude\\flash\\.tmp\\imagegen_storage\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-e4fa5637-2abe-4e67-9b93-5c6212bdb970.png",
+      "input_hashes": [
+        {
+          "path": "assets/art/actors/cultivator_changqing_male.png",
+          "sha256": "9005e267296757d30fd82072a3487379c3eee9a63186c4755c99d8f5a0d9b88b"
+        },
+        {
+          "path": "art_sources/refresh_20261019/approved_samples/01_hero.png",
+          "sha256": "a5fecf58591caffadaf51389955aaa2aa46c911cf2a8114f5785357d10f1f63d"
+        }
+      ],
+      "review": "Visually checked identity/content, category style and complete composition; integration separate.",
+      "layout_validation": {
+        "basis": "current data/art.json, preferred overrides only for preferred source; alpha threshold16; transparent frame-edge tests plus individual visual review",
+        "consumer_config_sha256": "42ccec7873054048b04ef6e6f0bfa723c13a6560e1d9c7987a8bd4afdf78683e",
+        "consumers": [
+          {
+            "actor_id": "cultivator",
+            "source_role": "look",
+            "faces_right": true
+          },
+          {
+            "actor_id": "wuxiang_guard1",
+            "source_role": "preferred",
+            "faces_right": true
+          },
+          {
+            "actor_id": "wuxiang_guard4",
+            "source_role": "preferred",
+            "faces_right": true
+          }
+        ],
+        "registrations": [
+          {
+            "frames": [
+              {
+                "rect": [
+                  0,
+                  0,
+                  512,
+                  512
+                ],
+                "native_opaque_bounds": [
+                  167,
+                  125,
+                  344,
+                  478
+                ],
+                "source_opaque_bounds": [
+                  165,
+                  93,
+                  347,
+                  471
+                ],
+                "native_baseline_y": 477,
+                "source_baseline_y": 470,
+                "boundary_clear": true
+              },
+              {
+                "rect": [
+                  512,
+                  0,
+                  512,
+                  512
+                ],
+                "native_opaque_bounds": [
+                  128,
+                  156,
+                  378,
+                  475
+                ],
+                "source_opaque_bounds": [
+                  121,
+                  104,
+                  390,
+                  471
+                ],
+                "native_baseline_y": 474,
+                "source_baseline_y": 470,
+                "boundary_clear": true
+              },
+              {
+                "rect": [
+                  1024,
+                  0,
+                  512,
+                  512
+                ],
+                "native_opaque_bounds": [
+                  66,
+                  176,
+                  420,
+                  478
+                ],
+                "source_opaque_bounds": [
+                  53,
+                  131,
+                  458,
+                  472
+                ],
+                "native_baseline_y": 477,
+                "source_baseline_y": 471,
+                "boundary_clear": true
+              },
+              {
+                "rect": [
+                  0,
+                  512,
+                  512,
+                  512
+                ],
+                "native_opaque_bounds": [
+                  139,
+                  89,
+                  370,
+                  420
+                ],
+                "source_opaque_bounds": [
+                  132,
+                  103,
+                  380,
+                  472
+                ],
+                "native_baseline_y": 419,
+                "source_baseline_y": 471,
+                "boundary_clear": true
+              },
+              {
+                "rect": [
+                  512,
+                  512,
+                  512,
+                  512
+                ],
+                "native_opaque_bounds": [
+                  107,
+                  117,
+                  403,
+                  420
+                ],
+                "source_opaque_bounds": [
+                  100,
+                  129,
+                  411,
+                  471
+                ],
+                "native_baseline_y": 419,
+                "source_baseline_y": 470,
+                "boundary_clear": true
+              },
+              {
+                "rect": [
+                  1024,
+                  512,
+                  512,
+                  512
+                ],
+                "native_opaque_bounds": [
+                  123,
+                  122,
+                  381,
+                  421
+                ],
+                "source_opaque_bounds": [
+                  121,
+                  129,
+                  390,
+                  471
+                ],
+                "native_baseline_y": 420,
+                "source_baseline_y": 470,
+                "boundary_clear": true
+              }
+            ]
+          }
+        ],
+        "true_alpha": true,
+        "native_dimensions_match": true,
+        "all_six_frames_complete": true,
+        "requires_baseline_registration": true,
+        "integration_note": "Native candidate only. Feet differ from old registrations; row baselines/scale need deliberate integration adaptation before runtime installation. No claim of baseline match or in-game acceptance."
+      },
+      "archived_edit_inputs": []
+    },
+    {
+      "id": "214670ec84728d39",
+      "batch": "01_human_actions",
+      "kind": "existing",
+      "label": "assets/art/actors/cultivator_chixiao_female.png",
+      "source": "assets/art/actors/cultivator_chixiao_female.png",
+      "output": "art_sources/refresh_20261019/batches/01_human_actions/output/existing/art/actors/cultivator_chixiao_female.png",
+      "brief": "Redraw the existing asset while preserving its actual identity, purpose and technical registration. Inspect the supplied original; filenames are not an excuse to invent its content.",
+      "spec": {
+        "path": "assets/art/actors/cultivator_chixiao_female.png",
+        "sha256": "7f3de63fd8316eb4165557cc42f99f6af0ab62fd599c4cb4eb608b20e07c670b",
+        "format": "PNG",
+        "dimensions": [
+          1536,
+          1024
+        ],
+        "mode": "RGBA",
+        "background": "transparent_required",
+        "native_vector_required": false,
+        "aspect_ratio": [
+          3,
+          2
+        ],
+        "actor_layouts": [
+          {
+            "actor_id": "cultivator",
+            "source_role": "look",
+            "definition": {
+              "texture": "res://assets/art/actors/cultivator_chixiao_female.png",
+              "look": "res://assets/art/actors/cultivator_%s_%s.png",
+              "columns": 3,
+              "rows": 2,
+              "frames": {
+                "idle": 0,
+                "prepare": 1,
+                "attack": 2,
+                "cast": 3,
+                "hit": 4,
+                "guard": 5
+              },
+              "faces_right": true,
+              "height_ratio": 0.85
+            }
+          }
+        ],
+        "actor_layout_note": "For source_role=preferred, apply preferred_layout overrides, including removal of null frame_regions; do not use fallback-sheet cropping."
+      },
+      "status": "delivered_generated",
+      "tool_refs": [
+        "assets/art/actors/cultivator_chixiao_female.png",
+        "art_sources/refresh_20261019/approved_samples/01_hero.png"
+      ],
+      "prompt_path": "art_sources/refresh_20261019/batches/01_human_actions/output/prompts/214670ec84728d39.txt",
+      "newly_generated": true,
+      "sha256": "c89528a13cc36446ec3d24c0e66ad20532bfc0514773d2ad1b2488e6d6024f62",
+      "native_dimensions": [
+        1536,
+        1024
+      ],
+      "native_mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        254
+      ],
+      "tool_logical_path": "C:\\Users\\Kuroro\\.codex\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-e3063735-8089-4864-b239-46f856333f80.png",
+      "tool_physical_path": "D:\\claude\\flash\\.tmp\\imagegen_storage\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-e3063735-8089-4864-b239-46f856333f80.png",
+      "input_hashes": [
+        {
+          "path": "assets/art/actors/cultivator_chixiao_female.png",
+          "sha256": "7f3de63fd8316eb4165557cc42f99f6af0ab62fd599c4cb4eb608b20e07c670b"
+        },
+        {
+          "path": "art_sources/refresh_20261019/approved_samples/01_hero.png",
+          "sha256": "a5fecf58591caffadaf51389955aaa2aa46c911cf2a8114f5785357d10f1f63d"
+        }
+      ],
+      "review": "Visually checked identity/content, category style and complete composition; integration separate.",
+      "layout_validation": {
+        "basis": "current data/art.json, preferred overrides only for preferred source; alpha threshold16; transparent frame-edge tests plus individual visual review",
+        "consumer_config_sha256": "42ccec7873054048b04ef6e6f0bfa723c13a6560e1d9c7987a8bd4afdf78683e",
+        "consumers": [
+          {
+            "actor_id": "cultivator",
+            "source_role": "look",
+            "faces_right": true
+          }
+        ],
+        "registrations": [
+          {
+            "frames": [
+              {
+                "rect": [
+                  0,
+                  0,
+                  512,
+                  512
+                ],
+                "native_opaque_bounds": [
+                  106,
+                  47,
+                  390,
+                  495
+                ],
+                "source_opaque_bounds": [
+                  142,
+                  78,
+                  369,
+                  471
+                ],
+                "native_baseline_y": 494,
+                "source_baseline_y": 470,
+                "boundary_clear": true
+              },
+              {
+                "rect": [
+                  512,
+                  0,
+                  512,
+                  512
+                ],
+                "native_opaque_bounds": [
+                  45,
+                  54,
+                  444,
+                  495
+                ],
+                "source_opaque_bounds": [
+                  97,
+                  97,
+                  413,
+                  471
+                ],
+                "native_baseline_y": 494,
+                "source_baseline_y": 470,
+                "boundary_clear": true
+              },
+              {
+                "rect": [
+                  1024,
+                  0,
+                  512,
+                  512
+                ],
+                "native_opaque_bounds": [
+                  26,
+                  82,
+                  484,
+                  495
+                ],
+                "source_opaque_bounds": [
+                  60,
+                  117,
+                  451,
+                  471
+                ],
+                "native_baseline_y": 494,
+                "source_baseline_y": 470,
+                "boundary_clear": true
+              },
+              {
+                "rect": [
+                  0,
+                  512,
+                  512,
+                  512
+                ],
+                "native_opaque_bounds": [
+                  81,
+                  24,
+                  396,
+                  456
+                ],
+                "source_opaque_bounds": [
+                  138,
+                  99,
+                  373,
+                  471
+                ],
+                "native_baseline_y": 455,
+                "source_baseline_y": 470,
+                "boundary_clear": true
+              },
+              {
+                "rect": [
+                  512,
+                  512,
+                  512,
+                  512
+                ],
+                "native_opaque_bounds": [
+                  78,
+                  50,
+                  466,
+                  456
+                ],
+                "source_opaque_bounds": [
+                  104,
+                  124,
+                  407,
+                  472
+                ],
+                "native_baseline_y": 455,
+                "source_baseline_y": 471,
+                "boundary_clear": true
+              },
+              {
+                "rect": [
+                  1024,
+                  512,
+                  512,
+                  512
+                ],
+                "native_opaque_bounds": [
+                  56,
+                  59,
+                  456,
+                  455
+                ],
+                "source_opaque_bounds": [
+                  102,
+                  128,
+                  410,
+                  471
+                ],
+                "native_baseline_y": 454,
+                "source_baseline_y": 470,
+                "boundary_clear": true
+              }
+            ]
+          }
+        ],
+        "true_alpha": true,
+        "native_dimensions_match": true,
+        "all_six_frames_complete": true,
+        "requires_baseline_registration": true,
+        "integration_note": "Native candidate only. Feet differ from old registrations; row baselines/scale need deliberate integration adaptation before runtime installation. No claim of baseline match or in-game acceptance."
+      },
+      "archived_edit_inputs": []
+    },
+    {
+      "id": "94283f0fd6b5da6e",
+      "batch": "01_human_actions",
+      "kind": "existing",
+      "label": "assets/art/actors/cultivator_chixiao_male.png",
+      "source": "assets/art/actors/cultivator_chixiao_male.png",
+      "output": "art_sources/refresh_20261019/batches/01_human_actions/output/existing/art/actors/cultivator_chixiao_male.png",
+      "brief": "Redraw the existing asset while preserving its actual identity, purpose and technical registration. Inspect the supplied original; filenames are not an excuse to invent its content.",
+      "spec": {
+        "path": "assets/art/actors/cultivator_chixiao_male.png",
+        "sha256": "cc5a3c624e4e851d6afb63fbf5beee6bc5de1c868db348366c2564c66a674b00",
+        "format": "PNG",
+        "dimensions": [
+          1536,
+          1024
+        ],
+        "mode": "RGBA",
+        "background": "transparent_required",
+        "native_vector_required": false,
+        "aspect_ratio": [
+          3,
+          2
+        ],
+        "actor_layouts": [
+          {
+            "actor_id": "cultivator",
+            "source_role": "look",
+            "definition": {
+              "texture": "res://assets/art/actors/cultivator_chixiao_male.png",
+              "look": "res://assets/art/actors/cultivator_%s_%s.png",
+              "columns": 3,
+              "rows": 2,
+              "frames": {
+                "idle": 0,
+                "prepare": 1,
+                "attack": 2,
+                "cast": 3,
+                "hit": 4,
+                "guard": 5
+              },
+              "faces_right": true,
+              "height_ratio": 0.85
+            }
+          }
+        ],
+        "actor_layout_note": "For source_role=preferred, apply preferred_layout overrides, including removal of null frame_regions; do not use fallback-sheet cropping."
+      },
+      "status": "delivered_generated",
+      "tool_refs": [
+        "assets/art/actors/cultivator_chixiao_male.png",
+        "art_sources/refresh_20261019/approved_samples/01_hero.png"
+      ],
+      "prompt_path": "art_sources/refresh_20261019/batches/01_human_actions/output/prompts/94283f0fd6b5da6e.txt",
+      "newly_generated": true,
+      "sha256": "021952559545b9215f85e4769103316adf50c306f0bf25069536320f16eda779",
+      "native_dimensions": [
+        1536,
+        1024
+      ],
+      "native_mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        254
+      ],
+      "tool_logical_path": "C:\\Users\\Kuroro\\.codex\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-5d824944-15c4-48e6-90ee-3ec9b6c188ff.png",
+      "tool_physical_path": "D:\\claude\\flash\\.tmp\\imagegen_storage\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-5d824944-15c4-48e6-90ee-3ec9b6c188ff.png",
+      "input_hashes": [
+        {
+          "path": "assets/art/actors/cultivator_chixiao_male.png",
+          "sha256": "cc5a3c624e4e851d6afb63fbf5beee6bc5de1c868db348366c2564c66a674b00"
+        },
+        {
+          "path": "art_sources/refresh_20261019/approved_samples/01_hero.png",
+          "sha256": "a5fecf58591caffadaf51389955aaa2aa46c911cf2a8114f5785357d10f1f63d"
+        }
+      ],
+      "review": "Visually checked identity/content, category style and complete composition; integration separate.",
+      "layout_validation": {
+        "basis": "current data/art.json, preferred overrides only for preferred source; alpha threshold16; transparent frame-edge tests plus individual visual review",
+        "consumer_config_sha256": "42ccec7873054048b04ef6e6f0bfa723c13a6560e1d9c7987a8bd4afdf78683e",
+        "consumers": [
+          {
+            "actor_id": "cultivator",
+            "source_role": "look",
+            "faces_right": true
+          },
+          {
+            "actor_id": "xiao_elder",
+            "source_role": "preferred",
+            "faces_right": true
+          },
+          {
+            "actor_id": "xiao_ambush",
+            "source_role": "preferred",
+            "faces_right": true
+          },
+          {
+            "actor_id": "xiao_house",
+            "source_role": "preferred",
+            "faces_right": true
+          },
+          {
+            "actor_id": "xiao_remnant",
+            "source_role": "preferred",
+            "faces_right": true
+          },
+          {
+            "actor_id": "jiao_array",
+            "source_role": "preferred",
+            "faces_right": true
+          },
+          {
+            "actor_id": "jiao_elder",
+            "source_role": "preferred",
+            "faces_right": true
+          },
+          {
+            "actor_id": "xiao_house_guard",
+            "source_role": "preferred",
+            "faces_right": true
+          },
+          {
+            "actor_id": "chai_lie",
+            "source_role": "preferred",
+            "faces_right": true
+          },
+          {
+            "actor_id": "wuxiang_guard3",
+            "source_role": "preferred",
+            "faces_right": true
+          }
+        ],
+        "registrations": [
+          {
+            "frames": [
+              {
+                "rect": [
+                  0,
+                  0,
+                  512,
+                  512
+                ],
+                "native_opaque_bounds": [
+                  138,
+                  41,
+                  384,
+                  490
+                ],
+                "source_opaque_bounds": [
+                  158,
+                  85,
+                  354,
+                  471
+                ],
+                "native_baseline_y": 489,
+                "source_baseline_y": 470,
+                "boundary_clear": true
+              },
+              {
+                "rect": [
+                  512,
+                  0,
+                  512,
+                  512
+                ],
+                "native_opaque_bounds": [
+                  58,
+                  54,
+                  422,
+                  490
+                ],
+                "source_opaque_bounds": [
+                  113,
+                  112,
+                  399,
+                  471
+                ],
+                "native_baseline_y": 489,
+                "source_baseline_y": 470,
+                "boundary_clear": true
+              },
+              {
+                "rect": [
+                  1024,
+                  0,
+                  512,
+                  512
+                ],
+                "native_opaque_bounds": [
+                  40,
+                  87,
+                  477,
+                  487
+                ],
+                "source_opaque_bounds": [
+                  74,
+                  121,
+                  437,
+                  471
+                ],
+                "native_baseline_y": 486,
+                "source_baseline_y": 470,
+                "boundary_clear": true
+              },
+              {
+                "rect": [
+                  0,
+                  512,
+                  512,
+                  512
+                ],
+                "native_opaque_bounds": [
+                  122,
+                  3,
+                  388,
+                  457
+                ],
+                "source_opaque_bounds": [
+                  152,
+                  93,
+                  360,
+                  472
+                ],
+                "native_baseline_y": 456,
+                "source_baseline_y": 471,
+                "boundary_clear": true
+              },
+              {
+                "rect": [
+                  512,
+                  512,
+                  512,
+                  512
+                ],
+                "native_opaque_bounds": [
+                  83,
+                  42,
+                  440,
+                  456
+                ],
+                "source_opaque_bounds": [
+                  100,
+                  119,
+                  411,
+                  471
+                ],
+                "native_baseline_y": 455,
+                "source_baseline_y": 470,
+                "boundary_clear": true
+              },
+              {
+                "rect": [
+                  1024,
+                  512,
+                  512,
+                  512
+                ],
+                "native_opaque_bounds": [
+                  52,
+                  70,
+                  450,
+                  457
+                ],
+                "source_opaque_bounds": [
+                  91,
+                  130,
+                  421,
+                  471
+                ],
+                "native_baseline_y": 456,
+                "source_baseline_y": 470,
+                "boundary_clear": true
+              }
+            ]
+          }
+        ],
+        "true_alpha": true,
+        "native_dimensions_match": true,
+        "all_six_frames_complete": true,
+        "requires_baseline_registration": true,
+        "integration_note": "Native candidate only. Feet differ from old registrations; row baselines/scale need deliberate integration adaptation before runtime installation. No claim of baseline match or in-game acceptance."
+      },
+      "archived_edit_inputs": []
+    },
+    {
+      "id": "1c64d08a96a0d5d8",
+      "batch": "01_human_actions",
+      "kind": "existing",
+      "label": "assets/art/actors/cultivator_qingyun_female.png",
+      "source": "assets/art/actors/cultivator_qingyun_female.png",
+      "output": "art_sources/refresh_20261019/batches/01_human_actions/output/existing/art/actors/cultivator_qingyun_female.png",
+      "brief": "Redraw the existing asset while preserving its actual identity, purpose and technical registration. Inspect the supplied original; filenames are not an excuse to invent its content.",
+      "spec": {
+        "path": "assets/art/actors/cultivator_qingyun_female.png",
+        "sha256": "ae4225433ec0dbd0cd6ea9ac2767c5d01b000b2acfbcf920b9e2e79f27a48394",
+        "format": "PNG",
+        "dimensions": [
+          1536,
+          1024
+        ],
+        "mode": "RGBA",
+        "background": "transparent_required",
+        "native_vector_required": false,
+        "aspect_ratio": [
+          3,
+          2
+        ],
+        "actor_layouts": [
+          {
+            "actor_id": "cultivator",
+            "source_role": "look",
+            "definition": {
+              "texture": "res://assets/art/actors/cultivator_qingyun_female.png",
+              "look": "res://assets/art/actors/cultivator_%s_%s.png",
+              "columns": 3,
+              "rows": 2,
+              "frames": {
+                "idle": 0,
+                "prepare": 1,
+                "attack": 2,
+                "cast": 3,
+                "hit": 4,
+                "guard": 5
+              },
+              "faces_right": true,
+              "height_ratio": 0.85
+            }
+          }
+        ],
+        "actor_layout_note": "For source_role=preferred, apply preferred_layout overrides, including removal of null frame_regions; do not use fallback-sheet cropping."
+      },
+      "status": "delivered_generated",
+      "tool_refs": [
+        "assets/art/actors/cultivator_qingyun_female.png",
+        "art_sources/refresh_20261019/approved_samples/01_hero.png"
+      ],
+      "prompt_path": "art_sources/refresh_20261019/batches/01_human_actions/output/prompts/1c64d08a96a0d5d8.txt",
+      "rejected_attempts": [
+        {
+          "path": "art_sources/refresh_20261019/batches/01_human_actions/output/existing/art/actors/originals/cultivator_qingyun_female_rejected_039953de.png",
+          "sha256": "039953de04ba07e93fc3c6d24805577bcc4e08d4fdcc02c05bff79db02a6f8ac",
+          "reason": "Nonempty alpha at column boundary between PREPARE and ATTACK: trailing clothing or long weapon crosses into neighbour. Individual-frame crop would clip silhouette; make every pose much smaller with large empty gutters.",
+          "tool_physical_path": "D:\\claude\\flash\\.tmp\\imagegen_storage\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-ea6d5a62-278c-46aa-bbe2-451143941b9a.png",
+          "prompt_path": "art_sources/refresh_20261019/batches/01_human_actions/output/existing/art/actors/originals/cultivator_qingyun_female_rejected_039953de.prompt.txt"
+        }
+      ],
+      "newly_generated": true,
+      "sha256": "aa0bea3fd08b73e3f00cbb12efc42b58a43ab6ddeedac111f3d17a34a5fb2fd4",
+      "native_dimensions": [
+        1536,
+        1024
+      ],
+      "native_mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        254
+      ],
+      "tool_logical_path": "C:\\Users\\Kuroro\\.codex\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-72395695-59d1-4b85-9c7b-5e632b0afc4e.png",
+      "tool_physical_path": "D:\\claude\\flash\\.tmp\\imagegen_storage\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-72395695-59d1-4b85-9c7b-5e632b0afc4e.png",
+      "input_hashes": [
+        {
+          "path": "assets/art/actors/cultivator_qingyun_female.png",
+          "sha256": "ae4225433ec0dbd0cd6ea9ac2767c5d01b000b2acfbcf920b9e2e79f27a48394"
+        },
+        {
+          "path": "art_sources/refresh_20261019/approved_samples/01_hero.png",
+          "sha256": "a5fecf58591caffadaf51389955aaa2aa46c911cf2a8114f5785357d10f1f63d"
+        }
+      ],
+      "review": "Visually checked identity/content, category style and complete composition; integration separate.",
+      "layout_validation": {
+        "basis": "current data/art.json, preferred overrides only for preferred source; alpha threshold16; transparent frame-edge tests plus individual visual review",
+        "consumer_config_sha256": "42ccec7873054048b04ef6e6f0bfa723c13a6560e1d9c7987a8bd4afdf78683e",
+        "consumers": [
+          {
+            "actor_id": "cultivator",
+            "source_role": "look",
+            "faces_right": true
+          }
+        ],
+        "registrations": [
+          {
+            "frames": [
+              {
+                "rect": [
+                  0,
+                  0,
+                  512,
+                  512
+                ],
+                "native_opaque_bounds": [
+                  164,
+                  118,
+                  345,
+                  483
+                ],
+                "source_opaque_bounds": [
+                  167,
+                  85,
+                  344,
+                  471
+                ],
+                "native_baseline_y": 482,
+                "source_baseline_y": 470,
+                "boundary_clear": true
+              },
+              {
+                "rect": [
+                  512,
+                  0,
+                  512,
+                  512
+                ],
+                "native_opaque_bounds": [
+                  120,
+                  148,
+                  403,
+                  482
+                ],
+                "source_opaque_bounds": [
+                  117,
+                  104,
+                  394,
+                  472
+                ],
+                "native_baseline_y": 481,
+                "source_baseline_y": 471,
+                "boundary_clear": true
+              },
+              {
+                "rect": [
+                  1024,
+                  0,
+                  512,
+                  512
+                ],
+                "native_opaque_bounds": [
+                  58,
+                  173,
+                  459,
+                  482
+                ],
+                "source_opaque_bounds": [
+                  37,
+                  139,
+                  474,
+                  471
+                ],
+                "native_baseline_y": 481,
+                "source_baseline_y": 470,
+                "boundary_clear": true
+              },
+              {
+                "rect": [
+                  0,
+                  512,
+                  512,
+                  512
+                ],
+                "native_opaque_bounds": [
+                  143,
+                  83,
+                  369,
+                  432
+                ],
+                "source_opaque_bounds": [
+                  144,
+                  97,
+                  368,
+                  471
+                ],
+                "native_baseline_y": 431,
+                "source_baseline_y": 470,
+                "boundary_clear": true
+              },
+              {
+                "rect": [
+                  512,
+                  512,
+                  512,
+                  512
+                ],
+                "native_opaque_bounds": [
+                  108,
+                  110,
+                  395,
+                  432
+                ],
+                "source_opaque_bounds": [
+                  118,
+                  131,
+                  394,
+                  471
+                ],
+                "native_baseline_y": 431,
+                "source_baseline_y": 470,
+                "boundary_clear": true
+              },
+              {
+                "rect": [
+                  1024,
+                  512,
+                  512,
+                  512
+                ],
+                "native_opaque_bounds": [
+                  117,
+                  102,
+                  399,
+                  432
+                ],
+                "source_opaque_bounds": [
+                  99,
+                  108,
+                  412,
+                  471
+                ],
+                "native_baseline_y": 431,
+                "source_baseline_y": 470,
+                "boundary_clear": true
+              }
+            ]
+          }
+        ],
+        "true_alpha": true,
+        "native_dimensions_match": true,
+        "all_six_frames_complete": true,
+        "requires_baseline_registration": true,
+        "integration_note": "Native candidate only. Feet differ from old registrations; row baselines/scale need deliberate integration adaptation before runtime installation. No claim of baseline match or in-game acceptance."
+      },
+      "archived_edit_inputs": []
+    },
+    {
+      "id": "94f00d4ed5e4f680",
+      "batch": "01_human_actions",
+      "kind": "existing",
+      "label": "assets/art/actors/cultivator_qingyun_male.png",
+      "source": "assets/art/actors/cultivator_qingyun_male.png",
+      "output": "art_sources/refresh_20261019/batches/01_human_actions/output/existing/art/actors/cultivator_qingyun_male.png",
+      "brief": "Redraw the existing asset while preserving its actual identity, purpose and technical registration. Inspect the supplied original; filenames are not an excuse to invent its content.",
+      "spec": {
+        "path": "assets/art/actors/cultivator_qingyun_male.png",
+        "sha256": "416fc323dc0694126c4492eeba1df6fd57dcca411025b5a1f371ba43c443710c",
+        "format": "PNG",
+        "dimensions": [
+          1536,
+          1024
+        ],
+        "mode": "RGBA",
+        "background": "transparent_required",
+        "native_vector_required": false,
+        "aspect_ratio": [
+          3,
+          2
+        ],
+        "actor_layouts": [
+          {
+            "actor_id": "cultivator",
+            "source_role": "look",
+            "definition": {
+              "texture": "res://assets/art/actors/cultivator_qingyun_male.png",
+              "look": "res://assets/art/actors/cultivator_%s_%s.png",
+              "columns": 3,
+              "rows": 2,
+              "frames": {
+                "idle": 0,
+                "prepare": 1,
+                "attack": 2,
+                "cast": 3,
+                "hit": 4,
+                "guard": 5
+              },
+              "faces_right": true,
+              "height_ratio": 0.85
+            }
+          }
+        ],
+        "actor_layout_note": "For source_role=preferred, apply preferred_layout overrides, including removal of null frame_regions; do not use fallback-sheet cropping."
+      },
+      "status": "delivered_generated",
+      "tool_refs": [
+        "assets/art/actors/cultivator_qingyun_male.png",
+        "art_sources/refresh_20261019/approved_samples/01_hero.png"
+      ],
+      "prompt_path": "art_sources/refresh_20261019/batches/01_human_actions/output/prompts/94f00d4ed5e4f680.txt",
+      "rejected_attempts": [
+        {
+          "path": "art_sources/refresh_20261019/batches/01_human_actions/output/existing/art/actors/originals/cultivator_qingyun_male_rejected_d39eee63.png",
+          "sha256": "d39eee6308014258b42a1ec1d52ec6c5c442ea62dd1528df0792f97c421db303",
+          "reason": "Nonempty alpha at column boundary between PREPARE and ATTACK: trailing clothing or long weapon crosses into neighbour. Individual-frame crop would clip silhouette; make every pose much smaller with large empty gutters.",
+          "tool_physical_path": "D:\\claude\\flash\\.tmp\\imagegen_storage\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-af80c8d4-7106-4330-a51d-9c2af07c3072.png",
+          "prompt_path": "art_sources/refresh_20261019/batches/01_human_actions/output/existing/art/actors/originals/cultivator_qingyun_male_rejected_d39eee63.prompt.txt"
+        }
+      ],
+      "newly_generated": true,
+      "sha256": "8d74e5642c654f4eb8392251e352fccc85cecfa2b3f6f76382d470f097422f7f",
+      "native_dimensions": [
+        1536,
+        1024
+      ],
+      "native_mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        254
+      ],
+      "tool_logical_path": "C:\\Users\\Kuroro\\.codex\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-f8478d83-bb71-4315-8bcc-808a3eb3e29a.png",
+      "tool_physical_path": "D:\\claude\\flash\\.tmp\\imagegen_storage\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-f8478d83-bb71-4315-8bcc-808a3eb3e29a.png",
+      "input_hashes": [
+        {
+          "path": "assets/art/actors/cultivator_qingyun_male.png",
+          "sha256": "416fc323dc0694126c4492eeba1df6fd57dcca411025b5a1f371ba43c443710c"
+        },
+        {
+          "path": "art_sources/refresh_20261019/approved_samples/01_hero.png",
+          "sha256": "a5fecf58591caffadaf51389955aaa2aa46c911cf2a8114f5785357d10f1f63d"
+        }
+      ],
+      "review": "Visually checked identity/content, category style and complete composition; integration separate.",
+      "layout_validation": {
+        "basis": "current data/art.json, preferred overrides only for preferred source; alpha threshold16; transparent frame-edge tests plus individual visual review",
+        "consumer_config_sha256": "42ccec7873054048b04ef6e6f0bfa723c13a6560e1d9c7987a8bd4afdf78683e",
+        "consumers": [
+          {
+            "actor_id": "cultivator",
+            "source_role": "look",
+            "faces_right": true
+          },
+          {
+            "actor_id": "tianque_guard",
+            "source_role": "preferred",
+            "faces_right": true
+          },
+          {
+            "actor_id": "tianque_heir",
+            "source_role": "preferred",
+            "faces_right": true
+          },
+          {
+            "actor_id": "tianque_hunter",
+            "source_role": "preferred",
+            "faces_right": true
+          },
+          {
+            "actor_id": "wuzong_raider",
+            "source_role": "preferred",
+            "faces_right": true
+          }
+        ],
+        "registrations": [
+          {
+            "frames": [
+              {
+                "rect": [
+                  0,
+                  0,
+                  512,
+                  512
+                ],
+                "native_opaque_bounds": [
+                  155,
+                  140,
+                  350,
+                  479
+                ],
+                "source_opaque_bounds": [
+                  163,
+                  123,
+                  348,
+                  471
+                ],
+                "native_baseline_y": 478,
+                "source_baseline_y": 470,
+                "boundary_clear": true
+              },
+              {
+                "rect": [
+                  512,
+                  0,
+                  512,
+                  512
+                ],
+                "native_opaque_bounds": [
+                  110,
+                  174,
+                  364,
+                  478
+                ],
+                "source_opaque_bounds": [
+                  136,
+                  157,
+                  376,
+                  472
+                ],
+                "native_baseline_y": 477,
+                "source_baseline_y": 471,
+                "boundary_clear": true
+              },
+              {
+                "rect": [
+                  1024,
+                  0,
+                  512,
+                  512
+                ],
+                "native_opaque_bounds": [
+                  34,
+                  211,
+                  466,
+                  478
+                ],
+                "source_opaque_bounds": [
+                  34,
+                  217,
+                  478,
+                  471
+                ],
+                "native_baseline_y": 477,
+                "source_baseline_y": 470,
+                "boundary_clear": true
+              },
+              {
+                "rect": [
+                  0,
+                  512,
+                  512,
+                  512
+                ],
+                "native_opaque_bounds": [
+                  147,
+                  113,
+                  367,
+                  438
+                ],
+                "source_opaque_bounds": [
+                  146,
+                  121,
+                  366,
+                  471
+                ],
+                "native_baseline_y": 437,
+                "source_baseline_y": 470,
+                "boundary_clear": true
+              },
+              {
+                "rect": [
+                  512,
+                  512,
+                  512,
+                  512
+                ],
+                "native_opaque_bounds": [
+                  102,
+                  150,
+                  387,
+                  435
+                ],
+                "source_opaque_bounds": [
+                  120,
+                  170,
+                  391,
+                  471
+                ],
+                "native_baseline_y": 434,
+                "source_baseline_y": 470,
+                "boundary_clear": true
+              },
+              {
+                "rect": [
+                  1024,
+                  512,
+                  512,
+                  512
+                ],
+                "native_opaque_bounds": [
+                  114,
+                  154,
+                  391,
+                  435
+                ],
+                "source_opaque_bounds": [
+                  113,
+                  171,
+                  397,
+                  471
+                ],
+                "native_baseline_y": 434,
+                "source_baseline_y": 470,
+                "boundary_clear": true
+              }
+            ]
+          }
+        ],
+        "true_alpha": true,
+        "native_dimensions_match": true,
+        "all_six_frames_complete": true,
+        "requires_baseline_registration": true,
+        "integration_note": "Native candidate only. Feet differ from old registrations; row baselines/scale need deliberate integration adaptation before runtime installation. No claim of baseline match or in-game acceptance."
+      },
+      "archived_edit_inputs": []
+    },
+    {
+      "id": "e2b0c798b09569ba",
+      "batch": "01_human_actions",
+      "kind": "existing",
+      "label": "assets/art/actors/cultivator_wanderer_female.png",
+      "source": "assets/art/actors/cultivator_wanderer_female.png",
+      "output": "art_sources/refresh_20261019/batches/01_human_actions/output/existing/art/actors/cultivator_wanderer_female.png",
+      "brief": "Redraw the existing asset while preserving its actual identity, purpose and technical registration. Inspect the supplied original; filenames are not an excuse to invent its content.",
+      "spec": {
+        "path": "assets/art/actors/cultivator_wanderer_female.png",
+        "sha256": "9f642f7badafb0b8064455f4bfab13aada6ca9ae6c2d6fd5115eed5be768cf34",
+        "format": "PNG",
+        "dimensions": [
+          1536,
+          1024
+        ],
+        "mode": "RGBA",
+        "background": "transparent_required",
+        "native_vector_required": false,
+        "aspect_ratio": [
+          3,
+          2
+        ],
+        "actor_layouts": [
+          {
+            "actor_id": "cultivator",
+            "source_role": "look",
+            "definition": {
+              "texture": "res://assets/art/actors/cultivator_wanderer_female.png",
+              "look": "res://assets/art/actors/cultivator_%s_%s.png",
+              "columns": 3,
+              "rows": 2,
+              "frames": {
+                "idle": 0,
+                "prepare": 1,
+                "attack": 2,
+                "cast": 3,
+                "hit": 4,
+                "guard": 5
+              },
+              "faces_right": true,
+              "height_ratio": 0.85
+            }
+          }
+        ],
+        "actor_layout_note": "For source_role=preferred, apply preferred_layout overrides, including removal of null frame_regions; do not use fallback-sheet cropping."
+      },
+      "status": "delivered_generated",
+      "tool_refs": [
+        "assets/art/actors/cultivator_wanderer_female.png",
+        "art_sources/refresh_20261019/approved_samples/01_hero.png"
+      ],
+      "prompt_path": "art_sources/refresh_20261019/batches/01_human_actions/output/prompts/e2b0c798b09569ba.txt",
+      "newly_generated": true,
+      "sha256": "28a90d5599ddeee9d441fe753082e6d3d01ec9de95e00654548dafbfda1df904",
+      "native_dimensions": [
+        1536,
+        1024
+      ],
+      "native_mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        254
+      ],
+      "tool_logical_path": "C:\\Users\\Kuroro\\.codex\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-3baf120a-da2b-4c84-94a9-82fd9b692525.png",
+      "tool_physical_path": "D:\\claude\\flash\\.tmp\\imagegen_storage\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-3baf120a-da2b-4c84-94a9-82fd9b692525.png",
+      "input_hashes": [
+        {
+          "path": "assets/art/actors/cultivator_wanderer_female.png",
+          "sha256": "9f642f7badafb0b8064455f4bfab13aada6ca9ae6c2d6fd5115eed5be768cf34"
+        },
+        {
+          "path": "art_sources/refresh_20261019/approved_samples/01_hero.png",
+          "sha256": "a5fecf58591caffadaf51389955aaa2aa46c911cf2a8114f5785357d10f1f63d"
+        }
+      ],
+      "review": "Visually checked identity/content, category style and complete composition; integration separate.",
+      "layout_validation": {
+        "basis": "current data/art.json, preferred overrides only for preferred source; alpha threshold16; transparent frame-edge tests plus individual visual review",
+        "consumer_config_sha256": "42ccec7873054048b04ef6e6f0bfa723c13a6560e1d9c7987a8bd4afdf78683e",
+        "consumers": [
+          {
+            "actor_id": "cultivator",
+            "source_role": "look",
+            "faces_right": true
+          },
+          {
+            "actor_id": "deng_po_boss",
+            "source_role": "preferred",
+            "faces_right": true
+          }
+        ],
+        "registrations": [
+          {
+            "frames": [
+              {
+                "rect": [
+                  0,
+                  0,
+                  512,
+                  512
+                ],
+                "native_opaque_bounds": [
+                  125,
+                  81,
+                  355,
+                  511
+                ],
+                "source_opaque_bounds": [
+                  162,
+                  91,
+                  350,
+                  471
+                ],
+                "native_baseline_y": 510,
+                "source_baseline_y": 470,
+                "boundary_clear": true
+              },
+              {
+                "rect": [
+                  512,
+                  0,
+                  512,
+                  512
+                ],
+                "native_opaque_bounds": [
+                  90,
+                  121,
+                  403,
+                  511
+                ],
+                "source_opaque_bounds": [
+                  117,
+                  130,
+                  395,
+                  471
+                ],
+                "native_baseline_y": 510,
+                "source_baseline_y": 470,
+                "boundary_clear": true
+              },
+              {
+                "rect": [
+                  1024,
+                  0,
+                  512,
+                  512
+                ],
+                "native_opaque_bounds": [
+                  27,
+                  144,
+                  502,
+                  511
+                ],
+                "source_opaque_bounds": [
+                  42,
+                  156,
+                  469,
+                  471
+                ],
+                "native_baseline_y": 510,
+                "source_baseline_y": 470,
+                "boundary_clear": true
+              },
+              {
+                "rect": [
+                  0,
+                  512,
+                  512,
+                  512
+                ],
+                "native_opaque_bounds": [
+                  114,
+                  51,
+                  405,
+                  470
+                ],
+                "source_opaque_bounds": [
+                  151,
+                  111,
+                  361,
+                  471
+                ],
+                "native_baseline_y": 469,
+                "source_baseline_y": 470,
+                "boundary_clear": true
+              },
+              {
+                "rect": [
+                  512,
+                  512,
+                  512,
+                  512
+                ],
+                "native_opaque_bounds": [
+                  68,
+                  69,
+                  466,
+                  472
+                ],
+                "source_opaque_bounds": [
+                  86,
+                  137,
+                  425,
+                  471
+                ],
+                "native_baseline_y": 471,
+                "source_baseline_y": 470,
+                "boundary_clear": true
+              },
+              {
+                "rect": [
+                  1024,
+                  512,
+                  512,
+                  512
+                ],
+                "native_opaque_bounds": [
+                  83,
+                  46,
+                  435,
+                  470
+                ],
+                "source_opaque_bounds": [
+                  115,
+                  125,
+                  396,
+                  471
+                ],
+                "native_baseline_y": 469,
+                "source_baseline_y": 470,
+                "boundary_clear": true
+              }
+            ]
+          }
+        ],
+        "true_alpha": true,
+        "native_dimensions_match": true,
+        "all_six_frames_complete": true,
+        "requires_baseline_registration": true,
+        "integration_note": "Native candidate only. Feet differ from old registrations; row baselines/scale need deliberate integration adaptation before runtime installation. No claim of baseline match or in-game acceptance."
+      },
+      "archived_edit_inputs": []
+    },
+    {
+      "id": "afa5601d5eea0be6",
+      "batch": "01_human_actions",
+      "kind": "existing",
+      "label": "assets/art/actors/cultivator_wanderer_male.png",
+      "source": "assets/art/actors/cultivator_wanderer_male.png",
+      "output": "art_sources/refresh_20261019/batches/01_human_actions/output/existing/art/actors/cultivator_wanderer_male.png",
+      "brief": "Redraw the existing asset while preserving its actual identity, purpose and technical registration. Inspect the supplied original; filenames are not an excuse to invent its content.",
+      "spec": {
+        "path": "assets/art/actors/cultivator_wanderer_male.png",
+        "sha256": "350cb985b3dc2d776a56198748146eb4cb74f7af844a2a25ece58e049c2e3500",
+        "format": "PNG",
+        "dimensions": [
+          1536,
+          1024
+        ],
+        "mode": "RGBA",
+        "background": "transparent_required",
+        "native_vector_required": false,
+        "aspect_ratio": [
+          3,
+          2
+        ],
+        "actor_layouts": [
+          {
+            "actor_id": "cultivator",
+            "source_role": "look",
+            "definition": {
+              "texture": "res://assets/art/actors/cultivator_wanderer_male.png",
+              "look": "res://assets/art/actors/cultivator_%s_%s.png",
+              "columns": 3,
+              "rows": 2,
+              "frames": {
+                "idle": 0,
+                "prepare": 1,
+                "attack": 2,
+                "cast": 3,
+                "hit": 4,
+                "guard": 5
+              },
+              "faces_right": true,
+              "height_ratio": 0.85
+            }
+          }
+        ],
+        "actor_layout_note": "For source_role=preferred, apply preferred_layout overrides, including removal of null frame_regions; do not use fallback-sheet cropping."
+      },
+      "status": "delivered_generated",
+      "tool_refs": [
+        "assets/art/actors/cultivator_wanderer_male.png",
+        "art_sources/refresh_20261019/approved_samples/01_hero.png"
+      ],
+      "prompt_path": "art_sources/refresh_20261019/batches/01_human_actions/output/prompts/afa5601d5eea0be6.txt",
+      "newly_generated": true,
+      "sha256": "e5f029ec919de9c142effdd688f135ee6c7b4575a07446e62a2113fe229145fd",
+      "native_dimensions": [
+        1536,
+        1024
+      ],
+      "native_mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        254
+      ],
+      "tool_logical_path": "C:\\Users\\Kuroro\\.codex\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-64968b53-d4dc-4f59-a00c-665d7909a784.png",
+      "tool_physical_path": "D:\\claude\\flash\\.tmp\\imagegen_storage\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-64968b53-d4dc-4f59-a00c-665d7909a784.png",
+      "input_hashes": [
+        {
+          "path": "assets/art/actors/cultivator_wanderer_male.png",
+          "sha256": "350cb985b3dc2d776a56198748146eb4cb74f7af844a2a25ece58e049c2e3500"
+        },
+        {
+          "path": "art_sources/refresh_20261019/approved_samples/01_hero.png",
+          "sha256": "a5fecf58591caffadaf51389955aaa2aa46c911cf2a8114f5785357d10f1f63d"
+        }
+      ],
+      "review": "Visually checked identity/content, category style and complete composition; integration separate.",
+      "layout_validation": {
+        "basis": "current data/art.json, preferred overrides only for preferred source; alpha threshold16; transparent frame-edge tests plus individual visual review",
+        "consumer_config_sha256": "42ccec7873054048b04ef6e6f0bfa723c13a6560e1d9c7987a8bd4afdf78683e",
+        "consumers": [
+          {
+            "actor_id": "cultivator",
+            "source_role": "look",
+            "faces_right": true
+          },
+          {
+            "actor_id": "shi_wufeng",
+            "source_role": "preferred",
+            "faces_right": true
+          },
+          {
+            "actor_id": "kuzhu",
+            "source_role": "preferred",
+            "faces_right": true
+          }
+        ],
+        "registrations": [
+          {
+            "frames": [
+              {
+                "rect": [
+                  0,
+                  0,
+                  512,
+                  512
+                ],
+                "native_opaque_bounds": [
+                  171,
+                  55,
+                  383,
+                  504
+                ],
+                "source_opaque_bounds": [
+                  170,
+                  108,
+                  342,
+                  471
+                ],
+                "native_baseline_y": 503,
+                "source_baseline_y": 470,
+                "boundary_clear": true
+              },
+              {
+                "rect": [
+                  512,
+                  0,
+                  512,
+                  512
+                ],
+                "native_opaque_bounds": [
+                  93,
+                  85,
+                  435,
+                  487
+                ],
+                "source_opaque_bounds": [
+                  112,
+                  141,
+                  400,
+                  471
+                ],
+                "native_baseline_y": 486,
+                "source_baseline_y": 470,
+                "boundary_clear": true
+              },
+              {
+                "rect": [
+                  1024,
+                  0,
+                  512,
+                  512
+                ],
+                "native_opaque_bounds": [
+                  1,
+                  126,
+                  474,
+                  495
+                ],
+                "source_opaque_bounds": [
+                  41,
+                  172,
+                  477,
+                  471
+                ],
+                "native_baseline_y": 494,
+                "source_baseline_y": 470,
+                "boundary_clear": true
+              },
+              {
+                "rect": [
+                  0,
+                  512,
+                  512,
+                  512
+                ],
+                "native_opaque_bounds": [
+                  130,
+                  28,
+                  439,
+                  451
+                ],
+                "source_opaque_bounds": [
+                  136,
+                  125,
+                  377,
+                  471
+                ],
+                "native_baseline_y": 450,
+                "source_baseline_y": 470,
+                "boundary_clear": true
+              },
+              {
+                "rect": [
+                  512,
+                  512,
+                  512,
+                  512
+                ],
+                "native_opaque_bounds": [
+                  80,
+                  65,
+                  469,
+                  447
+                ],
+                "source_opaque_bounds": [
+                  101,
+                  174,
+                  411,
+                  471
+                ],
+                "native_baseline_y": 446,
+                "source_baseline_y": 470,
+                "boundary_clear": true
+              },
+              {
+                "rect": [
+                  1024,
+                  512,
+                  512,
+                  512
+                ],
+                "native_opaque_bounds": [
+                  69,
+                  28,
+                  416,
+                  451
+                ],
+                "source_opaque_bounds": [
+                  126,
+                  127,
+                  386,
+                  471
+                ],
+                "native_baseline_y": 450,
+                "source_baseline_y": 470,
+                "boundary_clear": true
+              }
+            ]
+          }
+        ],
+        "true_alpha": true,
+        "native_dimensions_match": true,
+        "all_six_frames_complete": true,
+        "requires_baseline_registration": true,
+        "integration_note": "Native candidate only. Feet differ from old registrations; row baselines/scale need deliberate integration adaptation before runtime installation. No claim of baseline match or in-game acceptance."
+      },
+      "archived_edit_inputs": []
+    },
+    {
+      "id": "868cf7aaf729eeec",
+      "batch": "01_human_actions",
+      "kind": "existing",
+      "label": "assets/art/actors/cultivator_xuanyue_female.png",
+      "source": "assets/art/actors/cultivator_xuanyue_female.png",
+      "output": "art_sources/refresh_20261019/batches/01_human_actions/output/existing/art/actors/cultivator_xuanyue_female.png",
+      "brief": "Redraw the existing asset while preserving its actual identity, purpose and technical registration. Inspect the supplied original; filenames are not an excuse to invent its content.",
+      "spec": {
+        "path": "assets/art/actors/cultivator_xuanyue_female.png",
+        "sha256": "3122616535d1b9fd5ba50c33e7253ae85890396bd6843f230f32f3bb230fee11",
+        "format": "PNG",
+        "dimensions": [
+          1536,
+          1024
+        ],
+        "mode": "RGBA",
+        "background": "transparent_required",
+        "native_vector_required": false,
+        "aspect_ratio": [
+          3,
+          2
+        ],
+        "actor_layouts": [
+          {
+            "actor_id": "cultivator",
+            "source_role": "look",
+            "definition": {
+              "texture": "res://assets/art/actors/cultivator_xuanyue_female.png",
+              "look": "res://assets/art/actors/cultivator_%s_%s.png",
+              "columns": 3,
+              "rows": 2,
+              "frames": {
+                "idle": 0,
+                "prepare": 1,
+                "attack": 2,
+                "cast": 3,
+                "hit": 4,
+                "guard": 5
+              },
+              "faces_right": true,
+              "height_ratio": 0.85
+            }
+          }
+        ],
+        "actor_layout_note": "For source_role=preferred, apply preferred_layout overrides, including removal of null frame_regions; do not use fallback-sheet cropping."
+      },
+      "status": "delivered_generated",
+      "tool_refs": [
+        "assets/art/actors/cultivator_xuanyue_female.png",
+        "art_sources/refresh_20261019/approved_samples/01_hero.png"
+      ],
+      "prompt_path": "art_sources/refresh_20261019/batches/01_human_actions/output/prompts/868cf7aaf729eeec.txt",
+      "newly_generated": true,
+      "sha256": "f3539496d99e631a2120a45331157940aef3392eb589efe728eeb4a9a834e0ea",
+      "native_dimensions": [
+        1536,
+        1024
+      ],
+      "native_mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        254
+      ],
+      "tool_logical_path": "C:\\Users\\Kuroro\\.codex\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-3ce234bf-064a-479a-9b40-042f57659f81.png",
+      "tool_physical_path": "D:\\claude\\flash\\.tmp\\imagegen_storage\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-3ce234bf-064a-479a-9b40-042f57659f81.png",
+      "input_hashes": [
+        {
+          "path": "assets/art/actors/cultivator_xuanyue_female.png",
+          "sha256": "3122616535d1b9fd5ba50c33e7253ae85890396bd6843f230f32f3bb230fee11"
+        },
+        {
+          "path": "art_sources/refresh_20261019/approved_samples/01_hero.png",
+          "sha256": "a5fecf58591caffadaf51389955aaa2aa46c911cf2a8114f5785357d10f1f63d"
+        }
+      ],
+      "review": "Visually checked identity/content, category style and complete composition; integration separate.",
+      "layout_validation": {
+        "basis": "current data/art.json, preferred overrides only for preferred source; alpha threshold16; transparent frame-edge tests plus individual visual review",
+        "consumer_config_sha256": "42ccec7873054048b04ef6e6f0bfa723c13a6560e1d9c7987a8bd4afdf78683e",
+        "consumers": [
+          {
+            "actor_id": "cultivator",
+            "source_role": "look",
+            "faces_right": true
+          }
+        ],
+        "registrations": [
+          {
+            "frames": [
+              {
+                "rect": [
+                  0,
+                  0,
+                  512,
+                  512
+                ],
+                "native_opaque_bounds": [
+                  140,
+                  51,
+                  357,
+                  495
+                ],
+                "source_opaque_bounds": [
+                  167,
+                  103,
+                  345,
+                  471
+                ],
+                "native_baseline_y": 494,
+                "source_baseline_y": 470,
+                "boundary_clear": true
+              },
+              {
+                "rect": [
+                  512,
+                  0,
+                  512,
+                  512
+                ],
+                "native_opaque_bounds": [
+                  80,
+                  84,
+                  424,
+                  495
+                ],
+                "source_opaque_bounds": [
+                  121,
+                  135,
+                  391,
+                  471
+                ],
+                "native_baseline_y": 494,
+                "source_baseline_y": 470,
+                "boundary_clear": true
+              },
+              {
+                "rect": [
+                  1024,
+                  0,
+                  512,
+                  512
+                ],
+                "native_opaque_bounds": [
+                  33,
+                  114,
+                  463,
+                  496
+                ],
+                "source_opaque_bounds": [
+                  81,
+                  150,
+                  430,
+                  471
+                ],
+                "native_baseline_y": 495,
+                "source_baseline_y": 470,
+                "boundary_clear": true
+              },
+              {
+                "rect": [
+                  0,
+                  512,
+                  512,
+                  512
+                ],
+                "native_opaque_bounds": [
+                  122,
+                  39,
+                  365,
+                  454
+                ],
+                "source_opaque_bounds": [
+                  158,
+                  111,
+                  353,
+                  471
+                ],
+                "native_baseline_y": 453,
+                "source_baseline_y": 470,
+                "boundary_clear": true
+              },
+              {
+                "rect": [
+                  512,
+                  512,
+                  512,
+                  512
+                ],
+                "native_opaque_bounds": [
+                  88,
+                  71,
+                  445,
+                  447
+                ],
+                "source_opaque_bounds": [
+                  111,
+                  153,
+                  400,
+                  471
+                ],
+                "native_baseline_y": 446,
+                "source_baseline_y": 470,
+                "boundary_clear": true
+              },
+              {
+                "rect": [
+                  1024,
+                  512,
+                  512,
+                  512
+                ],
+                "native_opaque_bounds": [
+                  73,
+                  64,
+                  446,
+                  454
+                ],
+                "source_opaque_bounds": [
+                  111,
+                  149,
+                  402,
+                  472
+                ],
+                "native_baseline_y": 453,
+                "source_baseline_y": 471,
+                "boundary_clear": true
+              }
+            ]
+          }
+        ],
+        "true_alpha": true,
+        "native_dimensions_match": true,
+        "all_six_frames_complete": true,
+        "requires_baseline_registration": true,
+        "integration_note": "Native candidate only. Feet differ from old registrations; row baselines/scale need deliberate integration adaptation before runtime installation. No claim of baseline match or in-game acceptance."
+      },
+      "archived_edit_inputs": []
+    },
+    {
+      "id": "4077f34138623843",
+      "batch": "01_human_actions",
+      "kind": "existing",
+      "label": "assets/art/actors/cultivator_xuanyue_male.png",
+      "source": "assets/art/actors/cultivator_xuanyue_male.png",
+      "output": "art_sources/refresh_20261019/batches/01_human_actions/output/existing/art/actors/cultivator_xuanyue_male.png",
+      "brief": "Redraw the existing asset while preserving its actual identity, purpose and technical registration. Inspect the supplied original; filenames are not an excuse to invent its content.",
+      "spec": {
+        "path": "assets/art/actors/cultivator_xuanyue_male.png",
+        "sha256": "0f47c4def327dc62c7f837a0a4d585007e915d874690bf73119ddd6bd4ec3aa7",
+        "format": "PNG",
+        "dimensions": [
+          1536,
+          1024
+        ],
+        "mode": "RGBA",
+        "background": "transparent_required",
+        "native_vector_required": false,
+        "aspect_ratio": [
+          3,
+          2
+        ],
+        "actor_layouts": [
+          {
+            "actor_id": "yue_disciple",
+            "source_role": "preferred",
+            "definition": {
+              "preferred": "res://assets/art/actors/cultivator_xuanyue_male.png",
+              "texture": "res://assets/art/rival_atlas_v2.png",
+              "columns": 3,
+              "rows": 2,
+              "frames": {
+                "idle": 0,
+                "prepare": 1,
+                "attack": 2,
+                "cast": 3,
+                "hit": 4,
+                "guard": 5
+              },
+              "faces_right": true,
+              "height_ratio": 0.85
+            }
+          },
+          {
+            "actor_id": "cultivator",
+            "source_role": "look",
+            "definition": {
+              "texture": "res://assets/art/actors/cultivator_xuanyue_male.png",
+              "look": "res://assets/art/actors/cultivator_%s_%s.png",
+              "columns": 3,
+              "rows": 2,
+              "frames": {
+                "idle": 0,
+                "prepare": 1,
+                "attack": 2,
+                "cast": 3,
+                "hit": 4,
+                "guard": 5
+              },
+              "faces_right": true,
+              "height_ratio": 0.85
+            }
+          }
+        ],
+        "actor_layout_note": "For source_role=preferred, apply preferred_layout overrides, including removal of null frame_regions; do not use fallback-sheet cropping."
+      },
+      "status": "delivered_generated",
+      "tool_refs": [
+        "assets/art/actors/cultivator_xuanyue_male.png",
+        "art_sources/refresh_20261019/approved_samples/01_hero.png"
+      ],
+      "prompt_path": "art_sources/refresh_20261019/batches/01_human_actions/output/prompts/4077f34138623843.txt",
+      "newly_generated": true,
+      "sha256": "1eaf665c6f9b09ebb4988af358e2800d62743847cbc1ad725b5fbc32c95095b9",
+      "native_dimensions": [
+        1536,
+        1024
+      ],
+      "native_mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        254
+      ],
+      "tool_logical_path": "C:\\Users\\Kuroro\\.codex\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-ba0c2b96-ae7b-41bb-bc98-c387fef4c55d.png",
+      "tool_physical_path": "D:\\claude\\flash\\.tmp\\imagegen_storage\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-ba0c2b96-ae7b-41bb-bc98-c387fef4c55d.png",
+      "input_hashes": [
+        {
+          "path": "assets/art/actors/cultivator_xuanyue_male.png",
+          "sha256": "0f47c4def327dc62c7f837a0a4d585007e915d874690bf73119ddd6bd4ec3aa7"
+        },
+        {
+          "path": "art_sources/refresh_20261019/approved_samples/01_hero.png",
+          "sha256": "a5fecf58591caffadaf51389955aaa2aa46c911cf2a8114f5785357d10f1f63d"
+        }
+      ],
+      "review": "Visually checked identity/content, category style and complete composition; integration separate.",
+      "layout_validation": {
+        "basis": "current data/art.json, preferred overrides only for preferred source; alpha threshold16; transparent frame-edge tests plus individual visual review",
+        "consumer_config_sha256": "42ccec7873054048b04ef6e6f0bfa723c13a6560e1d9c7987a8bd4afdf78683e",
+        "consumers": [
+          {
+            "actor_id": "yue_disciple",
+            "source_role": "preferred",
+            "faces_right": true
+          },
+          {
+            "actor_id": "cultivator",
+            "source_role": "look",
+            "faces_right": true
+          },
+          {
+            "actor_id": "wuxiang_guard5",
+            "source_role": "preferred",
+            "faces_right": true
+          }
+        ],
+        "registrations": [
+          {
+            "frames": [
+              {
+                "rect": [
+                  0,
+                  0,
+                  512,
+                  512
+                ],
+                "native_opaque_bounds": [
+                  139,
+                  55,
+                  374,
+                  488
+                ],
+                "source_opaque_bounds": [
+                  154,
+                  100,
+                  358,
+                  471
+                ],
+                "native_baseline_y": 487,
+                "source_baseline_y": 470,
+                "boundary_clear": true
+              },
+              {
+                "rect": [
+                  512,
+                  0,
+                  512,
+                  512
+                ],
+                "native_opaque_bounds": [
+                  47,
+                  104,
+                  437,
+                  488
+                ],
+                "source_opaque_bounds": [
+                  90,
+                  140,
+                  423,
+                  471
+                ],
+                "native_baseline_y": 487,
+                "source_baseline_y": 470,
+                "boundary_clear": true
+              },
+              {
+                "rect": [
+                  1024,
+                  0,
+                  512,
+                  512
+                ],
+                "native_opaque_bounds": [
+                  6,
+                  99,
+                  487,
+                  488
+                ],
+                "source_opaque_bounds": [
+                  72,
+                  144,
+                  441,
+                  471
+                ],
+                "native_baseline_y": 487,
+                "source_baseline_y": 470,
+                "boundary_clear": true
+              },
+              {
+                "rect": [
+                  0,
+                  512,
+                  512,
+                  512
+                ],
+                "native_opaque_bounds": [
+                  130,
+                  20,
+                  374,
+                  451
+                ],
+                "source_opaque_bounds": [
+                  154,
+                  97,
+                  357,
+                  471
+                ],
+                "native_baseline_y": 450,
+                "source_baseline_y": 470,
+                "boundary_clear": true
+              },
+              {
+                "rect": [
+                  512,
+                  512,
+                  512,
+                  512
+                ],
+                "native_opaque_bounds": [
+                  102,
+                  60,
+                  428,
+                  451
+                ],
+                "source_opaque_bounds": [
+                  113,
+                  130,
+                  398,
+                  471
+                ],
+                "native_baseline_y": 450,
+                "source_baseline_y": 470,
+                "boundary_clear": true
+              },
+              {
+                "rect": [
+                  1024,
+                  512,
+                  512,
+                  512
+                ],
+                "native_opaque_bounds": [
+                  64,
+                  40,
+                  446,
+                  451
+                ],
+                "source_opaque_bounds": [
+                  107,
+                  124,
+                  404,
+                  471
+                ],
+                "native_baseline_y": 450,
+                "source_baseline_y": 470,
+                "boundary_clear": true
+              }
+            ]
+          }
+        ],
+        "true_alpha": true,
+        "native_dimensions_match": true,
+        "all_six_frames_complete": true,
+        "requires_baseline_registration": true,
+        "integration_note": "Native candidate only. Feet differ from old registrations; row baselines/scale need deliberate integration adaptation before runtime installation. No claim of baseline match or in-game acceptance."
+      },
+      "archived_edit_inputs": []
+    },
+    {
+      "id": "63a37236ba3f8681",
+      "batch": "01_human_actions",
+      "kind": "existing",
+      "label": "assets/art/actors/rogue.png",
+      "source": "assets/art/actors/rogue.png",
+      "output": "art_sources/refresh_20261019/batches/01_human_actions/output/existing/art/actors/rogue.png",
+      "brief": "Redraw the existing asset while preserving its actual identity, purpose and technical registration. Inspect the supplied original; filenames are not an excuse to invent its content.",
+      "spec": {
+        "path": "assets/art/actors/rogue.png",
+        "sha256": "66f679e9031d55589800e9e3f0d5401195e21d2177c7d1f718dacc96179597ed",
+        "format": "PNG",
+        "dimensions": [
+          1536,
+          1024
+        ],
+        "mode": "RGBA",
+        "background": "transparent_required",
+        "native_vector_required": false,
+        "aspect_ratio": [
+          3,
+          2
+        ],
+        "actor_layouts": [
+          {
+            "actor_id": "shui_fei",
+            "source_role": "preferred",
+            "definition": {
+              "texture": "res://assets/art/rival_atlas_v2.png",
+              "preferred": "res://assets/art/actors/rogue.png",
+              "columns": 3,
+              "rows": 2,
+              "frames": {
+                "idle": 0,
+                "prepare": 1,
+                "attack": 2,
+                "cast": 3,
+                "hit": 4,
+                "guard": 5
+              },
+              "faces_right": true,
+              "height_ratio": 0.85
+            }
+          },
+          {
+            "actor_id": "zhui_bing",
+            "source_role": "preferred",
+            "definition": {
+              "texture": "res://assets/art/rival_atlas_v2.png",
+              "preferred": "res://assets/art/actors/rogue.png",
+              "columns": 3,
+              "rows": 2,
+              "frames": {
+                "idle": 0,
+                "prepare": 1,
+                "attack": 2,
+                "cast": 3,
+                "hit": 4,
+                "guard": 5
+              },
+              "faces_right": true,
+              "height_ratio": 0.85
+            }
+          },
+          {
+            "actor_id": "rogue",
+            "source_role": "preferred",
+            "definition": {
+              "texture": "res://assets/art/rival_atlas_v2.png",
+              "preferred": "res://assets/art/actors/rogue.png",
+              "columns": 3,
+              "rows": 2,
+              "frames": {
+                "idle": 0,
+                "prepare": 1,
+                "attack": 2,
+                "cast": 3,
+                "hit": 4,
+                "guard": 5
+              },
+              "faces_right": true,
+              "height_ratio": 0.85
+            }
+          },
+          {
+            "actor_id": "mo_tan",
+            "source_role": "preferred",
+            "definition": {
+              "texture": "res://assets/art/rival_atlas_v2.png",
+              "preferred": "res://assets/art/actors/rogue.png",
+              "columns": 3,
+              "rows": 2,
+              "frames": {
+                "idle": 0,
+                "prepare": 1,
+                "attack": 2,
+                "cast": 3,
+                "hit": 4,
+                "guard": 5
+              },
+              "faces_right": true,
+              "height_ratio": 0.85
+            }
+          },
+          {
+            "actor_id": "xuesha_tu",
+            "source_role": "preferred",
+            "definition": {
+              "texture": "res://assets/art/rival_atlas_v2.png",
+              "preferred": "res://assets/art/actors/rogue.png",
+              "columns": 3,
+              "rows": 2,
+              "frames": {
+                "idle": 0,
+                "prepare": 1,
+                "attack": 2,
+                "cast": 3,
+                "hit": 4,
+                "guard": 5
+              },
+              "faces_right": true,
+              "height_ratio": 0.85
+            }
+          },
+          {
+            "actor_id": "mo_xiu",
+            "source_role": "preferred",
+            "definition": {
+              "texture": "res://assets/art/rival_atlas_v2.png",
+              "preferred": "res://assets/art/actors/rogue.png",
+              "columns": 3,
+              "rows": 2,
+              "frames": {
+                "idle": 0,
+                "prepare": 1,
+                "attack": 2,
+                "cast": 3,
+                "hit": 4,
+                "guard": 5
+              },
+              "faces_right": true,
+              "height_ratio": 0.85
+            }
+          }
+        ],
+        "actor_layout_note": "For source_role=preferred, apply preferred_layout overrides, including removal of null frame_regions; do not use fallback-sheet cropping."
+      },
+      "status": "delivered_generated",
+      "tool_refs": [
+        "assets/art/actors/rogue.png",
+        "art_sources/refresh_20261019/approved_samples/01_hero.png"
+      ],
+      "prompt_path": "art_sources/refresh_20261019/batches/01_human_actions/output/prompts/63a37236ba3f8681.txt",
+      "newly_generated": true,
+      "sha256": "0dca42bf82d47e5028527b40a63129c89bb2797a881d65cae62d4ef82347732c",
+      "native_dimensions": [
+        1536,
+        1024
+      ],
+      "native_mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        254
+      ],
+      "tool_logical_path": "C:\\Users\\Kuroro\\.codex\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-a0eb8583-815e-455f-8225-d81637b4fd03.png",
+      "tool_physical_path": "D:\\claude\\flash\\.tmp\\imagegen_storage\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-a0eb8583-815e-455f-8225-d81637b4fd03.png",
+      "input_hashes": [
+        {
+          "path": "assets/art/actors/rogue.png",
+          "sha256": "66f679e9031d55589800e9e3f0d5401195e21d2177c7d1f718dacc96179597ed"
+        },
+        {
+          "path": "art_sources/refresh_20261019/approved_samples/01_hero.png",
+          "sha256": "a5fecf58591caffadaf51389955aaa2aa46c911cf2a8114f5785357d10f1f63d"
+        }
+      ],
+      "review": "Visually checked identity/content, category style and complete composition; integration separate.",
+      "layout_validation": {
+        "basis": "current data/art.json, preferred overrides only for preferred source; alpha threshold16; transparent frame-edge tests plus individual visual review",
+        "consumer_config_sha256": "42ccec7873054048b04ef6e6f0bfa723c13a6560e1d9c7987a8bd4afdf78683e",
+        "consumers": [
+          {
+            "actor_id": "shui_fei",
+            "source_role": "preferred",
+            "faces_right": true
+          },
+          {
+            "actor_id": "zhui_bing",
+            "source_role": "preferred",
+            "faces_right": true
+          },
+          {
+            "actor_id": "rogue",
+            "source_role": "preferred",
+            "faces_right": true
+          },
+          {
+            "actor_id": "mo_tan",
+            "source_role": "preferred",
+            "faces_right": true
+          },
+          {
+            "actor_id": "xuesha_tu",
+            "source_role": "preferred",
+            "faces_right": true
+          },
+          {
+            "actor_id": "mo_xiu",
+            "source_role": "preferred",
+            "faces_right": true
+          },
+          {
+            "actor_id": "kuang_hu",
+            "source_role": "preferred",
+            "faces_right": true
+          },
+          {
+            "actor_id": "xiao_hunter",
+            "source_role": "preferred",
+            "faces_right": true
+          },
+          {
+            "actor_id": "chixia_robber",
+            "source_role": "preferred",
+            "faces_right": true
+          },
+          {
+            "actor_id": "jiao_killer",
+            "source_role": "preferred",
+            "faces_right": true
+          },
+          {
+            "actor_id": "wanjian_robber",
+            "source_role": "preferred",
+            "faces_right": true
+          },
+          {
+            "actor_id": "guishi_tail",
+            "source_role": "preferred",
+            "faces_right": true
+          },
+          {
+            "actor_id": "guishi_avenger",
+            "source_role": "preferred",
+            "faces_right": true
+          },
+          {
+            "actor_id": "canyu_robbers",
+            "source_role": "preferred",
+            "faces_right": true
+          },
+          {
+            "actor_id": "ying_qi",
+            "source_role": "preferred",
+            "faces_right": true
+          }
+        ],
+        "registrations": [
+          {
+            "frames": [
+              {
+                "rect": [
+                  0,
+                  0,
+                  512,
+                  512
+                ],
+                "native_opaque_bounds": [
+                  90,
+                  50,
+                  394,
+                  480
+                ],
+                "source_opaque_bounds": [
+                  127,
+                  105,
+                  367,
+                  471
+                ],
+                "native_baseline_y": 479,
+                "source_baseline_y": 470,
+                "boundary_clear": true
+              },
+              {
+                "rect": [
+                  512,
+                  0,
+                  512,
+                  512
+                ],
+                "native_opaque_bounds": [
+                  61,
+                  81,
+                  446,
+                  480
+                ],
+                "source_opaque_bounds": [
+                  108,
+                  134,
+                  410,
+                  472
+                ],
+                "native_baseline_y": 479,
+                "source_baseline_y": 471,
+                "boundary_clear": true
+              },
+              {
+                "rect": [
+                  1024,
+                  0,
+                  512,
+                  512
+                ],
+                "native_opaque_bounds": [
+                  3,
+                  90,
+                  485,
+                  475
+                ],
+                "source_opaque_bounds": [
+                  52,
+                  163,
+                  457,
+                  471
+                ],
+                "native_baseline_y": 474,
+                "source_baseline_y": 470,
+                "boundary_clear": true
+              },
+              {
+                "rect": [
+                  0,
+                  512,
+                  512,
+                  512
+                ],
+                "native_opaque_bounds": [
+                  65,
+                  26,
+                  448,
+                  450
+                ],
+                "source_opaque_bounds": [
+                  87,
+                  114,
+                  407,
+                  471
+                ],
+                "native_baseline_y": 449,
+                "source_baseline_y": 470,
+                "boundary_clear": true
+              },
+              {
+                "rect": [
+                  512,
+                  512,
+                  512,
+                  512
+                ],
+                "native_opaque_bounds": [
+                  38,
+                  65,
+                  498,
+                  450
+                ],
+                "source_opaque_bounds": [
+                  46,
+                  135,
+                  445,
+                  471
+                ],
+                "native_baseline_y": 449,
+                "source_baseline_y": 470,
+                "boundary_clear": true
+              },
+              {
+                "rect": [
+                  1024,
+                  512,
+                  512,
+                  512
+                ],
+                "native_opaque_bounds": [
+                  76,
+                  34,
+                  467,
+                  450
+                ],
+                "source_opaque_bounds": [
+                  116,
+                  121,
+                  431,
+                  471
+                ],
+                "native_baseline_y": 449,
+                "source_baseline_y": 470,
+                "boundary_clear": true
+              }
+            ]
+          }
+        ],
+        "true_alpha": true,
+        "native_dimensions_match": true,
+        "all_six_frames_complete": true,
+        "requires_baseline_registration": true,
+        "integration_note": "Native candidate only. Feet differ from old registrations; row baselines/scale need deliberate integration adaptation before runtime installation. No claim of baseline match or in-game acceptance."
+      },
+      "archived_edit_inputs": []
+    },
+    {
+      "id": "ca015ff42bdf5781",
+      "batch": "01_human_actions",
+      "kind": "existing",
+      "label": "assets/art/actors/ruin_rogue.png",
+      "source": "assets/art/actors/ruin_rogue.png",
+      "output": "art_sources/refresh_20261019/batches/01_human_actions/output/existing/art/actors/ruin_rogue.png",
+      "brief": "Redraw the existing asset while preserving its actual identity, purpose and technical registration. Inspect the supplied original; filenames are not an excuse to invent its content.",
+      "spec": {
+        "path": "assets/art/actors/ruin_rogue.png",
+        "sha256": "cc1ced2f471092b55fac4469541d72ea593d6bd59895bed982176c086e9daee5",
+        "format": "PNG",
+        "dimensions": [
+          1536,
+          1024
+        ],
+        "mode": "RGBA",
+        "background": "transparent_required",
+        "native_vector_required": false,
+        "aspect_ratio": [
+          3,
+          2
+        ],
+        "actor_layouts": [
+          {
+            "actor_id": "ruin_rogue",
+            "source_role": "preferred",
+            "definition": {
+              "texture": "res://assets/art/rival_atlas_v2.png",
+              "preferred": "res://assets/art/actors/ruin_rogue.png",
+              "columns": 3,
+              "rows": 2,
+              "frames": {
+                "idle": 0,
+                "prepare": 1,
+                "attack": 2,
+                "cast": 3,
+                "hit": 4,
+                "guard": 5
+              },
+              "faces_right": true,
+              "height_ratio": 0.85
+            }
+          },
+          {
+            "actor_id": "mo_jiang",
+            "source_role": "preferred",
+            "definition": {
+              "texture": "res://assets/art/rival_atlas_v2.png",
+              "preferred": "res://assets/art/actors/ruin_rogue.png",
+              "columns": 3,
+              "rows": 2,
+              "frames": {
+                "idle": 0,
+                "prepare": 1,
+                "attack": 2,
+                "cast": 3,
+                "hit": 4,
+                "guard": 5
+              },
+              "faces_right": true,
+              "height_ratio": 0.85
+            }
+          },
+          {
+            "actor_id": "can_nian",
+            "source_role": "preferred",
+            "definition": {
+              "texture": "res://assets/art/rival_atlas_v2.png",
+              "preferred": "res://assets/art/actors/ruin_rogue.png",
+              "columns": 3,
+              "rows": 2,
+              "frames": {
+                "idle": 0,
+                "prepare": 1,
+                "attack": 2,
+                "cast": 3,
+                "hit": 4,
+                "guard": 5
+              },
+              "faces_right": true,
+              "height_ratio": 0.85
+            }
+          }
+        ],
+        "actor_layout_note": "For source_role=preferred, apply preferred_layout overrides, including removal of null frame_regions; do not use fallback-sheet cropping."
+      },
+      "status": "delivered_generated",
+      "tool_refs": [
+        "assets/art/actors/ruin_rogue.png",
+        "art_sources/refresh_20261019/approved_samples/01_hero.png"
+      ],
+      "prompt_path": "art_sources/refresh_20261019/batches/01_human_actions/output/prompts/ca015ff42bdf5781.txt",
+      "newly_generated": true,
+      "sha256": "ade3fc815375f800ed6df28d4d3c5cbdf53e0f1cb0c721f4268e533af8f3dc3e",
+      "native_dimensions": [
+        1536,
+        1024
+      ],
+      "native_mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        254
+      ],
+      "tool_logical_path": "C:\\Users\\Kuroro\\.codex\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-fa9aaccf-dc97-4f3f-ba3f-a206c1b5d803.png",
+      "tool_physical_path": "D:\\claude\\flash\\.tmp\\imagegen_storage\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-fa9aaccf-dc97-4f3f-ba3f-a206c1b5d803.png",
+      "input_hashes": [
+        {
+          "path": "assets/art/actors/ruin_rogue.png",
+          "sha256": "cc1ced2f471092b55fac4469541d72ea593d6bd59895bed982176c086e9daee5"
+        },
+        {
+          "path": "art_sources/refresh_20261019/approved_samples/01_hero.png",
+          "sha256": "a5fecf58591caffadaf51389955aaa2aa46c911cf2a8114f5785357d10f1f63d"
+        }
+      ],
+      "review": "Visually checked identity/content, category style and complete composition; integration separate.",
+      "layout_validation": {
+        "basis": "current data/art.json, preferred overrides only for preferred source; alpha threshold16; transparent frame-edge tests plus individual visual review",
+        "consumer_config_sha256": "42ccec7873054048b04ef6e6f0bfa723c13a6560e1d9c7987a8bd4afdf78683e",
+        "consumers": [
+          {
+            "actor_id": "ruin_rogue",
+            "source_role": "preferred",
+            "faces_right": true
+          },
+          {
+            "actor_id": "mo_jiang",
+            "source_role": "preferred",
+            "faces_right": true
+          },
+          {
+            "actor_id": "can_nian",
+            "source_role": "preferred",
+            "faces_right": true
+          },
+          {
+            "actor_id": "shui_gui",
+            "source_role": "preferred",
+            "faces_right": true
+          },
+          {
+            "actor_id": "zhenshu_ling",
+            "source_role": "preferred",
+            "faces_right": true
+          },
+          {
+            "actor_id": "guishi_guard",
+            "source_role": "preferred",
+            "faces_right": true
+          },
+          {
+            "actor_id": "guishou",
+            "source_role": "preferred",
+            "faces_right": true
+          },
+          {
+            "actor_id": "guishou_pass",
+            "source_role": "preferred",
+            "faces_right": true
+          }
+        ],
+        "registrations": [
+          {
+            "frames": [
+              {
+                "rect": [
+                  0,
+                  0,
+                  512,
+                  512
+                ],
+                "native_opaque_bounds": [
+                  134,
+                  48,
+                  388,
+                  503
+                ],
+                "source_opaque_bounds": [
+                  140,
+                  90,
+                  364,
+                  471
+                ],
+                "native_baseline_y": 502,
+                "source_baseline_y": 470,
+                "boundary_clear": true
+              },
+              {
+                "rect": [
+                  512,
+                  0,
+                  512,
+                  512
+                ],
+                "native_opaque_bounds": [
+                  50,
+                  89,
+                  444,
+                  503
+                ],
+                "source_opaque_bounds": [
+                  87,
+                  104,
+                  395,
+                  472
+                ],
+                "native_baseline_y": 502,
+                "source_baseline_y": 471,
+                "boundary_clear": true
+              },
+              {
+                "rect": [
+                  1024,
+                  0,
+                  512,
+                  512
+                ],
+                "native_opaque_bounds": [
+                  19,
+                  103,
+                  471,
+                  502
+                ],
+                "source_opaque_bounds": [
+                  47,
+                  115,
+                  422,
+                  472
+                ],
+                "native_baseline_y": 501,
+                "source_baseline_y": 471,
+                "boundary_clear": true
+              },
+              {
+                "rect": [
+                  0,
+                  512,
+                  512,
+                  512
+                ],
+                "native_opaque_bounds": [
+                  124,
+                  21,
+                  398,
+                  448
+                ],
+                "source_opaque_bounds": [
+                  140,
+                  90,
+                  364,
+                  471
+                ],
+                "native_baseline_y": 447,
+                "source_baseline_y": 470,
+                "boundary_clear": true
+              },
+              {
+                "rect": [
+                  512,
+                  512,
+                  512,
+                  512
+                ],
+                "native_opaque_bounds": [
+                  80,
+                  73,
+                  419,
+                  449
+                ],
+                "source_opaque_bounds": [
+                  100,
+                  128,
+                  393,
+                  472
+                ],
+                "native_baseline_y": 448,
+                "source_baseline_y": 471,
+                "boundary_clear": true
+              },
+              {
+                "rect": [
+                  1024,
+                  512,
+                  512,
+                  512
+                ],
+                "native_opaque_bounds": [
+                  47,
+                  48,
+                  465,
+                  448
+                ],
+                "source_opaque_bounds": [
+                  68,
+                  121,
+                  417,
+                  471
+                ],
+                "native_baseline_y": 447,
+                "source_baseline_y": 470,
+                "boundary_clear": true
+              }
+            ]
+          }
+        ],
+        "true_alpha": true,
+        "native_dimensions_match": true,
+        "all_six_frames_complete": true,
+        "requires_baseline_registration": true,
+        "integration_note": "Native candidate only. Feet differ from old registrations; row baselines/scale need deliberate integration adaptation before runtime installation. No claim of baseline match or in-game acceptance."
+      },
+      "archived_edit_inputs": []
+    },
+    {
+      "id": "94ef0a79ae42475b",
+      "batch": "01_human_actions",
+      "kind": "existing",
+      "label": "assets/art/battle/chixiao_zhifa.png",
+      "source": "assets/art/battle/chixiao_zhifa.png",
+      "output": "art_sources/refresh_20261019/batches/01_human_actions/output/existing/art/battle/chixiao_zhifa.png",
+      "brief": "Redraw the existing asset while preserving its actual identity, purpose and technical registration. Inspect the supplied original; filenames are not an excuse to invent its content.",
+      "spec": {
+        "path": "assets/art/battle/chixiao_zhifa.png",
+        "sha256": "4c73b37a849e64f0bc7c4ab4513048f90e28147448b263918f6276a736e254a8",
+        "format": "PNG",
+        "dimensions": [
+          1536,
+          1024
+        ],
+        "mode": "RGBA",
+        "background": "transparent_required",
+        "native_vector_required": false,
+        "aspect_ratio": [
+          3,
+          2
+        ],
+        "actor_layouts": [
+          {
+            "actor_id": "chixiao_zhifa",
+            "source_role": "preferred",
+            "definition": {
+              "texture": "res://assets/art/rival_atlas_v2.png",
+              "preferred": "res://assets/art/battle/chixiao_zhifa.png",
+              "columns": 3,
+              "rows": 2,
+              "frames": {
+                "idle": 0,
+                "prepare": 1,
+                "attack": 2,
+                "cast": 3,
+                "hit": 4,
+                "guard": 5
+              },
+              "faces_right": true,
+              "height_ratio": 0.85,
+              "preferred_layout": {
+                "faces_right": false,
+                "frame_regions": [
+                  [
+                    0,
+                    0,
+                    512,
+                    512
+                  ],
+                  [
+                    512,
+                    0,
+                    472,
+                    512
+                  ],
+                  [
+                    984,
+                    0,
+                    552,
+                    512
+                  ],
+                  [
+                    0,
+                    512,
+                    544,
+                    512
+                  ],
+                  [
+                    544,
+                    512,
+                    480,
+                    512
+                  ],
+                  [
+                    1024,
+                    512,
+                    512,
+                    512
+                  ]
+                ]
+              }
+            }
+          }
+        ],
+        "actor_layout_note": "For source_role=preferred, apply preferred_layout overrides, including removal of null frame_regions; do not use fallback-sheet cropping."
+      },
+      "status": "delivered_generated",
+      "tool_refs": [
+        ".tmp/imagegen_storage/generated_images/01a160fc-de20-7711-8e07-15ce19ce32b8/exec-c6f5e48b-dc81-4798-9a5a-351474a23976.png"
+      ],
+      "prompt_path": "art_sources/refresh_20261019/batches/01_human_actions/output/prompts/94ef0a79ae42475b.txt",
+      "rejected_attempts": [
+        {
+          "path": "art_sources/refresh_20261019/batches/01_human_actions/output/existing/art/battle/originals/chixiao_zhifa_rejected_2185855a.png",
+          "sha256": "2185855ae250bfbdcc14b078538a870a12adc75a2ea3fdf71f47f4b8fb56eef3",
+          "reason": "Rival has hair/robe crossing uniform cell boundaries; enforcer hit robe crosses its CUSTOM boundary x=1024. Reduce ALL six silhouettes and retain enforcer LEFT-facing preferred-layout override. Flatten ornate details to approved C drawing density.",
+          "tool_physical_path": "D:\\claude\\flash\\.tmp\\imagegen_storage\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-043b5188-0a54-4d69-a336-ddc63419e425.png",
+          "prompt_path": "art_sources/refresh_20261019/batches/01_human_actions/output/existing/art/battle/originals/chixiao_zhifa_rejected_2185855a.prompt.txt"
+        },
+        {
+          "path": "art_sources/refresh_20261019/batches/01_human_actions/output/existing/art/battle/originals/chixiao_zhifa_rejected_5e9efb93.png",
+          "sha256": "5e9efb93841ea26313375617802ecfb1812bfac1e08077d864bcd64261848e63",
+          "reason": "Reframed horizontal spacing passes, but upper-row feet/sword cross y=512 into lower-row frames. Need vertical separation and uniform six-frame foot registration; no crop through rows accepted.",
+          "tool_physical_path": "D:\\claude\\flash\\.tmp\\imagegen_storage\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-4f0a2e61-0e64-442f-ba01-ebaaaa0181f9.png",
+          "prompt_path": "art_sources/refresh_20261019/batches/01_human_actions/output/existing/art/battle/originals/chixiao_zhifa_rejected_5e9efb93.prompt.txt"
+        },
+        {
+          "path": "art_sources/refresh_20261019/batches/01_human_actions/output/existing/art/battle/originals/chixiao_zhifa_rejected_1531f2b2.png",
+          "sha256": "1531f2b20ef69d986aa1ff66c10cbf3b7a0f9e8965a8619c414b69cf59965b57",
+          "reason": "Attack pose sword tip crosses custom top-middle/top-right divider x=984. All row separation and other custom frames now pass. Shorten ONLY upper-right attack blade to keep tip well inside x>=1100.",
+          "tool_physical_path": "D:\\claude\\flash\\.tmp\\imagegen_storage\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-c6f5e48b-dc81-4798-9a5a-351474a23976.png",
+          "prompt_path": "art_sources/refresh_20261019/batches/01_human_actions/output/existing/art/battle/originals/chixiao_zhifa_rejected_1531f2b2.prompt.txt"
+        }
+      ],
+      "newly_generated": true,
+      "sha256": "3aabfa6118a974d584494b8577423adab13b634639a991f0c9a04fb496ddbaa6",
+      "native_dimensions": [
+        1536,
+        1024
+      ],
+      "native_mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        254
+      ],
+      "tool_logical_path": "C:\\Users\\Kuroro\\.codex\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-be7bb488-4ac3-42d6-9e05-540300e99a46.png",
+      "tool_physical_path": "D:\\claude\\flash\\.tmp\\imagegen_storage\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-be7bb488-4ac3-42d6-9e05-540300e99a46.png",
+      "input_hashes": [
+        {
+          "path": ".tmp/imagegen_storage/generated_images/01a160fc-de20-7711-8e07-15ce19ce32b8/exec-c6f5e48b-dc81-4798-9a5a-351474a23976.png",
+          "sha256": "1531f2b20ef69d986aa1ff66c10cbf3b7a0f9e8965a8619c414b69cf59965b57"
+        }
+      ],
+      "review": "Visually checked identity/content, category style and complete composition; integration separate.",
+      "layout_validation": {
+        "basis": "current data/art.json, preferred overrides only for preferred source; alpha threshold16; transparent frame-edge tests plus individual visual review",
+        "consumer_config_sha256": "42ccec7873054048b04ef6e6f0bfa723c13a6560e1d9c7987a8bd4afdf78683e",
+        "consumers": [
+          {
+            "actor_id": "chixiao_zhifa",
+            "source_role": "preferred",
+            "faces_right": false
+          }
+        ],
+        "registrations": [
+          {
+            "frames": [
+              {
+                "rect": [
+                  0,
+                  0,
+                  512,
+                  512
+                ],
+                "native_opaque_bounds": [
+                  148,
+                  118,
+                  434,
+                  498
+                ],
+                "source_opaque_bounds": [
+                  132,
+                  62,
+                  396,
+                  479
+                ],
+                "native_baseline_y": 497,
+                "source_baseline_y": 478,
+                "boundary_clear": true
+              },
+              {
+                "rect": [
+                  512,
+                  0,
+                  472,
+                  512
+                ],
+                "native_opaque_bounds": [
+                  67,
+                  141,
+                  460,
+                  498
+                ],
+                "source_opaque_bounds": [
+                  69,
+                  70,
+                  432,
+                  479
+                ],
+                "native_baseline_y": 497,
+                "source_baseline_y": 478,
+                "boundary_clear": true
+              },
+              {
+                "rect": [
+                  984,
+                  0,
+                  552,
+                  512
+                ],
+                "native_opaque_bounds": [
+                  83,
+                  159,
+                  505,
+                  498
+                ],
+                "source_opaque_bounds": [
+                  21,
+                  133,
+                  515,
+                  478
+                ],
+                "native_baseline_y": 497,
+                "source_baseline_y": 477,
+                "boundary_clear": true
+              },
+              {
+                "rect": [
+                  0,
+                  512,
+                  544,
+                  512
+                ],
+                "native_opaque_bounds": [
+                  90,
+                  58,
+                  504,
+                  435
+                ],
+                "source_opaque_bounds": [
+                  63,
+                  38,
+                  517,
+                  433
+                ],
+                "native_baseline_y": 434,
+                "source_baseline_y": 432,
+                "boundary_clear": true
+              },
+              {
+                "rect": [
+                  544,
+                  512,
+                  480,
+                  512
+                ],
+                "native_opaque_bounds": [
+                  70,
+                  78,
+                  448,
+                  432
+                ],
+                "source_opaque_bounds": [
+                  55,
+                  52,
+                  427,
+                  434
+                ],
+                "native_baseline_y": 431,
+                "source_baseline_y": 433,
+                "boundary_clear": true
+              },
+              {
+                "rect": [
+                  1024,
+                  512,
+                  512,
+                  512
+                ],
+                "native_opaque_bounds": [
+                  65,
+                  90,
+                  465,
+                  432
+                ],
+                "source_opaque_bounds": [
+                  63,
+                  64,
+                  453,
+                  433
+                ],
+                "native_baseline_y": 431,
+                "source_baseline_y": 432,
+                "boundary_clear": true
+              }
+            ]
+          }
+        ],
+        "true_alpha": true,
+        "native_dimensions_match": true,
+        "all_six_frames_complete": true,
+        "requires_baseline_registration": true,
+        "integration_note": "Native candidate only. Feet differ from old registrations; row baselines/scale need deliberate integration adaptation before runtime installation. No claim of baseline match or in-game acceptance."
+      },
+      "archived_edit_inputs": [
+        {
+          "actual_tool_path": ".tmp/imagegen_storage/generated_images/01a160fc-de20-7711-8e07-15ce19ce32b8/exec-c6f5e48b-dc81-4798-9a5a-351474a23976.png",
+          "sha256": "1531f2b20ef69d986aa1ff66c10cbf3b7a0f9e8965a8619c414b69cf59965b57",
+          "archived_path": "art_sources/refresh_20261019/batches/01_human_actions/output/existing/art/battle/originals/chixiao_zhifa_rejected_1531f2b2.png"
+        }
+      ]
+    },
+    {
+      "id": "791573bc85d7abdc",
+      "batch": "01_human_actions",
+      "kind": "existing",
+      "label": "assets/art/rival_atlas_v2.png",
+      "source": "assets/art/rival_atlas_v2.png",
+      "output": "art_sources/refresh_20261019/batches/01_human_actions/output/existing/art/rival_atlas_v2.png",
+      "brief": "Redraw the existing asset while preserving its actual identity, purpose and technical registration. Inspect the supplied original; filenames are not an excuse to invent its content.",
+      "spec": {
+        "path": "assets/art/rival_atlas_v2.png",
+        "sha256": "67e9ebb07c9e18ae93db31499563f70493a988e94cdaf9aae27f014d1f52023a",
+        "format": "PNG",
+        "dimensions": [
+          1536,
+          1024
+        ],
+        "mode": "RGBA",
+        "background": "transparent_required",
+        "native_vector_required": false,
+        "aspect_ratio": [
+          3,
+          2
+        ],
+        "actor_layouts": [
+          {
+            "actor_id": "yue_disciple",
+            "source_role": "texture",
+            "definition": {
+              "preferred": "res://assets/art/actors/cultivator_xuanyue_male.png",
+              "texture": "res://assets/art/rival_atlas_v2.png",
+              "columns": 3,
+              "rows": 2,
+              "frames": {
+                "idle": 0,
+                "prepare": 1,
+                "attack": 2,
+                "cast": 3,
+                "hit": 4,
+                "guard": 5
+              },
+              "faces_right": true,
+              "height_ratio": 0.85
+            }
+          },
+          {
+            "actor_id": "disciple",
+            "source_role": "texture",
+            "definition": {
+              "texture": "res://assets/art/rival_atlas_v2.png",
+              "columns": 3,
+              "rows": 2,
+              "frames": {
+                "idle": 0,
+                "prepare": 1,
+                "attack": 2,
+                "cast": 3,
+                "hit": 4,
+                "guard": 5
+              },
+              "faces_right": true,
+              "height_ratio": 0.85
+            }
+          },
+          {
+            "actor_id": "shui_fei",
+            "source_role": "texture",
+            "definition": {
+              "texture": "res://assets/art/rival_atlas_v2.png",
+              "preferred": "res://assets/art/actors/rogue.png",
+              "columns": 3,
+              "rows": 2,
+              "frames": {
+                "idle": 0,
+                "prepare": 1,
+                "attack": 2,
+                "cast": 3,
+                "hit": 4,
+                "guard": 5
+              },
+              "faces_right": true,
+              "height_ratio": 0.85
+            }
+          },
+          {
+            "actor_id": "zhui_bing",
+            "source_role": "texture",
+            "definition": {
+              "texture": "res://assets/art/rival_atlas_v2.png",
+              "preferred": "res://assets/art/actors/rogue.png",
+              "columns": 3,
+              "rows": 2,
+              "frames": {
+                "idle": 0,
+                "prepare": 1,
+                "attack": 2,
+                "cast": 3,
+                "hit": 4,
+                "guard": 5
+              },
+              "faces_right": true,
+              "height_ratio": 0.85
+            }
+          },
+          {
+            "actor_id": "rogue",
+            "source_role": "texture",
+            "definition": {
+              "texture": "res://assets/art/rival_atlas_v2.png",
+              "preferred": "res://assets/art/actors/rogue.png",
+              "columns": 3,
+              "rows": 2,
+              "frames": {
+                "idle": 0,
+                "prepare": 1,
+                "attack": 2,
+                "cast": 3,
+                "hit": 4,
+                "guard": 5
+              },
+              "faces_right": true,
+              "height_ratio": 0.85
+            }
+          },
+          {
+            "actor_id": "mo_tan",
+            "source_role": "texture",
+            "definition": {
+              "texture": "res://assets/art/rival_atlas_v2.png",
+              "preferred": "res://assets/art/actors/rogue.png",
+              "columns": 3,
+              "rows": 2,
+              "frames": {
+                "idle": 0,
+                "prepare": 1,
+                "attack": 2,
+                "cast": 3,
+                "hit": 4,
+                "guard": 5
+              },
+              "faces_right": true,
+              "height_ratio": 0.85
+            }
+          },
+          {
+            "actor_id": "xuesha_tu",
+            "source_role": "texture",
+            "definition": {
+              "texture": "res://assets/art/rival_atlas_v2.png",
+              "preferred": "res://assets/art/actors/rogue.png",
+              "columns": 3,
+              "rows": 2,
+              "frames": {
+                "idle": 0,
+                "prepare": 1,
+                "attack": 2,
+                "cast": 3,
+                "hit": 4,
+                "guard": 5
+              },
+              "faces_right": true,
+              "height_ratio": 0.85
+            }
+          },
+          {
+            "actor_id": "chixiao_zhifa",
+            "source_role": "texture",
+            "definition": {
+              "texture": "res://assets/art/rival_atlas_v2.png",
+              "preferred": "res://assets/art/battle/chixiao_zhifa.png",
+              "columns": 3,
+              "rows": 2,
+              "frames": {
+                "idle": 0,
+                "prepare": 1,
+                "attack": 2,
+                "cast": 3,
+                "hit": 4,
+                "guard": 5
+              },
+              "faces_right": true,
+              "height_ratio": 0.85,
+              "preferred_layout": {
+                "faces_right": false,
+                "frame_regions": [
+                  [
+                    0,
+                    0,
+                    512,
+                    512
+                  ],
+                  [
+                    512,
+                    0,
+                    472,
+                    512
+                  ],
+                  [
+                    984,
+                    0,
+                    552,
+                    512
+                  ],
+                  [
+                    0,
+                    512,
+                    544,
+                    512
+                  ],
+                  [
+                    544,
+                    512,
+                    480,
+                    512
+                  ],
+                  [
+                    1024,
+                    512,
+                    512,
+                    512
+                  ]
+                ]
+              }
+            }
+          },
+          {
+            "actor_id": "mo_xiu",
+            "source_role": "texture",
+            "definition": {
+              "texture": "res://assets/art/rival_atlas_v2.png",
+              "preferred": "res://assets/art/actors/rogue.png",
+              "columns": 3,
+              "rows": 2,
+              "frames": {
+                "idle": 0,
+                "prepare": 1,
+                "attack": 2,
+                "cast": 3,
+                "hit": 4,
+                "guard": 5
+              },
+              "faces_right": true,
+              "height_ratio": 0.85
+            }
+          },
+          {
+            "actor_id": "ruin_rogue",
+            "source_role": "texture",
+            "definition": {
+              "texture": "res://assets/art/rival_atlas_v2.png",
+              "preferred": "res://assets/art/actors/ruin_rogue.png",
+              "columns": 3,
+              "rows": 2,
+              "frames": {
+                "idle": 0,
+                "prepare": 1,
+                "attack": 2,
+                "cast": 3,
+                "hit": 4,
+                "guard": 5
+              },
+              "faces_right": true,
+              "height_ratio": 0.85
+            }
+          },
+          {
+            "actor_id": "mo_jiang",
+            "source_role": "texture",
+            "definition": {
+              "texture": "res://assets/art/rival_atlas_v2.png",
+              "preferred": "res://assets/art/actors/ruin_rogue.png",
+              "columns": 3,
+              "rows": 2,
+              "frames": {
+                "idle": 0,
+                "prepare": 1,
+                "attack": 2,
+                "cast": 3,
+                "hit": 4,
+                "guard": 5
+              },
+              "faces_right": true,
+              "height_ratio": 0.85
+            }
+          },
+          {
+            "actor_id": "jian_kui",
+            "source_role": "texture",
+            "definition": {
+              "texture": "res://assets/art/rival_atlas_v2.png",
+              "columns": 3,
+              "rows": 2,
+              "frames": {
+                "idle": 0,
+                "prepare": 1,
+                "attack": 2,
+                "cast": 3,
+                "hit": 4,
+                "guard": 5
+              },
+              "faces_right": true,
+              "height_ratio": 0.85
+            }
+          },
+          {
+            "actor_id": "can_nian",
+            "source_role": "texture",
+            "definition": {
+              "texture": "res://assets/art/rival_atlas_v2.png",
+              "preferred": "res://assets/art/actors/ruin_rogue.png",
+              "columns": 3,
+              "rows": 2,
+              "frames": {
+                "idle": 0,
+                "prepare": 1,
+                "attack": 2,
+                "cast": 3,
+                "hit": 4,
+                "guard": 5
+              },
+              "faces_right": true,
+              "height_ratio": 0.85
+            }
+          },
+          {
+            "actor_id": "tribulation_core",
+            "source_role": "texture",
+            "definition": {
+              "texture": "res://assets/art/rival_atlas_v2.png",
+              "preferred": "res://assets/art/battle/tribulation.png",
+              "columns": 3,
+              "rows": 2,
+              "frames": {
+                "idle": 0,
+                "prepare": 1,
+                "attack": 2,
+                "cast": 3,
+                "hit": 4,
+                "guard": 5
+              },
+              "faces_right": true,
+              "height_ratio": 0.85,
+              "tint": "#bcd8ff8c",
+              "preferred_layout": {
+                "tint": "#ffffff",
+                "faces_right": false
+              }
+            }
+          },
+          {
+            "actor_id": "tribulation_nascent",
+            "source_role": "texture",
+            "definition": {
+              "texture": "res://assets/art/rival_atlas_v2.png",
+              "preferred": "res://assets/art/battle/tribulation.png",
+              "columns": 3,
+              "rows": 2,
+              "frames": {
+                "idle": 0,
+                "prepare": 1,
+                "attack": 2,
+                "cast": 3,
+                "hit": 4,
+                "guard": 5
+              },
+              "faces_right": true,
+              "height_ratio": 0.85,
+              "tint": "#bcd8ff8c",
+              "preferred_layout": {
+                "tint": "#ffffff",
+                "faces_right": false
+              }
+            }
+          },
+          {
+            "actor_id": "tribulation_deity",
+            "source_role": "texture",
+            "definition": {
+              "texture": "res://assets/art/rival_atlas_v2.png",
+              "preferred": "res://assets/art/battle/tribulation.png",
+              "columns": 3,
+              "rows": 2,
+              "frames": {
+                "idle": 0,
+                "prepare": 1,
+                "attack": 2,
+                "cast": 3,
+                "hit": 4,
+                "guard": 5
+              },
+              "faces_right": true,
+              "height_ratio": 0.85,
+              "tint": "#bcd8ff8c",
+              "preferred_layout": {
+                "tint": "#ffffff",
+                "faces_right": false
+              }
+            }
+          },
+          {
+            "actor_id": "cultivator",
+            "source_role": "texture",
+            "definition": {
+              "texture": "res://assets/art/rival_atlas_v2.png",
+              "look": "res://assets/art/actors/cultivator_%s_%s.png",
+              "columns": 3,
+              "rows": 2,
+              "frames": {
+                "idle": 0,
+                "prepare": 1,
+                "attack": 2,
+                "cast": 3,
+                "hit": 4,
+                "guard": 5
+              },
+              "faces_right": true,
+              "height_ratio": 0.85
+            }
+          }
+        ],
+        "actor_layout_note": "For source_role=preferred, apply preferred_layout overrides, including removal of null frame_regions; do not use fallback-sheet cropping."
+      },
+      "status": "delivered_generated",
+      "tool_refs": [
+        ".tmp/imagegen_storage/generated_images/01a160fc-de20-7711-8e07-15ce19ce32b8/exec-41d84593-d43e-445c-a563-72306b0eb678.png"
+      ],
+      "prompt_path": "art_sources/refresh_20261019/batches/01_human_actions/output/prompts/791573bc85d7abdc.txt",
+      "rejected_attempts": [
+        {
+          "path": "art_sources/refresh_20261019/batches/01_human_actions/output/existing/art/originals/rival_atlas_v2_rejected_8f1a1606.png",
+          "sha256": "8f1a160659db39021c9355fe86f64f4916f7e0a69764bd2d11673c3a50b99fa8",
+          "reason": "Rival has hair/robe crossing uniform cell boundaries; enforcer hit robe crosses its CUSTOM boundary x=1024. Reduce ALL six silhouettes and retain enforcer LEFT-facing preferred-layout override. Flatten ornate details to approved C drawing density.",
+          "tool_physical_path": "D:\\claude\\flash\\.tmp\\imagegen_storage\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-352760b5-8f76-4d4f-8e90-c9bdc0fd51bc.png",
+          "prompt_path": "art_sources/refresh_20261019/batches/01_human_actions/output/existing/art/originals/rival_atlas_v2_rejected_8f1a1606.prompt.txt"
+        },
+        {
+          "path": "art_sources/refresh_20261019/batches/01_human_actions/output/existing/art/originals/rival_atlas_v2_rejected_a6cd80e3.png",
+          "sha256": "a6cd80e3bb3b5053660518ef5cfb1e7ca45fda7a9efc8993dfd609b7ae46245d",
+          "reason": "Reframed horizontal spacing passes, but upper-row feet/sword cross y=512 into lower-row frames. Need vertical separation and uniform six-frame foot registration; no crop through rows accepted.",
+          "tool_physical_path": "D:\\claude\\flash\\.tmp\\imagegen_storage\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-41d84593-d43e-445c-a563-72306b0eb678.png",
+          "prompt_path": "art_sources/refresh_20261019/batches/01_human_actions/output/existing/art/originals/rival_atlas_v2_rejected_a6cd80e3.prompt.txt"
+        }
+      ],
+      "newly_generated": true,
+      "sha256": "8b72967642182a15e6644aa58880dc258d4e2b75610c113a9045877c5495987d",
+      "native_dimensions": [
+        1536,
+        1024
+      ],
+      "native_mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        254
+      ],
+      "tool_logical_path": "C:\\Users\\Kuroro\\.codex\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-0406db2e-9f6d-4524-9b90-4fb07bc19de0.png",
+      "tool_physical_path": "D:\\claude\\flash\\.tmp\\imagegen_storage\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-0406db2e-9f6d-4524-9b90-4fb07bc19de0.png",
+      "input_hashes": [
+        {
+          "path": ".tmp/imagegen_storage/generated_images/01a160fc-de20-7711-8e07-15ce19ce32b8/exec-41d84593-d43e-445c-a563-72306b0eb678.png",
+          "sha256": "a6cd80e3bb3b5053660518ef5cfb1e7ca45fda7a9efc8993dfd609b7ae46245d"
+        }
+      ],
+      "review": "Visually checked identity/content, category style and complete composition; integration separate.",
+      "layout_validation": {
+        "basis": "current data/art.json, preferred overrides only for preferred source; alpha threshold16; transparent frame-edge tests plus individual visual review",
+        "consumer_config_sha256": "42ccec7873054048b04ef6e6f0bfa723c13a6560e1d9c7987a8bd4afdf78683e",
+        "consumers": [
+          {
+            "actor_id": "yue_disciple",
+            "source_role": "texture",
+            "faces_right": true
+          },
+          {
+            "actor_id": "disciple",
+            "source_role": "texture",
+            "faces_right": true
+          },
+          {
+            "actor_id": "shui_fei",
+            "source_role": "texture",
+            "faces_right": true
+          },
+          {
+            "actor_id": "zhui_bing",
+            "source_role": "texture",
+            "faces_right": true
+          },
+          {
+            "actor_id": "rogue",
+            "source_role": "texture",
+            "faces_right": true
+          },
+          {
+            "actor_id": "mo_tan",
+            "source_role": "texture",
+            "faces_right": true
+          },
+          {
+            "actor_id": "xuesha_tu",
+            "source_role": "texture",
+            "faces_right": true
+          },
+          {
+            "actor_id": "chixiao_zhifa",
+            "source_role": "texture",
+            "faces_right": true
+          },
+          {
+            "actor_id": "mo_xiu",
+            "source_role": "texture",
+            "faces_right": true
+          },
+          {
+            "actor_id": "ruin_rogue",
+            "source_role": "texture",
+            "faces_right": true
+          },
+          {
+            "actor_id": "mo_jiang",
+            "source_role": "texture",
+            "faces_right": true
+          },
+          {
+            "actor_id": "jian_kui",
+            "source_role": "texture",
+            "faces_right": true
+          },
+          {
+            "actor_id": "can_nian",
+            "source_role": "texture",
+            "faces_right": true
+          },
+          {
+            "actor_id": "tribulation_core",
+            "source_role": "texture",
+            "faces_right": true
+          },
+          {
+            "actor_id": "tribulation_nascent",
+            "source_role": "texture",
+            "faces_right": true
+          },
+          {
+            "actor_id": "tribulation_deity",
+            "source_role": "texture",
+            "faces_right": true
+          },
+          {
+            "actor_id": "cultivator",
+            "source_role": "texture",
+            "faces_right": true
+          },
+          {
+            "actor_id": "jian_ling",
+            "source_role": "texture",
+            "faces_right": true
+          },
+          {
+            "actor_id": "jianling_head",
+            "source_role": "texture",
+            "faces_right": true
+          },
+          {
+            "actor_id": "jianya_bronze",
+            "source_role": "texture",
+            "faces_right": true
+          },
+          {
+            "actor_id": "jianya_silver",
+            "source_role": "texture",
+            "faces_right": true
+          },
+          {
+            "actor_id": "jianya_gold",
+            "source_role": "texture",
+            "faces_right": true
+          },
+          {
+            "actor_id": "jianya_spirit",
+            "source_role": "texture",
+            "faces_right": true
+          },
+          {
+            "actor_id": "shouchuan_wei",
+            "source_role": "texture",
+            "faces_right": true
+          },
+          {
+            "actor_id": "kuang_hu",
+            "source_role": "texture",
+            "faces_right": true
+          },
+          {
+            "actor_id": "shui_gui",
+            "source_role": "texture",
+            "faces_right": true
+          },
+          {
+            "actor_id": "jianzhong_yi",
+            "source_role": "texture",
+            "faces_right": true
+          },
+          {
+            "actor_id": "shouchuan_lead",
+            "source_role": "texture",
+            "faces_right": true
+          },
+          {
+            "actor_id": "gu_jiangling",
+            "source_role": "texture",
+            "faces_right": true
+          },
+          {
+            "actor_id": "zhenji_kui",
+            "source_role": "texture",
+            "faces_right": true
+          },
+          {
+            "actor_id": "yin_bing",
+            "source_role": "texture",
+            "faces_right": true
+          },
+          {
+            "actor_id": "zhenshu_ling",
+            "source_role": "texture",
+            "faces_right": true
+          },
+          {
+            "actor_id": "yan_wujiu_boss",
+            "source_role": "texture",
+            "faces_right": true
+          },
+          {
+            "actor_id": "tribulation_ascend",
+            "source_role": "texture",
+            "faces_right": true
+          },
+          {
+            "actor_id": "xiao_elder",
+            "source_role": "texture",
+            "faces_right": true
+          },
+          {
+            "actor_id": "xiao_ambush",
+            "source_role": "texture",
+            "faces_right": true
+          },
+          {
+            "actor_id": "xiao_house",
+            "source_role": "texture",
+            "faces_right": true
+          },
+          {
+            "actor_id": "xiao_hunter",
+            "source_role": "texture",
+            "faces_right": true
+          },
+          {
+            "actor_id": "xiao_remnant",
+            "source_role": "texture",
+            "faces_right": true
+          },
+          {
+            "actor_id": "jiao_array",
+            "source_role": "texture",
+            "faces_right": true
+          },
+          {
+            "actor_id": "jiao_elder",
+            "source_role": "texture",
+            "faces_right": true
+          },
+          {
+            "actor_id": "chixia_robber",
+            "source_role": "texture",
+            "faces_right": true
+          },
+          {
+            "actor_id": "jiao_killer",
+            "source_role": "texture",
+            "faces_right": true
+          },
+          {
+            "actor_id": "tianque_guard",
+            "source_role": "texture",
+            "faces_right": true
+          },
+          {
+            "actor_id": "wanjian_kui",
+            "source_role": "texture",
+            "faces_right": true
+          },
+          {
+            "actor_id": "wanjian_ling",
+            "source_role": "texture",
+            "faces_right": true
+          },
+          {
+            "actor_id": "wanjian_robber",
+            "source_role": "texture",
+            "faces_right": true
+          },
+          {
+            "actor_id": "tianque_heir",
+            "source_role": "texture",
+            "faces_right": true
+          },
+          {
+            "actor_id": "tianque_hunter",
+            "source_role": "texture",
+            "faces_right": true
+          },
+          {
+            "actor_id": "guishi_tail",
+            "source_role": "texture",
+            "faces_right": true
+          },
+          {
+            "actor_id": "guishi_guard",
+            "source_role": "texture",
+            "faces_right": true
+          },
+          {
+            "actor_id": "wuzong_raider",
+            "source_role": "texture",
+            "faces_right": true
+          },
+          {
+            "actor_id": "deng_po_boss",
+            "source_role": "texture",
+            "faces_right": true
+          },
+          {
+            "actor_id": "guishi_avenger",
+            "source_role": "texture",
+            "faces_right": true
+          },
+          {
+            "actor_id": "canyu_robbers",
+            "source_role": "texture",
+            "faces_right": true
+          },
+          {
+            "actor_id": "guishou",
+            "source_role": "texture",
+            "faces_right": true
+          },
+          {
+            "actor_id": "guishou_pass",
+            "source_role": "texture",
+            "faces_right": true
+          },
+          {
+            "actor_id": "cangfeng_kui",
+            "source_role": "texture",
+            "faces_right": true
+          },
+          {
+            "actor_id": "shi_wufeng",
+            "source_role": "texture",
+            "faces_right": true
+          },
+          {
+            "actor_id": "kuzhu",
+            "source_role": "texture",
+            "faces_right": true
+          },
+          {
+            "actor_id": "xiao_house_guard",
+            "source_role": "texture",
+            "faces_right": true
+          },
+          {
+            "actor_id": "chai_lie",
+            "source_role": "texture",
+            "faces_right": true
+          },
+          {
+            "actor_id": "wuxiang_kui",
+            "source_role": "texture",
+            "faces_right": true
+          },
+          {
+            "actor_id": "ying_qi",
+            "source_role": "texture",
+            "faces_right": true
+          },
+          {
+            "actor_id": "wuxiang_guard1",
+            "source_role": "texture",
+            "faces_right": true
+          },
+          {
+            "actor_id": "wuxiang_guard2",
+            "source_role": "texture",
+            "faces_right": true
+          },
+          {
+            "actor_id": "wuxiang_guard3",
+            "source_role": "texture",
+            "faces_right": true
+          },
+          {
+            "actor_id": "wuxiang_guard4",
+            "source_role": "texture",
+            "faces_right": true
+          },
+          {
+            "actor_id": "wuxiang_guard5",
+            "source_role": "texture",
+            "faces_right": true
+          },
+          {
+            "actor_id": "wuxiang_guard6",
+            "source_role": "texture",
+            "faces_right": true
+          }
+        ],
+        "registrations": [
+          {
+            "frames": [
+              {
+                "rect": [
+                  0,
+                  0,
+                  512,
+                  512
+                ],
+                "native_opaque_bounds": [
+                  115,
+                  98,
+                  391,
+                  484
+                ],
+                "source_opaque_bounds": [
+                  29,
+                  9,
+                  408,
+                  508
+                ],
+                "native_baseline_y": 483,
+                "source_baseline_y": 507,
+                "boundary_clear": true
+              },
+              {
+                "rect": [
+                  512,
+                  0,
+                  512,
+                  512
+                ],
+                "native_opaque_bounds": [
+                  88,
+                  122,
+                  431,
+                  483
+                ],
+                "source_opaque_bounds": [
+                  17,
+                  33,
+                  512,
+                  497
+                ],
+                "native_baseline_y": 482,
+                "source_baseline_y": 496,
+                "boundary_clear": true
+              },
+              {
+                "rect": [
+                  1024,
+                  0,
+                  512,
+                  512
+                ],
+                "native_opaque_bounds": [
+                  12,
+                  122,
+                  451,
+                  483
+                ],
+                "source_opaque_bounds": [
+                  0,
+                  46,
+                  509,
+                  512
+                ],
+                "native_baseline_y": 482,
+                "source_baseline_y": 511,
+                "boundary_clear": true
+              },
+              {
+                "rect": [
+                  0,
+                  512,
+                  512,
+                  512
+                ],
+                "native_opaque_bounds": [
+                  92,
+                  73,
+                  461,
+                  450
+                ],
+                "source_opaque_bounds": [
+                  21,
+                  4,
+                  512,
+                  499
+                ],
+                "native_baseline_y": 449,
+                "source_baseline_y": 498,
+                "boundary_clear": true
+              },
+              {
+                "rect": [
+                  512,
+                  512,
+                  512,
+                  512
+                ],
+                "native_opaque_bounds": [
+                  56,
+                  100,
+                  469,
+                  448
+                ],
+                "source_opaque_bounds": [
+                  0,
+                  29,
+                  496,
+                  483
+                ],
+                "native_baseline_y": 447,
+                "source_baseline_y": 482,
+                "boundary_clear": true
+              },
+              {
+                "rect": [
+                  1024,
+                  512,
+                  512,
+                  512
+                ],
+                "native_opaque_bounds": [
+                  56,
+                  94,
+                  432,
+                  449
+                ],
+                "source_opaque_bounds": [
+                  12,
+                  0,
+                  481,
+                  486
+                ],
+                "native_baseline_y": 448,
+                "source_baseline_y": 485,
+                "boundary_clear": true
+              }
+            ]
+          }
+        ],
+        "true_alpha": true,
+        "native_dimensions_match": true,
+        "all_six_frames_complete": true,
+        "requires_baseline_registration": true,
+        "integration_note": "Native candidate only. Feet differ from old registrations; row baselines/scale need deliberate integration adaptation before runtime installation. No claim of baseline match or in-game acceptance."
+      },
+      "archived_edit_inputs": [
+        {
+          "actual_tool_path": ".tmp/imagegen_storage/generated_images/01a160fc-de20-7711-8e07-15ce19ce32b8/exec-41d84593-d43e-445c-a563-72306b0eb678.png",
+          "sha256": "a6cd80e3bb3b5053660518ef5cfb1e7ca45fda7a9efc8993dfd609b7ae46245d",
+          "archived_path": "art_sources/refresh_20261019/batches/01_human_actions/output/existing/art/originals/rival_atlas_v2_rejected_a6cd80e3.png"
+        }
+      ]
+    }
+  ]
+}

@@ -1,9 +1,8 @@
 {
   "scope": "candidate delivery; runtime installs listed in INTEGRATION.json",
   "counts": {
-    "pending": 19,
-    "delivered_reuse": 3,
-    "delivered_generated": 4
+    "delivered_generated": 23,
+    "delivered_reuse": 3
   },
   "jobs": [
     {
@@ -32,12 +31,78 @@
         "actor_layouts": [],
         "actor_layout_note": "No actor atlas definition on this technical source."
       },
-      "status": "pending",
+      "status": "delivered_generated",
       "tool_refs": [
-        "assets/art/locations/canglan_pavilion_fullscreen.png",
+        "art_sources/refresh_20261019/batches/05_locations/output/inputs/391b54dd476043e8/canglan_pavilion_fullscreen.png",
         "art_sources/refresh_20261019/approved_samples/04_location.png"
       ],
-      "prompt_path": "art_sources/refresh_20261019/batches/05_locations/output/prompts/391b54dd476043e8.txt"
+      "prompt_path": "art_sources/refresh_20261019/batches/05_locations/output/prompts/391b54dd476043e8.txt",
+      "reference_snapshot": {
+        "original_path": "assets/art/locations/canglan_pavilion_fullscreen.png",
+        "sha256": "f7b4cbba5ceb884fe901a9eb5133bc2c59587ef0e192af4722b535e6ba8cd71a",
+        "archived_path": "art_sources/refresh_20261019/batches/05_locations/output/inputs/391b54dd476043e8/canglan_pavilion_fullscreen.png",
+        "reference_hashes": [
+          {
+            "path": "art_sources/refresh_20261019/batches/05_locations/output/inputs/391b54dd476043e8/canglan_pavilion_fullscreen.png",
+            "sha256": "f7b4cbba5ceb884fe901a9eb5133bc2c59587ef0e192af4722b535e6ba8cd71a"
+          },
+          {
+            "path": "art_sources/refresh_20261019/approved_samples/04_location.png",
+            "sha256": "46f177a060685f7966c27eebb2cacc2ee65eb2a189a2c4acff48a13d97157a6f"
+          }
+        ]
+      },
+      "newly_generated": true,
+      "sha256": "aef87b9d63d2edc786630d79fa7443af3d424d5c3dc52ea51a655623d92895df",
+      "native_dimensions": [
+        1672,
+        941
+      ],
+      "native_mode": "RGB",
+      "alpha_extrema": null,
+      "tool_logical_path": "C:\\Users\\Kuroro\\.codex\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-31ad9322-3d1d-4899-9c22-4462e724052e.png",
+      "tool_physical_path": "D:\\claude\\flash\\.tmp\\imagegen_storage\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-31ad9322-3d1d-4899-9c22-4462e724052e.png",
+      "input_hashes": [
+        {
+          "path": "art_sources/refresh_20261019/batches/05_locations/output/inputs/391b54dd476043e8/canglan_pavilion_fullscreen.png",
+          "sha256": "f7b4cbba5ceb884fe901a9eb5133bc2c59587ef0e192af4722b535e6ba8cd71a"
+        },
+        {
+          "path": "art_sources/refresh_20261019/approved_samples/04_location.png",
+          "sha256": "46f177a060685f7966c27eebb2cacc2ee65eb2a189a2c4acff48a13d97157a6f"
+        }
+      ],
+      "review": "Visually checked identity/content, category style and complete composition; integration separate.",
+      "target_dimensions": [
+        1672,
+        941
+      ],
+      "size_matches_technical_source": true,
+      "integration_status": "candidate_only_not_runtime_integrated",
+      "archived_edit_inputs": [],
+      "composition_validation": {
+        "native_dimensions": [
+          1672,
+          941
+        ],
+        "target_dimensions": [
+          1672,
+          941
+        ],
+        "opaque": true,
+        "native_bytes_unchanged": true,
+        "visual_review": "Actual subject/purpose, category-specific clear-outline flat drawing, no baked text and complete focal content individually reviewed. Foreground framing/edge foliage is not mistaken for missing main landmarks.",
+        "integration_note": "Candidate only. Native dimensions are measured, not silently resized/stretched; crop/scale for runtime remains integration work.",
+        "primary_view": "fullscreen",
+        "central_4to1_preview_rect": [
+          0,
+          261,
+          1672,
+          418
+        ],
+        "crop_preview_only": true,
+        "safe_crop_review": "Full view primary; central preview retains coherent place. Do not claim every full-view landmark is complete in the optional banner crop."
+      }
     },
     {
       "id": "d611f9df3edee3d8",
@@ -65,12 +130,78 @@
         "actor_layouts": [],
         "actor_layout_note": "No actor atlas definition on this technical source."
       },
-      "status": "pending",
+      "status": "delivered_generated",
       "tool_refs": [
-        "assets/art/locations/changqing_valley_fullscreen.png",
+        "art_sources/refresh_20261019/batches/05_locations/output/inputs/d611f9df3edee3d8/changqing_valley_fullscreen.png",
         "art_sources/refresh_20261019/approved_samples/04_location.png"
       ],
-      "prompt_path": "art_sources/refresh_20261019/batches/05_locations/output/prompts/d611f9df3edee3d8.txt"
+      "prompt_path": "art_sources/refresh_20261019/batches/05_locations/output/prompts/d611f9df3edee3d8.txt",
+      "reference_snapshot": {
+        "original_path": "assets/art/locations/changqing_valley_fullscreen.png",
+        "sha256": "32c179745d26f351a216f88ada63557ea8f2b1d8a36430f19886132f33c87743",
+        "archived_path": "art_sources/refresh_20261019/batches/05_locations/output/inputs/d611f9df3edee3d8/changqing_valley_fullscreen.png",
+        "reference_hashes": [
+          {
+            "path": "art_sources/refresh_20261019/batches/05_locations/output/inputs/d611f9df3edee3d8/changqing_valley_fullscreen.png",
+            "sha256": "32c179745d26f351a216f88ada63557ea8f2b1d8a36430f19886132f33c87743"
+          },
+          {
+            "path": "art_sources/refresh_20261019/approved_samples/04_location.png",
+            "sha256": "46f177a060685f7966c27eebb2cacc2ee65eb2a189a2c4acff48a13d97157a6f"
+          }
+        ]
+      },
+      "newly_generated": true,
+      "sha256": "05711298120d54045daecbef9af5784015fcf7f81c0febc513054a1967b104bf",
+      "native_dimensions": [
+        1672,
+        941
+      ],
+      "native_mode": "RGB",
+      "alpha_extrema": null,
+      "tool_logical_path": "C:\\Users\\Kuroro\\.codex\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-35ce852a-8d9a-4415-8738-8125b79a745d.png",
+      "tool_physical_path": "D:\\claude\\flash\\.tmp\\imagegen_storage\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-35ce852a-8d9a-4415-8738-8125b79a745d.png",
+      "input_hashes": [
+        {
+          "path": "art_sources/refresh_20261019/batches/05_locations/output/inputs/d611f9df3edee3d8/changqing_valley_fullscreen.png",
+          "sha256": "32c179745d26f351a216f88ada63557ea8f2b1d8a36430f19886132f33c87743"
+        },
+        {
+          "path": "art_sources/refresh_20261019/approved_samples/04_location.png",
+          "sha256": "46f177a060685f7966c27eebb2cacc2ee65eb2a189a2c4acff48a13d97157a6f"
+        }
+      ],
+      "review": "Visually checked identity/content, category style and complete composition; integration separate.",
+      "target_dimensions": [
+        1672,
+        941
+      ],
+      "size_matches_technical_source": true,
+      "integration_status": "candidate_only_not_runtime_integrated",
+      "archived_edit_inputs": [],
+      "composition_validation": {
+        "native_dimensions": [
+          1672,
+          941
+        ],
+        "target_dimensions": [
+          1672,
+          941
+        ],
+        "opaque": true,
+        "native_bytes_unchanged": true,
+        "visual_review": "Actual subject/purpose, category-specific clear-outline flat drawing, no baked text and complete focal content individually reviewed. Foreground framing/edge foliage is not mistaken for missing main landmarks.",
+        "integration_note": "Candidate only. Native dimensions are measured, not silently resized/stretched; crop/scale for runtime remains integration work.",
+        "primary_view": "fullscreen",
+        "central_4to1_preview_rect": [
+          0,
+          261,
+          1672,
+          418
+        ],
+        "crop_preview_only": true,
+        "safe_crop_review": "Full view primary; central preview retains coherent place. Do not claim every full-view landmark is complete in the optional banner crop."
+      }
     },
     {
       "id": "c5ff70a2a9954bef",
@@ -98,12 +229,78 @@
         "actor_layouts": [],
         "actor_layout_note": "No actor atlas definition on this technical source."
       },
-      "status": "pending",
+      "status": "delivered_generated",
       "tool_refs": [
-        "assets/art/locations/chifeng_fullscreen.png",
+        "art_sources/refresh_20261019/batches/05_locations/output/inputs/c5ff70a2a9954bef/chifeng_fullscreen.png",
         "art_sources/refresh_20261019/approved_samples/04_location.png"
       ],
-      "prompt_path": "art_sources/refresh_20261019/batches/05_locations/output/prompts/c5ff70a2a9954bef.txt"
+      "prompt_path": "art_sources/refresh_20261019/batches/05_locations/output/prompts/c5ff70a2a9954bef.txt",
+      "reference_snapshot": {
+        "original_path": "assets/art/locations/chifeng_fullscreen.png",
+        "sha256": "a3bce82e741a13de1dc702a7307e66450bc3fd2d6d1c4263de12388f845a8043",
+        "archived_path": "art_sources/refresh_20261019/batches/05_locations/output/inputs/c5ff70a2a9954bef/chifeng_fullscreen.png",
+        "reference_hashes": [
+          {
+            "path": "art_sources/refresh_20261019/batches/05_locations/output/inputs/c5ff70a2a9954bef/chifeng_fullscreen.png",
+            "sha256": "a3bce82e741a13de1dc702a7307e66450bc3fd2d6d1c4263de12388f845a8043"
+          },
+          {
+            "path": "art_sources/refresh_20261019/approved_samples/04_location.png",
+            "sha256": "46f177a060685f7966c27eebb2cacc2ee65eb2a189a2c4acff48a13d97157a6f"
+          }
+        ]
+      },
+      "newly_generated": true,
+      "sha256": "86e296e275de7948fa31c76ce2f8ddb41d1ce5dbe1216a49db988465f82e3e8e",
+      "native_dimensions": [
+        1672,
+        941
+      ],
+      "native_mode": "RGB",
+      "alpha_extrema": null,
+      "tool_logical_path": "C:\\Users\\Kuroro\\.codex\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-8cc0a190-1358-4356-a60d-e35ff4a73d37.png",
+      "tool_physical_path": "D:\\claude\\flash\\.tmp\\imagegen_storage\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-8cc0a190-1358-4356-a60d-e35ff4a73d37.png",
+      "input_hashes": [
+        {
+          "path": "art_sources/refresh_20261019/batches/05_locations/output/inputs/c5ff70a2a9954bef/chifeng_fullscreen.png",
+          "sha256": "a3bce82e741a13de1dc702a7307e66450bc3fd2d6d1c4263de12388f845a8043"
+        },
+        {
+          "path": "art_sources/refresh_20261019/approved_samples/04_location.png",
+          "sha256": "46f177a060685f7966c27eebb2cacc2ee65eb2a189a2c4acff48a13d97157a6f"
+        }
+      ],
+      "review": "Visually checked identity/content, category style and complete composition; integration separate.",
+      "target_dimensions": [
+        1672,
+        941
+      ],
+      "size_matches_technical_source": true,
+      "integration_status": "candidate_only_not_runtime_integrated",
+      "archived_edit_inputs": [],
+      "composition_validation": {
+        "native_dimensions": [
+          1672,
+          941
+        ],
+        "target_dimensions": [
+          1672,
+          941
+        ],
+        "opaque": true,
+        "native_bytes_unchanged": true,
+        "visual_review": "Actual subject/purpose, category-specific clear-outline flat drawing, no baked text and complete focal content individually reviewed. Foreground framing/edge foliage is not mistaken for missing main landmarks.",
+        "integration_note": "Candidate only. Native dimensions are measured, not silently resized/stretched; crop/scale for runtime remains integration work.",
+        "primary_view": "fullscreen",
+        "central_4to1_preview_rect": [
+          0,
+          261,
+          1672,
+          418
+        ],
+        "crop_preview_only": true,
+        "safe_crop_review": "Full view primary; central preview retains coherent place. Do not claim every full-view landmark is complete in the optional banner crop."
+      }
     },
     {
       "id": "4b45957ea7cdc43f",
@@ -131,12 +328,78 @@
         "actor_layouts": [],
         "actor_layout_note": "No actor atlas definition on this technical source."
       },
-      "status": "pending",
+      "status": "delivered_generated",
       "tool_refs": [
-        "assets/art/locations/chixiao_gate_fullscreen.png",
+        "art_sources/refresh_20261019/batches/05_locations/output/inputs/4b45957ea7cdc43f/chixiao_gate_fullscreen.png",
         "art_sources/refresh_20261019/approved_samples/04_location.png"
       ],
-      "prompt_path": "art_sources/refresh_20261019/batches/05_locations/output/prompts/4b45957ea7cdc43f.txt"
+      "prompt_path": "art_sources/refresh_20261019/batches/05_locations/output/prompts/4b45957ea7cdc43f.txt",
+      "reference_snapshot": {
+        "original_path": "assets/art/locations/chixiao_gate_fullscreen.png",
+        "sha256": "6d811e7ed7426a19be9917ff80df0953152dff6a7c8517b85b9a72d29d8e7806",
+        "archived_path": "art_sources/refresh_20261019/batches/05_locations/output/inputs/4b45957ea7cdc43f/chixiao_gate_fullscreen.png",
+        "reference_hashes": [
+          {
+            "path": "art_sources/refresh_20261019/batches/05_locations/output/inputs/4b45957ea7cdc43f/chixiao_gate_fullscreen.png",
+            "sha256": "6d811e7ed7426a19be9917ff80df0953152dff6a7c8517b85b9a72d29d8e7806"
+          },
+          {
+            "path": "art_sources/refresh_20261019/approved_samples/04_location.png",
+            "sha256": "46f177a060685f7966c27eebb2cacc2ee65eb2a189a2c4acff48a13d97157a6f"
+          }
+        ]
+      },
+      "newly_generated": true,
+      "sha256": "5c29ce460a81fb41900bb139ff7045d3c836d0406aa22c36b8bd56a6b73a4c32",
+      "native_dimensions": [
+        1672,
+        941
+      ],
+      "native_mode": "RGB",
+      "alpha_extrema": null,
+      "tool_logical_path": "C:\\Users\\Kuroro\\.codex\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-9cb0cd23-44d1-41fb-91ad-e4a5b603707a.png",
+      "tool_physical_path": "D:\\claude\\flash\\.tmp\\imagegen_storage\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-9cb0cd23-44d1-41fb-91ad-e4a5b603707a.png",
+      "input_hashes": [
+        {
+          "path": "art_sources/refresh_20261019/batches/05_locations/output/inputs/4b45957ea7cdc43f/chixiao_gate_fullscreen.png",
+          "sha256": "6d811e7ed7426a19be9917ff80df0953152dff6a7c8517b85b9a72d29d8e7806"
+        },
+        {
+          "path": "art_sources/refresh_20261019/approved_samples/04_location.png",
+          "sha256": "46f177a060685f7966c27eebb2cacc2ee65eb2a189a2c4acff48a13d97157a6f"
+        }
+      ],
+      "review": "Visually checked identity/content, category style and complete composition; integration separate.",
+      "target_dimensions": [
+        1672,
+        941
+      ],
+      "size_matches_technical_source": true,
+      "integration_status": "candidate_only_not_runtime_integrated",
+      "archived_edit_inputs": [],
+      "composition_validation": {
+        "native_dimensions": [
+          1672,
+          941
+        ],
+        "target_dimensions": [
+          1672,
+          941
+        ],
+        "opaque": true,
+        "native_bytes_unchanged": true,
+        "visual_review": "Actual subject/purpose, category-specific clear-outline flat drawing, no baked text and complete focal content individually reviewed. Foreground framing/edge foliage is not mistaken for missing main landmarks.",
+        "integration_note": "Candidate only. Native dimensions are measured, not silently resized/stretched; crop/scale for runtime remains integration work.",
+        "primary_view": "fullscreen",
+        "central_4to1_preview_rect": [
+          0,
+          261,
+          1672,
+          418
+        ],
+        "crop_preview_only": true,
+        "safe_crop_review": "Full view primary; central preview retains coherent place. Do not claim every full-view landmark is complete in the optional banner crop."
+      }
     },
     {
       "id": "29a3fbc01ac1aad6",
@@ -164,12 +427,79 @@
         "actor_layouts": [],
         "actor_layout_note": "No actor atlas definition on this technical source."
       },
-      "status": "pending",
+      "status": "delivered_generated",
       "tool_refs": [
-        "assets/art/locations/ferry.png",
+        "art_sources/refresh_20261019/batches/05_locations/output/inputs/29a3fbc01ac1aad6/ferry.png",
         "art_sources/refresh_20261019/approved_samples/04_location.png"
       ],
-      "prompt_path": "art_sources/refresh_20261019/batches/05_locations/output/prompts/29a3fbc01ac1aad6.txt"
+      "prompt_path": "art_sources/refresh_20261019/batches/05_locations/output/prompts/29a3fbc01ac1aad6.txt",
+      "reference_snapshot": {
+        "original_path": "assets/art/locations/ferry.png",
+        "sha256": "921b7f28b296e0f195c394b0401e948b9856e2f422a0ff4f673d3cc2e806f33e",
+        "archived_path": "art_sources/refresh_20261019/batches/05_locations/output/inputs/29a3fbc01ac1aad6/ferry.png",
+        "reference_hashes": [
+          {
+            "path": "art_sources/refresh_20261019/batches/05_locations/output/inputs/29a3fbc01ac1aad6/ferry.png",
+            "sha256": "921b7f28b296e0f195c394b0401e948b9856e2f422a0ff4f673d3cc2e806f33e"
+          },
+          {
+            "path": "art_sources/refresh_20261019/approved_samples/04_location.png",
+            "sha256": "46f177a060685f7966c27eebb2cacc2ee65eb2a189a2c4acff48a13d97157a6f"
+          }
+        ]
+      },
+      "newly_generated": true,
+      "sha256": "f01479f850ebc6e4ad97e991d44b5816980cbb459bdc2cc5095ec63e34665af7",
+      "native_dimensions": [
+        2048,
+        768
+      ],
+      "native_mode": "RGB",
+      "alpha_extrema": null,
+      "tool_logical_path": "C:\\Users\\Kuroro\\.codex\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-5cab9e60-0cae-40d3-b523-777df8ebc170.png",
+      "tool_physical_path": "D:\\claude\\flash\\.tmp\\imagegen_storage\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-5cab9e60-0cae-40d3-b523-777df8ebc170.png",
+      "input_hashes": [
+        {
+          "path": "art_sources/refresh_20261019/batches/05_locations/output/inputs/29a3fbc01ac1aad6/ferry.png",
+          "sha256": "921b7f28b296e0f195c394b0401e948b9856e2f422a0ff4f673d3cc2e806f33e"
+        },
+        {
+          "path": "art_sources/refresh_20261019/approved_samples/04_location.png",
+          "sha256": "46f177a060685f7966c27eebb2cacc2ee65eb2a189a2c4acff48a13d97157a6f"
+        }
+      ],
+      "review": "Visually checked identity/content, category style and complete composition; integration separate.",
+      "archived_edit_inputs": [],
+      "composition_validation": {
+        "native_dimensions": [
+          2048,
+          768
+        ],
+        "target_dimensions": [
+          2400,
+          600
+        ],
+        "opaque": true,
+        "native_bytes_unchanged": true,
+        "visual_review": "Actual subject/purpose, category-specific clear-outline flat drawing, no baked text and complete focal content individually reviewed. Foreground framing/edge foliage is not mistaken for missing main landmarks.",
+        "integration_note": "Candidate only. Native dimensions are measured, not silently resized/stretched; crop/scale for runtime remains integration work.",
+        "primary_view": "scene_banner",
+        "central_4to1_preview_rect": [
+          0,
+          128,
+          2048,
+          512
+        ],
+        "crop_preview_only": true,
+        "safe_crop_review": "Central4:1 preview visually checked for complete essential focal landmarks and recognisable access areas. No crop applied to delivered native file."
+      },
+      "target_dimensions": [
+        2400,
+        600
+      ],
+      "size_matches_technical_source": false,
+      "integration_status": "candidate_only_not_runtime_integrated",
+      "size_note": "Native bytes retained; runtime crop/scale or atlas registration must be resolved separately. Target dimensions are not claimed as delivered dimensions."
     },
     {
       "id": "8323f226010da50b",
@@ -197,12 +527,78 @@
         "actor_layouts": [],
         "actor_layout_note": "No actor atlas definition on this technical source."
       },
-      "status": "pending",
+      "status": "delivered_generated",
       "tool_refs": [
-        "assets/art/locations/ferry_fullscreen.png",
+        "art_sources/refresh_20261019/batches/05_locations/output/inputs/8323f226010da50b/ferry_fullscreen.png",
         "art_sources/refresh_20261019/approved_samples/04_location.png"
       ],
-      "prompt_path": "art_sources/refresh_20261019/batches/05_locations/output/prompts/8323f226010da50b.txt"
+      "prompt_path": "art_sources/refresh_20261019/batches/05_locations/output/prompts/8323f226010da50b.txt",
+      "reference_snapshot": {
+        "original_path": "assets/art/locations/ferry_fullscreen.png",
+        "sha256": "3abd6ebd733ba2d8db4b3b976db2dd6011101e281a0468acbecedfd62fa19ed9",
+        "archived_path": "art_sources/refresh_20261019/batches/05_locations/output/inputs/8323f226010da50b/ferry_fullscreen.png",
+        "reference_hashes": [
+          {
+            "path": "art_sources/refresh_20261019/batches/05_locations/output/inputs/8323f226010da50b/ferry_fullscreen.png",
+            "sha256": "3abd6ebd733ba2d8db4b3b976db2dd6011101e281a0468acbecedfd62fa19ed9"
+          },
+          {
+            "path": "art_sources/refresh_20261019/approved_samples/04_location.png",
+            "sha256": "46f177a060685f7966c27eebb2cacc2ee65eb2a189a2c4acff48a13d97157a6f"
+          }
+        ]
+      },
+      "newly_generated": true,
+      "sha256": "e0d67a0ea222703f8278f8f182868ac1e6c4268b8335cadb47f9aca7ecf9d6e9",
+      "native_dimensions": [
+        1672,
+        941
+      ],
+      "native_mode": "RGB",
+      "alpha_extrema": null,
+      "tool_logical_path": "C:\\Users\\Kuroro\\.codex\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-ed0360f7-cfbc-4b73-9700-69bab0c80824.png",
+      "tool_physical_path": "D:\\claude\\flash\\.tmp\\imagegen_storage\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-ed0360f7-cfbc-4b73-9700-69bab0c80824.png",
+      "input_hashes": [
+        {
+          "path": "art_sources/refresh_20261019/batches/05_locations/output/inputs/8323f226010da50b/ferry_fullscreen.png",
+          "sha256": "3abd6ebd733ba2d8db4b3b976db2dd6011101e281a0468acbecedfd62fa19ed9"
+        },
+        {
+          "path": "art_sources/refresh_20261019/approved_samples/04_location.png",
+          "sha256": "46f177a060685f7966c27eebb2cacc2ee65eb2a189a2c4acff48a13d97157a6f"
+        }
+      ],
+      "review": "Visually checked identity/content, category style and complete composition; integration separate.",
+      "archived_edit_inputs": [],
+      "composition_validation": {
+        "native_dimensions": [
+          1672,
+          941
+        ],
+        "target_dimensions": [
+          1672,
+          941
+        ],
+        "opaque": true,
+        "native_bytes_unchanged": true,
+        "visual_review": "Actual subject/purpose, category-specific clear-outline flat drawing, no baked text and complete focal content individually reviewed. Foreground framing/edge foliage is not mistaken for missing main landmarks.",
+        "integration_note": "Candidate only. Native dimensions are measured, not silently resized/stretched; crop/scale for runtime remains integration work.",
+        "primary_view": "fullscreen",
+        "central_4to1_preview_rect": [
+          0,
+          261,
+          1672,
+          418
+        ],
+        "crop_preview_only": true,
+        "safe_crop_review": "Full view primary; central preview retains coherent place. Do not claim every full-view landmark is complete in the optional banner crop."
+      },
+      "target_dimensions": [
+        1672,
+        941
+      ],
+      "size_matches_technical_source": true,
+      "integration_status": "candidate_only_not_runtime_integrated"
     },
     {
       "id": "08baec4efda8a238",
@@ -230,12 +626,89 @@
         "actor_layouts": [],
         "actor_layout_note": "No actor atlas definition on this technical source."
       },
-      "status": "pending",
+      "status": "delivered_generated",
       "tool_refs": [
-        "assets/art/locations/market.png",
-        "art_sources/refresh_20261019/approved_samples/04_location.png"
+        ".tmp/imagegen_storage/generated_images/01a160fc-de20-7711-8e07-15ce19ce32b8/exec-46e01433-2a06-4528-891a-a5ffa94360fb.png"
       ],
-      "prompt_path": "art_sources/refresh_20261019/batches/05_locations/output/prompts/08baec4efda8a238.txt"
+      "prompt_path": "art_sources/refresh_20261019/batches/05_locations/output/prompts/08baec4efda8a238.txt",
+      "reference_snapshot": {
+        "original_path": "assets/art/locations/market.png",
+        "sha256": "7592622081fae41316b5103deb35471c176e3ae3e6d4173746c7c924a7e1a33c",
+        "archived_path": "art_sources/refresh_20261019/batches/05_locations/output/inputs/08baec4efda8a238/market.png",
+        "reference_hashes": [
+          {
+            "path": "art_sources/refresh_20261019/batches/05_locations/output/inputs/08baec4efda8a238/market.png",
+            "sha256": "7592622081fae41316b5103deb35471c176e3ae3e6d4173746c7c924a7e1a33c"
+          },
+          {
+            "path": "art_sources/refresh_20261019/approved_samples/04_location.png",
+            "sha256": "46f177a060685f7966c27eebb2cacc2ee65eb2a189a2c4acff48a13d97157a6f"
+          }
+        ]
+      },
+      "rejected_attempts": [
+        {
+          "path": "art_sources/refresh_20261019/batches/05_locations/output/existing/art/locations/originals/market_rejected_25eaac06.png",
+          "sha256": "25eaac062fd316471348a741673877c606112ec1baa8b02574cfd728e20ddc01",
+          "reason": "4:1 横幅裁切削掉主店铺屋顶，需要缩小主体并增加上下环境留白。",
+          "tool_physical_path": "D:\\claude\\flash\\.tmp\\imagegen_storage\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-46e01433-2a06-4528-891a-a5ffa94360fb.png",
+          "prompt_path": "art_sources/refresh_20261019/batches/05_locations/output/existing/art/locations/originals/market_rejected_25eaac06.prompt.txt"
+        }
+      ],
+      "newly_generated": true,
+      "sha256": "fa4feaba326e6bcbf68da9efae5eb3486c481b39a2de1ae47f87390442a2ba7a",
+      "native_dimensions": [
+        2149,
+        732
+      ],
+      "native_mode": "RGB",
+      "alpha_extrema": null,
+      "tool_logical_path": "C:\\Users\\Kuroro\\.codex\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-6684c8d0-8769-4629-bef2-4ced9996e142.png",
+      "tool_physical_path": "D:\\claude\\flash\\.tmp\\imagegen_storage\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-6684c8d0-8769-4629-bef2-4ced9996e142.png",
+      "input_hashes": [
+        {
+          "path": ".tmp/imagegen_storage/generated_images/01a160fc-de20-7711-8e07-15ce19ce32b8/exec-46e01433-2a06-4528-891a-a5ffa94360fb.png",
+          "sha256": "25eaac062fd316471348a741673877c606112ec1baa8b02574cfd728e20ddc01"
+        }
+      ],
+      "review": "Visually checked identity/content, category style and complete composition; integration separate.",
+      "archived_edit_inputs": [
+        {
+          "actual_tool_path": ".tmp/imagegen_storage/generated_images/01a160fc-de20-7711-8e07-15ce19ce32b8/exec-46e01433-2a06-4528-891a-a5ffa94360fb.png",
+          "sha256": "25eaac062fd316471348a741673877c606112ec1baa8b02574cfd728e20ddc01",
+          "archived_path": "art_sources/refresh_20261019/batches/05_locations/output/existing/art/locations/originals/market_rejected_25eaac06.png"
+        }
+      ],
+      "composition_validation": {
+        "native_dimensions": [
+          2149,
+          732
+        ],
+        "target_dimensions": [
+          2400,
+          600
+        ],
+        "opaque": true,
+        "native_bytes_unchanged": true,
+        "visual_review": "Actual subject/purpose, category-specific clear-outline flat drawing, no baked text and complete focal content individually reviewed. Foreground framing/edge foliage is not mistaken for missing main landmarks.",
+        "integration_note": "Candidate only. Native dimensions are measured, not silently resized/stretched; crop/scale for runtime remains integration work.",
+        "primary_view": "scene_banner",
+        "central_4to1_preview_rect": [
+          0,
+          97,
+          2149,
+          537
+        ],
+        "crop_preview_only": true,
+        "safe_crop_review": "Central4:1 preview visually checked for complete essential focal landmarks and recognisable access areas. No crop applied to delivered native file."
+      },
+      "target_dimensions": [
+        2400,
+        600
+      ],
+      "size_matches_technical_source": false,
+      "integration_status": "candidate_only_not_runtime_integrated",
+      "size_note": "Native bytes retained; runtime crop/scale or atlas registration must be resolved separately. Target dimensions are not claimed as delivered dimensions."
     },
     {
       "id": "2b2e6bbc6a9c3342",
@@ -263,12 +736,90 @@
         "actor_layouts": [],
         "actor_layout_note": "No actor atlas definition on this technical source."
       },
-      "status": "pending",
+      "status": "delivered_generated",
       "tool_refs": [
-        "assets/art/locations/market_fullscreen.png",
-        "art_sources/refresh_20261019/approved_samples/04_location.png"
+        "art_sources/refresh_20261019/batches/05_locations/output/inputs/2b2e6bbc6a9c3342/market_fullscreen.png",
+        "art_sources/refresh_20261019/approved_samples/04_location.png",
+        "art_sources/refresh_20261019/batches/05_locations/candidates/yunxi_city.png"
       ],
-      "prompt_path": "art_sources/refresh_20261019/batches/05_locations/output/prompts/2b2e6bbc6a9c3342.txt"
+      "prompt_path": "art_sources/refresh_20261019/batches/05_locations/output/prompts/2b2e6bbc6a9c3342.txt",
+      "reference_snapshot": {
+        "original_path": "assets/art/locations/market_fullscreen.png",
+        "sha256": "7c861a3a3a70403723354dbec9021fa69e3b4c88770ab9f8eea8d7b373d2948f",
+        "archived_path": "art_sources/refresh_20261019/batches/05_locations/output/inputs/2b2e6bbc6a9c3342/market_fullscreen.png",
+        "reference_hashes": [
+          {
+            "path": "art_sources/refresh_20261019/batches/05_locations/output/inputs/2b2e6bbc6a9c3342/market_fullscreen.png",
+            "sha256": "7c861a3a3a70403723354dbec9021fa69e3b4c88770ab9f8eea8d7b373d2948f"
+          },
+          {
+            "path": "art_sources/refresh_20261019/approved_samples/04_location.png",
+            "sha256": "46f177a060685f7966c27eebb2cacc2ee65eb2a189a2c4acff48a13d97157a6f"
+          },
+          {
+            "path": "art_sources/refresh_20261019/batches/05_locations/candidates/yunxi_city.png",
+            "sha256": "779e5018ba1892f448d0386ddf531c4a59e65c87eefc3c1f6705f39292b7d0ec"
+          }
+        ],
+        "original_version_commit": "56abf12",
+        "runtime_sha_at_preparation": "ecac8ea7f5f5df98df7099fc6238e2b59c32387d1758206ec98289fbae8daf91",
+        "version_note": "Runtime source already replaced by integration; generation uses the frozen original matching production spec plus explicit same-city continuity candidate. Runtime file is untouched."
+      },
+      "newly_generated": true,
+      "sha256": "3784b66572aff00a672eacc8a3998ca0d42e907a1f9fd3b4c5c6b1a514fc84b8",
+      "native_dimensions": [
+        1672,
+        941
+      ],
+      "native_mode": "RGB",
+      "alpha_extrema": null,
+      "tool_logical_path": "C:\\Users\\Kuroro\\.codex\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-7fdfee35-4c77-4e16-b460-236516d5c559.png",
+      "tool_physical_path": "D:\\claude\\flash\\.tmp\\imagegen_storage\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-7fdfee35-4c77-4e16-b460-236516d5c559.png",
+      "input_hashes": [
+        {
+          "path": "art_sources/refresh_20261019/batches/05_locations/output/inputs/2b2e6bbc6a9c3342/market_fullscreen.png",
+          "sha256": "7c861a3a3a70403723354dbec9021fa69e3b4c88770ab9f8eea8d7b373d2948f"
+        },
+        {
+          "path": "art_sources/refresh_20261019/approved_samples/04_location.png",
+          "sha256": "46f177a060685f7966c27eebb2cacc2ee65eb2a189a2c4acff48a13d97157a6f"
+        },
+        {
+          "path": "art_sources/refresh_20261019/batches/05_locations/candidates/yunxi_city.png",
+          "sha256": "779e5018ba1892f448d0386ddf531c4a59e65c87eefc3c1f6705f39292b7d0ec"
+        }
+      ],
+      "review": "Visually checked identity/content, category style and complete composition; integration separate.",
+      "archived_edit_inputs": [],
+      "composition_validation": {
+        "native_dimensions": [
+          1672,
+          941
+        ],
+        "target_dimensions": [
+          1672,
+          941
+        ],
+        "opaque": true,
+        "native_bytes_unchanged": true,
+        "visual_review": "Actual subject/purpose, category-specific clear-outline flat drawing, no baked text and complete focal content individually reviewed. Foreground framing/edge foliage is not mistaken for missing main landmarks.",
+        "integration_note": "Candidate only. Native dimensions are measured, not silently resized/stretched; crop/scale for runtime remains integration work.",
+        "primary_view": "fullscreen",
+        "central_4to1_preview_rect": [
+          0,
+          261,
+          1672,
+          418
+        ],
+        "crop_preview_only": true,
+        "safe_crop_review": "Full view primary; central preview retains coherent place. Do not claim every full-view landmark is complete in the optional banner crop."
+      },
+      "target_dimensions": [
+        1672,
+        941
+      ],
+      "size_matches_technical_source": true,
+      "integration_status": "candidate_only_not_runtime_integrated"
     },
     {
       "id": "f19cc73d75d11d5b",
@@ -296,12 +847,90 @@
         "actor_layouts": [],
         "actor_layout_note": "No actor atlas definition on this technical source."
       },
-      "status": "pending",
+      "status": "delivered_generated",
       "tool_refs": [
-        "assets/art/locations/nanming_fullscreen.png",
-        "art_sources/refresh_20261019/approved_samples/04_location.png"
+        "art_sources/refresh_20261019/batches/05_locations/output/inputs/f19cc73d75d11d5b/nanming_fullscreen.png",
+        "art_sources/refresh_20261019/approved_samples/04_location.png",
+        "art_sources/refresh_20261019/batches/05_locations/output/nanming_city.png"
       ],
-      "prompt_path": "art_sources/refresh_20261019/batches/05_locations/output/prompts/f19cc73d75d11d5b.txt"
+      "prompt_path": "art_sources/refresh_20261019/batches/05_locations/output/prompts/f19cc73d75d11d5b.txt",
+      "reference_snapshot": {
+        "original_path": "assets/art/locations/nanming_fullscreen.png",
+        "sha256": "01833159ef664bb9b5e7963047e194bcb33e7ddad4b4d798f015af320513bdac",
+        "archived_path": "art_sources/refresh_20261019/batches/05_locations/output/inputs/f19cc73d75d11d5b/nanming_fullscreen.png",
+        "reference_hashes": [
+          {
+            "path": "art_sources/refresh_20261019/batches/05_locations/output/inputs/f19cc73d75d11d5b/nanming_fullscreen.png",
+            "sha256": "01833159ef664bb9b5e7963047e194bcb33e7ddad4b4d798f015af320513bdac"
+          },
+          {
+            "path": "art_sources/refresh_20261019/approved_samples/04_location.png",
+            "sha256": "46f177a060685f7966c27eebb2cacc2ee65eb2a189a2c4acff48a13d97157a6f"
+          },
+          {
+            "path": "art_sources/refresh_20261019/batches/05_locations/output/nanming_city.png",
+            "sha256": "6df1c538ae07276581b1ce3331250bae50928931830fffb4d67ed6b2c7957cbf"
+          }
+        ],
+        "original_version_commit": "56abf12",
+        "runtime_sha_at_preparation": "7a44878f387b6181cbadb6ac077aa8bcffa1e3832453ce3e402bcbec4c0b2b2f",
+        "version_note": "Runtime source already replaced by integration; generation uses the frozen original matching production spec plus explicit same-city continuity candidate. Runtime file is untouched."
+      },
+      "newly_generated": true,
+      "sha256": "9345cdc8a1d2a00c457ad5c011516acc5a324a7be10b1e3db2be054f7bbcf8cb",
+      "native_dimensions": [
+        1672,
+        941
+      ],
+      "native_mode": "RGB",
+      "alpha_extrema": null,
+      "tool_logical_path": "C:\\Users\\Kuroro\\.codex\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-3a2ef0ab-9e32-4429-b988-ce1d3abd4e3c.png",
+      "tool_physical_path": "D:\\claude\\flash\\.tmp\\imagegen_storage\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-3a2ef0ab-9e32-4429-b988-ce1d3abd4e3c.png",
+      "input_hashes": [
+        {
+          "path": "art_sources/refresh_20261019/batches/05_locations/output/inputs/f19cc73d75d11d5b/nanming_fullscreen.png",
+          "sha256": "01833159ef664bb9b5e7963047e194bcb33e7ddad4b4d798f015af320513bdac"
+        },
+        {
+          "path": "art_sources/refresh_20261019/approved_samples/04_location.png",
+          "sha256": "46f177a060685f7966c27eebb2cacc2ee65eb2a189a2c4acff48a13d97157a6f"
+        },
+        {
+          "path": "art_sources/refresh_20261019/batches/05_locations/output/nanming_city.png",
+          "sha256": "6df1c538ae07276581b1ce3331250bae50928931830fffb4d67ed6b2c7957cbf"
+        }
+      ],
+      "review": "Visually checked identity/content, category style and complete composition; integration separate.",
+      "archived_edit_inputs": [],
+      "composition_validation": {
+        "native_dimensions": [
+          1672,
+          941
+        ],
+        "target_dimensions": [
+          1672,
+          941
+        ],
+        "opaque": true,
+        "native_bytes_unchanged": true,
+        "visual_review": "Actual subject/purpose, category-specific clear-outline flat drawing, no baked text and complete focal content individually reviewed. Foreground framing/edge foliage is not mistaken for missing main landmarks.",
+        "integration_note": "Candidate only. Native dimensions are measured, not silently resized/stretched; crop/scale for runtime remains integration work.",
+        "primary_view": "fullscreen",
+        "central_4to1_preview_rect": [
+          0,
+          261,
+          1672,
+          418
+        ],
+        "crop_preview_only": true,
+        "safe_crop_review": "Full view primary; central preview retains coherent place. Do not claim every full-view landmark is complete in the optional banner crop."
+      },
+      "target_dimensions": [
+        1672,
+        941
+      ],
+      "size_matches_technical_source": true,
+      "integration_status": "candidate_only_not_runtime_integrated"
     },
     {
       "id": "22713d21cf61414e",
@@ -329,12 +958,79 @@
         "actor_layouts": [],
         "actor_layout_note": "No actor atlas definition on this technical source."
       },
-      "status": "pending",
+      "status": "delivered_generated",
       "tool_refs": [
-        "assets/art/locations/ridge.png",
+        "art_sources/refresh_20261019/batches/05_locations/output/inputs/22713d21cf61414e/ridge.png",
         "art_sources/refresh_20261019/approved_samples/04_location.png"
       ],
-      "prompt_path": "art_sources/refresh_20261019/batches/05_locations/output/prompts/22713d21cf61414e.txt"
+      "prompt_path": "art_sources/refresh_20261019/batches/05_locations/output/prompts/22713d21cf61414e.txt",
+      "reference_snapshot": {
+        "original_path": "assets/art/locations/ridge.png",
+        "sha256": "8030bb3bd967b7e997873f3a4cb66510fe0d7fdec2df18456cf94e73194cb88d",
+        "archived_path": "art_sources/refresh_20261019/batches/05_locations/output/inputs/22713d21cf61414e/ridge.png",
+        "reference_hashes": [
+          {
+            "path": "art_sources/refresh_20261019/batches/05_locations/output/inputs/22713d21cf61414e/ridge.png",
+            "sha256": "8030bb3bd967b7e997873f3a4cb66510fe0d7fdec2df18456cf94e73194cb88d"
+          },
+          {
+            "path": "art_sources/refresh_20261019/approved_samples/04_location.png",
+            "sha256": "46f177a060685f7966c27eebb2cacc2ee65eb2a189a2c4acff48a13d97157a6f"
+          }
+        ]
+      },
+      "newly_generated": true,
+      "sha256": "030420030c5cf956f935ba705b4146f097a3b833829d794a8b599e5a52d25c4e",
+      "native_dimensions": [
+        2172,
+        724
+      ],
+      "native_mode": "RGB",
+      "alpha_extrema": null,
+      "tool_logical_path": "C:\\Users\\Kuroro\\.codex\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-2014edd6-6d60-4a58-834b-b755149573a4.png",
+      "tool_physical_path": "D:\\claude\\flash\\.tmp\\imagegen_storage\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-2014edd6-6d60-4a58-834b-b755149573a4.png",
+      "input_hashes": [
+        {
+          "path": "art_sources/refresh_20261019/batches/05_locations/output/inputs/22713d21cf61414e/ridge.png",
+          "sha256": "8030bb3bd967b7e997873f3a4cb66510fe0d7fdec2df18456cf94e73194cb88d"
+        },
+        {
+          "path": "art_sources/refresh_20261019/approved_samples/04_location.png",
+          "sha256": "46f177a060685f7966c27eebb2cacc2ee65eb2a189a2c4acff48a13d97157a6f"
+        }
+      ],
+      "review": "Visually checked identity/content, category style and complete composition; integration separate.",
+      "archived_edit_inputs": [],
+      "composition_validation": {
+        "native_dimensions": [
+          2172,
+          724
+        ],
+        "target_dimensions": [
+          2400,
+          600
+        ],
+        "opaque": true,
+        "native_bytes_unchanged": true,
+        "visual_review": "Actual subject/purpose, category-specific clear-outline flat drawing, no baked text and complete focal content individually reviewed. Foreground framing/edge foliage is not mistaken for missing main landmarks.",
+        "integration_note": "Candidate only. Native dimensions are measured, not silently resized/stretched; crop/scale for runtime remains integration work.",
+        "primary_view": "scene_banner",
+        "central_4to1_preview_rect": [
+          0,
+          90,
+          2172,
+          543
+        ],
+        "crop_preview_only": true,
+        "safe_crop_review": "Central4:1 preview visually checked for complete essential focal landmarks and recognisable access areas. No crop applied to delivered native file."
+      },
+      "target_dimensions": [
+        2400,
+        600
+      ],
+      "size_matches_technical_source": false,
+      "integration_status": "candidate_only_not_runtime_integrated",
+      "size_note": "Native bytes retained; runtime crop/scale or atlas registration must be resolved separately. Target dimensions are not claimed as delivered dimensions."
     },
     {
       "id": "5acc2602123c70bb",
@@ -362,12 +1058,78 @@
         "actor_layouts": [],
         "actor_layout_note": "No actor atlas definition on this technical source."
       },
-      "status": "pending",
+      "status": "delivered_generated",
       "tool_refs": [
-        "assets/art/locations/ridge_fullscreen.png",
+        "art_sources/refresh_20261019/batches/05_locations/output/inputs/5acc2602123c70bb/ridge_fullscreen.png",
         "art_sources/refresh_20261019/approved_samples/04_location.png"
       ],
-      "prompt_path": "art_sources/refresh_20261019/batches/05_locations/output/prompts/5acc2602123c70bb.txt"
+      "prompt_path": "art_sources/refresh_20261019/batches/05_locations/output/prompts/5acc2602123c70bb.txt",
+      "reference_snapshot": {
+        "original_path": "assets/art/locations/ridge_fullscreen.png",
+        "sha256": "ac2672f4108cd63adffed471dd0123977b80aaf2037965b396ed5d6c57060ae9",
+        "archived_path": "art_sources/refresh_20261019/batches/05_locations/output/inputs/5acc2602123c70bb/ridge_fullscreen.png",
+        "reference_hashes": [
+          {
+            "path": "art_sources/refresh_20261019/batches/05_locations/output/inputs/5acc2602123c70bb/ridge_fullscreen.png",
+            "sha256": "ac2672f4108cd63adffed471dd0123977b80aaf2037965b396ed5d6c57060ae9"
+          },
+          {
+            "path": "art_sources/refresh_20261019/approved_samples/04_location.png",
+            "sha256": "46f177a060685f7966c27eebb2cacc2ee65eb2a189a2c4acff48a13d97157a6f"
+          }
+        ]
+      },
+      "newly_generated": true,
+      "sha256": "26271f6f7b1ec802b9db457ee11e9b110cebaca7e27c9680b6c6a117eb10238b",
+      "native_dimensions": [
+        1672,
+        941
+      ],
+      "native_mode": "RGB",
+      "alpha_extrema": null,
+      "tool_logical_path": "C:\\Users\\Kuroro\\.codex\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-afb9cde6-056a-4c9d-a05d-adc18708a6fc.png",
+      "tool_physical_path": "D:\\claude\\flash\\.tmp\\imagegen_storage\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-afb9cde6-056a-4c9d-a05d-adc18708a6fc.png",
+      "input_hashes": [
+        {
+          "path": "art_sources/refresh_20261019/batches/05_locations/output/inputs/5acc2602123c70bb/ridge_fullscreen.png",
+          "sha256": "ac2672f4108cd63adffed471dd0123977b80aaf2037965b396ed5d6c57060ae9"
+        },
+        {
+          "path": "art_sources/refresh_20261019/approved_samples/04_location.png",
+          "sha256": "46f177a060685f7966c27eebb2cacc2ee65eb2a189a2c4acff48a13d97157a6f"
+        }
+      ],
+      "review": "Visually checked identity/content, category style and complete composition; integration separate.",
+      "archived_edit_inputs": [],
+      "composition_validation": {
+        "native_dimensions": [
+          1672,
+          941
+        ],
+        "target_dimensions": [
+          1672,
+          941
+        ],
+        "opaque": true,
+        "native_bytes_unchanged": true,
+        "visual_review": "Actual subject/purpose, category-specific clear-outline flat drawing, no baked text and complete focal content individually reviewed. Foreground framing/edge foliage is not mistaken for missing main landmarks.",
+        "integration_note": "Candidate only. Native dimensions are measured, not silently resized/stretched; crop/scale for runtime remains integration work.",
+        "primary_view": "fullscreen",
+        "central_4to1_preview_rect": [
+          0,
+          261,
+          1672,
+          418
+        ],
+        "crop_preview_only": true,
+        "safe_crop_review": "Full view primary; central preview retains coherent place. Do not claim every full-view landmark is complete in the optional banner crop."
+      },
+      "target_dimensions": [
+        1672,
+        941
+      ],
+      "size_matches_technical_source": true,
+      "integration_status": "candidate_only_not_runtime_integrated"
     },
     {
       "id": "7a4ef36d564a86fc",
@@ -395,12 +1157,89 @@
         "actor_layouts": [],
         "actor_layout_note": "No actor atlas definition on this technical source."
       },
-      "status": "pending",
+      "status": "delivered_generated",
       "tool_refs": [
-        "assets/art/locations/ruin.png",
-        "art_sources/refresh_20261019/approved_samples/04_location.png"
+        ".tmp/imagegen_storage/generated_images/01a160fc-de20-7711-8e07-15ce19ce32b8/exec-5951f24d-c51f-469d-a3a4-697a78375b40.png"
       ],
-      "prompt_path": "art_sources/refresh_20261019/batches/05_locations/output/prompts/7a4ef36d564a86fc.txt"
+      "prompt_path": "art_sources/refresh_20261019/batches/05_locations/output/prompts/7a4ef36d564a86fc.txt",
+      "reference_snapshot": {
+        "original_path": "assets/art/locations/ruin.png",
+        "sha256": "0029526fa41d22b34dda406ff86598ebc729275041ced81479a671d322634ab8",
+        "archived_path": "art_sources/refresh_20261019/batches/05_locations/output/inputs/7a4ef36d564a86fc/ruin.png",
+        "reference_hashes": [
+          {
+            "path": "art_sources/refresh_20261019/batches/05_locations/output/inputs/7a4ef36d564a86fc/ruin.png",
+            "sha256": "0029526fa41d22b34dda406ff86598ebc729275041ced81479a671d322634ab8"
+          },
+          {
+            "path": "art_sources/refresh_20261019/approved_samples/04_location.png",
+            "sha256": "46f177a060685f7966c27eebb2cacc2ee65eb2a189a2c4acff48a13d97157a6f"
+          }
+        ]
+      },
+      "rejected_attempts": [
+        {
+          "path": "art_sources/refresh_20261019/batches/05_locations/output/existing/art/locations/originals/ruin_rejected_c5954fec.png",
+          "sha256": "c5954fecfee091738aabf526e74d4c5dde964897d8ba818a8d30998a4dbc8082",
+          "reason": "4:1 横幅裁切切到石门上沿，需要把完整石门和入口台阶放进中央安全区。",
+          "tool_physical_path": "D:\\claude\\flash\\.tmp\\imagegen_storage\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-5951f24d-c51f-469d-a3a4-697a78375b40.png",
+          "prompt_path": "art_sources/refresh_20261019/batches/05_locations/output/existing/art/locations/originals/ruin_rejected_c5954fec.prompt.txt"
+        }
+      ],
+      "newly_generated": true,
+      "sha256": "eb707042184fb8033752b0409e044cf9023f9a0fc011722ab6468a651944ae05",
+      "native_dimensions": [
+        2172,
+        724
+      ],
+      "native_mode": "RGB",
+      "alpha_extrema": null,
+      "tool_logical_path": "C:\\Users\\Kuroro\\.codex\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-61478920-b078-453b-8794-c6bf8be5c65d.png",
+      "tool_physical_path": "D:\\claude\\flash\\.tmp\\imagegen_storage\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-61478920-b078-453b-8794-c6bf8be5c65d.png",
+      "input_hashes": [
+        {
+          "path": ".tmp/imagegen_storage/generated_images/01a160fc-de20-7711-8e07-15ce19ce32b8/exec-5951f24d-c51f-469d-a3a4-697a78375b40.png",
+          "sha256": "c5954fecfee091738aabf526e74d4c5dde964897d8ba818a8d30998a4dbc8082"
+        }
+      ],
+      "review": "Visually checked identity/content, category style and complete composition; integration separate.",
+      "archived_edit_inputs": [
+        {
+          "actual_tool_path": ".tmp/imagegen_storage/generated_images/01a160fc-de20-7711-8e07-15ce19ce32b8/exec-5951f24d-c51f-469d-a3a4-697a78375b40.png",
+          "sha256": "c5954fecfee091738aabf526e74d4c5dde964897d8ba818a8d30998a4dbc8082",
+          "archived_path": "art_sources/refresh_20261019/batches/05_locations/output/existing/art/locations/originals/ruin_rejected_c5954fec.png"
+        }
+      ],
+      "composition_validation": {
+        "native_dimensions": [
+          2172,
+          724
+        ],
+        "target_dimensions": [
+          2400,
+          600
+        ],
+        "opaque": true,
+        "native_bytes_unchanged": true,
+        "visual_review": "Actual subject/purpose, category-specific clear-outline flat drawing, no baked text and complete focal content individually reviewed. Foreground framing/edge foliage is not mistaken for missing main landmarks.",
+        "integration_note": "Candidate only. Native dimensions are measured, not silently resized/stretched; crop/scale for runtime remains integration work.",
+        "primary_view": "scene_banner",
+        "central_4to1_preview_rect": [
+          0,
+          90,
+          2172,
+          543
+        ],
+        "crop_preview_only": true,
+        "safe_crop_review": "Central4:1 preview visually checked for complete essential focal landmarks and recognisable access areas. No crop applied to delivered native file."
+      },
+      "target_dimensions": [
+        2400,
+        600
+      ],
+      "size_matches_technical_source": false,
+      "integration_status": "candidate_only_not_runtime_integrated",
+      "size_note": "Native bytes retained; runtime crop/scale or atlas registration must be resolved separately. Target dimensions are not claimed as delivered dimensions."
     },
     {
       "id": "61ada393cfe23a06",
@@ -428,12 +1267,78 @@
         "actor_layouts": [],
         "actor_layout_note": "No actor atlas definition on this technical source."
       },
-      "status": "pending",
+      "status": "delivered_generated",
       "tool_refs": [
-        "assets/art/locations/ruin_fullscreen.png",
+        "art_sources/refresh_20261019/batches/05_locations/output/inputs/61ada393cfe23a06/ruin_fullscreen.png",
         "art_sources/refresh_20261019/approved_samples/04_location.png"
       ],
-      "prompt_path": "art_sources/refresh_20261019/batches/05_locations/output/prompts/61ada393cfe23a06.txt"
+      "prompt_path": "art_sources/refresh_20261019/batches/05_locations/output/prompts/61ada393cfe23a06.txt",
+      "reference_snapshot": {
+        "original_path": "assets/art/locations/ruin_fullscreen.png",
+        "sha256": "3e980c1a54484df9943c8a4cf03ae1dbe729c5bbd22989d317462f4f696c4f69",
+        "archived_path": "art_sources/refresh_20261019/batches/05_locations/output/inputs/61ada393cfe23a06/ruin_fullscreen.png",
+        "reference_hashes": [
+          {
+            "path": "art_sources/refresh_20261019/batches/05_locations/output/inputs/61ada393cfe23a06/ruin_fullscreen.png",
+            "sha256": "3e980c1a54484df9943c8a4cf03ae1dbe729c5bbd22989d317462f4f696c4f69"
+          },
+          {
+            "path": "art_sources/refresh_20261019/approved_samples/04_location.png",
+            "sha256": "46f177a060685f7966c27eebb2cacc2ee65eb2a189a2c4acff48a13d97157a6f"
+          }
+        ]
+      },
+      "newly_generated": true,
+      "sha256": "de4f3d99a715468656004ee3c27b6e53b2f6fe680268f2b7c6695175daf7fe2f",
+      "native_dimensions": [
+        1672,
+        941
+      ],
+      "native_mode": "RGB",
+      "alpha_extrema": null,
+      "tool_logical_path": "C:\\Users\\Kuroro\\.codex\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-b824f6d5-e84e-41eb-aacb-d9ee858cc69a.png",
+      "tool_physical_path": "D:\\claude\\flash\\.tmp\\imagegen_storage\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-b824f6d5-e84e-41eb-aacb-d9ee858cc69a.png",
+      "input_hashes": [
+        {
+          "path": "art_sources/refresh_20261019/batches/05_locations/output/inputs/61ada393cfe23a06/ruin_fullscreen.png",
+          "sha256": "3e980c1a54484df9943c8a4cf03ae1dbe729c5bbd22989d317462f4f696c4f69"
+        },
+        {
+          "path": "art_sources/refresh_20261019/approved_samples/04_location.png",
+          "sha256": "46f177a060685f7966c27eebb2cacc2ee65eb2a189a2c4acff48a13d97157a6f"
+        }
+      ],
+      "review": "Visually checked identity/content, category style and complete composition; integration separate.",
+      "archived_edit_inputs": [],
+      "composition_validation": {
+        "native_dimensions": [
+          1672,
+          941
+        ],
+        "target_dimensions": [
+          1672,
+          941
+        ],
+        "opaque": true,
+        "native_bytes_unchanged": true,
+        "visual_review": "Actual subject/purpose, category-specific clear-outline flat drawing, no baked text and complete focal content individually reviewed. Foreground framing/edge foliage is not mistaken for missing main landmarks.",
+        "integration_note": "Candidate only. Native dimensions are measured, not silently resized/stretched; crop/scale for runtime remains integration work.",
+        "primary_view": "fullscreen",
+        "central_4to1_preview_rect": [
+          0,
+          261,
+          1672,
+          418
+        ],
+        "crop_preview_only": true,
+        "safe_crop_review": "Full view primary; central preview retains coherent place. Do not claim every full-view landmark is complete in the optional banner crop."
+      },
+      "target_dimensions": [
+        1672,
+        941
+      ],
+      "size_matches_technical_source": true,
+      "integration_status": "candidate_only_not_runtime_integrated"
     },
     {
       "id": "375f6dfa56acf05a",
@@ -461,12 +1366,88 @@
         "actor_layouts": [],
         "actor_layout_note": "No actor atlas definition on this technical source."
       },
-      "status": "pending",
+      "status": "delivered_generated",
       "tool_refs": [
-        "assets/art/locations/sect.png",
-        "art_sources/refresh_20261019/approved_samples/04_location.png"
+        "art_sources/refresh_20261019/batches/05_locations/output/inputs/375f6dfa56acf05a/sect.png",
+        "art_sources/refresh_20261019/approved_samples/04_location.png",
+        "art_sources/refresh_20261019/batches/05_locations/candidates/sect_small.png"
       ],
-      "prompt_path": "art_sources/refresh_20261019/batches/05_locations/output/prompts/375f6dfa56acf05a.txt"
+      "prompt_path": "art_sources/refresh_20261019/batches/05_locations/output/prompts/375f6dfa56acf05a.txt",
+      "reference_snapshot": {
+        "original_path": "assets/art/locations/sect.png",
+        "sha256": "7b6ebe98871a6c1d7717e651a2e419d74bdf0514d7bc613fb76d0b718f383a13",
+        "archived_path": "art_sources/refresh_20261019/batches/05_locations/output/inputs/375f6dfa56acf05a/sect.png",
+        "reference_hashes": [
+          {
+            "path": "art_sources/refresh_20261019/batches/05_locations/output/inputs/375f6dfa56acf05a/sect.png",
+            "sha256": "7b6ebe98871a6c1d7717e651a2e419d74bdf0514d7bc613fb76d0b718f383a13"
+          },
+          {
+            "path": "art_sources/refresh_20261019/approved_samples/04_location.png",
+            "sha256": "46f177a060685f7966c27eebb2cacc2ee65eb2a189a2c4acff48a13d97157a6f"
+          },
+          {
+            "path": "art_sources/refresh_20261019/batches/05_locations/candidates/sect_small.png",
+            "sha256": "2b505e98df65f56eb411893ec64a20943d773e09c3c15a8d9b31273376131b22"
+          }
+        ]
+      },
+      "newly_generated": true,
+      "sha256": "befc1d3cc4164054fa0a8a78c04b8d299a83aff140d14ce5a8730c1f18ed05b5",
+      "native_dimensions": [
+        1983,
+        793
+      ],
+      "native_mode": "RGB",
+      "alpha_extrema": null,
+      "tool_logical_path": "C:\\Users\\Kuroro\\.codex\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-37ece4ea-5e21-4bed-8854-251362774b41.png",
+      "tool_physical_path": "D:\\claude\\flash\\.tmp\\imagegen_storage\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-37ece4ea-5e21-4bed-8854-251362774b41.png",
+      "input_hashes": [
+        {
+          "path": "art_sources/refresh_20261019/batches/05_locations/output/inputs/375f6dfa56acf05a/sect.png",
+          "sha256": "7b6ebe98871a6c1d7717e651a2e419d74bdf0514d7bc613fb76d0b718f383a13"
+        },
+        {
+          "path": "art_sources/refresh_20261019/approved_samples/04_location.png",
+          "sha256": "46f177a060685f7966c27eebb2cacc2ee65eb2a189a2c4acff48a13d97157a6f"
+        },
+        {
+          "path": "art_sources/refresh_20261019/batches/05_locations/candidates/sect_small.png",
+          "sha256": "2b505e98df65f56eb411893ec64a20943d773e09c3c15a8d9b31273376131b22"
+        }
+      ],
+      "review": "Visually checked identity/content, category style and complete composition; integration separate.",
+      "archived_edit_inputs": [],
+      "composition_validation": {
+        "native_dimensions": [
+          1983,
+          793
+        ],
+        "target_dimensions": [
+          2400,
+          600
+        ],
+        "opaque": true,
+        "native_bytes_unchanged": true,
+        "visual_review": "Actual subject/purpose, category-specific clear-outline flat drawing, no baked text and complete focal content individually reviewed. Foreground framing/edge foliage is not mistaken for missing main landmarks.",
+        "integration_note": "Candidate only. Native dimensions are measured, not silently resized/stretched; crop/scale for runtime remains integration work.",
+        "primary_view": "scene_banner",
+        "central_4to1_preview_rect": [
+          0,
+          149,
+          1983,
+          495
+        ],
+        "crop_preview_only": true,
+        "safe_crop_review": "Central4:1 preview visually checked for complete essential focal landmarks and recognisable access areas. No crop applied to delivered native file."
+      },
+      "target_dimensions": [
+        2400,
+        600
+      ],
+      "size_matches_technical_source": false,
+      "integration_status": "candidate_only_not_runtime_integrated",
+      "size_note": "Native bytes retained; runtime crop/scale or atlas registration must be resolved separately. Target dimensions are not claimed as delivered dimensions."
     },
     {
       "id": "145478df72645f68",
@@ -546,12 +1527,89 @@
         "actor_layouts": [],
         "actor_layout_note": "No actor atlas definition on this technical source."
       },
-      "status": "pending",
+      "status": "delivered_generated",
       "tool_refs": [
-        "assets/art/locations/town.png",
-        "art_sources/refresh_20261019/approved_samples/04_location.png"
+        ".tmp/imagegen_storage/generated_images/01a160fc-de20-7711-8e07-15ce19ce32b8/exec-a37bf4ab-c8b7-423f-8597-af09929b8d6f.png"
       ],
-      "prompt_path": "art_sources/refresh_20261019/batches/05_locations/output/prompts/9b2a53caf1533d6e.txt"
+      "prompt_path": "art_sources/refresh_20261019/batches/05_locations/output/prompts/9b2a53caf1533d6e.txt",
+      "reference_snapshot": {
+        "original_path": "assets/art/locations/town.png",
+        "sha256": "df5aee8b6a789c913859866d97be4cc047b43cc94135bf172b3a1f5dd7912bbe",
+        "archived_path": "art_sources/refresh_20261019/batches/05_locations/output/inputs/9b2a53caf1533d6e/town.png",
+        "reference_hashes": [
+          {
+            "path": "art_sources/refresh_20261019/batches/05_locations/output/inputs/9b2a53caf1533d6e/town.png",
+            "sha256": "df5aee8b6a789c913859866d97be4cc047b43cc94135bf172b3a1f5dd7912bbe"
+          },
+          {
+            "path": "art_sources/refresh_20261019/approved_samples/04_location.png",
+            "sha256": "46f177a060685f7966c27eebb2cacc2ee65eb2a189a2c4acff48a13d97157a6f"
+          }
+        ]
+      },
+      "rejected_attempts": [
+        {
+          "path": "art_sources/refresh_20261019/batches/05_locations/output/existing/art/locations/originals/town_rejected_452423c9.png",
+          "sha256": "452423c99a06b05f0ce53d74a148c68acd80f2348c8b8d6fc0f4869b9f9f7e4b",
+          "reason": "4:1 横幅裁切削掉客栈屋顶与桥拱下沿，需要保留完整主建筑和桥梁。",
+          "tool_physical_path": "D:\\claude\\flash\\.tmp\\imagegen_storage\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-a37bf4ab-c8b7-423f-8597-af09929b8d6f.png",
+          "prompt_path": "art_sources/refresh_20261019/batches/05_locations/output/existing/art/locations/originals/town_rejected_452423c9.prompt.txt"
+        }
+      ],
+      "newly_generated": true,
+      "sha256": "e124a94722908ad7dd5ec1c6eb31c337107dcb9dadbaf4523522177c6d83ff08",
+      "native_dimensions": [
+        2172,
+        724
+      ],
+      "native_mode": "RGB",
+      "alpha_extrema": null,
+      "tool_logical_path": "C:\\Users\\Kuroro\\.codex\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-4b6d2bc4-4ae4-44a8-a906-472638b199b8.png",
+      "tool_physical_path": "D:\\claude\\flash\\.tmp\\imagegen_storage\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-4b6d2bc4-4ae4-44a8-a906-472638b199b8.png",
+      "input_hashes": [
+        {
+          "path": ".tmp/imagegen_storage/generated_images/01a160fc-de20-7711-8e07-15ce19ce32b8/exec-a37bf4ab-c8b7-423f-8597-af09929b8d6f.png",
+          "sha256": "452423c99a06b05f0ce53d74a148c68acd80f2348c8b8d6fc0f4869b9f9f7e4b"
+        }
+      ],
+      "review": "Visually checked identity/content, category style and complete composition; integration separate.",
+      "archived_edit_inputs": [
+        {
+          "actual_tool_path": ".tmp/imagegen_storage/generated_images/01a160fc-de20-7711-8e07-15ce19ce32b8/exec-a37bf4ab-c8b7-423f-8597-af09929b8d6f.png",
+          "sha256": "452423c99a06b05f0ce53d74a148c68acd80f2348c8b8d6fc0f4869b9f9f7e4b",
+          "archived_path": "art_sources/refresh_20261019/batches/05_locations/output/existing/art/locations/originals/town_rejected_452423c9.png"
+        }
+      ],
+      "composition_validation": {
+        "native_dimensions": [
+          2172,
+          724
+        ],
+        "target_dimensions": [
+          2400,
+          600
+        ],
+        "opaque": true,
+        "native_bytes_unchanged": true,
+        "visual_review": "Actual subject/purpose, category-specific clear-outline flat drawing, no baked text and complete focal content individually reviewed. Foreground framing/edge foliage is not mistaken for missing main landmarks.",
+        "integration_note": "Candidate only. Native dimensions are measured, not silently resized/stretched; crop/scale for runtime remains integration work.",
+        "primary_view": "scene_banner",
+        "central_4to1_preview_rect": [
+          0,
+          90,
+          2172,
+          543
+        ],
+        "crop_preview_only": true,
+        "safe_crop_review": "Central4:1 preview visually checked for complete essential focal landmarks and recognisable access areas. No crop applied to delivered native file."
+      },
+      "target_dimensions": [
+        2400,
+        600
+      ],
+      "size_matches_technical_source": false,
+      "integration_status": "candidate_only_not_runtime_integrated",
+      "size_note": "Native bytes retained; runtime crop/scale or atlas registration must be resolved separately. Target dimensions are not claimed as delivered dimensions."
     },
     {
       "id": "80619ae86ea77f30",
@@ -579,12 +1637,78 @@
         "actor_layouts": [],
         "actor_layout_note": "No actor atlas definition on this technical source."
       },
-      "status": "pending",
+      "status": "delivered_generated",
       "tool_refs": [
-        "assets/art/locations/town_fullscreen.png",
+        "art_sources/refresh_20261019/batches/05_locations/output/inputs/80619ae86ea77f30/town_fullscreen.png",
         "art_sources/refresh_20261019/approved_samples/04_location.png"
       ],
-      "prompt_path": "art_sources/refresh_20261019/batches/05_locations/output/prompts/80619ae86ea77f30.txt"
+      "prompt_path": "art_sources/refresh_20261019/batches/05_locations/output/prompts/80619ae86ea77f30.txt",
+      "reference_snapshot": {
+        "original_path": "assets/art/locations/town_fullscreen.png",
+        "sha256": "143dc60b19941155f78f6ce4d9214ea7f1d8dfb5405089f70de58447ccf41dea",
+        "archived_path": "art_sources/refresh_20261019/batches/05_locations/output/inputs/80619ae86ea77f30/town_fullscreen.png",
+        "reference_hashes": [
+          {
+            "path": "art_sources/refresh_20261019/batches/05_locations/output/inputs/80619ae86ea77f30/town_fullscreen.png",
+            "sha256": "143dc60b19941155f78f6ce4d9214ea7f1d8dfb5405089f70de58447ccf41dea"
+          },
+          {
+            "path": "art_sources/refresh_20261019/approved_samples/04_location.png",
+            "sha256": "46f177a060685f7966c27eebb2cacc2ee65eb2a189a2c4acff48a13d97157a6f"
+          }
+        ]
+      },
+      "newly_generated": true,
+      "sha256": "3ead191b64ff8bd735a868aa2e3cebf2a5720108955e6470c3570bca290d0945",
+      "native_dimensions": [
+        1672,
+        941
+      ],
+      "native_mode": "RGB",
+      "alpha_extrema": null,
+      "tool_logical_path": "C:\\Users\\Kuroro\\.codex\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-fc89c88e-6403-4105-90e0-9506ea74d13d.png",
+      "tool_physical_path": "D:\\claude\\flash\\.tmp\\imagegen_storage\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-fc89c88e-6403-4105-90e0-9506ea74d13d.png",
+      "input_hashes": [
+        {
+          "path": "art_sources/refresh_20261019/batches/05_locations/output/inputs/80619ae86ea77f30/town_fullscreen.png",
+          "sha256": "143dc60b19941155f78f6ce4d9214ea7f1d8dfb5405089f70de58447ccf41dea"
+        },
+        {
+          "path": "art_sources/refresh_20261019/approved_samples/04_location.png",
+          "sha256": "46f177a060685f7966c27eebb2cacc2ee65eb2a189a2c4acff48a13d97157a6f"
+        }
+      ],
+      "review": "Visually checked identity/content, category style and complete composition; integration separate.",
+      "archived_edit_inputs": [],
+      "composition_validation": {
+        "native_dimensions": [
+          1672,
+          941
+        ],
+        "target_dimensions": [
+          1672,
+          941
+        ],
+        "opaque": true,
+        "native_bytes_unchanged": true,
+        "visual_review": "Actual subject/purpose, category-specific clear-outline flat drawing, no baked text and complete focal content individually reviewed. Foreground framing/edge foliage is not mistaken for missing main landmarks.",
+        "integration_note": "Candidate only. Native dimensions are measured, not silently resized/stretched; crop/scale for runtime remains integration work.",
+        "primary_view": "fullscreen",
+        "central_4to1_preview_rect": [
+          0,
+          261,
+          1672,
+          418
+        ],
+        "crop_preview_only": true,
+        "safe_crop_review": "Full view primary; central preview retains coherent place. Do not claim every full-view landmark is complete in the optional banner crop."
+      },
+      "target_dimensions": [
+        1672,
+        941
+      ],
+      "size_matches_technical_source": true,
+      "integration_status": "candidate_only_not_runtime_integrated"
     },
     {
       "id": "6709bd37655bcf4a",
@@ -612,12 +1736,79 @@
         "actor_layouts": [],
         "actor_layout_note": "No actor atlas definition on this technical source."
       },
-      "status": "pending",
+      "status": "delivered_generated",
       "tool_refs": [
-        "assets/art/locations/wild.png",
+        "art_sources/refresh_20261019/batches/05_locations/output/inputs/6709bd37655bcf4a/wild.png",
         "art_sources/refresh_20261019/approved_samples/04_location.png"
       ],
-      "prompt_path": "art_sources/refresh_20261019/batches/05_locations/output/prompts/6709bd37655bcf4a.txt"
+      "prompt_path": "art_sources/refresh_20261019/batches/05_locations/output/prompts/6709bd37655bcf4a.txt",
+      "reference_snapshot": {
+        "original_path": "assets/art/locations/wild.png",
+        "sha256": "b12b6a57afdaa12cc4e5d9e57fff260c123e55a90cc9e4b85f8b4262e39b39de",
+        "archived_path": "art_sources/refresh_20261019/batches/05_locations/output/inputs/6709bd37655bcf4a/wild.png",
+        "reference_hashes": [
+          {
+            "path": "art_sources/refresh_20261019/batches/05_locations/output/inputs/6709bd37655bcf4a/wild.png",
+            "sha256": "b12b6a57afdaa12cc4e5d9e57fff260c123e55a90cc9e4b85f8b4262e39b39de"
+          },
+          {
+            "path": "art_sources/refresh_20261019/approved_samples/04_location.png",
+            "sha256": "46f177a060685f7966c27eebb2cacc2ee65eb2a189a2c4acff48a13d97157a6f"
+          }
+        ]
+      },
+      "newly_generated": true,
+      "sha256": "436f55165d65ce31ca85c2910c801b61fd6f9374c785be7fadeaaf464e4f6c47",
+      "native_dimensions": [
+        2172,
+        724
+      ],
+      "native_mode": "RGB",
+      "alpha_extrema": null,
+      "tool_logical_path": "C:\\Users\\Kuroro\\.codex\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-897a9097-9dd3-4bdf-850a-66f8be8b7292.png",
+      "tool_physical_path": "D:\\claude\\flash\\.tmp\\imagegen_storage\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-897a9097-9dd3-4bdf-850a-66f8be8b7292.png",
+      "input_hashes": [
+        {
+          "path": "art_sources/refresh_20261019/batches/05_locations/output/inputs/6709bd37655bcf4a/wild.png",
+          "sha256": "b12b6a57afdaa12cc4e5d9e57fff260c123e55a90cc9e4b85f8b4262e39b39de"
+        },
+        {
+          "path": "art_sources/refresh_20261019/approved_samples/04_location.png",
+          "sha256": "46f177a060685f7966c27eebb2cacc2ee65eb2a189a2c4acff48a13d97157a6f"
+        }
+      ],
+      "review": "Visually checked identity/content, category style and complete composition; integration separate.",
+      "archived_edit_inputs": [],
+      "composition_validation": {
+        "native_dimensions": [
+          2172,
+          724
+        ],
+        "target_dimensions": [
+          2400,
+          600
+        ],
+        "opaque": true,
+        "native_bytes_unchanged": true,
+        "visual_review": "Actual subject/purpose, category-specific clear-outline flat drawing, no baked text and complete focal content individually reviewed. Foreground framing/edge foliage is not mistaken for missing main landmarks.",
+        "integration_note": "Candidate only. Native dimensions are measured, not silently resized/stretched; crop/scale for runtime remains integration work.",
+        "primary_view": "scene_banner",
+        "central_4to1_preview_rect": [
+          0,
+          90,
+          2172,
+          543
+        ],
+        "crop_preview_only": true,
+        "safe_crop_review": "Central4:1 preview visually checked for complete essential focal landmarks and recognisable access areas. No crop applied to delivered native file."
+      },
+      "target_dimensions": [
+        2400,
+        600
+      ],
+      "size_matches_technical_source": false,
+      "integration_status": "candidate_only_not_runtime_integrated",
+      "size_note": "Native bytes retained; runtime crop/scale or atlas registration must be resolved separately. Target dimensions are not claimed as delivered dimensions."
     },
     {
       "id": "688d3772b651f90f",
@@ -645,12 +1836,78 @@
         "actor_layouts": [],
         "actor_layout_note": "No actor atlas definition on this technical source."
       },
-      "status": "pending",
+      "status": "delivered_generated",
       "tool_refs": [
-        "assets/art/locations/wild_fullscreen.png",
+        "art_sources/refresh_20261019/batches/05_locations/output/inputs/688d3772b651f90f/wild_fullscreen.png",
         "art_sources/refresh_20261019/approved_samples/04_location.png"
       ],
-      "prompt_path": "art_sources/refresh_20261019/batches/05_locations/output/prompts/688d3772b651f90f.txt"
+      "prompt_path": "art_sources/refresh_20261019/batches/05_locations/output/prompts/688d3772b651f90f.txt",
+      "reference_snapshot": {
+        "original_path": "assets/art/locations/wild_fullscreen.png",
+        "sha256": "645e84b0374b8752ce29aa295218482cdb37e0308214a7a20e3499eae017d656",
+        "archived_path": "art_sources/refresh_20261019/batches/05_locations/output/inputs/688d3772b651f90f/wild_fullscreen.png",
+        "reference_hashes": [
+          {
+            "path": "art_sources/refresh_20261019/batches/05_locations/output/inputs/688d3772b651f90f/wild_fullscreen.png",
+            "sha256": "645e84b0374b8752ce29aa295218482cdb37e0308214a7a20e3499eae017d656"
+          },
+          {
+            "path": "art_sources/refresh_20261019/approved_samples/04_location.png",
+            "sha256": "46f177a060685f7966c27eebb2cacc2ee65eb2a189a2c4acff48a13d97157a6f"
+          }
+        ]
+      },
+      "newly_generated": true,
+      "sha256": "ef84e131df146aeadbb7df329404edd787ad80bf6608cf914aebcdf414102013",
+      "native_dimensions": [
+        1672,
+        941
+      ],
+      "native_mode": "RGB",
+      "alpha_extrema": null,
+      "tool_logical_path": "C:\\Users\\Kuroro\\.codex\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-b02a8f48-feb4-417a-b13f-7ec64370a701.png",
+      "tool_physical_path": "D:\\claude\\flash\\.tmp\\imagegen_storage\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-b02a8f48-feb4-417a-b13f-7ec64370a701.png",
+      "input_hashes": [
+        {
+          "path": "art_sources/refresh_20261019/batches/05_locations/output/inputs/688d3772b651f90f/wild_fullscreen.png",
+          "sha256": "645e84b0374b8752ce29aa295218482cdb37e0308214a7a20e3499eae017d656"
+        },
+        {
+          "path": "art_sources/refresh_20261019/approved_samples/04_location.png",
+          "sha256": "46f177a060685f7966c27eebb2cacc2ee65eb2a189a2c4acff48a13d97157a6f"
+        }
+      ],
+      "review": "Visually checked identity/content, category style and complete composition; integration separate.",
+      "archived_edit_inputs": [],
+      "composition_validation": {
+        "native_dimensions": [
+          1672,
+          941
+        ],
+        "target_dimensions": [
+          1672,
+          941
+        ],
+        "opaque": true,
+        "native_bytes_unchanged": true,
+        "visual_review": "Actual subject/purpose, category-specific clear-outline flat drawing, no baked text and complete focal content individually reviewed. Foreground framing/edge foliage is not mistaken for missing main landmarks.",
+        "integration_note": "Candidate only. Native dimensions are measured, not silently resized/stretched; crop/scale for runtime remains integration work.",
+        "primary_view": "fullscreen",
+        "central_4to1_preview_rect": [
+          0,
+          261,
+          1672,
+          418
+        ],
+        "crop_preview_only": true,
+        "safe_crop_review": "Full view primary; central preview retains coherent place. Do not claim every full-view landmark is complete in the optional banner crop."
+      },
+      "target_dimensions": [
+        1672,
+        941
+      ],
+      "size_matches_technical_source": true,
+      "integration_status": "candidate_only_not_runtime_integrated"
     },
     {
       "id": "42cc2174fb2740e7",
@@ -678,12 +1935,78 @@
         "actor_layouts": [],
         "actor_layout_note": "No actor atlas definition on this technical source."
       },
-      "status": "pending",
+      "status": "delivered_generated",
       "tool_refs": [
-        "assets/art/locations/xuanyue_gate_fullscreen.png",
+        "art_sources/refresh_20261019/batches/05_locations/output/inputs/42cc2174fb2740e7/xuanyue_gate_fullscreen.png",
         "art_sources/refresh_20261019/approved_samples/04_location.png"
       ],
-      "prompt_path": "art_sources/refresh_20261019/batches/05_locations/output/prompts/42cc2174fb2740e7.txt"
+      "prompt_path": "art_sources/refresh_20261019/batches/05_locations/output/prompts/42cc2174fb2740e7.txt",
+      "reference_snapshot": {
+        "original_path": "assets/art/locations/xuanyue_gate_fullscreen.png",
+        "sha256": "2f56dcd292c48c0f699e481271e5c92f23a0695248d17f15d87270a380096a5f",
+        "archived_path": "art_sources/refresh_20261019/batches/05_locations/output/inputs/42cc2174fb2740e7/xuanyue_gate_fullscreen.png",
+        "reference_hashes": [
+          {
+            "path": "art_sources/refresh_20261019/batches/05_locations/output/inputs/42cc2174fb2740e7/xuanyue_gate_fullscreen.png",
+            "sha256": "2f56dcd292c48c0f699e481271e5c92f23a0695248d17f15d87270a380096a5f"
+          },
+          {
+            "path": "art_sources/refresh_20261019/approved_samples/04_location.png",
+            "sha256": "46f177a060685f7966c27eebb2cacc2ee65eb2a189a2c4acff48a13d97157a6f"
+          }
+        ]
+      },
+      "newly_generated": true,
+      "sha256": "a9d5d1c67314f83ddb74b9279b1d0c384fa71d2278fa2debeceb68b1d573c513",
+      "native_dimensions": [
+        1672,
+        941
+      ],
+      "native_mode": "RGB",
+      "alpha_extrema": null,
+      "tool_logical_path": "C:\\Users\\Kuroro\\.codex\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-e7d3da22-ada0-4024-8118-9c25b82562ff.png",
+      "tool_physical_path": "D:\\claude\\flash\\.tmp\\imagegen_storage\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-e7d3da22-ada0-4024-8118-9c25b82562ff.png",
+      "input_hashes": [
+        {
+          "path": "art_sources/refresh_20261019/batches/05_locations/output/inputs/42cc2174fb2740e7/xuanyue_gate_fullscreen.png",
+          "sha256": "2f56dcd292c48c0f699e481271e5c92f23a0695248d17f15d87270a380096a5f"
+        },
+        {
+          "path": "art_sources/refresh_20261019/approved_samples/04_location.png",
+          "sha256": "46f177a060685f7966c27eebb2cacc2ee65eb2a189a2c4acff48a13d97157a6f"
+        }
+      ],
+      "review": "Visually checked identity/content, category style and complete composition; integration separate.",
+      "archived_edit_inputs": [],
+      "composition_validation": {
+        "native_dimensions": [
+          1672,
+          941
+        ],
+        "target_dimensions": [
+          1672,
+          941
+        ],
+        "opaque": true,
+        "native_bytes_unchanged": true,
+        "visual_review": "Actual subject/purpose, category-specific clear-outline flat drawing, no baked text and complete focal content individually reviewed. Foreground framing/edge foliage is not mistaken for missing main landmarks.",
+        "integration_note": "Candidate only. Native dimensions are measured, not silently resized/stretched; crop/scale for runtime remains integration work.",
+        "primary_view": "fullscreen",
+        "central_4to1_preview_rect": [
+          0,
+          261,
+          1672,
+          418
+        ],
+        "crop_preview_only": true,
+        "safe_crop_review": "Full view primary; central preview retains coherent place. Do not claim every full-view landmark is complete in the optional banner crop."
+      },
+      "target_dimensions": [
+        1672,
+        941
+      ],
+      "size_matches_technical_source": true,
+      "integration_status": "candidate_only_not_runtime_integrated"
     },
     {
       "id": "fa7f58a767e8912f",

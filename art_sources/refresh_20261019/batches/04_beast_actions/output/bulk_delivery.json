@@ -1,7 +1,7 @@
 {
   "scope": "candidate delivery; runtime installs listed in INTEGRATION.json",
   "counts": {
-    "pending": 9,
+    "delivered_generated": 9,
     "excluded_unconfirmed_enemy": 1
   },
   "jobs": [
@@ -91,12 +91,229 @@
         ],
         "actor_layout_note": "For source_role=preferred, apply preferred_layout overrides, including removal of null frame_regions; do not use fallback-sheet cropping."
       },
-      "status": "pending",
+      "status": "delivered_generated",
       "tool_refs": [
-        "assets/art/battle/bear_king.png",
+        "art_sources/refresh_20261019/batches/04_beast_actions/output/inputs/6b88ae3577cf5766/bear_king.png",
         "art_sources/refresh_20261019/approved_samples/03_beast.png"
       ],
-      "prompt_path": "art_sources/refresh_20261019/batches/04_beast_actions/output/prompts/6b88ae3577cf5766.txt"
+      "prompt_path": "art_sources/refresh_20261019/batches/04_beast_actions/output/prompts/6b88ae3577cf5766.txt",
+      "reference_snapshot": {
+        "original_path": "assets/art/battle/bear_king.png",
+        "sha256": "4c70833c5f5afcc9e581c3dbe317d6485a0e5e3322da114247cc4e3bcb294325",
+        "archived_path": "art_sources/refresh_20261019/batches/04_beast_actions/output/inputs/6b88ae3577cf5766/bear_king.png",
+        "consumer_config_sha256": "42ccec7873054048b04ef6e6f0bfa723c13a6560e1d9c7987a8bd4afdf78683e",
+        "effective_consumers": [
+          {
+            "actor_id": "bear_king",
+            "source_role": "preferred",
+            "columns": 2,
+            "rows": 2,
+            "frames": {
+              "idle": 0,
+              "prepare": 0,
+              "attack": 1,
+              "cast": 0,
+              "hit": 2,
+              "guard": 3
+            },
+            "faces_right": false,
+            "frame_regions": null
+          }
+        ]
+      },
+      "newly_generated": true,
+      "sha256": "663bdb36fd0963fda2b2fc35dd825b6ab7333487427a9f2817036d01b3cb942c",
+      "native_dimensions": [
+        1536,
+        1024
+      ],
+      "native_mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        254
+      ],
+      "tool_logical_path": "C:\\Users\\Kuroro\\.codex\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-c34a452a-a597-4a25-a287-fd2b5c421c33.png",
+      "tool_physical_path": "D:\\claude\\flash\\.tmp\\imagegen_storage\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-c34a452a-a597-4a25-a287-fd2b5c421c33.png",
+      "input_hashes": [
+        {
+          "path": "art_sources/refresh_20261019/batches/04_beast_actions/output/inputs/6b88ae3577cf5766/bear_king.png",
+          "sha256": "4c70833c5f5afcc9e581c3dbe317d6485a0e5e3322da114247cc4e3bcb294325"
+        },
+        {
+          "path": "art_sources/refresh_20261019/approved_samples/03_beast.png",
+          "sha256": "79bcc7cbe8a979b3c19e5ad6f46aed8fe0a888deefbf41d72d24e3b32d80a157"
+        }
+      ],
+      "review": "Visually checked identity/content, category style and complete composition; integration separate.",
+      "archived_edit_inputs": [],
+      "layout_validation": {
+        "id": "6b88ae3577cf5766",
+        "label": "assets/art/battle/bear_king.png",
+        "native_dimensions": [
+          1536,
+          1024
+        ],
+        "target_dimensions": [
+          1536,
+          1024
+        ],
+        "alpha_extrema": [
+          0,
+          254
+        ],
+        "zero_alpha_fraction": 0.5266685485839844,
+        "sha256": "663bdb36fd0963fda2b2fc35dd825b6ab7333487427a9f2817036d01b3cb942c",
+        "registrations": [
+          {
+            "frames": [
+              {
+                "target_rect": [
+                  0,
+                  0,
+                  768,
+                  512
+                ],
+                "native_rect": [
+                  0,
+                  0,
+                  768,
+                  512
+                ],
+                "bounds": [
+                  86,
+                  51,
+                  742,
+                  487
+                ],
+                "source_bounds": [
+                  194,
+                  137,
+                  623,
+                  452
+                ],
+                "boundary_clear": true,
+                "baseline_delta_normalized": 0.068359
+              },
+              {
+                "target_rect": [
+                  768,
+                  0,
+                  768,
+                  512
+                ],
+                "native_rect": [
+                  768,
+                  0,
+                  768,
+                  512
+                ],
+                "bounds": [
+                  15,
+                  78,
+                  740,
+                  507
+                ],
+                "source_bounds": [
+                  120,
+                  142,
+                  628,
+                  459
+                ],
+                "boundary_clear": true,
+                "baseline_delta_normalized": 0.09375
+              },
+              {
+                "target_rect": [
+                  0,
+                  512,
+                  768,
+                  512
+                ],
+                "native_rect": [
+                  0,
+                  512,
+                  768,
+                  512
+                ],
+                "bounds": [
+                  78,
+                  18,
+                  727,
+                  453
+                ],
+                "source_bounds": [
+                  161,
+                  92,
+                  606,
+                  403
+                ],
+                "boundary_clear": true,
+                "baseline_delta_normalized": 0.097656
+              },
+              {
+                "target_rect": [
+                  768,
+                  512,
+                  768,
+                  512
+                ],
+                "native_rect": [
+                  768,
+                  512,
+                  768,
+                  512
+                ],
+                "bounds": [
+                  22,
+                  56,
+                  737,
+                  457
+                ],
+                "source_bounds": [
+                  116,
+                  101,
+                  624,
+                  408
+                ],
+                "boundary_clear": true,
+                "baseline_delta_normalized": 0.095703
+              }
+            ]
+          }
+        ],
+        "all_frame_boundaries_clear": true,
+        "requires_baseline_registration": true,
+        "basis": "Frozen actual data/art.json consumers and their preferred overrides; alpha threshold16, 2px transparent borders; individual anatomy/species/action/facing/group-count review.",
+        "effective_consumers": [
+          {
+            "actor_id": "bear_king",
+            "source_role": "preferred",
+            "columns": 2,
+            "rows": 2,
+            "frames": {
+              "idle": 0,
+              "prepare": 0,
+              "attack": 1,
+              "cast": 0,
+              "hit": 2,
+              "guard": 3
+            },
+            "faces_right": false,
+            "frame_regions": null
+          }
+        ],
+        "consumer_config_sha256": "42ccec7873054048b04ef6e6f0bfa723c13a6560e1d9c7987a8bd4afdf78683e",
+        "true_alpha": true,
+        "all_mapped_frames_complete": true,
+        "native_dimensions_match": true,
+        "integration_note": "Native candidate only. Sprite scale/body baselines differ from old frame registration. Deliberate per-frame baseline and scale adaptation remains before runtime installation; no in-game acceptance claim."
+      },
+      "target_dimensions": [
+        1536,
+        1024
+      ],
+      "size_matches_technical_source": true,
+      "integration_status": "candidate_only_not_runtime_integrated"
     },
     {
       "id": "b06469d49fbe8675",
@@ -209,12 +426,289 @@
         ],
         "actor_layout_note": "For source_role=preferred, apply preferred_layout overrides, including removal of null frame_regions; do not use fallback-sheet cropping."
       },
-      "status": "pending",
+      "status": "delivered_generated",
       "tool_refs": [
-        "assets/art/battle/chilian_snake.png",
-        "art_sources/refresh_20261019/approved_samples/03_beast.png"
+        ".tmp/imagegen_storage/generated_images/01a160fc-de20-7711-8e07-15ce19ce32b8/exec-9c290030-f131-4bd9-84c8-abdd79be1609.png"
       ],
-      "prompt_path": "art_sources/refresh_20261019/batches/04_beast_actions/output/prompts/b06469d49fbe8675.txt"
+      "prompt_path": "art_sources/refresh_20261019/batches/04_beast_actions/output/prompts/b06469d49fbe8675.txt",
+      "reference_snapshot": {
+        "original_path": "assets/art/battle/chilian_snake.png",
+        "sha256": "ec1b6420a1abcc454e99cd946f7acf9e24400d960e0a989ecd9ea257bb562d27",
+        "archived_path": "art_sources/refresh_20261019/batches/04_beast_actions/output/inputs/b06469d49fbe8675/chilian_snake.png",
+        "consumer_config_sha256": "42ccec7873054048b04ef6e6f0bfa723c13a6560e1d9c7987a8bd4afdf78683e",
+        "effective_consumers": [
+          {
+            "actor_id": "chilian_snake",
+            "source_role": "preferred",
+            "columns": 2,
+            "rows": 2,
+            "frames": {
+              "idle": 0,
+              "prepare": 0,
+              "attack": 1,
+              "cast": 0,
+              "hit": 2,
+              "guard": 3
+            },
+            "faces_right": false,
+            "frame_regions": [
+              [
+                0,
+                0,
+                730,
+                512
+              ],
+              [
+                730,
+                0,
+                806,
+                512
+              ],
+              [
+                0,
+                512,
+                744,
+                512
+              ],
+              [
+                744,
+                512,
+                792,
+                512
+              ]
+            ]
+          }
+        ]
+      },
+      "rejected_attempts": [
+        {
+          "path": "art_sources/refresh_20261019/batches/04_beast_actions/output/existing/art/battle/originals/chilian_snake_rejected_9970c0f4.png",
+          "sha256": "9970c0f43bf703bd79c50df82f229fb6c64117204d0c45671ebc237f7021b41d",
+          "reason": "Silhouette, tail, feather or detached chip crosses a real frame edge. Redraw/reframe with compact forms and wide transparent gutters; preserve actual flock sizes from original for fire crows.",
+          "tool_physical_path": "D:\\claude\\flash\\.tmp\\imagegen_storage\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-9c290030-f131-4bd9-84c8-abdd79be1609.png",
+          "prompt_path": "art_sources/refresh_20261019/batches/04_beast_actions/output/existing/art/battle/originals/chilian_snake_rejected_9970c0f4.prompt.txt"
+        }
+      ],
+      "newly_generated": true,
+      "sha256": "c740be2324a1f8f9ed4f547b520692cb372e349b7e6712c9a6e631d73e12bcde",
+      "native_dimensions": [
+        1536,
+        1024
+      ],
+      "native_mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        254
+      ],
+      "tool_logical_path": "C:\\Users\\Kuroro\\.codex\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-d574253f-adb4-42a5-b947-4a738640b3c5.png",
+      "tool_physical_path": "D:\\claude\\flash\\.tmp\\imagegen_storage\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-d574253f-adb4-42a5-b947-4a738640b3c5.png",
+      "input_hashes": [
+        {
+          "path": ".tmp/imagegen_storage/generated_images/01a160fc-de20-7711-8e07-15ce19ce32b8/exec-9c290030-f131-4bd9-84c8-abdd79be1609.png",
+          "sha256": "9970c0f43bf703bd79c50df82f229fb6c64117204d0c45671ebc237f7021b41d"
+        }
+      ],
+      "review": "Visually checked identity/content, category style and complete composition; integration separate.",
+      "archived_edit_inputs": [
+        {
+          "actual_tool_path": ".tmp/imagegen_storage/generated_images/01a160fc-de20-7711-8e07-15ce19ce32b8/exec-9c290030-f131-4bd9-84c8-abdd79be1609.png",
+          "sha256": "9970c0f43bf703bd79c50df82f229fb6c64117204d0c45671ebc237f7021b41d",
+          "archived_path": "art_sources/refresh_20261019/batches/04_beast_actions/output/existing/art/battle/originals/chilian_snake_rejected_9970c0f4.png"
+        }
+      ],
+      "layout_validation": {
+        "id": "b06469d49fbe8675",
+        "label": "assets/art/battle/chilian_snake.png",
+        "native_dimensions": [
+          1536,
+          1024
+        ],
+        "target_dimensions": [
+          1536,
+          1024
+        ],
+        "alpha_extrema": [
+          0,
+          254
+        ],
+        "zero_alpha_fraction": 0.7770792643229166,
+        "sha256": "c740be2324a1f8f9ed4f547b520692cb372e349b7e6712c9a6e631d73e12bcde",
+        "registrations": [
+          {
+            "frames": [
+              {
+                "target_rect": [
+                  0,
+                  0,
+                  730,
+                  512
+                ],
+                "native_rect": [
+                  0,
+                  0,
+                  730,
+                  512
+                ],
+                "bounds": [
+                  263,
+                  135,
+                  685,
+                  443
+                ],
+                "source_bounds": [
+                  42,
+                  9,
+                  728,
+                  506
+                ],
+                "boundary_clear": true,
+                "baseline_delta_normalized": -0.123047
+              },
+              {
+                "target_rect": [
+                  730,
+                  0,
+                  806,
+                  512
+                ],
+                "native_rect": [
+                  730,
+                  0,
+                  806,
+                  512
+                ],
+                "bounds": [
+                  124,
+                  144,
+                  610,
+                  448
+                ],
+                "source_bounds": [
+                  2,
+                  8,
+                  791,
+                  508
+                ],
+                "boundary_clear": true,
+                "baseline_delta_normalized": -0.117188
+              },
+              {
+                "target_rect": [
+                  0,
+                  512,
+                  744,
+                  512
+                ],
+                "native_rect": [
+                  0,
+                  512,
+                  744,
+                  512
+                ],
+                "bounds": [
+                  277,
+                  72,
+                  669,
+                  372
+                ],
+                "source_bounds": [
+                  88,
+                  13,
+                  723,
+                  483
+                ],
+                "boundary_clear": true,
+                "baseline_delta_normalized": -0.216797
+              },
+              {
+                "target_rect": [
+                  744,
+                  512,
+                  792,
+                  512
+                ],
+                "native_rect": [
+                  744,
+                  512,
+                  792,
+                  512
+                ],
+                "bounds": [
+                  120,
+                  107,
+                  563,
+                  376
+                ],
+                "source_bounds": [
+                  26,
+                  22,
+                  766,
+                  492
+                ],
+                "boundary_clear": true,
+                "baseline_delta_normalized": -0.226562
+              }
+            ]
+          }
+        ],
+        "all_frame_boundaries_clear": true,
+        "requires_baseline_registration": true,
+        "basis": "Frozen actual data/art.json consumers and their preferred overrides; alpha threshold16, 2px transparent borders; individual anatomy/species/action/facing/group-count review.",
+        "effective_consumers": [
+          {
+            "actor_id": "chilian_snake",
+            "source_role": "preferred",
+            "columns": 2,
+            "rows": 2,
+            "frames": {
+              "idle": 0,
+              "prepare": 0,
+              "attack": 1,
+              "cast": 0,
+              "hit": 2,
+              "guard": 3
+            },
+            "faces_right": false,
+            "frame_regions": [
+              [
+                0,
+                0,
+                730,
+                512
+              ],
+              [
+                730,
+                0,
+                806,
+                512
+              ],
+              [
+                0,
+                512,
+                744,
+                512
+              ],
+              [
+                744,
+                512,
+                792,
+                512
+              ]
+            ]
+          }
+        ],
+        "consumer_config_sha256": "42ccec7873054048b04ef6e6f0bfa723c13a6560e1d9c7987a8bd4afdf78683e",
+        "true_alpha": true,
+        "all_mapped_frames_complete": true,
+        "native_dimensions_match": true,
+        "integration_note": "Native candidate only. Sprite scale/body baselines differ from old frame registration. Deliberate per-frame baseline and scale adaptation remains before runtime installation; no in-game acceptance claim."
+      },
+      "target_dimensions": [
+        1536,
+        1024
+      ],
+      "size_matches_technical_source": true,
+      "integration_status": "candidate_only_not_runtime_integrated"
     },
     {
       "id": "1f86c602cd140632",
@@ -302,12 +796,271 @@
         ],
         "actor_layout_note": "For source_role=preferred, apply preferred_layout overrides, including removal of null frame_regions; do not use fallback-sheet cropping."
       },
-      "status": "pending",
+      "status": "delivered_generated",
       "tool_refs": [
-        "assets/art/battle/huo_xi.png",
-        "art_sources/refresh_20261019/approved_samples/03_beast.png"
+        ".tmp/imagegen_storage/generated_images/01a160fc-de20-7711-8e07-15ce19ce32b8/exec-2cb1514b-1c79-4186-a3a1-b43ed365cfef.png"
       ],
-      "prompt_path": "art_sources/refresh_20261019/batches/04_beast_actions/output/prompts/1f86c602cd140632.txt"
+      "prompt_path": "art_sources/refresh_20261019/batches/04_beast_actions/output/prompts/1f86c602cd140632.txt",
+      "reference_snapshot": {
+        "original_path": "assets/art/battle/huo_xi.png",
+        "sha256": "d2ca64e2e918229f363c5d4449c00675e91fc2c89ebee16ab9f2757282709339",
+        "archived_path": "art_sources/refresh_20261019/batches/04_beast_actions/output/inputs/1f86c602cd140632/huo_xi.png",
+        "consumer_config_sha256": "42ccec7873054048b04ef6e6f0bfa723c13a6560e1d9c7987a8bd4afdf78683e",
+        "effective_consumers": [
+          {
+            "actor_id": "huo_xi",
+            "source_role": "preferred",
+            "columns": 2,
+            "rows": 2,
+            "frames": {
+              "idle": 0,
+              "prepare": 0,
+              "attack": 1,
+              "cast": 0,
+              "hit": 2,
+              "guard": 3
+            },
+            "faces_right": false,
+            "frame_regions": null
+          },
+          {
+            "actor_id": "rong_ling",
+            "source_role": "preferred",
+            "columns": 2,
+            "rows": 2,
+            "frames": {
+              "idle": 0,
+              "prepare": 0,
+              "attack": 1,
+              "cast": 0,
+              "hit": 2,
+              "guard": 3
+            },
+            "faces_right": false,
+            "frame_regions": null
+          }
+        ]
+      },
+      "rejected_attempts": [
+        {
+          "path": "art_sources/refresh_20261019/batches/04_beast_actions/output/existing/art/battle/originals/huo_xi_rejected_6b1a6450.png",
+          "sha256": "6b1a64507a14004946fc4679e83bd427c64f099a36cb129868a6ddd9c3f9012c",
+          "reason": "Silhouette, tail, feather or detached chip crosses a real frame edge. Redraw/reframe with compact forms and wide transparent gutters; preserve actual flock sizes from original for fire crows.",
+          "tool_physical_path": "D:\\claude\\flash\\.tmp\\imagegen_storage\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-2cb1514b-1c79-4186-a3a1-b43ed365cfef.png",
+          "prompt_path": "art_sources/refresh_20261019/batches/04_beast_actions/output/existing/art/battle/originals/huo_xi_rejected_6b1a6450.prompt.txt"
+        }
+      ],
+      "newly_generated": true,
+      "sha256": "63b4fb89ff0a7d8f866a5b74fce035ed04e8a239cfbd91fa70db0e891ac1adfc",
+      "native_dimensions": [
+        1536,
+        1024
+      ],
+      "native_mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        254
+      ],
+      "tool_logical_path": "C:\\Users\\Kuroro\\.codex\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-0467534d-bd3b-4044-b859-c3f5eeb7bb16.png",
+      "tool_physical_path": "D:\\claude\\flash\\.tmp\\imagegen_storage\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-0467534d-bd3b-4044-b859-c3f5eeb7bb16.png",
+      "input_hashes": [
+        {
+          "path": ".tmp/imagegen_storage/generated_images/01a160fc-de20-7711-8e07-15ce19ce32b8/exec-2cb1514b-1c79-4186-a3a1-b43ed365cfef.png",
+          "sha256": "6b1a64507a14004946fc4679e83bd427c64f099a36cb129868a6ddd9c3f9012c"
+        }
+      ],
+      "review": "Visually checked identity/content, category style and complete composition; integration separate.",
+      "archived_edit_inputs": [
+        {
+          "actual_tool_path": ".tmp/imagegen_storage/generated_images/01a160fc-de20-7711-8e07-15ce19ce32b8/exec-2cb1514b-1c79-4186-a3a1-b43ed365cfef.png",
+          "sha256": "6b1a64507a14004946fc4679e83bd427c64f099a36cb129868a6ddd9c3f9012c",
+          "archived_path": "art_sources/refresh_20261019/batches/04_beast_actions/output/existing/art/battle/originals/huo_xi_rejected_6b1a6450.png"
+        }
+      ],
+      "layout_validation": {
+        "id": "1f86c602cd140632",
+        "label": "assets/art/battle/huo_xi.png",
+        "native_dimensions": [
+          1536,
+          1024
+        ],
+        "target_dimensions": [
+          1536,
+          1024
+        ],
+        "alpha_extrema": [
+          0,
+          254
+        ],
+        "zero_alpha_fraction": 0.784149169921875,
+        "sha256": "63b4fb89ff0a7d8f866a5b74fce035ed04e8a239cfbd91fa70db0e891ac1adfc",
+        "registrations": [
+          {
+            "frames": [
+              {
+                "target_rect": [
+                  0,
+                  0,
+                  768,
+                  512
+                ],
+                "native_rect": [
+                  0,
+                  0,
+                  768,
+                  512
+                ],
+                "bounds": [
+                  187,
+                  146,
+                  621,
+                  439
+                ],
+                "source_bounds": [
+                  20,
+                  30,
+                  754,
+                  475
+                ],
+                "boundary_clear": true,
+                "baseline_delta_normalized": -0.070312
+              },
+              {
+                "target_rect": [
+                  768,
+                  0,
+                  768,
+                  512
+                ],
+                "native_rect": [
+                  768,
+                  0,
+                  768,
+                  512
+                ],
+                "bounds": [
+                  124,
+                  164,
+                  580,
+                  446
+                ],
+                "source_bounds": [
+                  10,
+                  12,
+                  757,
+                  486
+                ],
+                "boundary_clear": true,
+                "baseline_delta_normalized": -0.078125
+              },
+              {
+                "target_rect": [
+                  0,
+                  512,
+                  768,
+                  512
+                ],
+                "native_rect": [
+                  0,
+                  512,
+                  768,
+                  512
+                ],
+                "bounds": [
+                  198,
+                  111,
+                  663,
+                  411
+                ],
+                "source_bounds": [
+                  32,
+                  17,
+                  768,
+                  499
+                ],
+                "boundary_clear": true,
+                "baseline_delta_normalized": -0.171875
+              },
+              {
+                "target_rect": [
+                  768,
+                  512,
+                  768,
+                  512
+                ],
+                "native_rect": [
+                  768,
+                  512,
+                  768,
+                  512
+                ],
+                "bounds": [
+                  123,
+                  122,
+                  572,
+                  392
+                ],
+                "source_bounds": [
+                  3,
+                  10,
+                  748,
+                  489
+                ],
+                "boundary_clear": true,
+                "baseline_delta_normalized": -0.189453
+              }
+            ]
+          }
+        ],
+        "all_frame_boundaries_clear": true,
+        "requires_baseline_registration": true,
+        "basis": "Frozen actual data/art.json consumers and their preferred overrides; alpha threshold16, 2px transparent borders; individual anatomy/species/action/facing/group-count review.",
+        "effective_consumers": [
+          {
+            "actor_id": "huo_xi",
+            "source_role": "preferred",
+            "columns": 2,
+            "rows": 2,
+            "frames": {
+              "idle": 0,
+              "prepare": 0,
+              "attack": 1,
+              "cast": 0,
+              "hit": 2,
+              "guard": 3
+            },
+            "faces_right": false,
+            "frame_regions": null
+          },
+          {
+            "actor_id": "rong_ling",
+            "source_role": "preferred",
+            "columns": 2,
+            "rows": 2,
+            "frames": {
+              "idle": 0,
+              "prepare": 0,
+              "attack": 1,
+              "cast": 0,
+              "hit": 2,
+              "guard": 3
+            },
+            "faces_right": false,
+            "frame_regions": null
+          }
+        ],
+        "consumer_config_sha256": "42ccec7873054048b04ef6e6f0bfa723c13a6560e1d9c7987a8bd4afdf78683e",
+        "true_alpha": true,
+        "all_mapped_frames_complete": true,
+        "native_dimensions_match": true,
+        "integration_note": "Native candidate only. Sprite scale/body baselines differ from old frame registration. Deliberate per-frame baseline and scale adaptation remains before runtime installation; no in-game acceptance claim."
+      },
+      "target_dimensions": [
+        1536,
+        1024
+      ],
+      "size_matches_technical_source": true,
+      "integration_status": "candidate_only_not_runtime_integrated"
     },
     {
       "id": "b94553913063a3a3",
@@ -395,12 +1148,244 @@
         ],
         "actor_layout_note": "For source_role=preferred, apply preferred_layout overrides, including removal of null frame_regions; do not use fallback-sheet cropping."
       },
-      "status": "pending",
+      "status": "delivered_generated",
       "tool_refs": [
-        "assets/art/battle/huo_ya.png",
+        "art_sources/refresh_20261019/batches/04_beast_actions/output/inputs/b94553913063a3a3/huo_ya.png",
         "art_sources/refresh_20261019/approved_samples/03_beast.png"
       ],
-      "prompt_path": "art_sources/refresh_20261019/batches/04_beast_actions/output/prompts/b94553913063a3a3.txt"
+      "prompt_path": "art_sources/refresh_20261019/batches/04_beast_actions/output/prompts/b94553913063a3a3.txt",
+      "reference_snapshot": {
+        "original_path": "assets/art/battle/huo_ya.png",
+        "sha256": "2416891ce0e5308501fd569d856de5a308c226ac1fe4ea7c91e65aa3b2471dab",
+        "archived_path": "art_sources/refresh_20261019/batches/04_beast_actions/output/inputs/b94553913063a3a3/huo_ya.png",
+        "consumer_config_sha256": "42ccec7873054048b04ef6e6f0bfa723c13a6560e1d9c7987a8bd4afdf78683e",
+        "effective_consumers": [
+          {
+            "actor_id": "huo_ya",
+            "source_role": "preferred",
+            "columns": 2,
+            "rows": 2,
+            "frames": {
+              "idle": 0,
+              "prepare": 0,
+              "attack": 1,
+              "cast": 0,
+              "hit": 2,
+              "guard": 3
+            },
+            "faces_right": false,
+            "frame_regions": null
+          }
+        ]
+      },
+      "rejected_attempts": [
+        {
+          "path": "art_sources/refresh_20261019/batches/04_beast_actions/output/existing/art/battle/originals/huo_ya_rejected_f2a89c52.png",
+          "sha256": "f2a89c5274352b8c03f68e1035d254c6dd40f73b8958dd2286a06b84011b2a68",
+          "reason": "Silhouette, tail, feather or detached chip crosses a real frame edge. Redraw/reframe with compact forms and wide transparent gutters; preserve actual flock sizes from original for fire crows.",
+          "tool_physical_path": "D:\\claude\\flash\\.tmp\\imagegen_storage\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-e4e62f1a-ef9a-4078-a670-dd39059a73ec.png",
+          "prompt_path": "art_sources/refresh_20261019/batches/04_beast_actions/output/existing/art/battle/originals/huo_ya_rejected_f2a89c52.prompt.txt"
+        }
+      ],
+      "newly_generated": true,
+      "sha256": "0a672a799951fdb2c5d36238f09b0aa2c04fd738bd644998bd9353a06711e50c",
+      "native_dimensions": [
+        1536,
+        1024
+      ],
+      "native_mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        254
+      ],
+      "tool_logical_path": "C:\\Users\\Kuroro\\.codex\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-81457e39-296a-4373-8269-5ed3df4550de.png",
+      "tool_physical_path": "D:\\claude\\flash\\.tmp\\imagegen_storage\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-81457e39-296a-4373-8269-5ed3df4550de.png",
+      "input_hashes": [
+        {
+          "path": "art_sources/refresh_20261019/batches/04_beast_actions/output/inputs/b94553913063a3a3/huo_ya.png",
+          "sha256": "2416891ce0e5308501fd569d856de5a308c226ac1fe4ea7c91e65aa3b2471dab"
+        },
+        {
+          "path": "art_sources/refresh_20261019/approved_samples/03_beast.png",
+          "sha256": "79bcc7cbe8a979b3c19e5ad6f46aed8fe0a888deefbf41d72d24e3b32d80a157"
+        }
+      ],
+      "review": "Visually checked identity/content, category style and complete composition; integration separate.",
+      "archived_edit_inputs": [],
+      "layout_validation": {
+        "id": "b94553913063a3a3",
+        "label": "assets/art/battle/huo_ya.png",
+        "native_dimensions": [
+          1536,
+          1024
+        ],
+        "target_dimensions": [
+          1536,
+          1024
+        ],
+        "alpha_extrema": [
+          0,
+          254
+        ],
+        "zero_alpha_fraction": 0.7171230316162109,
+        "sha256": "0a672a799951fdb2c5d36238f09b0aa2c04fd738bd644998bd9353a06711e50c",
+        "registrations": [
+          {
+            "frames": [
+              {
+                "target_rect": [
+                  0,
+                  0,
+                  768,
+                  512
+                ],
+                "native_rect": [
+                  0,
+                  0,
+                  768,
+                  512
+                ],
+                "bounds": [
+                  178,
+                  168,
+                  722,
+                  474
+                ],
+                "source_bounds": [
+                  186,
+                  136,
+                  703,
+                  416
+                ],
+                "boundary_clear": true,
+                "baseline_delta_normalized": 0.113281
+              },
+              {
+                "target_rect": [
+                  768,
+                  0,
+                  768,
+                  512
+                ],
+                "native_rect": [
+                  768,
+                  0,
+                  768,
+                  512
+                ],
+                "bounds": [
+                  106,
+                  147,
+                  605,
+                  486
+                ],
+                "source_bounds": [
+                  109,
+                  97,
+                  617,
+                  431
+                ],
+                "boundary_clear": true,
+                "baseline_delta_normalized": 0.107422
+              },
+              {
+                "target_rect": [
+                  0,
+                  512,
+                  768,
+                  512
+                ],
+                "native_rect": [
+                  0,
+                  512,
+                  768,
+                  512
+                ],
+                "bounds": [
+                  192,
+                  111,
+                  704,
+                  426
+                ],
+                "source_bounds": [
+                  176,
+                  78,
+                  705,
+                  400
+                ],
+                "boundary_clear": true,
+                "baseline_delta_normalized": 0.050781
+              },
+              {
+                "target_rect": [
+                  768,
+                  512,
+                  768,
+                  512
+                ],
+                "native_rect": [
+                  768,
+                  512,
+                  768,
+                  512
+                ],
+                "bounds": [
+                  129,
+                  123,
+                  639,
+                  423
+                ],
+                "source_bounds": [
+                  130,
+                  98,
+                  626,
+                  382
+                ],
+                "boundary_clear": true,
+                "baseline_delta_normalized": 0.080078
+              }
+            ]
+          }
+        ],
+        "all_frame_boundaries_clear": true,
+        "requires_baseline_registration": true,
+        "basis": "Frozen actual data/art.json consumers and their preferred overrides; alpha threshold16, 2px transparent borders; individual anatomy/species/action/facing/group-count review.",
+        "effective_consumers": [
+          {
+            "actor_id": "huo_ya",
+            "source_role": "preferred",
+            "columns": 2,
+            "rows": 2,
+            "frames": {
+              "idle": 0,
+              "prepare": 0,
+              "attack": 1,
+              "cast": 0,
+              "hit": 2,
+              "guard": 3
+            },
+            "faces_right": false,
+            "frame_regions": null
+          }
+        ],
+        "consumer_config_sha256": "42ccec7873054048b04ef6e6f0bfa723c13a6560e1d9c7987a8bd4afdf78683e",
+        "true_alpha": true,
+        "all_mapped_frames_complete": true,
+        "native_dimensions_match": true,
+        "integration_note": "Native candidate only. Sprite scale/body baselines differ from old frame registration. Deliberate per-frame baseline and scale adaptation remains before runtime installation; no in-game acceptance claim.",
+        "visual_animal_counts_by_frame": [
+          5,
+          4,
+          4,
+          5
+        ]
+      },
+      "target_dimensions": [
+        1536,
+        1024
+      ],
+      "size_matches_technical_source": true,
+      "integration_status": "candidate_only_not_runtime_integrated"
     },
     {
       "id": "dc29ec6c65964239",
@@ -488,12 +1473,303 @@
         ],
         "actor_layout_note": "For source_role=preferred, apply preferred_layout overrides, including removal of null frame_regions; do not use fallback-sheet cropping."
       },
-      "status": "pending",
+      "status": "delivered_generated",
       "tool_refs": [
-        "assets/art/battle/qinglin_snake.png",
-        "art_sources/refresh_20261019/approved_samples/03_beast.png"
+        ".tmp/imagegen_storage/generated_images/01a160fc-de20-7711-8e07-15ce19ce32b8/exec-59151e4c-f6c4-479f-a7ab-13c67a6fdda0.png"
       ],
-      "prompt_path": "art_sources/refresh_20261019/batches/04_beast_actions/output/prompts/dc29ec6c65964239.txt"
+      "prompt_path": "art_sources/refresh_20261019/batches/04_beast_actions/output/prompts/dc29ec6c65964239.txt",
+      "reference_snapshot": {
+        "original_path": "assets/art/battle/qinglin_snake.png",
+        "sha256": "660a2421acecb3688138bc0052c02f0269e68e7e0246f8b1df1d99384b210822",
+        "archived_path": "art_sources/refresh_20261019/batches/04_beast_actions/output/inputs/dc29ec6c65964239/qinglin_snake.png",
+        "consumer_config_sha256": "42ccec7873054048b04ef6e6f0bfa723c13a6560e1d9c7987a8bd4afdf78683e",
+        "effective_consumers": [
+          {
+            "actor_id": "qinglin_snake",
+            "source_role": "preferred",
+            "columns": 2,
+            "rows": 2,
+            "frames": {
+              "idle": 0,
+              "prepare": 0,
+              "attack": 1,
+              "cast": 0,
+              "hit": 2,
+              "guard": 3
+            },
+            "faces_right": false,
+            "frame_regions": null
+          },
+          {
+            "actor_id": "sha_yao",
+            "source_role": "preferred",
+            "columns": 2,
+            "rows": 2,
+            "frames": {
+              "idle": 0,
+              "prepare": 0,
+              "attack": 1,
+              "cast": 0,
+              "hit": 2,
+              "guard": 3
+            },
+            "faces_right": false,
+            "frame_regions": null
+          },
+          {
+            "actor_id": "du_chan",
+            "source_role": "preferred",
+            "columns": 2,
+            "rows": 2,
+            "frames": {
+              "idle": 0,
+              "prepare": 0,
+              "attack": 1,
+              "cast": 0,
+              "hit": 2,
+              "guard": 3
+            },
+            "faces_right": false,
+            "frame_regions": null
+          }
+        ]
+      },
+      "rejected_attempts": [
+        {
+          "path": "art_sources/refresh_20261019/batches/04_beast_actions/output/existing/art/battle/originals/qinglin_snake_rejected_85c19130.png",
+          "sha256": "85c19130bd7e464cc23bd1f0a2ffac37e41ffca1130a0b2f3456a964772b0e0a",
+          "reason": "图集内容跨出实际裁帧边界，须保留造型并缩小到各帧内部。",
+          "tool_physical_path": "D:\\claude\\flash\\.tmp\\imagegen_storage\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-59151e4c-f6c4-479f-a7ab-13c67a6fdda0.png",
+          "prompt_path": "art_sources/refresh_20261019/batches/04_beast_actions/output/existing/art/battle/originals/qinglin_snake_rejected_85c19130.prompt.txt"
+        }
+      ],
+      "newly_generated": true,
+      "sha256": "076c567712bc8daf1c386649ac0958b442169a55e5a4965fabb39aea009f6ba5",
+      "native_dimensions": [
+        1536,
+        1024
+      ],
+      "native_mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        254
+      ],
+      "tool_logical_path": "C:\\Users\\Kuroro\\.codex\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-b51c71e6-fd82-44ec-ac56-0851e1244e2d.png",
+      "tool_physical_path": "D:\\claude\\flash\\.tmp\\imagegen_storage\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-b51c71e6-fd82-44ec-ac56-0851e1244e2d.png",
+      "input_hashes": [
+        {
+          "path": ".tmp/imagegen_storage/generated_images/01a160fc-de20-7711-8e07-15ce19ce32b8/exec-59151e4c-f6c4-479f-a7ab-13c67a6fdda0.png",
+          "sha256": "85c19130bd7e464cc23bd1f0a2ffac37e41ffca1130a0b2f3456a964772b0e0a"
+        }
+      ],
+      "review": "Visually checked identity/content, category style and complete composition; integration separate.",
+      "archived_edit_inputs": [
+        {
+          "actual_tool_path": ".tmp/imagegen_storage/generated_images/01a160fc-de20-7711-8e07-15ce19ce32b8/exec-59151e4c-f6c4-479f-a7ab-13c67a6fdda0.png",
+          "sha256": "85c19130bd7e464cc23bd1f0a2ffac37e41ffca1130a0b2f3456a964772b0e0a",
+          "archived_path": "art_sources/refresh_20261019/batches/04_beast_actions/output/existing/art/battle/originals/qinglin_snake_rejected_85c19130.png"
+        }
+      ],
+      "layout_validation": {
+        "id": "dc29ec6c65964239",
+        "label": "assets/art/battle/qinglin_snake.png",
+        "native_dimensions": [
+          1536,
+          1024
+        ],
+        "target_dimensions": [
+          1536,
+          1024
+        ],
+        "alpha_extrema": [
+          0,
+          254
+        ],
+        "zero_alpha_fraction": 0.8380578358968099,
+        "sha256": "076c567712bc8daf1c386649ac0958b442169a55e5a4965fabb39aea009f6ba5",
+        "registrations": [
+          {
+            "frames": [
+              {
+                "target_rect": [
+                  0,
+                  0,
+                  768,
+                  512
+                ],
+                "native_rect": [
+                  0,
+                  0,
+                  768,
+                  512
+                ],
+                "bounds": [
+                  236,
+                  143,
+                  595,
+                  410
+                ],
+                "source_bounds": [
+                  203,
+                  105,
+                  643,
+                  444
+                ],
+                "boundary_clear": true,
+                "baseline_delta_normalized": -0.066406
+              },
+              {
+                "target_rect": [
+                  768,
+                  0,
+                  768,
+                  512
+                ],
+                "native_rect": [
+                  768,
+                  0,
+                  768,
+                  512
+                ],
+                "bounds": [
+                  160,
+                  168,
+                  605,
+                  409
+                ],
+                "source_bounds": [
+                  77,
+                  139,
+                  633,
+                  444
+                ],
+                "boundary_clear": true,
+                "baseline_delta_normalized": -0.068359
+              },
+              {
+                "target_rect": [
+                  0,
+                  512,
+                  768,
+                  512
+                ],
+                "native_rect": [
+                  0,
+                  512,
+                  768,
+                  512
+                ],
+                "bounds": [
+                  202,
+                  125,
+                  590,
+                  377
+                ],
+                "source_bounds": [
+                  191,
+                  77,
+                  655,
+                  388
+                ],
+                "boundary_clear": true,
+                "baseline_delta_normalized": -0.021484
+              },
+              {
+                "target_rect": [
+                  768,
+                  512,
+                  768,
+                  512
+                ],
+                "native_rect": [
+                  768,
+                  512,
+                  768,
+                  512
+                ],
+                "bounds": [
+                  185,
+                  138,
+                  570,
+                  377
+                ],
+                "source_bounds": [
+                  143,
+                  79,
+                  618,
+                  386
+                ],
+                "boundary_clear": true,
+                "baseline_delta_normalized": -0.017578
+              }
+            ]
+          }
+        ],
+        "all_frame_boundaries_clear": true,
+        "requires_baseline_registration": true,
+        "basis": "Frozen actual data/art.json consumers and their preferred overrides; alpha threshold16, 2px transparent borders; individual anatomy/species/action/facing/group-count review.",
+        "effective_consumers": [
+          {
+            "actor_id": "qinglin_snake",
+            "source_role": "preferred",
+            "columns": 2,
+            "rows": 2,
+            "frames": {
+              "idle": 0,
+              "prepare": 0,
+              "attack": 1,
+              "cast": 0,
+              "hit": 2,
+              "guard": 3
+            },
+            "faces_right": false,
+            "frame_regions": null
+          },
+          {
+            "actor_id": "sha_yao",
+            "source_role": "preferred",
+            "columns": 2,
+            "rows": 2,
+            "frames": {
+              "idle": 0,
+              "prepare": 0,
+              "attack": 1,
+              "cast": 0,
+              "hit": 2,
+              "guard": 3
+            },
+            "faces_right": false,
+            "frame_regions": null
+          },
+          {
+            "actor_id": "du_chan",
+            "source_role": "preferred",
+            "columns": 2,
+            "rows": 2,
+            "frames": {
+              "idle": 0,
+              "prepare": 0,
+              "attack": 1,
+              "cast": 0,
+              "hit": 2,
+              "guard": 3
+            },
+            "faces_right": false,
+            "frame_regions": null
+          }
+        ],
+        "consumer_config_sha256": "42ccec7873054048b04ef6e6f0bfa723c13a6560e1d9c7987a8bd4afdf78683e",
+        "true_alpha": true,
+        "all_mapped_frames_complete": true,
+        "native_dimensions_match": true,
+        "integration_note": "Native candidate only. Sprite scale/body baselines differ from old frame registration. Deliberate per-frame baseline and scale adaptation remains before runtime installation; no in-game acceptance claim."
+      },
+      "target_dimensions": [
+        1536,
+        1024
+      ],
+      "size_matches_technical_source": true,
+      "integration_status": "candidate_only_not_runtime_integrated"
     },
     {
       "id": "db432b6b1bcf5820",
@@ -606,12 +1882,289 @@
         ],
         "actor_layout_note": "For source_role=preferred, apply preferred_layout overrides, including removal of null frame_regions; do not use fallback-sheet cropping."
       },
-      "status": "pending",
+      "status": "delivered_generated",
       "tool_refs": [
-        "assets/art/battle/shan_xiao.png",
-        "art_sources/refresh_20261019/approved_samples/03_beast.png"
+        ".tmp/imagegen_storage/generated_images/01a160fc-de20-7711-8e07-15ce19ce32b8/exec-0d212e6e-d17d-4ada-bd89-96162aa39a29.png"
       ],
-      "prompt_path": "art_sources/refresh_20261019/batches/04_beast_actions/output/prompts/db432b6b1bcf5820.txt"
+      "prompt_path": "art_sources/refresh_20261019/batches/04_beast_actions/output/prompts/db432b6b1bcf5820.txt",
+      "reference_snapshot": {
+        "original_path": "assets/art/battle/shan_xiao.png",
+        "sha256": "b750cfe00717187da6702c32081d1e226aed1429ee9d1682ff775424767d6a88",
+        "archived_path": "art_sources/refresh_20261019/batches/04_beast_actions/output/inputs/db432b6b1bcf5820/shan_xiao.png",
+        "consumer_config_sha256": "42ccec7873054048b04ef6e6f0bfa723c13a6560e1d9c7987a8bd4afdf78683e",
+        "effective_consumers": [
+          {
+            "actor_id": "shan_xiao",
+            "source_role": "preferred",
+            "columns": 2,
+            "rows": 2,
+            "frames": {
+              "idle": 0,
+              "prepare": 0,
+              "attack": 1,
+              "cast": 0,
+              "hit": 2,
+              "guard": 3
+            },
+            "faces_right": false,
+            "frame_regions": [
+              [
+                0,
+                0,
+                720,
+                528
+              ],
+              [
+                720,
+                0,
+                816,
+                528
+              ],
+              [
+                0,
+                528,
+                800,
+                496
+              ],
+              [
+                800,
+                528,
+                736,
+                496
+              ]
+            ]
+          }
+        ]
+      },
+      "rejected_attempts": [
+        {
+          "path": "art_sources/refresh_20261019/batches/04_beast_actions/output/existing/art/battle/originals/shan_xiao_rejected_ce3cfef7.png",
+          "sha256": "ce3cfef72c9f4bb28ed3cd5e0d2deab5ada725a2d4bf2a5ddadf8cb7ff10c3b2",
+          "reason": "图集内容跨出实际裁帧边界，须保留造型并缩小到各帧内部。",
+          "tool_physical_path": "D:\\claude\\flash\\.tmp\\imagegen_storage\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-0d212e6e-d17d-4ada-bd89-96162aa39a29.png",
+          "prompt_path": "art_sources/refresh_20261019/batches/04_beast_actions/output/existing/art/battle/originals/shan_xiao_rejected_ce3cfef7.prompt.txt"
+        }
+      ],
+      "newly_generated": true,
+      "sha256": "7426c66eea75979574560554baf1a0aa741a73fd880400c228ccecddbb303013",
+      "native_dimensions": [
+        1536,
+        1024
+      ],
+      "native_mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        254
+      ],
+      "tool_logical_path": "C:\\Users\\Kuroro\\.codex\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-478e6174-3118-44bd-a62f-88387cf2d32b.png",
+      "tool_physical_path": "D:\\claude\\flash\\.tmp\\imagegen_storage\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-478e6174-3118-44bd-a62f-88387cf2d32b.png",
+      "input_hashes": [
+        {
+          "path": ".tmp/imagegen_storage/generated_images/01a160fc-de20-7711-8e07-15ce19ce32b8/exec-0d212e6e-d17d-4ada-bd89-96162aa39a29.png",
+          "sha256": "ce3cfef72c9f4bb28ed3cd5e0d2deab5ada725a2d4bf2a5ddadf8cb7ff10c3b2"
+        }
+      ],
+      "review": "Visually checked identity/content, category style and complete composition; integration separate.",
+      "archived_edit_inputs": [
+        {
+          "actual_tool_path": ".tmp/imagegen_storage/generated_images/01a160fc-de20-7711-8e07-15ce19ce32b8/exec-0d212e6e-d17d-4ada-bd89-96162aa39a29.png",
+          "sha256": "ce3cfef72c9f4bb28ed3cd5e0d2deab5ada725a2d4bf2a5ddadf8cb7ff10c3b2",
+          "archived_path": "art_sources/refresh_20261019/batches/04_beast_actions/output/existing/art/battle/originals/shan_xiao_rejected_ce3cfef7.png"
+        }
+      ],
+      "layout_validation": {
+        "id": "db432b6b1bcf5820",
+        "label": "assets/art/battle/shan_xiao.png",
+        "native_dimensions": [
+          1536,
+          1024
+        ],
+        "target_dimensions": [
+          1536,
+          1024
+        ],
+        "alpha_extrema": [
+          0,
+          254
+        ],
+        "zero_alpha_fraction": 0.8341700236002604,
+        "sha256": "7426c66eea75979574560554baf1a0aa741a73fd880400c228ccecddbb303013",
+        "registrations": [
+          {
+            "frames": [
+              {
+                "target_rect": [
+                  0,
+                  0,
+                  720,
+                  528
+                ],
+                "native_rect": [
+                  0,
+                  0,
+                  720,
+                  528
+                ],
+                "bounds": [
+                  202,
+                  164,
+                  594,
+                  438
+                ],
+                "source_bounds": [
+                  63,
+                  13,
+                  713,
+                  500
+                ],
+                "boundary_clear": true,
+                "baseline_delta_normalized": -0.117424
+              },
+              {
+                "target_rect": [
+                  720,
+                  0,
+                  816,
+                  528
+                ],
+                "native_rect": [
+                  720,
+                  0,
+                  816,
+                  528
+                ],
+                "bounds": [
+                  236,
+                  173,
+                  654,
+                  444
+                ],
+                "source_bounds": [
+                  16,
+                  21,
+                  800,
+                  525
+                ],
+                "boundary_clear": true,
+                "baseline_delta_normalized": -0.153409
+              },
+              {
+                "target_rect": [
+                  0,
+                  528,
+                  800,
+                  496
+                ],
+                "native_rect": [
+                  0,
+                  528,
+                  800,
+                  496
+                ],
+                "bounds": [
+                  213,
+                  107,
+                  582,
+                  392
+                ],
+                "source_bounds": [
+                  83,
+                  3,
+                  756,
+                  482
+                ],
+                "boundary_clear": true,
+                "baseline_delta_normalized": -0.181452
+              },
+              {
+                "target_rect": [
+                  800,
+                  528,
+                  736,
+                  496
+                ],
+                "native_rect": [
+                  800,
+                  528,
+                  736,
+                  496
+                ],
+                "bounds": [
+                  202,
+                  129,
+                  553,
+                  386
+                ],
+                "source_bounds": [
+                  90,
+                  5,
+                  708,
+                  478
+                ],
+                "boundary_clear": true,
+                "baseline_delta_normalized": -0.185484
+              }
+            ]
+          }
+        ],
+        "all_frame_boundaries_clear": true,
+        "requires_baseline_registration": true,
+        "basis": "Frozen actual data/art.json consumers and their preferred overrides; alpha threshold16, 2px transparent borders; individual anatomy/species/action/facing/group-count review.",
+        "effective_consumers": [
+          {
+            "actor_id": "shan_xiao",
+            "source_role": "preferred",
+            "columns": 2,
+            "rows": 2,
+            "frames": {
+              "idle": 0,
+              "prepare": 0,
+              "attack": 1,
+              "cast": 0,
+              "hit": 2,
+              "guard": 3
+            },
+            "faces_right": false,
+            "frame_regions": [
+              [
+                0,
+                0,
+                720,
+                528
+              ],
+              [
+                720,
+                0,
+                816,
+                528
+              ],
+              [
+                0,
+                528,
+                800,
+                496
+              ],
+              [
+                800,
+                528,
+                736,
+                496
+              ]
+            ]
+          }
+        ],
+        "consumer_config_sha256": "42ccec7873054048b04ef6e6f0bfa723c13a6560e1d9c7987a8bd4afdf78683e",
+        "true_alpha": true,
+        "all_mapped_frames_complete": true,
+        "native_dimensions_match": true,
+        "integration_note": "Native candidate only. Sprite scale/body baselines differ from old frame registration. Deliberate per-frame baseline and scale adaptation remains before runtime installation; no in-game acceptance claim."
+      },
+      "target_dimensions": [
+        1536,
+        1024
+      ],
+      "size_matches_technical_source": true,
+      "integration_status": "candidate_only_not_runtime_integrated"
     },
     {
       "id": "2bea2cdc5dc4e2ed",
@@ -699,12 +2252,245 @@
         ],
         "actor_layout_note": "For source_role=preferred, apply preferred_layout overrides, including removal of null frame_regions; do not use fallback-sheet cropping."
       },
-      "status": "pending",
+      "status": "delivered_generated",
       "tool_refs": [
-        "assets/art/battle/wolf_pack.png",
-        "art_sources/refresh_20261019/approved_samples/03_beast.png"
+        ".tmp/imagegen_storage/generated_images/01a160fc-de20-7711-8e07-15ce19ce32b8/exec-1ef3d788-84ec-4710-8c27-123949a64e3b.png"
       ],
-      "prompt_path": "art_sources/refresh_20261019/batches/04_beast_actions/output/prompts/2bea2cdc5dc4e2ed.txt"
+      "prompt_path": "art_sources/refresh_20261019/batches/04_beast_actions/output/prompts/2bea2cdc5dc4e2ed.txt",
+      "reference_snapshot": {
+        "original_path": "assets/art/battle/wolf_pack.png",
+        "sha256": "c11345344aba6ba00bc87b6809606808560d4660a9a466d3c495cc80c48fca3b",
+        "archived_path": "art_sources/refresh_20261019/batches/04_beast_actions/output/inputs/2bea2cdc5dc4e2ed/wolf_pack.png",
+        "consumer_config_sha256": "42ccec7873054048b04ef6e6f0bfa723c13a6560e1d9c7987a8bd4afdf78683e",
+        "effective_consumers": [
+          {
+            "actor_id": "wolf_pack",
+            "source_role": "preferred",
+            "columns": 2,
+            "rows": 2,
+            "frames": {
+              "idle": 0,
+              "prepare": 0,
+              "attack": 1,
+              "cast": 0,
+              "hit": 2,
+              "guard": 3
+            },
+            "faces_right": false,
+            "frame_regions": null
+          }
+        ]
+      },
+      "rejected_attempts": [
+        {
+          "path": "art_sources/refresh_20261019/batches/04_beast_actions/output/existing/art/battle/originals/wolf_pack_rejected_93b78581.png",
+          "sha256": "93b785813167239bbf899a03f9dc3aeeb587f92bc379fe63947e75101de0578b",
+          "reason": "图集跨出实际裁帧边界，需要缩小并留出透明间隔。复核原图群体数量：待机5、攻击3、受击4、防御4，修正先前错误的每帧3只说明。",
+          "tool_physical_path": "D:\\claude\\flash\\.tmp\\imagegen_storage\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-1ef3d788-84ec-4710-8c27-123949a64e3b.png",
+          "prompt_path": "art_sources/refresh_20261019/batches/04_beast_actions/output/existing/art/battle/originals/wolf_pack_rejected_93b78581.prompt.txt"
+        }
+      ],
+      "newly_generated": true,
+      "sha256": "63555ecb36f2985febf764012e863181d567f96cc6af3c68ad22042a90777bf6",
+      "native_dimensions": [
+        1536,
+        1024
+      ],
+      "native_mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        254
+      ],
+      "tool_logical_path": "C:\\Users\\Kuroro\\.codex\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-96a1dd74-4502-4428-8358-c32411d33754.png",
+      "tool_physical_path": "D:\\claude\\flash\\.tmp\\imagegen_storage\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-96a1dd74-4502-4428-8358-c32411d33754.png",
+      "input_hashes": [
+        {
+          "path": ".tmp/imagegen_storage/generated_images/01a160fc-de20-7711-8e07-15ce19ce32b8/exec-1ef3d788-84ec-4710-8c27-123949a64e3b.png",
+          "sha256": "93b785813167239bbf899a03f9dc3aeeb587f92bc379fe63947e75101de0578b"
+        }
+      ],
+      "review": "Visually checked identity/content, category style and complete composition; integration separate.",
+      "archived_edit_inputs": [
+        {
+          "actual_tool_path": ".tmp/imagegen_storage/generated_images/01a160fc-de20-7711-8e07-15ce19ce32b8/exec-1ef3d788-84ec-4710-8c27-123949a64e3b.png",
+          "sha256": "93b785813167239bbf899a03f9dc3aeeb587f92bc379fe63947e75101de0578b",
+          "archived_path": "art_sources/refresh_20261019/batches/04_beast_actions/output/existing/art/battle/originals/wolf_pack_rejected_93b78581.png"
+        }
+      ],
+      "layout_validation": {
+        "id": "2bea2cdc5dc4e2ed",
+        "label": "assets/art/battle/wolf_pack.png",
+        "native_dimensions": [
+          1536,
+          1024
+        ],
+        "target_dimensions": [
+          1536,
+          1024
+        ],
+        "alpha_extrema": [
+          0,
+          254
+        ],
+        "zero_alpha_fraction": 0.8059463500976562,
+        "sha256": "63555ecb36f2985febf764012e863181d567f96cc6af3c68ad22042a90777bf6",
+        "registrations": [
+          {
+            "frames": [
+              {
+                "target_rect": [
+                  0,
+                  0,
+                  768,
+                  512
+                ],
+                "native_rect": [
+                  0,
+                  0,
+                  768,
+                  512
+                ],
+                "bounds": [
+                  164,
+                  149,
+                  594,
+                  396
+                ],
+                "source_bounds": [
+                  28,
+                  38,
+                  746,
+                  495
+                ],
+                "boundary_clear": true,
+                "baseline_delta_normalized": -0.193359
+              },
+              {
+                "target_rect": [
+                  768,
+                  0,
+                  768,
+                  512
+                ],
+                "native_rect": [
+                  768,
+                  0,
+                  768,
+                  512
+                ],
+                "bounds": [
+                  190,
+                  171,
+                  596,
+                  400
+                ],
+                "source_bounds": [
+                  13,
+                  77,
+                  753,
+                  507
+                ],
+                "boundary_clear": true,
+                "baseline_delta_normalized": -0.208984
+              },
+              {
+                "target_rect": [
+                  0,
+                  512,
+                  768,
+                  512
+                ],
+                "native_rect": [
+                  0,
+                  512,
+                  768,
+                  512
+                ],
+                "bounds": [
+                  173,
+                  117,
+                  588,
+                  371
+                ],
+                "source_bounds": [
+                  32,
+                  30,
+                  755,
+                  469
+                ],
+                "boundary_clear": true,
+                "baseline_delta_normalized": -0.191406
+              },
+              {
+                "target_rect": [
+                  768,
+                  512,
+                  768,
+                  512
+                ],
+                "native_rect": [
+                  768,
+                  512,
+                  768,
+                  512
+                ],
+                "bounds": [
+                  179,
+                  156,
+                  603,
+                  365
+                ],
+                "source_bounds": [
+                  13,
+                  39,
+                  740,
+                  463
+                ],
+                "boundary_clear": true,
+                "baseline_delta_normalized": -0.191406
+              }
+            ]
+          }
+        ],
+        "all_frame_boundaries_clear": true,
+        "requires_baseline_registration": true,
+        "basis": "Frozen actual data/art.json consumers and their preferred overrides; alpha threshold16, 2px transparent borders; individual anatomy/species/action/facing/group-count review.",
+        "effective_consumers": [
+          {
+            "actor_id": "wolf_pack",
+            "source_role": "preferred",
+            "columns": 2,
+            "rows": 2,
+            "frames": {
+              "idle": 0,
+              "prepare": 0,
+              "attack": 1,
+              "cast": 0,
+              "hit": 2,
+              "guard": 3
+            },
+            "faces_right": false,
+            "frame_regions": null
+          }
+        ],
+        "consumer_config_sha256": "42ccec7873054048b04ef6e6f0bfa723c13a6560e1d9c7987a8bd4afdf78683e",
+        "true_alpha": true,
+        "all_mapped_frames_complete": true,
+        "native_dimensions_match": true,
+        "integration_note": "Native candidate only. Sprite scale/body baselines differ from old frame registration. Deliberate per-frame baseline and scale adaptation remains before runtime installation; no in-game acceptance claim.",
+        "visual_animal_counts_by_frame": [
+          5,
+          3,
+          4,
+          4
+        ]
+      },
+      "target_dimensions": [
+        1536,
+        1024
+      ],
+      "size_matches_technical_source": true,
+      "integration_status": "candidate_only_not_runtime_integrated"
     },
     {
       "id": "91f22b40b87c5a1f",
@@ -817,12 +2603,371 @@
         ],
         "actor_layout_note": "For source_role=preferred, apply preferred_layout overrides, including removal of null frame_regions; do not use fallback-sheet cropping."
       },
-      "status": "pending",
+      "status": "delivered_generated",
       "tool_refs": [
-        "assets/art/battle/yanjia_xi.png",
-        "art_sources/refresh_20261019/approved_samples/03_beast.png"
+        ".tmp/imagegen_storage/generated_images/01a160fc-de20-7711-8e07-15ce19ce32b8/exec-c71beec2-c91d-41a9-8ec8-9193d929c9e1.png"
       ],
-      "prompt_path": "art_sources/refresh_20261019/batches/04_beast_actions/output/prompts/91f22b40b87c5a1f.txt"
+      "prompt_path": "art_sources/refresh_20261019/batches/04_beast_actions/output/prompts/91f22b40b87c5a1f.txt",
+      "reference_snapshot": {
+        "original_path": "assets/art/battle/yanjia_xi.png",
+        "sha256": "46accc53dc8c6fbbc3ac0288b411cc10080537c5ab1f64f3882b8de9ad0aef1b",
+        "archived_path": "art_sources/refresh_20261019/batches/04_beast_actions/output/inputs/91f22b40b87c5a1f/yanjia_xi.png",
+        "consumer_config_sha256": "42ccec7873054048b04ef6e6f0bfa723c13a6560e1d9c7987a8bd4afdf78683e",
+        "effective_consumers": [
+          {
+            "actor_id": "yanjia_xi",
+            "source_role": "preferred",
+            "columns": 2,
+            "rows": 2,
+            "frames": {
+              "idle": 0,
+              "prepare": 0,
+              "attack": 1,
+              "cast": 0,
+              "hit": 2,
+              "guard": 3
+            },
+            "faces_right": false,
+            "frame_regions": [
+              [
+                0,
+                0,
+                736,
+                512
+              ],
+              [
+                736,
+                0,
+                800,
+                512
+              ],
+              [
+                0,
+                512,
+                736,
+                512
+              ],
+              [
+                736,
+                512,
+                800,
+                512
+              ]
+            ]
+          },
+          {
+            "actor_id": "reef_crab",
+            "source_role": "preferred",
+            "columns": 2,
+            "rows": 2,
+            "frames": {
+              "idle": 0,
+              "prepare": 0,
+              "attack": 1,
+              "cast": 0,
+              "hit": 2,
+              "guard": 3
+            },
+            "faces_right": false,
+            "frame_regions": [
+              [
+                0,
+                0,
+                736,
+                512
+              ],
+              [
+                736,
+                0,
+                800,
+                512
+              ],
+              [
+                0,
+                512,
+                736,
+                512
+              ],
+              [
+                736,
+                512,
+                800,
+                512
+              ]
+            ]
+          }
+        ]
+      },
+      "rejected_attempts": [
+        {
+          "path": "art_sources/refresh_20261019/batches/04_beast_actions/output/existing/art/battle/originals/yanjia_xi_rejected_dfc41bcd.png",
+          "sha256": "dfc41bcd0d518d30832fe3826c9b89c682ff4b03559b693f34fa60d6bfdbc55a",
+          "reason": "图集内容跨出实际裁帧边界，须保留造型并缩小到各帧内部。",
+          "tool_physical_path": "D:\\claude\\flash\\.tmp\\imagegen_storage\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-c71beec2-c91d-41a9-8ec8-9193d929c9e1.png",
+          "prompt_path": "art_sources/refresh_20261019/batches/04_beast_actions/output/existing/art/battle/originals/yanjia_xi_rejected_dfc41bcd.prompt.txt"
+        }
+      ],
+      "newly_generated": true,
+      "sha256": "feaa1442fb80cf5c4663e6717b52bf736f4fd91780911c2289355ff73e2bb94d",
+      "native_dimensions": [
+        1536,
+        1024
+      ],
+      "native_mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        254
+      ],
+      "tool_logical_path": "C:\\Users\\Kuroro\\.codex\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-fe3aa9e7-4840-4cc7-a9af-d28a19159d98.png",
+      "tool_physical_path": "D:\\claude\\flash\\.tmp\\imagegen_storage\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-fe3aa9e7-4840-4cc7-a9af-d28a19159d98.png",
+      "input_hashes": [
+        {
+          "path": ".tmp/imagegen_storage/generated_images/01a160fc-de20-7711-8e07-15ce19ce32b8/exec-c71beec2-c91d-41a9-8ec8-9193d929c9e1.png",
+          "sha256": "dfc41bcd0d518d30832fe3826c9b89c682ff4b03559b693f34fa60d6bfdbc55a"
+        }
+      ],
+      "review": "Visually checked identity/content, category style and complete composition; integration separate.",
+      "archived_edit_inputs": [
+        {
+          "actual_tool_path": ".tmp/imagegen_storage/generated_images/01a160fc-de20-7711-8e07-15ce19ce32b8/exec-c71beec2-c91d-41a9-8ec8-9193d929c9e1.png",
+          "sha256": "dfc41bcd0d518d30832fe3826c9b89c682ff4b03559b693f34fa60d6bfdbc55a",
+          "archived_path": "art_sources/refresh_20261019/batches/04_beast_actions/output/existing/art/battle/originals/yanjia_xi_rejected_dfc41bcd.png"
+        }
+      ],
+      "layout_validation": {
+        "id": "91f22b40b87c5a1f",
+        "label": "assets/art/battle/yanjia_xi.png",
+        "native_dimensions": [
+          1536,
+          1024
+        ],
+        "target_dimensions": [
+          1536,
+          1024
+        ],
+        "alpha_extrema": [
+          0,
+          254
+        ],
+        "zero_alpha_fraction": 0.8185482025146484,
+        "sha256": "feaa1442fb80cf5c4663e6717b52bf736f4fd91780911c2289355ff73e2bb94d",
+        "registrations": [
+          {
+            "frames": [
+              {
+                "target_rect": [
+                  0,
+                  0,
+                  736,
+                  512
+                ],
+                "native_rect": [
+                  0,
+                  0,
+                  736,
+                  512
+                ],
+                "bounds": [
+                  202,
+                  154,
+                  610,
+                  408
+                ],
+                "source_bounds": [
+                  18,
+                  12,
+                  734,
+                  488
+                ],
+                "boundary_clear": true,
+                "baseline_delta_normalized": -0.15625
+              },
+              {
+                "target_rect": [
+                  736,
+                  0,
+                  800,
+                  512
+                ],
+                "native_rect": [
+                  736,
+                  0,
+                  800,
+                  512
+                ],
+                "bounds": [
+                  196,
+                  160,
+                  624,
+                  412
+                ],
+                "source_bounds": [
+                  39,
+                  49,
+                  781,
+                  496
+                ],
+                "boundary_clear": true,
+                "baseline_delta_normalized": -0.164062
+              },
+              {
+                "target_rect": [
+                  0,
+                  512,
+                  736,
+                  512
+                ],
+                "native_rect": [
+                  0,
+                  512,
+                  736,
+                  512
+                ],
+                "bounds": [
+                  209,
+                  109,
+                  596,
+                  392
+                ],
+                "source_bounds": [
+                  48,
+                  3,
+                  725,
+                  500
+                ],
+                "boundary_clear": true,
+                "baseline_delta_normalized": -0.210938
+              },
+              {
+                "target_rect": [
+                  736,
+                  512,
+                  800,
+                  512
+                ],
+                "native_rect": [
+                  736,
+                  512,
+                  800,
+                  512
+                ],
+                "bounds": [
+                  179,
+                  129,
+                  604,
+                  380
+                ],
+                "source_bounds": [
+                  25,
+                  14,
+                  781,
+                  492
+                ],
+                "boundary_clear": true,
+                "baseline_delta_normalized": -0.21875
+              }
+            ]
+          }
+        ],
+        "all_frame_boundaries_clear": true,
+        "requires_baseline_registration": true,
+        "basis": "Frozen actual data/art.json consumers and their preferred overrides; alpha threshold16, 2px transparent borders; individual anatomy/species/action/facing/group-count review.",
+        "effective_consumers": [
+          {
+            "actor_id": "yanjia_xi",
+            "source_role": "preferred",
+            "columns": 2,
+            "rows": 2,
+            "frames": {
+              "idle": 0,
+              "prepare": 0,
+              "attack": 1,
+              "cast": 0,
+              "hit": 2,
+              "guard": 3
+            },
+            "faces_right": false,
+            "frame_regions": [
+              [
+                0,
+                0,
+                736,
+                512
+              ],
+              [
+                736,
+                0,
+                800,
+                512
+              ],
+              [
+                0,
+                512,
+                736,
+                512
+              ],
+              [
+                736,
+                512,
+                800,
+                512
+              ]
+            ]
+          },
+          {
+            "actor_id": "reef_crab",
+            "source_role": "preferred",
+            "columns": 2,
+            "rows": 2,
+            "frames": {
+              "idle": 0,
+              "prepare": 0,
+              "attack": 1,
+              "cast": 0,
+              "hit": 2,
+              "guard": 3
+            },
+            "faces_right": false,
+            "frame_regions": [
+              [
+                0,
+                0,
+                736,
+                512
+              ],
+              [
+                736,
+                0,
+                800,
+                512
+              ],
+              [
+                0,
+                512,
+                736,
+                512
+              ],
+              [
+                736,
+                512,
+                800,
+                512
+              ]
+            ]
+          }
+        ],
+        "consumer_config_sha256": "42ccec7873054048b04ef6e6f0bfa723c13a6560e1d9c7987a8bd4afdf78683e",
+        "true_alpha": true,
+        "all_mapped_frames_complete": true,
+        "native_dimensions_match": true,
+        "integration_note": "Native candidate only. Sprite scale/body baselines differ from old frame registration. Deliberate per-frame baseline and scale adaptation remains before runtime installation; no in-game acceptance claim."
+      },
+      "target_dimensions": [
+        1536,
+        1024
+      ],
+      "size_matches_technical_source": true,
+      "integration_status": "candidate_only_not_runtime_integrated"
     },
     {
       "id": "e594103d9d01e6ee",
@@ -1578,12 +3723,1853 @@
         ],
         "actor_layout_note": "For source_role=preferred, apply preferred_layout overrides, including removal of null frame_regions; do not use fallback-sheet cropping."
       },
-      "status": "pending",
+      "status": "delivered_generated",
       "tool_refs": [
-        "assets/art/beasts_atlas_v1.png",
-        "art_sources/refresh_20261019/approved_samples/03_beast.png"
+        ".tmp/imagegen_storage/generated_images/01a160fc-de20-7711-8e07-15ce19ce32b8/exec-f1b2dba5-ac2c-45c8-896f-fa61f6638636.png"
       ],
-      "prompt_path": "art_sources/refresh_20261019/batches/04_beast_actions/output/prompts/e594103d9d01e6ee.txt"
+      "prompt_path": "art_sources/refresh_20261019/batches/04_beast_actions/output/prompts/e594103d9d01e6ee.txt",
+      "reference_snapshot": {
+        "original_path": "assets/art/beasts_atlas_v1.png",
+        "sha256": "444c715ad5c1d4dcfa3e1d69b77885a3702bd3f0ff540fda3573b87258be22b6",
+        "archived_path": "art_sources/refresh_20261019/batches/04_beast_actions/output/inputs/e594103d9d01e6ee/beasts_atlas_v1.png",
+        "consumer_config_sha256": "42ccec7873054048b04ef6e6f0bfa723c13a6560e1d9c7987a8bd4afdf78683e",
+        "effective_consumers": [
+          {
+            "actor_id": "wolf_pack",
+            "source_role": "texture",
+            "columns": 2,
+            "rows": 2,
+            "frames": {
+              "idle": 0,
+              "prepare": 0,
+              "attack": 1,
+              "cast": 0,
+              "hit": 0,
+              "guard": 0
+            },
+            "faces_right": false,
+            "frame_regions": [
+              [
+                0,
+                0,
+                768,
+                464
+              ],
+              [
+                768,
+                0,
+                768,
+                464
+              ],
+              [
+                0,
+                472,
+                768,
+                552
+              ],
+              [
+                768,
+                472,
+                768,
+                552
+              ]
+            ]
+          },
+          {
+            "actor_id": "bear_king",
+            "source_role": "texture",
+            "columns": 2,
+            "rows": 2,
+            "frames": {
+              "idle": 0,
+              "prepare": 0,
+              "attack": 1,
+              "cast": 0,
+              "hit": 0,
+              "guard": 0
+            },
+            "faces_right": false,
+            "frame_regions": [
+              [
+                0,
+                0,
+                768,
+                464
+              ],
+              [
+                768,
+                0,
+                768,
+                464
+              ],
+              [
+                0,
+                472,
+                768,
+                552
+              ],
+              [
+                768,
+                472,
+                768,
+                552
+              ]
+            ]
+          },
+          {
+            "actor_id": "shan_xiao",
+            "source_role": "texture",
+            "columns": 2,
+            "rows": 2,
+            "frames": {
+              "idle": 0,
+              "prepare": 0,
+              "attack": 1,
+              "cast": 0,
+              "hit": 0,
+              "guard": 0
+            },
+            "faces_right": false,
+            "frame_regions": [
+              [
+                0,
+                0,
+                768,
+                464
+              ],
+              [
+                768,
+                0,
+                768,
+                464
+              ],
+              [
+                0,
+                472,
+                768,
+                552
+              ],
+              [
+                768,
+                472,
+                768,
+                552
+              ]
+            ]
+          },
+          {
+            "actor_id": "huo_ya",
+            "source_role": "texture",
+            "columns": 2,
+            "rows": 2,
+            "frames": {
+              "idle": 0,
+              "prepare": 0,
+              "attack": 1,
+              "cast": 0,
+              "hit": 0,
+              "guard": 0
+            },
+            "faces_right": false,
+            "frame_regions": [
+              [
+                0,
+                0,
+                768,
+                464
+              ],
+              [
+                768,
+                0,
+                768,
+                464
+              ],
+              [
+                0,
+                472,
+                768,
+                552
+              ],
+              [
+                768,
+                472,
+                768,
+                552
+              ]
+            ]
+          },
+          {
+            "actor_id": "wolf",
+            "source_role": "texture",
+            "columns": 2,
+            "rows": 2,
+            "frames": {
+              "idle": 0,
+              "prepare": 0,
+              "attack": 1,
+              "cast": 0,
+              "hit": 0,
+              "guard": 0
+            },
+            "faces_right": false,
+            "frame_regions": [
+              [
+                0,
+                0,
+                768,
+                464
+              ],
+              [
+                768,
+                0,
+                768,
+                464
+              ],
+              [
+                0,
+                472,
+                768,
+                552
+              ],
+              [
+                768,
+                472,
+                768,
+                552
+              ]
+            ]
+          },
+          {
+            "actor_id": "huo_xi",
+            "source_role": "texture",
+            "columns": 2,
+            "rows": 2,
+            "frames": {
+              "idle": 0,
+              "prepare": 0,
+              "attack": 1,
+              "cast": 0,
+              "hit": 0,
+              "guard": 0
+            },
+            "faces_right": false,
+            "frame_regions": [
+              [
+                0,
+                0,
+                768,
+                464
+              ],
+              [
+                768,
+                0,
+                768,
+                464
+              ],
+              [
+                0,
+                472,
+                768,
+                552
+              ],
+              [
+                768,
+                472,
+                768,
+                552
+              ]
+            ]
+          },
+          {
+            "actor_id": "yanjia_xi",
+            "source_role": "texture",
+            "columns": 2,
+            "rows": 2,
+            "frames": {
+              "idle": 0,
+              "prepare": 0,
+              "attack": 1,
+              "cast": 0,
+              "hit": 0,
+              "guard": 0
+            },
+            "faces_right": false,
+            "frame_regions": [
+              [
+                0,
+                0,
+                768,
+                464
+              ],
+              [
+                768,
+                0,
+                768,
+                464
+              ],
+              [
+                0,
+                472,
+                768,
+                552
+              ],
+              [
+                768,
+                472,
+                768,
+                552
+              ]
+            ]
+          },
+          {
+            "actor_id": "den_wolf",
+            "source_role": "texture",
+            "columns": 2,
+            "rows": 2,
+            "frames": {
+              "idle": 0,
+              "prepare": 0,
+              "attack": 1,
+              "cast": 0,
+              "hit": 0,
+              "guard": 0
+            },
+            "faces_right": false,
+            "frame_regions": [
+              [
+                0,
+                0,
+                768,
+                464
+              ],
+              [
+                768,
+                0,
+                768,
+                464
+              ],
+              [
+                0,
+                472,
+                768,
+                552
+              ],
+              [
+                768,
+                472,
+                768,
+                552
+              ]
+            ]
+          },
+          {
+            "actor_id": "qinglin_snake",
+            "source_role": "texture",
+            "columns": 2,
+            "rows": 2,
+            "frames": {
+              "idle": 2,
+              "prepare": 2,
+              "attack": 3,
+              "cast": 2,
+              "hit": 2,
+              "guard": 2
+            },
+            "faces_right": false,
+            "frame_regions": [
+              [
+                0,
+                0,
+                768,
+                464
+              ],
+              [
+                768,
+                0,
+                768,
+                464
+              ],
+              [
+                0,
+                472,
+                768,
+                552
+              ],
+              [
+                768,
+                472,
+                768,
+                552
+              ]
+            ]
+          },
+          {
+            "actor_id": "chilian_snake",
+            "source_role": "texture",
+            "columns": 2,
+            "rows": 2,
+            "frames": {
+              "idle": 2,
+              "prepare": 2,
+              "attack": 3,
+              "cast": 2,
+              "hit": 2,
+              "guard": 2
+            },
+            "faces_right": false,
+            "frame_regions": [
+              [
+                0,
+                0,
+                768,
+                464
+              ],
+              [
+                768,
+                0,
+                768,
+                464
+              ],
+              [
+                0,
+                472,
+                768,
+                552
+              ],
+              [
+                768,
+                472,
+                768,
+                552
+              ]
+            ]
+          },
+          {
+            "actor_id": "serpent",
+            "source_role": "texture",
+            "columns": 2,
+            "rows": 2,
+            "frames": {
+              "idle": 2,
+              "prepare": 2,
+              "attack": 3,
+              "cast": 2,
+              "hit": 2,
+              "guard": 2
+            },
+            "faces_right": false,
+            "frame_regions": [
+              [
+                0,
+                0,
+                768,
+                464
+              ],
+              [
+                768,
+                0,
+                768,
+                464
+              ],
+              [
+                0,
+                472,
+                768,
+                552
+              ],
+              [
+                768,
+                472,
+                768,
+                552
+              ]
+            ]
+          },
+          {
+            "actor_id": "jiao",
+            "source_role": "texture",
+            "columns": 2,
+            "rows": 2,
+            "frames": {
+              "idle": 2,
+              "prepare": 2,
+              "attack": 3,
+              "cast": 2,
+              "hit": 2,
+              "guard": 2
+            },
+            "faces_right": false,
+            "frame_regions": [
+              [
+                0,
+                0,
+                768,
+                464
+              ],
+              [
+                768,
+                0,
+                768,
+                464
+              ],
+              [
+                0,
+                472,
+                768,
+                552
+              ],
+              [
+                768,
+                472,
+                768,
+                552
+              ]
+            ]
+          },
+          {
+            "actor_id": "reef_crab",
+            "source_role": "texture",
+            "columns": 2,
+            "rows": 2,
+            "frames": {
+              "idle": 0,
+              "prepare": 0,
+              "attack": 1,
+              "cast": 0,
+              "hit": 0,
+              "guard": 0
+            },
+            "faces_right": false,
+            "frame_regions": [
+              [
+                0,
+                0,
+                768,
+                464
+              ],
+              [
+                768,
+                0,
+                768,
+                464
+              ],
+              [
+                0,
+                472,
+                768,
+                552
+              ],
+              [
+                768,
+                472,
+                768,
+                552
+              ]
+            ]
+          },
+          {
+            "actor_id": "sha_yao",
+            "source_role": "texture",
+            "columns": 2,
+            "rows": 2,
+            "frames": {
+              "idle": 2,
+              "prepare": 2,
+              "attack": 3,
+              "cast": 2,
+              "hit": 2,
+              "guard": 2
+            },
+            "faces_right": false,
+            "frame_regions": [
+              [
+                0,
+                0,
+                768,
+                464
+              ],
+              [
+                768,
+                0,
+                768,
+                464
+              ],
+              [
+                0,
+                472,
+                768,
+                552
+              ],
+              [
+                768,
+                472,
+                768,
+                552
+              ]
+            ]
+          },
+          {
+            "actor_id": "du_chan",
+            "source_role": "texture",
+            "columns": 2,
+            "rows": 2,
+            "frames": {
+              "idle": 2,
+              "prepare": 2,
+              "attack": 3,
+              "cast": 2,
+              "hit": 2,
+              "guard": 2
+            },
+            "faces_right": false,
+            "frame_regions": [
+              [
+                0,
+                0,
+                768,
+                464
+              ],
+              [
+                768,
+                0,
+                768,
+                464
+              ],
+              [
+                0,
+                472,
+                768,
+                552
+              ],
+              [
+                768,
+                472,
+                768,
+                552
+              ]
+            ]
+          },
+          {
+            "actor_id": "zhang_mang",
+            "source_role": "texture",
+            "columns": 2,
+            "rows": 2,
+            "frames": {
+              "idle": 2,
+              "prepare": 2,
+              "attack": 3,
+              "cast": 2,
+              "hit": 2,
+              "guard": 2
+            },
+            "faces_right": false,
+            "frame_regions": [
+              [
+                0,
+                0,
+                768,
+                464
+              ],
+              [
+                768,
+                0,
+                768,
+                464
+              ],
+              [
+                0,
+                472,
+                768,
+                552
+              ],
+              [
+                768,
+                472,
+                768,
+                552
+              ]
+            ]
+          },
+          {
+            "actor_id": "rong_ling",
+            "source_role": "texture",
+            "columns": 2,
+            "rows": 2,
+            "frames": {
+              "idle": 0,
+              "prepare": 0,
+              "attack": 1,
+              "cast": 0,
+              "hit": 0,
+              "guard": 0
+            },
+            "faces_right": false,
+            "frame_regions": [
+              [
+                0,
+                0,
+                768,
+                464
+              ],
+              [
+                768,
+                0,
+                768,
+                464
+              ],
+              [
+                0,
+                472,
+                768,
+                552
+              ],
+              [
+                768,
+                472,
+                768,
+                552
+              ]
+            ]
+          },
+          {
+            "actor_id": "hai_jiao",
+            "source_role": "texture",
+            "columns": 2,
+            "rows": 2,
+            "frames": {
+              "idle": 2,
+              "prepare": 2,
+              "attack": 3,
+              "cast": 2,
+              "hit": 2,
+              "guard": 2
+            },
+            "faces_right": false,
+            "frame_regions": [
+              [
+                0,
+                0,
+                768,
+                464
+              ],
+              [
+                768,
+                0,
+                768,
+                464
+              ],
+              [
+                0,
+                472,
+                768,
+                552
+              ],
+              [
+                768,
+                472,
+                768,
+                552
+              ]
+            ]
+          },
+          {
+            "actor_id": "xiawen_bao",
+            "source_role": "texture",
+            "columns": 2,
+            "rows": 2,
+            "frames": {
+              "idle": 0,
+              "prepare": 0,
+              "attack": 1,
+              "cast": 0,
+              "hit": 0,
+              "guard": 0
+            },
+            "faces_right": false,
+            "frame_regions": [
+              [
+                0,
+                0,
+                768,
+                464
+              ],
+              [
+                768,
+                0,
+                768,
+                464
+              ],
+              [
+                0,
+                472,
+                768,
+                552
+              ],
+              [
+                768,
+                472,
+                768,
+                552
+              ]
+            ]
+          },
+          {
+            "actor_id": "wuxiang_haishou",
+            "source_role": "texture",
+            "columns": 2,
+            "rows": 2,
+            "frames": {
+              "idle": 2,
+              "prepare": 2,
+              "attack": 3,
+              "cast": 2,
+              "hit": 2,
+              "guard": 2
+            },
+            "faces_right": false,
+            "frame_regions": [
+              [
+                0,
+                0,
+                768,
+                464
+              ],
+              [
+                768,
+                0,
+                768,
+                464
+              ],
+              [
+                0,
+                472,
+                768,
+                552
+              ],
+              [
+                768,
+                472,
+                768,
+                552
+              ]
+            ]
+          }
+        ]
+      },
+      "rejected_attempts": [
+        {
+          "path": "art_sources/refresh_20261019/batches/04_beast_actions/output/existing/art/originals/beasts_atlas_v1_rejected_e8a6bb04.png",
+          "sha256": "e8a6bb049d38213cb1b2427136763af97057a0c5364c1d01d9a9eb5d77e54145",
+          "reason": "图集内容跨出实际裁帧边界，须保留造型并缩小到各帧内部。",
+          "tool_physical_path": "D:\\claude\\flash\\.tmp\\imagegen_storage\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-f1b2dba5-ac2c-45c8-896f-fa61f6638636.png",
+          "prompt_path": "art_sources/refresh_20261019/batches/04_beast_actions/output/existing/art/originals/beasts_atlas_v1_rejected_e8a6bb04.prompt.txt"
+        }
+      ],
+      "newly_generated": true,
+      "sha256": "8dc7aa4a5ec3ef5df7277d33018f35bde35c47610d32ec292eb6965dd2fcb440",
+      "native_dimensions": [
+        1536,
+        1024
+      ],
+      "native_mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        254
+      ],
+      "tool_logical_path": "C:\\Users\\Kuroro\\.codex\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-23738b5b-78c1-4789-aeb7-a677c070ebaf.png",
+      "tool_physical_path": "D:\\claude\\flash\\.tmp\\imagegen_storage\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-23738b5b-78c1-4789-aeb7-a677c070ebaf.png",
+      "input_hashes": [
+        {
+          "path": ".tmp/imagegen_storage/generated_images/01a160fc-de20-7711-8e07-15ce19ce32b8/exec-f1b2dba5-ac2c-45c8-896f-fa61f6638636.png",
+          "sha256": "e8a6bb049d38213cb1b2427136763af97057a0c5364c1d01d9a9eb5d77e54145"
+        }
+      ],
+      "review": "Visually checked identity/content, category style and complete composition; integration separate.",
+      "archived_edit_inputs": [
+        {
+          "actual_tool_path": ".tmp/imagegen_storage/generated_images/01a160fc-de20-7711-8e07-15ce19ce32b8/exec-f1b2dba5-ac2c-45c8-896f-fa61f6638636.png",
+          "sha256": "e8a6bb049d38213cb1b2427136763af97057a0c5364c1d01d9a9eb5d77e54145",
+          "archived_path": "art_sources/refresh_20261019/batches/04_beast_actions/output/existing/art/originals/beasts_atlas_v1_rejected_e8a6bb04.png"
+        }
+      ],
+      "layout_validation": {
+        "id": "e594103d9d01e6ee",
+        "label": "assets/art/beasts_atlas_v1.png",
+        "native_dimensions": [
+          1536,
+          1024
+        ],
+        "target_dimensions": [
+          1536,
+          1024
+        ],
+        "alpha_extrema": [
+          0,
+          254
+        ],
+        "zero_alpha_fraction": 0.8345813751220703,
+        "sha256": "8dc7aa4a5ec3ef5df7277d33018f35bde35c47610d32ec292eb6965dd2fcb440",
+        "registrations": [
+          {
+            "frames": [
+              {
+                "target_rect": [
+                  0,
+                  0,
+                  768,
+                  464
+                ],
+                "native_rect": [
+                  0,
+                  0,
+                  768,
+                  464
+                ],
+                "bounds": [
+                  198,
+                  151,
+                  592,
+                  417
+                ],
+                "source_bounds": [
+                  81,
+                  15,
+                  756,
+                  464
+                ],
+                "boundary_clear": true,
+                "baseline_delta_normalized": -0.101293
+              },
+              {
+                "target_rect": [
+                  768,
+                  0,
+                  768,
+                  464
+                ],
+                "native_rect": [
+                  768,
+                  0,
+                  768,
+                  464
+                ],
+                "bounds": [
+                  174,
+                  182,
+                  603,
+                  413
+                ],
+                "source_bounds": [
+                  5,
+                  31,
+                  752,
+                  447
+                ],
+                "boundary_clear": true,
+                "baseline_delta_normalized": -0.073276
+              },
+              {
+                "target_rect": [
+                  0,
+                  472,
+                  768,
+                  552
+                ],
+                "native_rect": [
+                  0,
+                  472,
+                  768,
+                  552
+                ],
+                "bounds": [
+                  215,
+                  125,
+                  566,
+                  405
+                ],
+                "source_bounds": [
+                  83,
+                  0,
+                  768,
+                  518
+                ],
+                "boundary_clear": true,
+                "baseline_delta_normalized": -0.20471
+              },
+              {
+                "target_rect": [
+                  768,
+                  472,
+                  768,
+                  552
+                ],
+                "native_rect": [
+                  768,
+                  472,
+                  768,
+                  552
+                ],
+                "bounds": [
+                  188,
+                  146,
+                  585,
+                  403
+                ],
+                "source_bounds": [
+                  0,
+                  37,
+                  738,
+                  528
+                ],
+                "boundary_clear": true,
+                "baseline_delta_normalized": -0.226449
+              }
+            ]
+          }
+        ],
+        "all_frame_boundaries_clear": true,
+        "requires_baseline_registration": true,
+        "basis": "Frozen actual data/art.json consumers and their preferred overrides; alpha threshold16, 2px transparent borders; individual anatomy/species/action/facing/group-count review.",
+        "effective_consumers": [
+          {
+            "actor_id": "wolf_pack",
+            "source_role": "texture",
+            "columns": 2,
+            "rows": 2,
+            "frames": {
+              "idle": 0,
+              "prepare": 0,
+              "attack": 1,
+              "cast": 0,
+              "hit": 0,
+              "guard": 0
+            },
+            "faces_right": false,
+            "frame_regions": [
+              [
+                0,
+                0,
+                768,
+                464
+              ],
+              [
+                768,
+                0,
+                768,
+                464
+              ],
+              [
+                0,
+                472,
+                768,
+                552
+              ],
+              [
+                768,
+                472,
+                768,
+                552
+              ]
+            ]
+          },
+          {
+            "actor_id": "bear_king",
+            "source_role": "texture",
+            "columns": 2,
+            "rows": 2,
+            "frames": {
+              "idle": 0,
+              "prepare": 0,
+              "attack": 1,
+              "cast": 0,
+              "hit": 0,
+              "guard": 0
+            },
+            "faces_right": false,
+            "frame_regions": [
+              [
+                0,
+                0,
+                768,
+                464
+              ],
+              [
+                768,
+                0,
+                768,
+                464
+              ],
+              [
+                0,
+                472,
+                768,
+                552
+              ],
+              [
+                768,
+                472,
+                768,
+                552
+              ]
+            ]
+          },
+          {
+            "actor_id": "shan_xiao",
+            "source_role": "texture",
+            "columns": 2,
+            "rows": 2,
+            "frames": {
+              "idle": 0,
+              "prepare": 0,
+              "attack": 1,
+              "cast": 0,
+              "hit": 0,
+              "guard": 0
+            },
+            "faces_right": false,
+            "frame_regions": [
+              [
+                0,
+                0,
+                768,
+                464
+              ],
+              [
+                768,
+                0,
+                768,
+                464
+              ],
+              [
+                0,
+                472,
+                768,
+                552
+              ],
+              [
+                768,
+                472,
+                768,
+                552
+              ]
+            ]
+          },
+          {
+            "actor_id": "huo_ya",
+            "source_role": "texture",
+            "columns": 2,
+            "rows": 2,
+            "frames": {
+              "idle": 0,
+              "prepare": 0,
+              "attack": 1,
+              "cast": 0,
+              "hit": 0,
+              "guard": 0
+            },
+            "faces_right": false,
+            "frame_regions": [
+              [
+                0,
+                0,
+                768,
+                464
+              ],
+              [
+                768,
+                0,
+                768,
+                464
+              ],
+              [
+                0,
+                472,
+                768,
+                552
+              ],
+              [
+                768,
+                472,
+                768,
+                552
+              ]
+            ]
+          },
+          {
+            "actor_id": "wolf",
+            "source_role": "texture",
+            "columns": 2,
+            "rows": 2,
+            "frames": {
+              "idle": 0,
+              "prepare": 0,
+              "attack": 1,
+              "cast": 0,
+              "hit": 0,
+              "guard": 0
+            },
+            "faces_right": false,
+            "frame_regions": [
+              [
+                0,
+                0,
+                768,
+                464
+              ],
+              [
+                768,
+                0,
+                768,
+                464
+              ],
+              [
+                0,
+                472,
+                768,
+                552
+              ],
+              [
+                768,
+                472,
+                768,
+                552
+              ]
+            ]
+          },
+          {
+            "actor_id": "huo_xi",
+            "source_role": "texture",
+            "columns": 2,
+            "rows": 2,
+            "frames": {
+              "idle": 0,
+              "prepare": 0,
+              "attack": 1,
+              "cast": 0,
+              "hit": 0,
+              "guard": 0
+            },
+            "faces_right": false,
+            "frame_regions": [
+              [
+                0,
+                0,
+                768,
+                464
+              ],
+              [
+                768,
+                0,
+                768,
+                464
+              ],
+              [
+                0,
+                472,
+                768,
+                552
+              ],
+              [
+                768,
+                472,
+                768,
+                552
+              ]
+            ]
+          },
+          {
+            "actor_id": "yanjia_xi",
+            "source_role": "texture",
+            "columns": 2,
+            "rows": 2,
+            "frames": {
+              "idle": 0,
+              "prepare": 0,
+              "attack": 1,
+              "cast": 0,
+              "hit": 0,
+              "guard": 0
+            },
+            "faces_right": false,
+            "frame_regions": [
+              [
+                0,
+                0,
+                768,
+                464
+              ],
+              [
+                768,
+                0,
+                768,
+                464
+              ],
+              [
+                0,
+                472,
+                768,
+                552
+              ],
+              [
+                768,
+                472,
+                768,
+                552
+              ]
+            ]
+          },
+          {
+            "actor_id": "den_wolf",
+            "source_role": "texture",
+            "columns": 2,
+            "rows": 2,
+            "frames": {
+              "idle": 0,
+              "prepare": 0,
+              "attack": 1,
+              "cast": 0,
+              "hit": 0,
+              "guard": 0
+            },
+            "faces_right": false,
+            "frame_regions": [
+              [
+                0,
+                0,
+                768,
+                464
+              ],
+              [
+                768,
+                0,
+                768,
+                464
+              ],
+              [
+                0,
+                472,
+                768,
+                552
+              ],
+              [
+                768,
+                472,
+                768,
+                552
+              ]
+            ]
+          },
+          {
+            "actor_id": "qinglin_snake",
+            "source_role": "texture",
+            "columns": 2,
+            "rows": 2,
+            "frames": {
+              "idle": 2,
+              "prepare": 2,
+              "attack": 3,
+              "cast": 2,
+              "hit": 2,
+              "guard": 2
+            },
+            "faces_right": false,
+            "frame_regions": [
+              [
+                0,
+                0,
+                768,
+                464
+              ],
+              [
+                768,
+                0,
+                768,
+                464
+              ],
+              [
+                0,
+                472,
+                768,
+                552
+              ],
+              [
+                768,
+                472,
+                768,
+                552
+              ]
+            ]
+          },
+          {
+            "actor_id": "chilian_snake",
+            "source_role": "texture",
+            "columns": 2,
+            "rows": 2,
+            "frames": {
+              "idle": 2,
+              "prepare": 2,
+              "attack": 3,
+              "cast": 2,
+              "hit": 2,
+              "guard": 2
+            },
+            "faces_right": false,
+            "frame_regions": [
+              [
+                0,
+                0,
+                768,
+                464
+              ],
+              [
+                768,
+                0,
+                768,
+                464
+              ],
+              [
+                0,
+                472,
+                768,
+                552
+              ],
+              [
+                768,
+                472,
+                768,
+                552
+              ]
+            ]
+          },
+          {
+            "actor_id": "serpent",
+            "source_role": "texture",
+            "columns": 2,
+            "rows": 2,
+            "frames": {
+              "idle": 2,
+              "prepare": 2,
+              "attack": 3,
+              "cast": 2,
+              "hit": 2,
+              "guard": 2
+            },
+            "faces_right": false,
+            "frame_regions": [
+              [
+                0,
+                0,
+                768,
+                464
+              ],
+              [
+                768,
+                0,
+                768,
+                464
+              ],
+              [
+                0,
+                472,
+                768,
+                552
+              ],
+              [
+                768,
+                472,
+                768,
+                552
+              ]
+            ]
+          },
+          {
+            "actor_id": "jiao",
+            "source_role": "texture",
+            "columns": 2,
+            "rows": 2,
+            "frames": {
+              "idle": 2,
+              "prepare": 2,
+              "attack": 3,
+              "cast": 2,
+              "hit": 2,
+              "guard": 2
+            },
+            "faces_right": false,
+            "frame_regions": [
+              [
+                0,
+                0,
+                768,
+                464
+              ],
+              [
+                768,
+                0,
+                768,
+                464
+              ],
+              [
+                0,
+                472,
+                768,
+                552
+              ],
+              [
+                768,
+                472,
+                768,
+                552
+              ]
+            ]
+          },
+          {
+            "actor_id": "reef_crab",
+            "source_role": "texture",
+            "columns": 2,
+            "rows": 2,
+            "frames": {
+              "idle": 0,
+              "prepare": 0,
+              "attack": 1,
+              "cast": 0,
+              "hit": 0,
+              "guard": 0
+            },
+            "faces_right": false,
+            "frame_regions": [
+              [
+                0,
+                0,
+                768,
+                464
+              ],
+              [
+                768,
+                0,
+                768,
+                464
+              ],
+              [
+                0,
+                472,
+                768,
+                552
+              ],
+              [
+                768,
+                472,
+                768,
+                552
+              ]
+            ]
+          },
+          {
+            "actor_id": "sha_yao",
+            "source_role": "texture",
+            "columns": 2,
+            "rows": 2,
+            "frames": {
+              "idle": 2,
+              "prepare": 2,
+              "attack": 3,
+              "cast": 2,
+              "hit": 2,
+              "guard": 2
+            },
+            "faces_right": false,
+            "frame_regions": [
+              [
+                0,
+                0,
+                768,
+                464
+              ],
+              [
+                768,
+                0,
+                768,
+                464
+              ],
+              [
+                0,
+                472,
+                768,
+                552
+              ],
+              [
+                768,
+                472,
+                768,
+                552
+              ]
+            ]
+          },
+          {
+            "actor_id": "du_chan",
+            "source_role": "texture",
+            "columns": 2,
+            "rows": 2,
+            "frames": {
+              "idle": 2,
+              "prepare": 2,
+              "attack": 3,
+              "cast": 2,
+              "hit": 2,
+              "guard": 2
+            },
+            "faces_right": false,
+            "frame_regions": [
+              [
+                0,
+                0,
+                768,
+                464
+              ],
+              [
+                768,
+                0,
+                768,
+                464
+              ],
+              [
+                0,
+                472,
+                768,
+                552
+              ],
+              [
+                768,
+                472,
+                768,
+                552
+              ]
+            ]
+          },
+          {
+            "actor_id": "zhang_mang",
+            "source_role": "texture",
+            "columns": 2,
+            "rows": 2,
+            "frames": {
+              "idle": 2,
+              "prepare": 2,
+              "attack": 3,
+              "cast": 2,
+              "hit": 2,
+              "guard": 2
+            },
+            "faces_right": false,
+            "frame_regions": [
+              [
+                0,
+                0,
+                768,
+                464
+              ],
+              [
+                768,
+                0,
+                768,
+                464
+              ],
+              [
+                0,
+                472,
+                768,
+                552
+              ],
+              [
+                768,
+                472,
+                768,
+                552
+              ]
+            ]
+          },
+          {
+            "actor_id": "rong_ling",
+            "source_role": "texture",
+            "columns": 2,
+            "rows": 2,
+            "frames": {
+              "idle": 0,
+              "prepare": 0,
+              "attack": 1,
+              "cast": 0,
+              "hit": 0,
+              "guard": 0
+            },
+            "faces_right": false,
+            "frame_regions": [
+              [
+                0,
+                0,
+                768,
+                464
+              ],
+              [
+                768,
+                0,
+                768,
+                464
+              ],
+              [
+                0,
+                472,
+                768,
+                552
+              ],
+              [
+                768,
+                472,
+                768,
+                552
+              ]
+            ]
+          },
+          {
+            "actor_id": "hai_jiao",
+            "source_role": "texture",
+            "columns": 2,
+            "rows": 2,
+            "frames": {
+              "idle": 2,
+              "prepare": 2,
+              "attack": 3,
+              "cast": 2,
+              "hit": 2,
+              "guard": 2
+            },
+            "faces_right": false,
+            "frame_regions": [
+              [
+                0,
+                0,
+                768,
+                464
+              ],
+              [
+                768,
+                0,
+                768,
+                464
+              ],
+              [
+                0,
+                472,
+                768,
+                552
+              ],
+              [
+                768,
+                472,
+                768,
+                552
+              ]
+            ]
+          },
+          {
+            "actor_id": "xiawen_bao",
+            "source_role": "texture",
+            "columns": 2,
+            "rows": 2,
+            "frames": {
+              "idle": 0,
+              "prepare": 0,
+              "attack": 1,
+              "cast": 0,
+              "hit": 0,
+              "guard": 0
+            },
+            "faces_right": false,
+            "frame_regions": [
+              [
+                0,
+                0,
+                768,
+                464
+              ],
+              [
+                768,
+                0,
+                768,
+                464
+              ],
+              [
+                0,
+                472,
+                768,
+                552
+              ],
+              [
+                768,
+                472,
+                768,
+                552
+              ]
+            ]
+          },
+          {
+            "actor_id": "wuxiang_haishou",
+            "source_role": "texture",
+            "columns": 2,
+            "rows": 2,
+            "frames": {
+              "idle": 2,
+              "prepare": 2,
+              "attack": 3,
+              "cast": 2,
+              "hit": 2,
+              "guard": 2
+            },
+            "faces_right": false,
+            "frame_regions": [
+              [
+                0,
+                0,
+                768,
+                464
+              ],
+              [
+                768,
+                0,
+                768,
+                464
+              ],
+              [
+                0,
+                472,
+                768,
+                552
+              ],
+              [
+                768,
+                472,
+                768,
+                552
+              ]
+            ]
+          }
+        ],
+        "consumer_config_sha256": "42ccec7873054048b04ef6e6f0bfa723c13a6560e1d9c7987a8bd4afdf78683e",
+        "true_alpha": true,
+        "all_mapped_frames_complete": true,
+        "native_dimensions_match": true,
+        "integration_note": "Native candidate only. Sprite scale/body baselines differ from old frame registration. Deliberate per-frame baseline and scale adaptation remains before runtime installation; no in-game acceptance claim.",
+        "visual_species_mapping": [
+          "wolf_idle",
+          "wolf_attack",
+          "red_snake_idle",
+          "red_snake_attack"
+        ]
+      },
+      "target_dimensions": [
+        1536,
+        1024
+      ],
+      "size_matches_technical_source": true,
+      "integration_status": "candidate_only_not_runtime_integrated"
     },
     {
       "id": "3cec9a3085621409",

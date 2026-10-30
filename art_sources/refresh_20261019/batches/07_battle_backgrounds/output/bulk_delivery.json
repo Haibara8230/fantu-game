@@ -1,8 +1,7 @@
 {
   "scope": "candidate delivery; runtime installs listed in INTEGRATION.json",
   "counts": {
-    "pending": 15,
-    "delivered_generated": 6
+    "delivered_generated": 21
   },
   "jobs": [
     {
@@ -31,12 +30,91 @@
         "actor_layouts": [],
         "actor_layout_note": "No actor atlas definition on this technical source."
       },
-      "status": "pending",
+      "status": "delivered_generated",
       "tool_refs": [
-        "assets/art/bamboo_arena_v1.png",
+        "art_sources/refresh_20261019/batches/07_battle_backgrounds/output/inputs/e3056b8b303feba4/bamboo_arena_v1.png",
         "art_sources/refresh_20261019/approved_samples/06_battle.png"
       ],
-      "prompt_path": "art_sources/refresh_20261019/batches/07_battle_backgrounds/output/prompts/e3056b8b303feba4.txt"
+      "prompt_path": "art_sources/refresh_20261019/batches/07_battle_backgrounds/output/prompts/e3056b8b303feba4.txt",
+      "reference_snapshot": {
+        "original_path": "assets/art/bamboo_arena_v1.png",
+        "sha256": "7e1ad7b9eed2ddca42a106f5ba7d7d1697db17ab737c41b2d15923823f901f2f",
+        "archived_path": "art_sources/refresh_20261019/batches/07_battle_backgrounds/output/inputs/e3056b8b303feba4/bamboo_arena_v1.png",
+        "reference_hashes": [
+          {
+            "path": "art_sources/refresh_20261019/batches/07_battle_backgrounds/output/inputs/e3056b8b303feba4/bamboo_arena_v1.png",
+            "sha256": "7e1ad7b9eed2ddca42a106f5ba7d7d1697db17ab737c41b2d15923823f901f2f"
+          },
+          {
+            "path": "art_sources/refresh_20261019/approved_samples/06_battle.png",
+            "sha256": "c55bd1aba9fba313c61ae1c89bb3c0b131190eb0068aa722af84dd60fcace0ed"
+          }
+        ]
+      },
+      "newly_generated": true,
+      "sha256": "ff741d4c3c93732b167abd582bbc59657bab88fb9c6a34f99124872b3732d091",
+      "native_dimensions": [
+        1915,
+        821
+      ],
+      "native_mode": "RGB",
+      "alpha_extrema": null,
+      "tool_logical_path": "C:\\Users\\Kuroro\\.codex\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-06254dcb-ade0-49ba-95bf-bbdd4ee61bcc.png",
+      "tool_physical_path": "D:\\claude\\flash\\.tmp\\imagegen_storage\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-06254dcb-ade0-49ba-95bf-bbdd4ee61bcc.png",
+      "input_hashes": [
+        {
+          "path": "art_sources/refresh_20261019/batches/07_battle_backgrounds/output/inputs/e3056b8b303feba4/bamboo_arena_v1.png",
+          "sha256": "7e1ad7b9eed2ddca42a106f5ba7d7d1697db17ab737c41b2d15923823f901f2f"
+        },
+        {
+          "path": "art_sources/refresh_20261019/approved_samples/06_battle.png",
+          "sha256": "c55bd1aba9fba313c61ae1c89bb3c0b131190eb0068aa722af84dd60fcace0ed"
+        }
+      ],
+      "review": "Visually checked identity/content, category style and complete composition; integration separate.",
+      "archived_edit_inputs": [],
+      "composition_validation": {
+        "native_dimensions": [
+          1915,
+          821
+        ],
+        "target_dimensions": [
+          1916,
+          821
+        ],
+        "opaque": true,
+        "native_bytes_unchanged": true,
+        "visual_review": "Actual subject/purpose, category-specific clear-outline flat drawing, no baked text and complete focal content individually reviewed. Foreground framing/edge foliage is not mistaken for missing main landmarks.",
+        "integration_note": "Candidate only. Native dimensions are measured, not silently resized/stretched; crop/scale for runtime remains integration work."
+      },
+      "battle_ground_validation": {
+        "method": "Individual visual review with preview-only guides, no runtime or computer-vision pass claim.",
+        "standing_points_normalized": [
+          [
+            0.25,
+            0.82
+          ],
+          [
+            0.75,
+            0.82
+          ]
+        ],
+        "standing_ground_flat_and_clear": true,
+        "left_right_ground_same_height": true,
+        "clear_lower_band_requested": [
+          0.6,
+          1.0
+        ],
+        "no_baked_combatants_or_spells": true,
+        "markers_in_deliverable": false
+      },
+      "target_dimensions": [
+        1916,
+        821
+      ],
+      "size_matches_technical_source": false,
+      "integration_status": "candidate_only_not_runtime_integrated",
+      "size_note": "Native bytes retained; runtime crop/scale or atlas registration must be resolved separately. Target dimensions are not claimed as delivered dimensions."
     },
     {
       "id": "3b1f9849df376d03",
@@ -64,12 +142,99 @@
         "actor_layouts": [],
         "actor_layout_note": "No actor atlas definition on this technical source."
       },
-      "status": "pending",
+      "status": "delivered_generated",
       "tool_refs": [
-        "assets/art/battle/canglan_pavilion.png",
-        "art_sources/refresh_20261019/approved_samples/06_battle.png"
+        "art_sources/refresh_20261019/batches/07_battle_backgrounds/output/inputs/3b1f9849df376d03/canglan_pavilion.png",
+        "art_sources/refresh_20261019/approved_samples/06_battle.png",
+        "art_sources/refresh_20261019/batches/05_locations/output/existing/art/locations/canglan_pavilion_fullscreen.png"
       ],
-      "prompt_path": "art_sources/refresh_20261019/batches/07_battle_backgrounds/output/prompts/3b1f9849df376d03.txt"
+      "prompt_path": "art_sources/refresh_20261019/batches/07_battle_backgrounds/output/prompts/3b1f9849df376d03.txt",
+      "reference_snapshot": {
+        "original_path": "assets/art/battle/canglan_pavilion.png",
+        "sha256": "d34da4c12a801b083c40c32349d1dcd68da7befbbd0457d755f84a87d81b0caa",
+        "archived_path": "art_sources/refresh_20261019/batches/07_battle_backgrounds/output/inputs/3b1f9849df376d03/canglan_pavilion.png",
+        "reference_hashes": [
+          {
+            "path": "art_sources/refresh_20261019/batches/07_battle_backgrounds/output/inputs/3b1f9849df376d03/canglan_pavilion.png",
+            "sha256": "d34da4c12a801b083c40c32349d1dcd68da7befbbd0457d755f84a87d81b0caa"
+          },
+          {
+            "path": "art_sources/refresh_20261019/approved_samples/06_battle.png",
+            "sha256": "c55bd1aba9fba313c61ae1c89bb3c0b131190eb0068aa722af84dd60fcace0ed"
+          },
+          {
+            "path": "art_sources/refresh_20261019/batches/05_locations/output/existing/art/locations/canglan_pavilion_fullscreen.png",
+            "sha256": "aef87b9d63d2edc786630d79fa7443af3d424d5c3dc52ea51a655623d92895df"
+          }
+        ]
+      },
+      "newly_generated": true,
+      "sha256": "5cbef476709dac7d1debe67272a1a5a3d34548d810735471c2449bb617e7e432",
+      "native_dimensions": [
+        1672,
+        941
+      ],
+      "native_mode": "RGB",
+      "alpha_extrema": null,
+      "tool_logical_path": "C:\\Users\\Kuroro\\.codex\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-0ff0cff0-faf7-491a-96c7-a26e0b73e6fa.png",
+      "tool_physical_path": "D:\\claude\\flash\\.tmp\\imagegen_storage\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-0ff0cff0-faf7-491a-96c7-a26e0b73e6fa.png",
+      "input_hashes": [
+        {
+          "path": "art_sources/refresh_20261019/batches/07_battle_backgrounds/output/inputs/3b1f9849df376d03/canglan_pavilion.png",
+          "sha256": "d34da4c12a801b083c40c32349d1dcd68da7befbbd0457d755f84a87d81b0caa"
+        },
+        {
+          "path": "art_sources/refresh_20261019/approved_samples/06_battle.png",
+          "sha256": "c55bd1aba9fba313c61ae1c89bb3c0b131190eb0068aa722af84dd60fcace0ed"
+        },
+        {
+          "path": "art_sources/refresh_20261019/batches/05_locations/output/existing/art/locations/canglan_pavilion_fullscreen.png",
+          "sha256": "aef87b9d63d2edc786630d79fa7443af3d424d5c3dc52ea51a655623d92895df"
+        }
+      ],
+      "review": "Visually checked identity/content, category style and complete composition; integration separate.",
+      "archived_edit_inputs": [],
+      "composition_validation": {
+        "native_dimensions": [
+          1672,
+          941
+        ],
+        "target_dimensions": [
+          1672,
+          941
+        ],
+        "opaque": true,
+        "native_bytes_unchanged": true,
+        "visual_review": "Actual subject/purpose, category-specific clear-outline flat drawing, no baked text and complete focal content individually reviewed. Foreground framing/edge foliage is not mistaken for missing main landmarks.",
+        "integration_note": "Candidate only. Native dimensions are measured, not silently resized/stretched; crop/scale for runtime remains integration work."
+      },
+      "battle_ground_validation": {
+        "method": "Individual visual review with preview-only guides, no runtime or computer-vision pass claim.",
+        "standing_points_normalized": [
+          [
+            0.25,
+            0.82
+          ],
+          [
+            0.75,
+            0.82
+          ]
+        ],
+        "standing_ground_flat_and_clear": true,
+        "left_right_ground_same_height": true,
+        "clear_lower_band_requested": [
+          0.6,
+          1.0
+        ],
+        "no_baked_combatants_or_spells": true,
+        "markers_in_deliverable": false
+      },
+      "target_dimensions": [
+        1672,
+        941
+      ],
+      "size_matches_technical_source": true,
+      "integration_status": "candidate_only_not_runtime_integrated"
     },
     {
       "id": "613425a3d3aff18c",
@@ -97,12 +262,99 @@
         "actor_layouts": [],
         "actor_layout_note": "No actor atlas definition on this technical source."
       },
-      "status": "pending",
+      "status": "delivered_generated",
       "tool_refs": [
-        "assets/art/battle/changqing_valley.png",
-        "art_sources/refresh_20261019/approved_samples/06_battle.png"
+        "art_sources/refresh_20261019/batches/07_battle_backgrounds/output/inputs/613425a3d3aff18c/changqing_valley.png",
+        "art_sources/refresh_20261019/approved_samples/06_battle.png",
+        "art_sources/refresh_20261019/batches/05_locations/output/existing/art/locations/changqing_valley_fullscreen.png"
       ],
-      "prompt_path": "art_sources/refresh_20261019/batches/07_battle_backgrounds/output/prompts/613425a3d3aff18c.txt"
+      "prompt_path": "art_sources/refresh_20261019/batches/07_battle_backgrounds/output/prompts/613425a3d3aff18c.txt",
+      "reference_snapshot": {
+        "original_path": "assets/art/battle/changqing_valley.png",
+        "sha256": "73222a5652b43412c2656e9f951540131a6049778e49c557bd72a2259c5fa535",
+        "archived_path": "art_sources/refresh_20261019/batches/07_battle_backgrounds/output/inputs/613425a3d3aff18c/changqing_valley.png",
+        "reference_hashes": [
+          {
+            "path": "art_sources/refresh_20261019/batches/07_battle_backgrounds/output/inputs/613425a3d3aff18c/changqing_valley.png",
+            "sha256": "73222a5652b43412c2656e9f951540131a6049778e49c557bd72a2259c5fa535"
+          },
+          {
+            "path": "art_sources/refresh_20261019/approved_samples/06_battle.png",
+            "sha256": "c55bd1aba9fba313c61ae1c89bb3c0b131190eb0068aa722af84dd60fcace0ed"
+          },
+          {
+            "path": "art_sources/refresh_20261019/batches/05_locations/output/existing/art/locations/changqing_valley_fullscreen.png",
+            "sha256": "05711298120d54045daecbef9af5784015fcf7f81c0febc513054a1967b104bf"
+          }
+        ]
+      },
+      "newly_generated": true,
+      "sha256": "4de7407d555a9a89f4e1da2f1ec025d4a29d3ac22b4b0f89fa3be98021a6520b",
+      "native_dimensions": [
+        1672,
+        941
+      ],
+      "native_mode": "RGB",
+      "alpha_extrema": null,
+      "tool_logical_path": "C:\\Users\\Kuroro\\.codex\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-ea3ab54b-6553-458c-858b-e36f1736323d.png",
+      "tool_physical_path": "D:\\claude\\flash\\.tmp\\imagegen_storage\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-ea3ab54b-6553-458c-858b-e36f1736323d.png",
+      "input_hashes": [
+        {
+          "path": "art_sources/refresh_20261019/batches/07_battle_backgrounds/output/inputs/613425a3d3aff18c/changqing_valley.png",
+          "sha256": "73222a5652b43412c2656e9f951540131a6049778e49c557bd72a2259c5fa535"
+        },
+        {
+          "path": "art_sources/refresh_20261019/approved_samples/06_battle.png",
+          "sha256": "c55bd1aba9fba313c61ae1c89bb3c0b131190eb0068aa722af84dd60fcace0ed"
+        },
+        {
+          "path": "art_sources/refresh_20261019/batches/05_locations/output/existing/art/locations/changqing_valley_fullscreen.png",
+          "sha256": "05711298120d54045daecbef9af5784015fcf7f81c0febc513054a1967b104bf"
+        }
+      ],
+      "review": "Visually checked identity/content, category style and complete composition; integration separate.",
+      "archived_edit_inputs": [],
+      "composition_validation": {
+        "native_dimensions": [
+          1672,
+          941
+        ],
+        "target_dimensions": [
+          1672,
+          941
+        ],
+        "opaque": true,
+        "native_bytes_unchanged": true,
+        "visual_review": "Actual subject/purpose, category-specific clear-outline flat drawing, no baked text and complete focal content individually reviewed. Foreground framing/edge foliage is not mistaken for missing main landmarks.",
+        "integration_note": "Candidate only. Native dimensions are measured, not silently resized/stretched; crop/scale for runtime remains integration work."
+      },
+      "battle_ground_validation": {
+        "method": "Individual visual review with preview-only guides, no runtime or computer-vision pass claim.",
+        "standing_points_normalized": [
+          [
+            0.25,
+            0.82
+          ],
+          [
+            0.75,
+            0.82
+          ]
+        ],
+        "standing_ground_flat_and_clear": true,
+        "left_right_ground_same_height": true,
+        "clear_lower_band_requested": [
+          0.6,
+          1.0
+        ],
+        "no_baked_combatants_or_spells": true,
+        "markers_in_deliverable": false
+      },
+      "target_dimensions": [
+        1672,
+        941
+      ],
+      "size_matches_technical_source": true,
+      "integration_status": "candidate_only_not_runtime_integrated"
     },
     {
       "id": "e8713dd65f7560ea",
@@ -130,12 +382,99 @@
         "actor_layouts": [],
         "actor_layout_note": "No actor atlas definition on this technical source."
       },
-      "status": "pending",
+      "status": "delivered_generated",
       "tool_refs": [
-        "assets/art/battle/chifeng.png",
-        "art_sources/refresh_20261019/approved_samples/06_battle.png"
+        "art_sources/refresh_20261019/batches/07_battle_backgrounds/output/inputs/e8713dd65f7560ea/chifeng.png",
+        "art_sources/refresh_20261019/approved_samples/06_battle.png",
+        "art_sources/refresh_20261019/batches/05_locations/output/existing/art/locations/chifeng_fullscreen.png"
       ],
-      "prompt_path": "art_sources/refresh_20261019/batches/07_battle_backgrounds/output/prompts/e8713dd65f7560ea.txt"
+      "prompt_path": "art_sources/refresh_20261019/batches/07_battle_backgrounds/output/prompts/e8713dd65f7560ea.txt",
+      "reference_snapshot": {
+        "original_path": "assets/art/battle/chifeng.png",
+        "sha256": "2b459fa28fe53916e2ddc3150938ae2bdee278b732cdca00909ad5605aaf8078",
+        "archived_path": "art_sources/refresh_20261019/batches/07_battle_backgrounds/output/inputs/e8713dd65f7560ea/chifeng.png",
+        "reference_hashes": [
+          {
+            "path": "art_sources/refresh_20261019/batches/07_battle_backgrounds/output/inputs/e8713dd65f7560ea/chifeng.png",
+            "sha256": "2b459fa28fe53916e2ddc3150938ae2bdee278b732cdca00909ad5605aaf8078"
+          },
+          {
+            "path": "art_sources/refresh_20261019/approved_samples/06_battle.png",
+            "sha256": "c55bd1aba9fba313c61ae1c89bb3c0b131190eb0068aa722af84dd60fcace0ed"
+          },
+          {
+            "path": "art_sources/refresh_20261019/batches/05_locations/output/existing/art/locations/chifeng_fullscreen.png",
+            "sha256": "86e296e275de7948fa31c76ce2f8ddb41d1ce5dbe1216a49db988465f82e3e8e"
+          }
+        ]
+      },
+      "newly_generated": true,
+      "sha256": "359b220197505e935d3561d5975c25a1501258c0b22f69fea761c0d02744e4ca",
+      "native_dimensions": [
+        1672,
+        941
+      ],
+      "native_mode": "RGB",
+      "alpha_extrema": null,
+      "tool_logical_path": "C:\\Users\\Kuroro\\.codex\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-a42f8c1f-33f3-4ac8-ae89-6fe9d5919834.png",
+      "tool_physical_path": "D:\\claude\\flash\\.tmp\\imagegen_storage\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-a42f8c1f-33f3-4ac8-ae89-6fe9d5919834.png",
+      "input_hashes": [
+        {
+          "path": "art_sources/refresh_20261019/batches/07_battle_backgrounds/output/inputs/e8713dd65f7560ea/chifeng.png",
+          "sha256": "2b459fa28fe53916e2ddc3150938ae2bdee278b732cdca00909ad5605aaf8078"
+        },
+        {
+          "path": "art_sources/refresh_20261019/approved_samples/06_battle.png",
+          "sha256": "c55bd1aba9fba313c61ae1c89bb3c0b131190eb0068aa722af84dd60fcace0ed"
+        },
+        {
+          "path": "art_sources/refresh_20261019/batches/05_locations/output/existing/art/locations/chifeng_fullscreen.png",
+          "sha256": "86e296e275de7948fa31c76ce2f8ddb41d1ce5dbe1216a49db988465f82e3e8e"
+        }
+      ],
+      "review": "Visually checked identity/content, category style and complete composition; integration separate.",
+      "archived_edit_inputs": [],
+      "composition_validation": {
+        "native_dimensions": [
+          1672,
+          941
+        ],
+        "target_dimensions": [
+          1672,
+          941
+        ],
+        "opaque": true,
+        "native_bytes_unchanged": true,
+        "visual_review": "Actual subject/purpose, category-specific clear-outline flat drawing, no baked text and complete focal content individually reviewed. Foreground framing/edge foliage is not mistaken for missing main landmarks.",
+        "integration_note": "Candidate only. Native dimensions are measured, not silently resized/stretched; crop/scale for runtime remains integration work."
+      },
+      "battle_ground_validation": {
+        "method": "Individual visual review with preview-only guides, no runtime or computer-vision pass claim.",
+        "standing_points_normalized": [
+          [
+            0.25,
+            0.82
+          ],
+          [
+            0.75,
+            0.82
+          ]
+        ],
+        "standing_ground_flat_and_clear": true,
+        "left_right_ground_same_height": true,
+        "clear_lower_band_requested": [
+          0.6,
+          1.0
+        ],
+        "no_baked_combatants_or_spells": true,
+        "markers_in_deliverable": false
+      },
+      "target_dimensions": [
+        1672,
+        941
+      ],
+      "size_matches_technical_source": true,
+      "integration_status": "candidate_only_not_runtime_integrated"
     },
     {
       "id": "265280a14ec643ff",
@@ -163,12 +502,99 @@
         "actor_layouts": [],
         "actor_layout_note": "No actor atlas definition on this technical source."
       },
-      "status": "pending",
+      "status": "delivered_generated",
       "tool_refs": [
-        "assets/art/battle/chixiao_gate.png",
-        "art_sources/refresh_20261019/approved_samples/06_battle.png"
+        "art_sources/refresh_20261019/batches/07_battle_backgrounds/output/inputs/265280a14ec643ff/chixiao_gate.png",
+        "art_sources/refresh_20261019/approved_samples/06_battle.png",
+        "art_sources/refresh_20261019/batches/05_locations/output/existing/art/locations/chixiao_gate_fullscreen.png"
       ],
-      "prompt_path": "art_sources/refresh_20261019/batches/07_battle_backgrounds/output/prompts/265280a14ec643ff.txt"
+      "prompt_path": "art_sources/refresh_20261019/batches/07_battle_backgrounds/output/prompts/265280a14ec643ff.txt",
+      "reference_snapshot": {
+        "original_path": "assets/art/battle/chixiao_gate.png",
+        "sha256": "f6507025a69c1b0952afb3d1877cbb16e25adee5ae38490bd6a63c6d6c41c740",
+        "archived_path": "art_sources/refresh_20261019/batches/07_battle_backgrounds/output/inputs/265280a14ec643ff/chixiao_gate.png",
+        "reference_hashes": [
+          {
+            "path": "art_sources/refresh_20261019/batches/07_battle_backgrounds/output/inputs/265280a14ec643ff/chixiao_gate.png",
+            "sha256": "f6507025a69c1b0952afb3d1877cbb16e25adee5ae38490bd6a63c6d6c41c740"
+          },
+          {
+            "path": "art_sources/refresh_20261019/approved_samples/06_battle.png",
+            "sha256": "c55bd1aba9fba313c61ae1c89bb3c0b131190eb0068aa722af84dd60fcace0ed"
+          },
+          {
+            "path": "art_sources/refresh_20261019/batches/05_locations/output/existing/art/locations/chixiao_gate_fullscreen.png",
+            "sha256": "5c29ce460a81fb41900bb139ff7045d3c836d0406aa22c36b8bd56a6b73a4c32"
+          }
+        ]
+      },
+      "newly_generated": true,
+      "sha256": "e9ee2169e2fe2c55d7cfe70b6e3de14785782e61885715ea402b2698d962bab7",
+      "native_dimensions": [
+        1672,
+        941
+      ],
+      "native_mode": "RGB",
+      "alpha_extrema": null,
+      "tool_logical_path": "C:\\Users\\Kuroro\\.codex\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-1e245af6-9b06-4e9f-827a-53686c4bc1d1.png",
+      "tool_physical_path": "D:\\claude\\flash\\.tmp\\imagegen_storage\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-1e245af6-9b06-4e9f-827a-53686c4bc1d1.png",
+      "input_hashes": [
+        {
+          "path": "art_sources/refresh_20261019/batches/07_battle_backgrounds/output/inputs/265280a14ec643ff/chixiao_gate.png",
+          "sha256": "f6507025a69c1b0952afb3d1877cbb16e25adee5ae38490bd6a63c6d6c41c740"
+        },
+        {
+          "path": "art_sources/refresh_20261019/approved_samples/06_battle.png",
+          "sha256": "c55bd1aba9fba313c61ae1c89bb3c0b131190eb0068aa722af84dd60fcace0ed"
+        },
+        {
+          "path": "art_sources/refresh_20261019/batches/05_locations/output/existing/art/locations/chixiao_gate_fullscreen.png",
+          "sha256": "5c29ce460a81fb41900bb139ff7045d3c836d0406aa22c36b8bd56a6b73a4c32"
+        }
+      ],
+      "review": "Visually checked identity/content, category style and complete composition; integration separate.",
+      "archived_edit_inputs": [],
+      "composition_validation": {
+        "native_dimensions": [
+          1672,
+          941
+        ],
+        "target_dimensions": [
+          1672,
+          941
+        ],
+        "opaque": true,
+        "native_bytes_unchanged": true,
+        "visual_review": "Actual subject/purpose, category-specific clear-outline flat drawing, no baked text and complete focal content individually reviewed. Foreground framing/edge foliage is not mistaken for missing main landmarks.",
+        "integration_note": "Candidate only. Native dimensions are measured, not silently resized/stretched; crop/scale for runtime remains integration work."
+      },
+      "battle_ground_validation": {
+        "method": "Individual visual review with preview-only guides, no runtime or computer-vision pass claim.",
+        "standing_points_normalized": [
+          [
+            0.25,
+            0.82
+          ],
+          [
+            0.75,
+            0.82
+          ]
+        ],
+        "standing_ground_flat_and_clear": true,
+        "left_right_ground_same_height": true,
+        "clear_lower_band_requested": [
+          0.6,
+          1.0
+        ],
+        "no_baked_combatants_or_spells": true,
+        "markers_in_deliverable": false
+      },
+      "target_dimensions": [
+        1672,
+        941
+      ],
+      "size_matches_technical_source": true,
+      "integration_status": "candidate_only_not_runtime_integrated"
     },
     {
       "id": "62ebcf0b1ba52cb3",
@@ -196,12 +622,91 @@
         "actor_layouts": [],
         "actor_layout_note": "No actor atlas definition on this technical source."
       },
-      "status": "pending",
+      "status": "delivered_generated",
       "tool_refs": [
-        "assets/art/battle/ferry.png",
+        "art_sources/refresh_20261019/batches/07_battle_backgrounds/output/inputs/62ebcf0b1ba52cb3/ferry.png",
         "art_sources/refresh_20261019/approved_samples/06_battle.png"
       ],
-      "prompt_path": "art_sources/refresh_20261019/batches/07_battle_backgrounds/output/prompts/62ebcf0b1ba52cb3.txt"
+      "prompt_path": "art_sources/refresh_20261019/batches/07_battle_backgrounds/output/prompts/62ebcf0b1ba52cb3.txt",
+      "reference_snapshot": {
+        "original_path": "assets/art/battle/ferry.png",
+        "sha256": "705975e736825b19d205e5d807ce525adeccd9897dee8fb89bb523d303a46c16",
+        "archived_path": "art_sources/refresh_20261019/batches/07_battle_backgrounds/output/inputs/62ebcf0b1ba52cb3/ferry.png",
+        "reference_hashes": [
+          {
+            "path": "art_sources/refresh_20261019/batches/07_battle_backgrounds/output/inputs/62ebcf0b1ba52cb3/ferry.png",
+            "sha256": "705975e736825b19d205e5d807ce525adeccd9897dee8fb89bb523d303a46c16"
+          },
+          {
+            "path": "art_sources/refresh_20261019/approved_samples/06_battle.png",
+            "sha256": "c55bd1aba9fba313c61ae1c89bb3c0b131190eb0068aa722af84dd60fcace0ed"
+          }
+        ]
+      },
+      "newly_generated": true,
+      "sha256": "b6dea442eb2596edc06c5cadb2b6c81cba9c4757a3d512d784d8333f43873dad",
+      "native_dimensions": [
+        1916,
+        821
+      ],
+      "native_mode": "RGB",
+      "alpha_extrema": null,
+      "tool_logical_path": "C:\\Users\\Kuroro\\.codex\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-014c076b-1675-4c8d-9991-15e6048f7215.png",
+      "tool_physical_path": "D:\\claude\\flash\\.tmp\\imagegen_storage\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-014c076b-1675-4c8d-9991-15e6048f7215.png",
+      "input_hashes": [
+        {
+          "path": "art_sources/refresh_20261019/batches/07_battle_backgrounds/output/inputs/62ebcf0b1ba52cb3/ferry.png",
+          "sha256": "705975e736825b19d205e5d807ce525adeccd9897dee8fb89bb523d303a46c16"
+        },
+        {
+          "path": "art_sources/refresh_20261019/approved_samples/06_battle.png",
+          "sha256": "c55bd1aba9fba313c61ae1c89bb3c0b131190eb0068aa722af84dd60fcace0ed"
+        }
+      ],
+      "review": "Visually checked identity/content, category style and complete composition; integration separate.",
+      "archived_edit_inputs": [],
+      "composition_validation": {
+        "native_dimensions": [
+          1916,
+          821
+        ],
+        "target_dimensions": [
+          1792,
+          768
+        ],
+        "opaque": true,
+        "native_bytes_unchanged": true,
+        "visual_review": "Actual subject/purpose, category-specific clear-outline flat drawing, no baked text and complete focal content individually reviewed. Foreground framing/edge foliage is not mistaken for missing main landmarks.",
+        "integration_note": "Candidate only. Native dimensions are measured, not silently resized/stretched; crop/scale for runtime remains integration work."
+      },
+      "battle_ground_validation": {
+        "method": "Individual visual review with preview-only guides, no runtime or computer-vision pass claim.",
+        "standing_points_normalized": [
+          [
+            0.25,
+            0.82
+          ],
+          [
+            0.75,
+            0.82
+          ]
+        ],
+        "standing_ground_flat_and_clear": true,
+        "left_right_ground_same_height": true,
+        "clear_lower_band_requested": [
+          0.6,
+          1.0
+        ],
+        "no_baked_combatants_or_spells": true,
+        "markers_in_deliverable": false
+      },
+      "target_dimensions": [
+        1792,
+        768
+      ],
+      "size_matches_technical_source": false,
+      "integration_status": "candidate_only_not_runtime_integrated",
+      "size_note": "Native bytes retained; runtime crop/scale or atlas registration must be resolved separately. Target dimensions are not claimed as delivered dimensions."
     },
     {
       "id": "7416719c9d76d49c",
@@ -229,12 +734,100 @@
         "actor_layouts": [],
         "actor_layout_note": "No actor atlas definition on this technical source."
       },
-      "status": "pending",
+      "status": "delivered_generated",
       "tool_refs": [
-        "assets/art/battle/market.png",
-        "art_sources/refresh_20261019/approved_samples/06_battle.png"
+        "art_sources/refresh_20261019/batches/07_battle_backgrounds/output/inputs/7416719c9d76d49c/market.png",
+        "art_sources/refresh_20261019/approved_samples/06_battle.png",
+        "art_sources/refresh_20261019/batches/05_locations/candidates/yunxi_city.png"
       ],
-      "prompt_path": "art_sources/refresh_20261019/batches/07_battle_backgrounds/output/prompts/7416719c9d76d49c.txt"
+      "prompt_path": "art_sources/refresh_20261019/batches/07_battle_backgrounds/output/prompts/7416719c9d76d49c.txt",
+      "reference_snapshot": {
+        "original_path": "assets/art/battle/market.png",
+        "sha256": "274e510fee2488214820b3674dae3a250608c4f7bc67ae3ee027ebb259a338b7",
+        "archived_path": "art_sources/refresh_20261019/batches/07_battle_backgrounds/output/inputs/7416719c9d76d49c/market.png",
+        "reference_hashes": [
+          {
+            "path": "art_sources/refresh_20261019/batches/07_battle_backgrounds/output/inputs/7416719c9d76d49c/market.png",
+            "sha256": "274e510fee2488214820b3674dae3a250608c4f7bc67ae3ee027ebb259a338b7"
+          },
+          {
+            "path": "art_sources/refresh_20261019/approved_samples/06_battle.png",
+            "sha256": "c55bd1aba9fba313c61ae1c89bb3c0b131190eb0068aa722af84dd60fcace0ed"
+          },
+          {
+            "path": "art_sources/refresh_20261019/batches/05_locations/candidates/yunxi_city.png",
+            "sha256": "779e5018ba1892f448d0386ddf531c4a59e65c87eefc3c1f6705f39292b7d0ec"
+          }
+        ]
+      },
+      "newly_generated": true,
+      "sha256": "d8be6d24e85760dc715612f0fc3ff4f117b8c938c4012c91e9950ff870517c1e",
+      "native_dimensions": [
+        1915,
+        821
+      ],
+      "native_mode": "RGB",
+      "alpha_extrema": null,
+      "tool_logical_path": "C:\\Users\\Kuroro\\.codex\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-138ed747-bb2a-4501-803e-7c42313ab31e.png",
+      "tool_physical_path": "D:\\claude\\flash\\.tmp\\imagegen_storage\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-138ed747-bb2a-4501-803e-7c42313ab31e.png",
+      "input_hashes": [
+        {
+          "path": "art_sources/refresh_20261019/batches/07_battle_backgrounds/output/inputs/7416719c9d76d49c/market.png",
+          "sha256": "274e510fee2488214820b3674dae3a250608c4f7bc67ae3ee027ebb259a338b7"
+        },
+        {
+          "path": "art_sources/refresh_20261019/approved_samples/06_battle.png",
+          "sha256": "c55bd1aba9fba313c61ae1c89bb3c0b131190eb0068aa722af84dd60fcace0ed"
+        },
+        {
+          "path": "art_sources/refresh_20261019/batches/05_locations/candidates/yunxi_city.png",
+          "sha256": "779e5018ba1892f448d0386ddf531c4a59e65c87eefc3c1f6705f39292b7d0ec"
+        }
+      ],
+      "review": "Visually checked identity/content, category style and complete composition; integration separate.",
+      "archived_edit_inputs": [],
+      "composition_validation": {
+        "native_dimensions": [
+          1915,
+          821
+        ],
+        "target_dimensions": [
+          1792,
+          768
+        ],
+        "opaque": true,
+        "native_bytes_unchanged": true,
+        "visual_review": "Actual subject/purpose, category-specific clear-outline flat drawing, no baked text and complete focal content individually reviewed. Foreground framing/edge foliage is not mistaken for missing main landmarks.",
+        "integration_note": "Candidate only. Native dimensions are measured, not silently resized/stretched; crop/scale for runtime remains integration work."
+      },
+      "battle_ground_validation": {
+        "method": "Individual visual review with preview-only guides, no runtime or computer-vision pass claim.",
+        "standing_points_normalized": [
+          [
+            0.25,
+            0.82
+          ],
+          [
+            0.75,
+            0.82
+          ]
+        ],
+        "standing_ground_flat_and_clear": true,
+        "left_right_ground_same_height": true,
+        "clear_lower_band_requested": [
+          0.6,
+          1.0
+        ],
+        "no_baked_combatants_or_spells": true,
+        "markers_in_deliverable": false
+      },
+      "target_dimensions": [
+        1792,
+        768
+      ],
+      "size_matches_technical_source": false,
+      "integration_status": "candidate_only_not_runtime_integrated",
+      "size_note": "Native bytes retained; runtime crop/scale or atlas registration must be resolved separately. Target dimensions are not claimed as delivered dimensions."
     },
     {
       "id": "ad2332ff1f24e794",
@@ -262,12 +855,100 @@
         "actor_layouts": [],
         "actor_layout_note": "No actor atlas definition on this technical source."
       },
-      "status": "pending",
+      "status": "delivered_generated",
       "tool_refs": [
-        "assets/art/battle/nanming.png",
-        "art_sources/refresh_20261019/approved_samples/06_battle.png"
+        "art_sources/refresh_20261019/batches/07_battle_backgrounds/output/inputs/ad2332ff1f24e794/nanming.png",
+        "art_sources/refresh_20261019/approved_samples/06_battle.png",
+        "art_sources/refresh_20261019/batches/05_locations/output/nanming_city.png"
       ],
-      "prompt_path": "art_sources/refresh_20261019/batches/07_battle_backgrounds/output/prompts/ad2332ff1f24e794.txt"
+      "prompt_path": "art_sources/refresh_20261019/batches/07_battle_backgrounds/output/prompts/ad2332ff1f24e794.txt",
+      "reference_snapshot": {
+        "original_path": "assets/art/battle/nanming.png",
+        "sha256": "f5468a21f2c09e7f60ea12aa62fdea880e616bbe6bab93841e3bf49cc29732a3",
+        "archived_path": "art_sources/refresh_20261019/batches/07_battle_backgrounds/output/inputs/ad2332ff1f24e794/nanming.png",
+        "reference_hashes": [
+          {
+            "path": "art_sources/refresh_20261019/batches/07_battle_backgrounds/output/inputs/ad2332ff1f24e794/nanming.png",
+            "sha256": "f5468a21f2c09e7f60ea12aa62fdea880e616bbe6bab93841e3bf49cc29732a3"
+          },
+          {
+            "path": "art_sources/refresh_20261019/approved_samples/06_battle.png",
+            "sha256": "c55bd1aba9fba313c61ae1c89bb3c0b131190eb0068aa722af84dd60fcace0ed"
+          },
+          {
+            "path": "art_sources/refresh_20261019/batches/05_locations/output/nanming_city.png",
+            "sha256": "6df1c538ae07276581b1ce3331250bae50928931830fffb4d67ed6b2c7957cbf"
+          }
+        ]
+      },
+      "newly_generated": true,
+      "sha256": "95513c84df32c1f0e4ed3ab8d95dee1cc4bf98ca6afd112c1548a6dbe21a75f4",
+      "native_dimensions": [
+        1672,
+        941
+      ],
+      "native_mode": "RGB",
+      "alpha_extrema": null,
+      "tool_logical_path": "C:\\Users\\Kuroro\\.codex\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-15efb3c1-e1f6-41a4-becb-995fa653c427.png",
+      "tool_physical_path": "D:\\claude\\flash\\.tmp\\imagegen_storage\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-15efb3c1-e1f6-41a4-becb-995fa653c427.png",
+      "input_hashes": [
+        {
+          "path": "art_sources/refresh_20261019/batches/07_battle_backgrounds/output/inputs/ad2332ff1f24e794/nanming.png",
+          "sha256": "f5468a21f2c09e7f60ea12aa62fdea880e616bbe6bab93841e3bf49cc29732a3"
+        },
+        {
+          "path": "art_sources/refresh_20261019/approved_samples/06_battle.png",
+          "sha256": "c55bd1aba9fba313c61ae1c89bb3c0b131190eb0068aa722af84dd60fcace0ed"
+        },
+        {
+          "path": "art_sources/refresh_20261019/batches/05_locations/output/nanming_city.png",
+          "sha256": "6df1c538ae07276581b1ce3331250bae50928931830fffb4d67ed6b2c7957cbf"
+        }
+      ],
+      "review": "Visually checked identity/content, category style and complete composition; integration separate.",
+      "archived_edit_inputs": [],
+      "composition_validation": {
+        "native_dimensions": [
+          1672,
+          941
+        ],
+        "target_dimensions": [
+          1672,
+          940
+        ],
+        "opaque": true,
+        "native_bytes_unchanged": true,
+        "visual_review": "Actual subject/purpose, category-specific clear-outline flat drawing, no baked text and complete focal content individually reviewed. Foreground framing/edge foliage is not mistaken for missing main landmarks.",
+        "integration_note": "Candidate only. Native dimensions are measured, not silently resized/stretched; crop/scale for runtime remains integration work."
+      },
+      "battle_ground_validation": {
+        "method": "Individual visual review with preview-only guides, no runtime or computer-vision pass claim.",
+        "standing_points_normalized": [
+          [
+            0.25,
+            0.82
+          ],
+          [
+            0.75,
+            0.82
+          ]
+        ],
+        "standing_ground_flat_and_clear": true,
+        "left_right_ground_same_height": true,
+        "clear_lower_band_requested": [
+          0.6,
+          1.0
+        ],
+        "no_baked_combatants_or_spells": true,
+        "markers_in_deliverable": false
+      },
+      "target_dimensions": [
+        1672,
+        940
+      ],
+      "size_matches_technical_source": false,
+      "integration_status": "candidate_only_not_runtime_integrated",
+      "size_note": "Native bytes retained; runtime crop/scale or atlas registration must be resolved separately. Target dimensions are not claimed as delivered dimensions."
     },
     {
       "id": "f3f21dab5b3d490a",
@@ -295,12 +976,91 @@
         "actor_layouts": [],
         "actor_layout_note": "No actor atlas definition on this technical source."
       },
-      "status": "pending",
+      "status": "delivered_generated",
       "tool_refs": [
-        "assets/art/battle/ridge.png",
+        "art_sources/refresh_20261019/batches/07_battle_backgrounds/output/inputs/f3f21dab5b3d490a/ridge.png",
         "art_sources/refresh_20261019/approved_samples/06_battle.png"
       ],
-      "prompt_path": "art_sources/refresh_20261019/batches/07_battle_backgrounds/output/prompts/f3f21dab5b3d490a.txt"
+      "prompt_path": "art_sources/refresh_20261019/batches/07_battle_backgrounds/output/prompts/f3f21dab5b3d490a.txt",
+      "reference_snapshot": {
+        "original_path": "assets/art/battle/ridge.png",
+        "sha256": "2533a7f9c36ac925103ab1a18aeba40d074ce238ec5d79a8db8d20f9a9d6c3da",
+        "archived_path": "art_sources/refresh_20261019/batches/07_battle_backgrounds/output/inputs/f3f21dab5b3d490a/ridge.png",
+        "reference_hashes": [
+          {
+            "path": "art_sources/refresh_20261019/batches/07_battle_backgrounds/output/inputs/f3f21dab5b3d490a/ridge.png",
+            "sha256": "2533a7f9c36ac925103ab1a18aeba40d074ce238ec5d79a8db8d20f9a9d6c3da"
+          },
+          {
+            "path": "art_sources/refresh_20261019/approved_samples/06_battle.png",
+            "sha256": "c55bd1aba9fba313c61ae1c89bb3c0b131190eb0068aa722af84dd60fcace0ed"
+          }
+        ]
+      },
+      "newly_generated": true,
+      "sha256": "4fd7af7acc9ff1ad394a76b148caae972db230310269dcf3e2518837ca684e41",
+      "native_dimensions": [
+        1915,
+        821
+      ],
+      "native_mode": "RGB",
+      "alpha_extrema": null,
+      "tool_logical_path": "C:\\Users\\Kuroro\\.codex\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-c2827b1a-6563-4a6f-bffe-196fca4515ab.png",
+      "tool_physical_path": "D:\\claude\\flash\\.tmp\\imagegen_storage\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-c2827b1a-6563-4a6f-bffe-196fca4515ab.png",
+      "input_hashes": [
+        {
+          "path": "art_sources/refresh_20261019/batches/07_battle_backgrounds/output/inputs/f3f21dab5b3d490a/ridge.png",
+          "sha256": "2533a7f9c36ac925103ab1a18aeba40d074ce238ec5d79a8db8d20f9a9d6c3da"
+        },
+        {
+          "path": "art_sources/refresh_20261019/approved_samples/06_battle.png",
+          "sha256": "c55bd1aba9fba313c61ae1c89bb3c0b131190eb0068aa722af84dd60fcace0ed"
+        }
+      ],
+      "review": "Visually checked identity/content, category style and complete composition; integration separate.",
+      "archived_edit_inputs": [],
+      "composition_validation": {
+        "native_dimensions": [
+          1915,
+          821
+        ],
+        "target_dimensions": [
+          1792,
+          768
+        ],
+        "opaque": true,
+        "native_bytes_unchanged": true,
+        "visual_review": "Actual subject/purpose, category-specific clear-outline flat drawing, no baked text and complete focal content individually reviewed. Foreground framing/edge foliage is not mistaken for missing main landmarks.",
+        "integration_note": "Candidate only. Native dimensions are measured, not silently resized/stretched; crop/scale for runtime remains integration work."
+      },
+      "battle_ground_validation": {
+        "method": "Individual visual review with preview-only guides, no runtime or computer-vision pass claim.",
+        "standing_points_normalized": [
+          [
+            0.25,
+            0.82
+          ],
+          [
+            0.75,
+            0.82
+          ]
+        ],
+        "standing_ground_flat_and_clear": true,
+        "left_right_ground_same_height": true,
+        "clear_lower_band_requested": [
+          0.6,
+          1.0
+        ],
+        "no_baked_combatants_or_spells": true,
+        "markers_in_deliverable": false
+      },
+      "target_dimensions": [
+        1792,
+        768
+      ],
+      "size_matches_technical_source": false,
+      "integration_status": "candidate_only_not_runtime_integrated",
+      "size_note": "Native bytes retained; runtime crop/scale or atlas registration must be resolved separately. Target dimensions are not claimed as delivered dimensions."
     },
     {
       "id": "50aa4d8a4efe9fa3",
@@ -328,12 +1088,91 @@
         "actor_layouts": [],
         "actor_layout_note": "No actor atlas definition on this technical source."
       },
-      "status": "pending",
+      "status": "delivered_generated",
       "tool_refs": [
-        "assets/art/battle/road.png",
+        "art_sources/refresh_20261019/batches/07_battle_backgrounds/output/inputs/50aa4d8a4efe9fa3/road.png",
         "art_sources/refresh_20261019/approved_samples/06_battle.png"
       ],
-      "prompt_path": "art_sources/refresh_20261019/batches/07_battle_backgrounds/output/prompts/50aa4d8a4efe9fa3.txt"
+      "prompt_path": "art_sources/refresh_20261019/batches/07_battle_backgrounds/output/prompts/50aa4d8a4efe9fa3.txt",
+      "reference_snapshot": {
+        "original_path": "assets/art/battle/road.png",
+        "sha256": "436be5465b6de6100eb65e8943a2b4d08d1470faff2bd1f70c13fd7ea3357166",
+        "archived_path": "art_sources/refresh_20261019/batches/07_battle_backgrounds/output/inputs/50aa4d8a4efe9fa3/road.png",
+        "reference_hashes": [
+          {
+            "path": "art_sources/refresh_20261019/batches/07_battle_backgrounds/output/inputs/50aa4d8a4efe9fa3/road.png",
+            "sha256": "436be5465b6de6100eb65e8943a2b4d08d1470faff2bd1f70c13fd7ea3357166"
+          },
+          {
+            "path": "art_sources/refresh_20261019/approved_samples/06_battle.png",
+            "sha256": "c55bd1aba9fba313c61ae1c89bb3c0b131190eb0068aa722af84dd60fcace0ed"
+          }
+        ]
+      },
+      "newly_generated": true,
+      "sha256": "981ff0aab396b9add8a792b900f075dc86fd14bbe7869be287dd97dafca6d9d2",
+      "native_dimensions": [
+        1915,
+        821
+      ],
+      "native_mode": "RGB",
+      "alpha_extrema": null,
+      "tool_logical_path": "C:\\Users\\Kuroro\\.codex\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-23d2b410-258a-465f-826d-77d4e1411021.png",
+      "tool_physical_path": "D:\\claude\\flash\\.tmp\\imagegen_storage\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-23d2b410-258a-465f-826d-77d4e1411021.png",
+      "input_hashes": [
+        {
+          "path": "art_sources/refresh_20261019/batches/07_battle_backgrounds/output/inputs/50aa4d8a4efe9fa3/road.png",
+          "sha256": "436be5465b6de6100eb65e8943a2b4d08d1470faff2bd1f70c13fd7ea3357166"
+        },
+        {
+          "path": "art_sources/refresh_20261019/approved_samples/06_battle.png",
+          "sha256": "c55bd1aba9fba313c61ae1c89bb3c0b131190eb0068aa722af84dd60fcace0ed"
+        }
+      ],
+      "review": "Visually checked identity/content, category style and complete composition; integration separate.",
+      "archived_edit_inputs": [],
+      "composition_validation": {
+        "native_dimensions": [
+          1915,
+          821
+        ],
+        "target_dimensions": [
+          1792,
+          768
+        ],
+        "opaque": true,
+        "native_bytes_unchanged": true,
+        "visual_review": "Actual subject/purpose, category-specific clear-outline flat drawing, no baked text and complete focal content individually reviewed. Foreground framing/edge foliage is not mistaken for missing main landmarks.",
+        "integration_note": "Candidate only. Native dimensions are measured, not silently resized/stretched; crop/scale for runtime remains integration work."
+      },
+      "battle_ground_validation": {
+        "method": "Individual visual review with preview-only guides, no runtime or computer-vision pass claim.",
+        "standing_points_normalized": [
+          [
+            0.25,
+            0.82
+          ],
+          [
+            0.75,
+            0.82
+          ]
+        ],
+        "standing_ground_flat_and_clear": true,
+        "left_right_ground_same_height": true,
+        "clear_lower_band_requested": [
+          0.6,
+          1.0
+        ],
+        "no_baked_combatants_or_spells": true,
+        "markers_in_deliverable": false
+      },
+      "target_dimensions": [
+        1792,
+        768
+      ],
+      "size_matches_technical_source": false,
+      "integration_status": "candidate_only_not_runtime_integrated",
+      "size_note": "Native bytes retained; runtime crop/scale or atlas registration must be resolved separately. Target dimensions are not claimed as delivered dimensions."
     },
     {
       "id": "fced84f5c3142e51",
@@ -361,12 +1200,91 @@
         "actor_layouts": [],
         "actor_layout_note": "No actor atlas definition on this technical source."
       },
-      "status": "pending",
+      "status": "delivered_generated",
       "tool_refs": [
-        "assets/art/battle/ruin.png",
+        "art_sources/refresh_20261019/batches/07_battle_backgrounds/output/inputs/fced84f5c3142e51/ruin.png",
         "art_sources/refresh_20261019/approved_samples/06_battle.png"
       ],
-      "prompt_path": "art_sources/refresh_20261019/batches/07_battle_backgrounds/output/prompts/fced84f5c3142e51.txt"
+      "prompt_path": "art_sources/refresh_20261019/batches/07_battle_backgrounds/output/prompts/fced84f5c3142e51.txt",
+      "reference_snapshot": {
+        "original_path": "assets/art/battle/ruin.png",
+        "sha256": "b0ca0c142e40fc9f319008b7e38ef07a64bc57cba2e807e3143478fe6cc77e80",
+        "archived_path": "art_sources/refresh_20261019/batches/07_battle_backgrounds/output/inputs/fced84f5c3142e51/ruin.png",
+        "reference_hashes": [
+          {
+            "path": "art_sources/refresh_20261019/batches/07_battle_backgrounds/output/inputs/fced84f5c3142e51/ruin.png",
+            "sha256": "b0ca0c142e40fc9f319008b7e38ef07a64bc57cba2e807e3143478fe6cc77e80"
+          },
+          {
+            "path": "art_sources/refresh_20261019/approved_samples/06_battle.png",
+            "sha256": "c55bd1aba9fba313c61ae1c89bb3c0b131190eb0068aa722af84dd60fcace0ed"
+          }
+        ]
+      },
+      "newly_generated": true,
+      "sha256": "8cc4714bd3ea2206536ee8a10d10b25d54a68e9c4862b5bc9bf8e444522702b6",
+      "native_dimensions": [
+        1915,
+        821
+      ],
+      "native_mode": "RGB",
+      "alpha_extrema": null,
+      "tool_logical_path": "C:\\Users\\Kuroro\\.codex\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-b53aa0fa-7d2a-45f3-8972-13760de353c9.png",
+      "tool_physical_path": "D:\\claude\\flash\\.tmp\\imagegen_storage\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-b53aa0fa-7d2a-45f3-8972-13760de353c9.png",
+      "input_hashes": [
+        {
+          "path": "art_sources/refresh_20261019/batches/07_battle_backgrounds/output/inputs/fced84f5c3142e51/ruin.png",
+          "sha256": "b0ca0c142e40fc9f319008b7e38ef07a64bc57cba2e807e3143478fe6cc77e80"
+        },
+        {
+          "path": "art_sources/refresh_20261019/approved_samples/06_battle.png",
+          "sha256": "c55bd1aba9fba313c61ae1c89bb3c0b131190eb0068aa722af84dd60fcace0ed"
+        }
+      ],
+      "review": "Visually checked identity/content, category style and complete composition; integration separate.",
+      "archived_edit_inputs": [],
+      "composition_validation": {
+        "native_dimensions": [
+          1915,
+          821
+        ],
+        "target_dimensions": [
+          1792,
+          768
+        ],
+        "opaque": true,
+        "native_bytes_unchanged": true,
+        "visual_review": "Actual subject/purpose, category-specific clear-outline flat drawing, no baked text and complete focal content individually reviewed. Foreground framing/edge foliage is not mistaken for missing main landmarks.",
+        "integration_note": "Candidate only. Native dimensions are measured, not silently resized/stretched; crop/scale for runtime remains integration work."
+      },
+      "battle_ground_validation": {
+        "method": "Individual visual review with preview-only guides, no runtime or computer-vision pass claim.",
+        "standing_points_normalized": [
+          [
+            0.25,
+            0.82
+          ],
+          [
+            0.75,
+            0.82
+          ]
+        ],
+        "standing_ground_flat_and_clear": true,
+        "left_right_ground_same_height": true,
+        "clear_lower_band_requested": [
+          0.6,
+          1.0
+        ],
+        "no_baked_combatants_or_spells": true,
+        "markers_in_deliverable": false
+      },
+      "target_dimensions": [
+        1792,
+        768
+      ],
+      "size_matches_technical_source": false,
+      "integration_status": "candidate_only_not_runtime_integrated",
+      "size_note": "Native bytes retained; runtime crop/scale or atlas registration must be resolved separately. Target dimensions are not claimed as delivered dimensions."
     },
     {
       "id": "139d0765d8261f9d",
@@ -394,12 +1312,100 @@
         "actor_layouts": [],
         "actor_layout_note": "No actor atlas definition on this technical source."
       },
-      "status": "pending",
+      "status": "delivered_generated",
       "tool_refs": [
-        "assets/art/battle/sect.png",
-        "art_sources/refresh_20261019/approved_samples/06_battle.png"
+        "art_sources/refresh_20261019/batches/07_battle_backgrounds/output/inputs/139d0765d8261f9d/sect.png",
+        "art_sources/refresh_20261019/approved_samples/06_battle.png",
+        "art_sources/refresh_20261019/batches/05_locations/candidates/sect_small.png"
       ],
-      "prompt_path": "art_sources/refresh_20261019/batches/07_battle_backgrounds/output/prompts/139d0765d8261f9d.txt"
+      "prompt_path": "art_sources/refresh_20261019/batches/07_battle_backgrounds/output/prompts/139d0765d8261f9d.txt",
+      "reference_snapshot": {
+        "original_path": "assets/art/battle/sect.png",
+        "sha256": "cc2fce5ed90a534d646589d0e982e33ec7d6fbb529dff0a4f2d5232aea5964e1",
+        "archived_path": "art_sources/refresh_20261019/batches/07_battle_backgrounds/output/inputs/139d0765d8261f9d/sect.png",
+        "reference_hashes": [
+          {
+            "path": "art_sources/refresh_20261019/batches/07_battle_backgrounds/output/inputs/139d0765d8261f9d/sect.png",
+            "sha256": "cc2fce5ed90a534d646589d0e982e33ec7d6fbb529dff0a4f2d5232aea5964e1"
+          },
+          {
+            "path": "art_sources/refresh_20261019/approved_samples/06_battle.png",
+            "sha256": "c55bd1aba9fba313c61ae1c89bb3c0b131190eb0068aa722af84dd60fcace0ed"
+          },
+          {
+            "path": "art_sources/refresh_20261019/batches/05_locations/candidates/sect_small.png",
+            "sha256": "2b505e98df65f56eb411893ec64a20943d773e09c3c15a8d9b31273376131b22"
+          }
+        ]
+      },
+      "newly_generated": true,
+      "sha256": "d77e2737faab2b53f46312409076963f3d5222a43729e2ce99b33feffa5a0920",
+      "native_dimensions": [
+        1915,
+        821
+      ],
+      "native_mode": "RGB",
+      "alpha_extrema": null,
+      "tool_logical_path": "C:\\Users\\Kuroro\\.codex\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-8b32a2db-002c-4280-8671-8038b3049551.png",
+      "tool_physical_path": "D:\\claude\\flash\\.tmp\\imagegen_storage\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-8b32a2db-002c-4280-8671-8038b3049551.png",
+      "input_hashes": [
+        {
+          "path": "art_sources/refresh_20261019/batches/07_battle_backgrounds/output/inputs/139d0765d8261f9d/sect.png",
+          "sha256": "cc2fce5ed90a534d646589d0e982e33ec7d6fbb529dff0a4f2d5232aea5964e1"
+        },
+        {
+          "path": "art_sources/refresh_20261019/approved_samples/06_battle.png",
+          "sha256": "c55bd1aba9fba313c61ae1c89bb3c0b131190eb0068aa722af84dd60fcace0ed"
+        },
+        {
+          "path": "art_sources/refresh_20261019/batches/05_locations/candidates/sect_small.png",
+          "sha256": "2b505e98df65f56eb411893ec64a20943d773e09c3c15a8d9b31273376131b22"
+        }
+      ],
+      "review": "Visually checked identity/content, category style and complete composition; integration separate.",
+      "archived_edit_inputs": [],
+      "composition_validation": {
+        "native_dimensions": [
+          1915,
+          821
+        ],
+        "target_dimensions": [
+          1792,
+          768
+        ],
+        "opaque": true,
+        "native_bytes_unchanged": true,
+        "visual_review": "Actual subject/purpose, category-specific clear-outline flat drawing, no baked text and complete focal content individually reviewed. Foreground framing/edge foliage is not mistaken for missing main landmarks.",
+        "integration_note": "Candidate only. Native dimensions are measured, not silently resized/stretched; crop/scale for runtime remains integration work."
+      },
+      "battle_ground_validation": {
+        "method": "Individual visual review with preview-only guides, no runtime or computer-vision pass claim.",
+        "standing_points_normalized": [
+          [
+            0.25,
+            0.82
+          ],
+          [
+            0.75,
+            0.82
+          ]
+        ],
+        "standing_ground_flat_and_clear": true,
+        "left_right_ground_same_height": true,
+        "clear_lower_band_requested": [
+          0.6,
+          1.0
+        ],
+        "no_baked_combatants_or_spells": true,
+        "markers_in_deliverable": false
+      },
+      "target_dimensions": [
+        1792,
+        768
+      ],
+      "size_matches_technical_source": false,
+      "integration_status": "candidate_only_not_runtime_integrated",
+      "size_note": "Native bytes retained; runtime crop/scale or atlas registration must be resolved separately. Target dimensions are not claimed as delivered dimensions."
     },
     {
       "id": "e7aac9e62a35e7dd",
@@ -427,12 +1433,91 @@
         "actor_layouts": [],
         "actor_layout_note": "No actor atlas definition on this technical source."
       },
-      "status": "pending",
+      "status": "delivered_generated",
       "tool_refs": [
-        "assets/art/battle/town.png",
+        "art_sources/refresh_20261019/batches/07_battle_backgrounds/output/inputs/e7aac9e62a35e7dd/town.png",
         "art_sources/refresh_20261019/approved_samples/06_battle.png"
       ],
-      "prompt_path": "art_sources/refresh_20261019/batches/07_battle_backgrounds/output/prompts/e7aac9e62a35e7dd.txt"
+      "prompt_path": "art_sources/refresh_20261019/batches/07_battle_backgrounds/output/prompts/e7aac9e62a35e7dd.txt",
+      "reference_snapshot": {
+        "original_path": "assets/art/battle/town.png",
+        "sha256": "839cea21f853f22355717608889e55d514af9f0b62beff6946acaa6bfa212b0b",
+        "archived_path": "art_sources/refresh_20261019/batches/07_battle_backgrounds/output/inputs/e7aac9e62a35e7dd/town.png",
+        "reference_hashes": [
+          {
+            "path": "art_sources/refresh_20261019/batches/07_battle_backgrounds/output/inputs/e7aac9e62a35e7dd/town.png",
+            "sha256": "839cea21f853f22355717608889e55d514af9f0b62beff6946acaa6bfa212b0b"
+          },
+          {
+            "path": "art_sources/refresh_20261019/approved_samples/06_battle.png",
+            "sha256": "c55bd1aba9fba313c61ae1c89bb3c0b131190eb0068aa722af84dd60fcace0ed"
+          }
+        ]
+      },
+      "newly_generated": true,
+      "sha256": "2adc46f7cf47815d751c46a9ef257ffa02a956c907bf648b4a2ced0326f6c978",
+      "native_dimensions": [
+        1915,
+        821
+      ],
+      "native_mode": "RGB",
+      "alpha_extrema": null,
+      "tool_logical_path": "C:\\Users\\Kuroro\\.codex\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-e1745890-19a8-4989-a323-19dbc2e638e6.png",
+      "tool_physical_path": "D:\\claude\\flash\\.tmp\\imagegen_storage\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-e1745890-19a8-4989-a323-19dbc2e638e6.png",
+      "input_hashes": [
+        {
+          "path": "art_sources/refresh_20261019/batches/07_battle_backgrounds/output/inputs/e7aac9e62a35e7dd/town.png",
+          "sha256": "839cea21f853f22355717608889e55d514af9f0b62beff6946acaa6bfa212b0b"
+        },
+        {
+          "path": "art_sources/refresh_20261019/approved_samples/06_battle.png",
+          "sha256": "c55bd1aba9fba313c61ae1c89bb3c0b131190eb0068aa722af84dd60fcace0ed"
+        }
+      ],
+      "review": "Visually checked identity/content, category style and complete composition; integration separate.",
+      "archived_edit_inputs": [],
+      "composition_validation": {
+        "native_dimensions": [
+          1915,
+          821
+        ],
+        "target_dimensions": [
+          1792,
+          768
+        ],
+        "opaque": true,
+        "native_bytes_unchanged": true,
+        "visual_review": "Actual subject/purpose, category-specific clear-outline flat drawing, no baked text and complete focal content individually reviewed. Foreground framing/edge foliage is not mistaken for missing main landmarks.",
+        "integration_note": "Candidate only. Native dimensions are measured, not silently resized/stretched; crop/scale for runtime remains integration work."
+      },
+      "battle_ground_validation": {
+        "method": "Individual visual review with preview-only guides, no runtime or computer-vision pass claim.",
+        "standing_points_normalized": [
+          [
+            0.25,
+            0.82
+          ],
+          [
+            0.75,
+            0.82
+          ]
+        ],
+        "standing_ground_flat_and_clear": true,
+        "left_right_ground_same_height": true,
+        "clear_lower_band_requested": [
+          0.6,
+          1.0
+        ],
+        "no_baked_combatants_or_spells": true,
+        "markers_in_deliverable": false
+      },
+      "target_dimensions": [
+        1792,
+        768
+      ],
+      "size_matches_technical_source": false,
+      "integration_status": "candidate_only_not_runtime_integrated",
+      "size_note": "Native bytes retained; runtime crop/scale or atlas registration must be resolved separately. Target dimensions are not claimed as delivered dimensions."
     },
     {
       "id": "bb432d998fd8fa0f",
@@ -460,12 +1545,91 @@
         "actor_layouts": [],
         "actor_layout_note": "No actor atlas definition on this technical source."
       },
-      "status": "pending",
+      "status": "delivered_generated",
       "tool_refs": [
-        "assets/art/battle/wild.png",
+        "art_sources/refresh_20261019/batches/07_battle_backgrounds/output/inputs/bb432d998fd8fa0f/wild.png",
         "art_sources/refresh_20261019/approved_samples/06_battle.png"
       ],
-      "prompt_path": "art_sources/refresh_20261019/batches/07_battle_backgrounds/output/prompts/bb432d998fd8fa0f.txt"
+      "prompt_path": "art_sources/refresh_20261019/batches/07_battle_backgrounds/output/prompts/bb432d998fd8fa0f.txt",
+      "reference_snapshot": {
+        "original_path": "assets/art/battle/wild.png",
+        "sha256": "4ffc9c46bdce8fd58cf116bf6a1e54629c72d1d32d1ff47984453154a4af54fd",
+        "archived_path": "art_sources/refresh_20261019/batches/07_battle_backgrounds/output/inputs/bb432d998fd8fa0f/wild.png",
+        "reference_hashes": [
+          {
+            "path": "art_sources/refresh_20261019/batches/07_battle_backgrounds/output/inputs/bb432d998fd8fa0f/wild.png",
+            "sha256": "4ffc9c46bdce8fd58cf116bf6a1e54629c72d1d32d1ff47984453154a4af54fd"
+          },
+          {
+            "path": "art_sources/refresh_20261019/approved_samples/06_battle.png",
+            "sha256": "c55bd1aba9fba313c61ae1c89bb3c0b131190eb0068aa722af84dd60fcace0ed"
+          }
+        ]
+      },
+      "newly_generated": true,
+      "sha256": "46e105193ad2144ff5075c9245cfd61e64c021b8d675c350e46e9bd5bfa7fee5",
+      "native_dimensions": [
+        1915,
+        821
+      ],
+      "native_mode": "RGB",
+      "alpha_extrema": null,
+      "tool_logical_path": "C:\\Users\\Kuroro\\.codex\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-2767f2cc-49da-44c4-b52c-6d0cadab42b9.png",
+      "tool_physical_path": "D:\\claude\\flash\\.tmp\\imagegen_storage\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-2767f2cc-49da-44c4-b52c-6d0cadab42b9.png",
+      "input_hashes": [
+        {
+          "path": "art_sources/refresh_20261019/batches/07_battle_backgrounds/output/inputs/bb432d998fd8fa0f/wild.png",
+          "sha256": "4ffc9c46bdce8fd58cf116bf6a1e54629c72d1d32d1ff47984453154a4af54fd"
+        },
+        {
+          "path": "art_sources/refresh_20261019/approved_samples/06_battle.png",
+          "sha256": "c55bd1aba9fba313c61ae1c89bb3c0b131190eb0068aa722af84dd60fcace0ed"
+        }
+      ],
+      "review": "Visually checked identity/content, category style and complete composition; integration separate.",
+      "archived_edit_inputs": [],
+      "composition_validation": {
+        "native_dimensions": [
+          1915,
+          821
+        ],
+        "target_dimensions": [
+          1792,
+          768
+        ],
+        "opaque": true,
+        "native_bytes_unchanged": true,
+        "visual_review": "Actual subject/purpose, category-specific clear-outline flat drawing, no baked text and complete focal content individually reviewed. Foreground framing/edge foliage is not mistaken for missing main landmarks.",
+        "integration_note": "Candidate only. Native dimensions are measured, not silently resized/stretched; crop/scale for runtime remains integration work."
+      },
+      "battle_ground_validation": {
+        "method": "Individual visual review with preview-only guides, no runtime or computer-vision pass claim.",
+        "standing_points_normalized": [
+          [
+            0.25,
+            0.82
+          ],
+          [
+            0.75,
+            0.82
+          ]
+        ],
+        "standing_ground_flat_and_clear": true,
+        "left_right_ground_same_height": true,
+        "clear_lower_band_requested": [
+          0.6,
+          1.0
+        ],
+        "no_baked_combatants_or_spells": true,
+        "markers_in_deliverable": false
+      },
+      "target_dimensions": [
+        1792,
+        768
+      ],
+      "size_matches_technical_source": false,
+      "integration_status": "candidate_only_not_runtime_integrated",
+      "size_note": "Native bytes retained; runtime crop/scale or atlas registration must be resolved separately. Target dimensions are not claimed as delivered dimensions."
     },
     {
       "id": "22e88bb88b9aedaa",
@@ -493,12 +1657,99 @@
         "actor_layouts": [],
         "actor_layout_note": "No actor atlas definition on this technical source."
       },
-      "status": "pending",
+      "status": "delivered_generated",
       "tool_refs": [
-        "assets/art/battle/xuanyue_gate.png",
-        "art_sources/refresh_20261019/approved_samples/06_battle.png"
+        "art_sources/refresh_20261019/batches/07_battle_backgrounds/output/inputs/22e88bb88b9aedaa/xuanyue_gate.png",
+        "art_sources/refresh_20261019/approved_samples/06_battle.png",
+        "art_sources/refresh_20261019/batches/05_locations/output/existing/art/locations/xuanyue_gate_fullscreen.png"
       ],
-      "prompt_path": "art_sources/refresh_20261019/batches/07_battle_backgrounds/output/prompts/22e88bb88b9aedaa.txt"
+      "prompt_path": "art_sources/refresh_20261019/batches/07_battle_backgrounds/output/prompts/22e88bb88b9aedaa.txt",
+      "reference_snapshot": {
+        "original_path": "assets/art/battle/xuanyue_gate.png",
+        "sha256": "192d40959f76dc9c16d5113b8fb5d733369314e6300a3faa480de12c3b4299c5",
+        "archived_path": "art_sources/refresh_20261019/batches/07_battle_backgrounds/output/inputs/22e88bb88b9aedaa/xuanyue_gate.png",
+        "reference_hashes": [
+          {
+            "path": "art_sources/refresh_20261019/batches/07_battle_backgrounds/output/inputs/22e88bb88b9aedaa/xuanyue_gate.png",
+            "sha256": "192d40959f76dc9c16d5113b8fb5d733369314e6300a3faa480de12c3b4299c5"
+          },
+          {
+            "path": "art_sources/refresh_20261019/approved_samples/06_battle.png",
+            "sha256": "c55bd1aba9fba313c61ae1c89bb3c0b131190eb0068aa722af84dd60fcace0ed"
+          },
+          {
+            "path": "art_sources/refresh_20261019/batches/05_locations/output/existing/art/locations/xuanyue_gate_fullscreen.png",
+            "sha256": "a9d5d1c67314f83ddb74b9279b1d0c384fa71d2278fa2debeceb68b1d573c513"
+          }
+        ]
+      },
+      "newly_generated": true,
+      "sha256": "b72c1886253e17be41324c7f6085fb0df2f821232a02980f0ab29b8b63ca01f8",
+      "native_dimensions": [
+        1672,
+        941
+      ],
+      "native_mode": "RGB",
+      "alpha_extrema": null,
+      "tool_logical_path": "C:\\Users\\Kuroro\\.codex\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-aba3d398-98b6-4993-b9a9-7bc253607527.png",
+      "tool_physical_path": "D:\\claude\\flash\\.tmp\\imagegen_storage\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-aba3d398-98b6-4993-b9a9-7bc253607527.png",
+      "input_hashes": [
+        {
+          "path": "art_sources/refresh_20261019/batches/07_battle_backgrounds/output/inputs/22e88bb88b9aedaa/xuanyue_gate.png",
+          "sha256": "192d40959f76dc9c16d5113b8fb5d733369314e6300a3faa480de12c3b4299c5"
+        },
+        {
+          "path": "art_sources/refresh_20261019/approved_samples/06_battle.png",
+          "sha256": "c55bd1aba9fba313c61ae1c89bb3c0b131190eb0068aa722af84dd60fcace0ed"
+        },
+        {
+          "path": "art_sources/refresh_20261019/batches/05_locations/output/existing/art/locations/xuanyue_gate_fullscreen.png",
+          "sha256": "a9d5d1c67314f83ddb74b9279b1d0c384fa71d2278fa2debeceb68b1d573c513"
+        }
+      ],
+      "review": "Visually checked identity/content, category style and complete composition; integration separate.",
+      "archived_edit_inputs": [],
+      "composition_validation": {
+        "native_dimensions": [
+          1672,
+          941
+        ],
+        "target_dimensions": [
+          1672,
+          941
+        ],
+        "opaque": true,
+        "native_bytes_unchanged": true,
+        "visual_review": "Actual subject/purpose, category-specific clear-outline flat drawing, no baked text and complete focal content individually reviewed. Foreground framing/edge foliage is not mistaken for missing main landmarks.",
+        "integration_note": "Candidate only. Native dimensions are measured, not silently resized/stretched; crop/scale for runtime remains integration work."
+      },
+      "battle_ground_validation": {
+        "method": "Individual visual review with preview-only guides, no runtime or computer-vision pass claim.",
+        "standing_points_normalized": [
+          [
+            0.25,
+            0.82
+          ],
+          [
+            0.75,
+            0.82
+          ]
+        ],
+        "standing_ground_flat_and_clear": true,
+        "left_right_ground_same_height": true,
+        "clear_lower_band_requested": [
+          0.6,
+          1.0
+        ],
+        "no_baked_combatants_or_spells": true,
+        "markers_in_deliverable": false
+      },
+      "target_dimensions": [
+        1672,
+        941
+      ],
+      "size_matches_technical_source": true,
+      "integration_status": "candidate_only_not_runtime_integrated"
     },
     {
       "id": "534c0e20a93bdd4a",

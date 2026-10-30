@@ -1,8 +1,7 @@
 {
   "scope": "candidate delivery; runtime installs listed in INTEGRATION.json",
   "counts": {
-    "delivered_generated": 237,
-    "pending": 9
+    "delivered_generated": 246
   },
   "jobs": [
     {
@@ -7047,7 +7046,10 @@
         1402
       ],
       "size_matches_technical_source": true,
-      "integration_status": "candidate_only_not_runtime_integrated"
+      "integration_status": "runtime_installed",
+      "runtime_targets": [
+        "assets/local/portraits/pool/female_young/trader_female_young_beautiful_01.png"
+      ]
     },
     {
       "id": "20fa50c8eb96a042",
@@ -7107,8 +7109,11 @@
         1402
       ],
       "size_matches_technical_source": false,
-      "integration_status": "candidate_only_not_runtime_integrated",
-      "size_note": "Native bytes retained; runtime crop/scale or atlas registration must be resolved separately. Target dimensions are not claimed as delivered dimensions."
+      "integration_status": "runtime_installed",
+      "size_note": "Native bytes retained; runtime crop/scale or atlas registration must be resolved separately. Target dimensions are not claimed as delivered dimensions.",
+      "runtime_targets": [
+        "assets/local/portraits/pool/female_young/trader_female_young_high_b03_01.png"
+      ]
     },
     {
       "id": "2ec2440b57d4361f",
@@ -7168,8 +7173,11 @@
         1402
       ],
       "size_matches_technical_source": false,
-      "integration_status": "candidate_only_not_runtime_integrated",
-      "size_note": "Native bytes retained; runtime crop/scale or atlas registration must be resolved separately. Target dimensions are not claimed as delivered dimensions."
+      "integration_status": "runtime_installed",
+      "size_note": "Native bytes retained; runtime crop/scale or atlas registration must be resolved separately. Target dimensions are not claimed as delivered dimensions.",
+      "runtime_targets": [
+        "assets/local/portraits/pool/female_young/trader_female_young_high_b03_02.png"
+      ]
     },
     {
       "id": "ba9339a693d8b8e7",
@@ -7229,7 +7237,10 @@
         1402
       ],
       "size_matches_technical_source": true,
-      "integration_status": "candidate_only_not_runtime_integrated"
+      "integration_status": "runtime_installed",
+      "runtime_targets": [
+        "assets/local/portraits/pool/female_young/trader_female_young_high_b03_03.png"
+      ]
     },
     {
       "id": "89194ce99ffe5409",
@@ -7289,7 +7300,10 @@
         1402
       ],
       "size_matches_technical_source": true,
-      "integration_status": "candidate_only_not_runtime_integrated"
+      "integration_status": "runtime_installed",
+      "runtime_targets": [
+        "assets/local/portraits/pool/female_young/trader_female_young_high_b03_04.png"
+      ]
     },
     {
       "id": "e7bba5d0d78f77b0",
@@ -7349,8 +7363,11 @@
         1402
       ],
       "size_matches_technical_source": false,
-      "integration_status": "candidate_only_not_runtime_integrated",
-      "size_note": "Native bytes retained; runtime crop/scale or atlas registration must be resolved separately. Target dimensions are not claimed as delivered dimensions."
+      "integration_status": "runtime_installed",
+      "size_note": "Native bytes retained; runtime crop/scale or atlas registration must be resolved separately. Target dimensions are not claimed as delivered dimensions.",
+      "runtime_targets": [
+        "assets/local/portraits/pool/female_young/trader_female_young_high_b03_05.png"
+      ]
     },
     {
       "id": "81f6f3019de54805",
@@ -7410,8 +7427,11 @@
         640
       ],
       "size_matches_technical_source": false,
-      "integration_status": "candidate_only_not_runtime_integrated",
-      "size_note": "Native bytes retained; runtime crop/scale or atlas registration must be resolved separately. Target dimensions are not claimed as delivered dimensions."
+      "integration_status": "runtime_installed",
+      "size_note": "Native bytes retained; runtime crop/scale or atlas registration must be resolved separately. Target dimensions are not claimed as delivered dimensions.",
+      "runtime_targets": [
+        "assets/local/portraits/pool/female_young/visitor_female_young_01.png"
+      ]
     },
     {
       "id": "172d8278e632ef25",
@@ -7471,8 +7491,11 @@
         640
       ],
       "size_matches_technical_source": false,
-      "integration_status": "candidate_only_not_runtime_integrated",
-      "size_note": "Native bytes retained; runtime crop/scale or atlas registration must be resolved separately. Target dimensions are not claimed as delivered dimensions."
+      "integration_status": "runtime_installed",
+      "size_note": "Native bytes retained; runtime crop/scale or atlas registration must be resolved separately. Target dimensions are not claimed as delivered dimensions.",
+      "runtime_targets": [
+        "assets/local/portraits/pool/female_young/visitor_female_young_02.png"
+      ]
     },
     {
       "id": "da6e9381e7809ab3",
@@ -7532,7 +7555,10 @@
         1402
       ],
       "size_matches_technical_source": true,
-      "integration_status": "candidate_only_not_runtime_integrated"
+      "integration_status": "runtime_installed",
+      "runtime_targets": [
+        "assets/local/portraits/pool/female_young/visitor_female_young_beautiful_01.png"
+      ]
     },
     {
       "id": "14faeeb9baa394eb",
@@ -7592,7 +7618,10 @@
         1402
       ],
       "size_matches_technical_source": true,
-      "integration_status": "candidate_only_not_runtime_integrated"
+      "integration_status": "runtime_installed",
+      "runtime_targets": [
+        "assets/local/portraits/pool/female_young/visitor_female_young_beautiful_02.png"
+      ]
     },
     {
       "id": "50c1896822b4b11c",
@@ -7652,7 +7681,10 @@
         1402
       ],
       "size_matches_technical_source": true,
-      "integration_status": "candidate_only_not_runtime_integrated"
+      "integration_status": "runtime_installed",
+      "runtime_targets": [
+        "assets/local/portraits/pool/female_young/visitor_female_young_high_b03_01.png"
+      ]
     },
     {
       "id": "feacf800cc6f3915",
@@ -7712,7 +7744,10 @@
         1402
       ],
       "size_matches_technical_source": true,
-      "integration_status": "candidate_only_not_runtime_integrated"
+      "integration_status": "runtime_installed",
+      "runtime_targets": [
+        "assets/local/portraits/pool/female_young/visitor_female_young_high_b03_02.png"
+      ]
     },
     {
       "id": "9138d2937c851770",
@@ -7772,7 +7807,10 @@
         1402
       ],
       "size_matches_technical_source": true,
-      "integration_status": "candidate_only_not_runtime_integrated"
+      "integration_status": "runtime_installed",
+      "runtime_targets": [
+        "assets/local/portraits/pool/female_young/visitor_female_young_high_b03_03.png"
+      ]
     },
     {
       "id": "fa511f4d8b391b0c",
@@ -7832,7 +7870,10 @@
         1402
       ],
       "size_matches_technical_source": true,
-      "integration_status": "candidate_only_not_runtime_integrated"
+      "integration_status": "runtime_installed",
+      "runtime_targets": [
+        "assets/local/portraits/pool/female_young/visitor_female_young_high_b03_04.png"
+      ]
     },
     {
       "id": "cbfb0a5a01713d5a",
@@ -7892,7 +7933,10 @@
         1402
       ],
       "size_matches_technical_source": true,
-      "integration_status": "candidate_only_not_runtime_integrated"
+      "integration_status": "runtime_installed",
+      "runtime_targets": [
+        "assets/local/portraits/pool/female_young/visitor_female_young_high_b03_05.png"
+      ]
     },
     {
       "id": "1352a4bd262632ab",
@@ -7952,8 +7996,11 @@
         640
       ],
       "size_matches_technical_source": false,
-      "integration_status": "candidate_only_not_runtime_integrated",
-      "size_note": "Native bytes retained; runtime crop/scale or atlas registration must be resolved separately. Target dimensions are not claimed as delivered dimensions."
+      "integration_status": "runtime_installed",
+      "size_note": "Native bytes retained; runtime crop/scale or atlas registration must be resolved separately. Target dimensions are not claimed as delivered dimensions.",
+      "runtime_targets": [
+        "assets/local/portraits/pool/female_young/wanderer_female_young_01.png"
+      ]
     },
     {
       "id": "b03503cc7329828d",
@@ -8013,8 +8060,11 @@
         640
       ],
       "size_matches_technical_source": false,
-      "integration_status": "candidate_only_not_runtime_integrated",
-      "size_note": "Native bytes retained; runtime crop/scale or atlas registration must be resolved separately. Target dimensions are not claimed as delivered dimensions."
+      "integration_status": "runtime_installed",
+      "size_note": "Native bytes retained; runtime crop/scale or atlas registration must be resolved separately. Target dimensions are not claimed as delivered dimensions.",
+      "runtime_targets": [
+        "assets/local/portraits/pool/female_young/wanderer_female_young_02.png"
+      ]
     },
     {
       "id": "fa1056a5d75c7fb2",
@@ -8074,8 +8124,11 @@
         640
       ],
       "size_matches_technical_source": false,
-      "integration_status": "candidate_only_not_runtime_integrated",
-      "size_note": "Native bytes retained; runtime crop/scale or atlas registration must be resolved separately. Target dimensions are not claimed as delivered dimensions."
+      "integration_status": "runtime_installed",
+      "size_note": "Native bytes retained; runtime crop/scale or atlas registration must be resolved separately. Target dimensions are not claimed as delivered dimensions.",
+      "runtime_targets": [
+        "assets/local/portraits/pool/female_young/wanderer_female_young_03.png"
+      ]
     },
     {
       "id": "f9fd539f337c6e3f",
@@ -8135,8 +8188,11 @@
         640
       ],
       "size_matches_technical_source": false,
-      "integration_status": "candidate_only_not_runtime_integrated",
-      "size_note": "Native bytes retained; runtime crop/scale or atlas registration must be resolved separately. Target dimensions are not claimed as delivered dimensions."
+      "integration_status": "runtime_installed",
+      "size_note": "Native bytes retained; runtime crop/scale or atlas registration must be resolved separately. Target dimensions are not claimed as delivered dimensions.",
+      "runtime_targets": [
+        "assets/local/portraits/pool/female_young/wanderer_female_young_04.png"
+      ]
     },
     {
       "id": "f34418c54ede1a10",
@@ -8164,12 +8220,40 @@
         "actor_layouts": [],
         "actor_layout_note": "No actor atlas definition on this technical source."
       },
-      "status": "pending",
+      "status": "delivered_generated",
       "tool_refs": [
         "assets/local/portraits/pool/female_young/wanderer_female_young_05.png",
         "art_sources/refresh_20261019/approved_samples/02_portrait.png"
       ],
-      "prompt_path": "art_sources/refresh_20261019/batches/03_portrait_pool/output/prompts/f34418c54ede1a10.txt"
+      "prompt_path": "art_sources/refresh_20261019/batches/03_portrait_pool/output/prompts/f34418c54ede1a10.txt",
+      "newly_generated": true,
+      "sha256": "ffb0ebdc5ce6bbb88604c10aa858c0bfb8adb2a84053131003b7e850e2a55c0e",
+      "native_dimensions": [
+        1122,
+        1402
+      ],
+      "native_mode": "RGB",
+      "alpha_extrema": null,
+      "tool_logical_path": "C:\\Users\\Kuroro\\.codex\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-4dad52e5-5f22-4212-9a2c-4cb4d76f6be0.png",
+      "tool_physical_path": "D:\\claude\\flash\\.tmp\\imagegen_storage\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-4dad52e5-5f22-4212-9a2c-4cb4d76f6be0.png",
+      "input_hashes": [
+        {
+          "path": "assets/local/portraits/pool/female_young/wanderer_female_young_05.png",
+          "sha256": "8e65c1710562f0650fc3d1816da4844326218d6be5d0464c9d06d48fbdb66fc3"
+        },
+        {
+          "path": "art_sources/refresh_20261019/approved_samples/02_portrait.png",
+          "sha256": "139f85deb18db95d129b9e3e31db95460f47b934a7a68a4f006b95f8ad53c3fe"
+        }
+      ],
+      "review": "Visually checked identity/content, category style and complete composition; integration separate.",
+      "target_dimensions": [
+        512,
+        640
+      ],
+      "size_matches_technical_source": false,
+      "integration_status": "candidate_only_not_runtime_integrated",
+      "size_note": "Native bytes retained; runtime crop/scale or atlas registration must be resolved separately. Target dimensions are not claimed as delivered dimensions."
     },
     {
       "id": "aa76d928b69c25c4",
@@ -8197,12 +8281,40 @@
         "actor_layouts": [],
         "actor_layout_note": "No actor atlas definition on this technical source."
       },
-      "status": "pending",
+      "status": "delivered_generated",
       "tool_refs": [
         "assets/local/portraits/pool/female_young/wanderer_female_young_06.png",
         "art_sources/refresh_20261019/approved_samples/02_portrait.png"
       ],
-      "prompt_path": "art_sources/refresh_20261019/batches/03_portrait_pool/output/prompts/aa76d928b69c25c4.txt"
+      "prompt_path": "art_sources/refresh_20261019/batches/03_portrait_pool/output/prompts/aa76d928b69c25c4.txt",
+      "newly_generated": true,
+      "sha256": "532071770881c62b9b1f9841d7e0b5104d49379924b564d69f75b06b37c624db",
+      "native_dimensions": [
+        1122,
+        1402
+      ],
+      "native_mode": "RGB",
+      "alpha_extrema": null,
+      "tool_logical_path": "C:\\Users\\Kuroro\\.codex\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-8b0aa888-2cb3-4f04-b0b8-e4c545d92298.png",
+      "tool_physical_path": "D:\\claude\\flash\\.tmp\\imagegen_storage\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-8b0aa888-2cb3-4f04-b0b8-e4c545d92298.png",
+      "input_hashes": [
+        {
+          "path": "assets/local/portraits/pool/female_young/wanderer_female_young_06.png",
+          "sha256": "d292a1bbd5091919b6bfc8d0f505f92d8bb364baefec59451b120fe516dd8165"
+        },
+        {
+          "path": "art_sources/refresh_20261019/approved_samples/02_portrait.png",
+          "sha256": "139f85deb18db95d129b9e3e31db95460f47b934a7a68a4f006b95f8ad53c3fe"
+        }
+      ],
+      "review": "Visually checked identity/content, category style and complete composition; integration separate.",
+      "target_dimensions": [
+        512,
+        640
+      ],
+      "size_matches_technical_source": false,
+      "integration_status": "candidate_only_not_runtime_integrated",
+      "size_note": "Native bytes retained; runtime crop/scale or atlas registration must be resolved separately. Target dimensions are not claimed as delivered dimensions."
     },
     {
       "id": "ba79e2c1f0971af4",
@@ -8230,12 +8342,40 @@
         "actor_layouts": [],
         "actor_layout_note": "No actor atlas definition on this technical source."
       },
-      "status": "pending",
+      "status": "delivered_generated",
       "tool_refs": [
         "assets/local/portraits/pool/female_young/wanderer_female_young_07.png",
         "art_sources/refresh_20261019/approved_samples/02_portrait.png"
       ],
-      "prompt_path": "art_sources/refresh_20261019/batches/03_portrait_pool/output/prompts/ba79e2c1f0971af4.txt"
+      "prompt_path": "art_sources/refresh_20261019/batches/03_portrait_pool/output/prompts/ba79e2c1f0971af4.txt",
+      "newly_generated": true,
+      "sha256": "b643876a5fd427480d12803fab5d0dbdbf084d5659fd78c1ee4520b24f0d53b1",
+      "native_dimensions": [
+        1122,
+        1402
+      ],
+      "native_mode": "RGB",
+      "alpha_extrema": null,
+      "tool_logical_path": "C:\\Users\\Kuroro\\.codex\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-9bc192fc-867a-4c0b-b95a-031d66af260d.png",
+      "tool_physical_path": "D:\\claude\\flash\\.tmp\\imagegen_storage\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-9bc192fc-867a-4c0b-b95a-031d66af260d.png",
+      "input_hashes": [
+        {
+          "path": "assets/local/portraits/pool/female_young/wanderer_female_young_07.png",
+          "sha256": "a3bb66e3c66844c986dba7652c33f8b73762b438dee92f5c694370b8b4a321b6"
+        },
+        {
+          "path": "art_sources/refresh_20261019/approved_samples/02_portrait.png",
+          "sha256": "139f85deb18db95d129b9e3e31db95460f47b934a7a68a4f006b95f8ad53c3fe"
+        }
+      ],
+      "review": "Visually checked identity/content, category style and complete composition; integration separate.",
+      "target_dimensions": [
+        512,
+        640
+      ],
+      "size_matches_technical_source": false,
+      "integration_status": "candidate_only_not_runtime_integrated",
+      "size_note": "Native bytes retained; runtime crop/scale or atlas registration must be resolved separately. Target dimensions are not claimed as delivered dimensions."
     },
     {
       "id": "ae31572c2eb1ea05",
@@ -8263,12 +8403,40 @@
         "actor_layouts": [],
         "actor_layout_note": "No actor atlas definition on this technical source."
       },
-      "status": "pending",
+      "status": "delivered_generated",
       "tool_refs": [
         "assets/local/portraits/pool/female_young/wanderer_female_young_ethereal_01.png",
         "art_sources/refresh_20261019/approved_samples/02_portrait.png"
       ],
-      "prompt_path": "art_sources/refresh_20261019/batches/03_portrait_pool/output/prompts/ae31572c2eb1ea05.txt"
+      "prompt_path": "art_sources/refresh_20261019/batches/03_portrait_pool/output/prompts/ae31572c2eb1ea05.txt",
+      "newly_generated": true,
+      "sha256": "1a5cb7290c577c55eb3d9dddf17f1712b4231acfff608dfdad4fb00d1ce4cbf0",
+      "native_dimensions": [
+        1072,
+        1467
+      ],
+      "native_mode": "RGB",
+      "alpha_extrema": null,
+      "tool_logical_path": "C:\\Users\\Kuroro\\.codex\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-50b658c0-901a-4c3f-8bf1-e455019fc70a.png",
+      "tool_physical_path": "D:\\claude\\flash\\.tmp\\imagegen_storage\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-50b658c0-901a-4c3f-8bf1-e455019fc70a.png",
+      "input_hashes": [
+        {
+          "path": "assets/local/portraits/pool/female_young/wanderer_female_young_ethereal_01.png",
+          "sha256": "1c25d56f325e89bc2204b2f6bb0b1dda7f0cb361a7831f27c17866eaeabd2bdb"
+        },
+        {
+          "path": "art_sources/refresh_20261019/approved_samples/02_portrait.png",
+          "sha256": "139f85deb18db95d129b9e3e31db95460f47b934a7a68a4f006b95f8ad53c3fe"
+        }
+      ],
+      "review": "Visually checked identity/content, category style and complete composition; integration separate.",
+      "target_dimensions": [
+        1122,
+        1402
+      ],
+      "size_matches_technical_source": false,
+      "integration_status": "candidate_only_not_runtime_integrated",
+      "size_note": "Native bytes retained; runtime crop/scale or atlas registration must be resolved separately. Target dimensions are not claimed as delivered dimensions."
     },
     {
       "id": "237f777ea48d325b",
@@ -8296,12 +8464,40 @@
         "actor_layouts": [],
         "actor_layout_note": "No actor atlas definition on this technical source."
       },
-      "status": "pending",
+      "status": "delivered_generated",
       "tool_refs": [
         "assets/local/portraits/pool/female_young/wanderer_female_young_high_b03_01.png",
         "art_sources/refresh_20261019/approved_samples/02_portrait.png"
       ],
-      "prompt_path": "art_sources/refresh_20261019/batches/03_portrait_pool/output/prompts/237f777ea48d325b.txt"
+      "prompt_path": "art_sources/refresh_20261019/batches/03_portrait_pool/output/prompts/237f777ea48d325b.txt",
+      "newly_generated": true,
+      "sha256": "c053041e8da621f4112946bca6a82b150a4418f29458f199d808506a51ecc0b4",
+      "native_dimensions": [
+        1072,
+        1467
+      ],
+      "native_mode": "RGB",
+      "alpha_extrema": null,
+      "tool_logical_path": "C:\\Users\\Kuroro\\.codex\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-a7dcf4d0-15a2-4218-8c2b-36a8b4094f23.png",
+      "tool_physical_path": "D:\\claude\\flash\\.tmp\\imagegen_storage\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-a7dcf4d0-15a2-4218-8c2b-36a8b4094f23.png",
+      "input_hashes": [
+        {
+          "path": "assets/local/portraits/pool/female_young/wanderer_female_young_high_b03_01.png",
+          "sha256": "ae5b7efcc1c259ae607af95c7022fe0d51796815298b1718bb0ef3585b3b9523"
+        },
+        {
+          "path": "art_sources/refresh_20261019/approved_samples/02_portrait.png",
+          "sha256": "139f85deb18db95d129b9e3e31db95460f47b934a7a68a4f006b95f8ad53c3fe"
+        }
+      ],
+      "review": "Visually checked identity/content, category style and complete composition; integration separate.",
+      "target_dimensions": [
+        1122,
+        1402
+      ],
+      "size_matches_technical_source": false,
+      "integration_status": "candidate_only_not_runtime_integrated",
+      "size_note": "Native bytes retained; runtime crop/scale or atlas registration must be resolved separately. Target dimensions are not claimed as delivered dimensions."
     },
     {
       "id": "cf5a676c9a6407e2",
@@ -8329,12 +8525,40 @@
         "actor_layouts": [],
         "actor_layout_note": "No actor atlas definition on this technical source."
       },
-      "status": "pending",
+      "status": "delivered_generated",
       "tool_refs": [
         "assets/local/portraits/pool/female_young/wanderer_female_young_high_b03_02.png",
         "art_sources/refresh_20261019/approved_samples/02_portrait.png"
       ],
-      "prompt_path": "art_sources/refresh_20261019/batches/03_portrait_pool/output/prompts/cf5a676c9a6407e2.txt"
+      "prompt_path": "art_sources/refresh_20261019/batches/03_portrait_pool/output/prompts/cf5a676c9a6407e2.txt",
+      "newly_generated": true,
+      "sha256": "37355dda3863714d2d36ab0fa52d6bf5ef2c7337994a3d3252d13fcdbbbbd627",
+      "native_dimensions": [
+        1072,
+        1467
+      ],
+      "native_mode": "RGB",
+      "alpha_extrema": null,
+      "tool_logical_path": "C:\\Users\\Kuroro\\.codex\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-cf71f289-e240-45f6-8ef9-982d63698893.png",
+      "tool_physical_path": "D:\\claude\\flash\\.tmp\\imagegen_storage\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-cf71f289-e240-45f6-8ef9-982d63698893.png",
+      "input_hashes": [
+        {
+          "path": "assets/local/portraits/pool/female_young/wanderer_female_young_high_b03_02.png",
+          "sha256": "f8bfee943c30803ef1084a8107625dbb360f3c894512ab9139cebf2a8b0ec6db"
+        },
+        {
+          "path": "art_sources/refresh_20261019/approved_samples/02_portrait.png",
+          "sha256": "139f85deb18db95d129b9e3e31db95460f47b934a7a68a4f006b95f8ad53c3fe"
+        }
+      ],
+      "review": "Visually checked identity/content, category style and complete composition; integration separate.",
+      "target_dimensions": [
+        1122,
+        1402
+      ],
+      "size_matches_technical_source": false,
+      "integration_status": "candidate_only_not_runtime_integrated",
+      "size_note": "Native bytes retained; runtime crop/scale or atlas registration must be resolved separately. Target dimensions are not claimed as delivered dimensions."
     },
     {
       "id": "977bf468af80661b",
@@ -8362,12 +8586,39 @@
         "actor_layouts": [],
         "actor_layout_note": "No actor atlas definition on this technical source."
       },
-      "status": "pending",
+      "status": "delivered_generated",
       "tool_refs": [
         "assets/local/portraits/pool/female_young/wanderer_female_young_high_b03_03.png",
         "art_sources/refresh_20261019/approved_samples/02_portrait.png"
       ],
-      "prompt_path": "art_sources/refresh_20261019/batches/03_portrait_pool/output/prompts/977bf468af80661b.txt"
+      "prompt_path": "art_sources/refresh_20261019/batches/03_portrait_pool/output/prompts/977bf468af80661b.txt",
+      "newly_generated": true,
+      "sha256": "66cc51ab8e3b7054a6deb7bdb59ca58a78ec156aa9dffdc5a433cdd234cc5831",
+      "native_dimensions": [
+        1122,
+        1402
+      ],
+      "native_mode": "RGB",
+      "alpha_extrema": null,
+      "tool_logical_path": "C:\\Users\\Kuroro\\.codex\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-7141dcac-842a-4ffe-ad85-b4a19e3acf7e.png",
+      "tool_physical_path": "D:\\claude\\flash\\.tmp\\imagegen_storage\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-7141dcac-842a-4ffe-ad85-b4a19e3acf7e.png",
+      "input_hashes": [
+        {
+          "path": "assets/local/portraits/pool/female_young/wanderer_female_young_high_b03_03.png",
+          "sha256": "201fb0ecd0a5177080fe5ff2abc49bc879b69fb6e39482478026a3e4a583b5aa"
+        },
+        {
+          "path": "art_sources/refresh_20261019/approved_samples/02_portrait.png",
+          "sha256": "139f85deb18db95d129b9e3e31db95460f47b934a7a68a4f006b95f8ad53c3fe"
+        }
+      ],
+      "review": "Visually checked identity/content, category style and complete composition; integration separate.",
+      "target_dimensions": [
+        1122,
+        1402
+      ],
+      "size_matches_technical_source": true,
+      "integration_status": "candidate_only_not_runtime_integrated"
     },
     {
       "id": "284d36165d2ddbcc",
@@ -8395,12 +8646,40 @@
         "actor_layouts": [],
         "actor_layout_note": "No actor atlas definition on this technical source."
       },
-      "status": "pending",
+      "status": "delivered_generated",
       "tool_refs": [
         "assets/local/portraits/pool/female_young/wanderer_female_young_high_b03_04.png",
         "art_sources/refresh_20261019/approved_samples/02_portrait.png"
       ],
-      "prompt_path": "art_sources/refresh_20261019/batches/03_portrait_pool/output/prompts/284d36165d2ddbcc.txt"
+      "prompt_path": "art_sources/refresh_20261019/batches/03_portrait_pool/output/prompts/284d36165d2ddbcc.txt",
+      "newly_generated": true,
+      "sha256": "32c09ef9bef27da738916ba9b83d2baaa35ce73407947f6b8bafdcbaaaa8e857",
+      "native_dimensions": [
+        1072,
+        1467
+      ],
+      "native_mode": "RGB",
+      "alpha_extrema": null,
+      "tool_logical_path": "C:\\Users\\Kuroro\\.codex\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-f5e87860-ff49-4dbe-a6d0-ba44b0cd3ab1.png",
+      "tool_physical_path": "D:\\claude\\flash\\.tmp\\imagegen_storage\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-f5e87860-ff49-4dbe-a6d0-ba44b0cd3ab1.png",
+      "input_hashes": [
+        {
+          "path": "assets/local/portraits/pool/female_young/wanderer_female_young_high_b03_04.png",
+          "sha256": "5c36861aa5780a6bc42f2d25419a96103fd1612d2238faf0baf961951f416488"
+        },
+        {
+          "path": "art_sources/refresh_20261019/approved_samples/02_portrait.png",
+          "sha256": "139f85deb18db95d129b9e3e31db95460f47b934a7a68a4f006b95f8ad53c3fe"
+        }
+      ],
+      "review": "Visually checked identity/content, category style and complete composition; integration separate.",
+      "target_dimensions": [
+        1122,
+        1402
+      ],
+      "size_matches_technical_source": false,
+      "integration_status": "candidate_only_not_runtime_integrated",
+      "size_note": "Native bytes retained; runtime crop/scale or atlas registration must be resolved separately. Target dimensions are not claimed as delivered dimensions."
     },
     {
       "id": "ad66113c796169a7",
@@ -8428,12 +8707,40 @@
         "actor_layouts": [],
         "actor_layout_note": "No actor atlas definition on this technical source."
       },
-      "status": "pending",
+      "status": "delivered_generated",
       "tool_refs": [
         "assets/local/portraits/pool/female_young/wanderer_female_young_high_b03_05.png",
         "art_sources/refresh_20261019/approved_samples/02_portrait.png"
       ],
-      "prompt_path": "art_sources/refresh_20261019/batches/03_portrait_pool/output/prompts/ad66113c796169a7.txt"
+      "prompt_path": "art_sources/refresh_20261019/batches/03_portrait_pool/output/prompts/ad66113c796169a7.txt",
+      "newly_generated": true,
+      "sha256": "38891d29b8d73f458907b616a4e57ba7da5eb0792e4ca9a32bd77c9d8da3439c",
+      "native_dimensions": [
+        1071,
+        1468
+      ],
+      "native_mode": "RGB",
+      "alpha_extrema": null,
+      "tool_logical_path": "C:\\Users\\Kuroro\\.codex\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-43245946-a51e-48d1-b5be-a6c8e72e0980.png",
+      "tool_physical_path": "D:\\claude\\flash\\.tmp\\imagegen_storage\\generated_images\\01a160fc-de20-7711-8e07-15ce19ce32b8\\exec-43245946-a51e-48d1-b5be-a6c8e72e0980.png",
+      "input_hashes": [
+        {
+          "path": "assets/local/portraits/pool/female_young/wanderer_female_young_high_b03_05.png",
+          "sha256": "e39deea735ab9643cc781ddc6832ba4edbec04759e37a4c9f2b1eedee4fb94ad"
+        },
+        {
+          "path": "art_sources/refresh_20261019/approved_samples/02_portrait.png",
+          "sha256": "139f85deb18db95d129b9e3e31db95460f47b934a7a68a4f006b95f8ad53c3fe"
+        }
+      ],
+      "review": "Visually checked identity/content, category style and complete composition; integration separate.",
+      "target_dimensions": [
+        1122,
+        1402
+      ],
+      "size_matches_technical_source": false,
+      "integration_status": "candidate_only_not_runtime_integrated",
+      "size_note": "Native bytes retained; runtime crop/scale or atlas registration must be resolved separately. Target dimensions are not claimed as delivered dimensions."
     },
     {
       "id": "47ef1735dddf11b9",
