@@ -110,6 +110,8 @@ var _life_ids := {}
 var _projections := {}
 var _lives_next := -1
 var _lives_due := {}
+# Near people holding something the player gave them to use, until how it went is told.
+var _lives_gifted := {}
 var _met_through := {}
 var _obituary_cache := {"dirty": true}
 # How many generated people hold a 传音符 with the player (-1 until counted again), kept by bonds.gd.

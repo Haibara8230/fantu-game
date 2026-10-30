@@ -14,7 +14,9 @@ extends RefCounted
 ## - 交易: from 相熟 a generated person trades. What they carry (`trade.count` goods drawn from what
 ##   their realm would hold) changes each period (`trade.period_days`), dearer than a shop; they buy
 ##   anything worth something at `trade.buy_rate` of its worth, with no more silver a period than their
-##   realm's purse (`trade.purse`). world.people[id].deal = {"period", "bought": [keys], "spent"}.
+##   realm's purse (`trade.purse`), nor than they hold (people.gd, near people). What they buy or are
+##   given goes into their own bag, a better 宝物 onto them. world.people[id].deal = {"period", "bought":
+##   [keys], "spent"}.
 ## No UI, filesystem or saves; random draws only from the world seed (the 探查 roll from the session's).
 const Gear = preload("res://scripts/core/gear.gd")
 const Events = preload("res://scripts/core/events.gd")
@@ -102,6 +104,7 @@ static func grant(s, person_id: String, item_id: String) -> String:
 	s.remove_item(item_id, 1)
 	progress["bond"] = bond(s, person_id) + added
 	Events.apply(s, [{"relation": [person_id, favor]}])
+	s.People.give_to(s, person_id, item_type, 1)
 	return s.conclude(s.log_event("gift_item", {"npc": person_id, "item": item_type, "favor": favor, "bond": added, "liked": "（正合其意）" if liked(s, person_id, item_id) else ""}))
 
 ## Spends 情分 (求传功法).
@@ -199,7 +202,9 @@ static func offer(s, person_id: String, item_id: String) -> int:
 ## Silver someone has left to pay out this period.
 static func purse_left(s, person_id: String) -> int:
 	var purses: Array = data(s).trade.purse
-	return maxi(0, int(purses[clampi(realm_of(s, person_id), 0, purses.size() - 1)]) - int(deal(s, person_id).spent))
+	var left := maxi(0, int(purses[clampi(realm_of(s, person_id), 0, purses.size() - 1)]) - int(deal(s, person_id).spent))
+	var held: int = s.People.purse_of(s, person_id)
+	return left if held < 0 else mini(left, held)
 
 ## Whether someone trades with the player: a generated person met, 相熟, here.
 static func trade_block(s, person_id: String) -> String:
@@ -255,6 +260,8 @@ static func sell(s, person_id: String, item_id: String, count: int = 1) -> Strin
 	var dealt := deal(s, person_id)
 	dealt.spent = int(dealt.spent) + price * count
 	_save_deal(s, person_id, dealt)
+	s.People.give_to(s, person_id, item_type, count)
+	s.People.spend_of(s, person_id, price * count)
 	s.mark_met(person_id)
 	s.record_deed("trade")
 	return s.conclude(s.log_event("deal_sell", {"npc": person_id, "item": item_type, "count": count, "revenue": price * count}))

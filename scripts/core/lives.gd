@@ -14,7 +14,9 @@ extends RefCounted
 ## Near (data `lives.near`): one action at a time, lasting whole months — 闭关 for seasons, a wound for
 ## months — its outcome settled when it ends. Who is near is decided again at each year's start; for one
 ## who then leaves, the action under way ends there, its outcome counted for the months it ran. The state holds the realm, xp, stones, a few real items, herbs, the failures learned
-## from, what they are doing and until when, what they lack, and one memory.
+## from, what they are doing and until when, what they lack, and one memory; what the player handed them
+## to use (`gift`: the item, and their realm and failures then, until it is used) and the 宝物 they wear
+## that the player sold or gave them (`gear`: slot -> id, over the ones their realm brings).
 ##
 ## Every draw is seeded by the world seed, the person and the day, so long and short spans agree.
 const Population = preload("res://scripts/core/population.gd")
@@ -187,7 +189,7 @@ static func taken_up(content, world_seed: int, life: Dictionary, standing: Dicti
 		"day": day, "realm": int(standing.realm), "xp": int(standing.xp), "lessons": int(standing.get("lessons", 0)),
 		"stones": rng.randi_range(int(data.stones[0]), int(data.stones[1])) * (int(standing.realm) + 1) * 3, "items": {}, "herbs": 0,
 		"doing": "", "since": day, "until": month_start(day), "hurt_until": -1, "need": "", "memory": "", "died": -1, "cause": "",
-		"steps": steps.duplicate(true),
+		"steps": steps.duplicate(true), "gift": {}, "gear": {},
 	}
 
 ## What they lack for the next realm: the pill for 筑基, else the realm's 天材地宝 (wanted, not needed).
@@ -466,7 +468,21 @@ static func _valid_state(content, person_id: Variant, state: Variant) -> Variant
 		if not step is Array or step.size() != 2 or not _whole(step[0]) or not _whole(step[1]) or int(step[1]) < 1 or int(step[1]) > int(rules(content).cap_realm):
 			return null
 		kept_steps.append([int(step[0]), int(step[1])])
-	var result := {"items": held, "steps": kept_steps, "doing": str(doing), "need": str(state.need), "memory": str(state.memory), "cause": str(state.cause)}
+	# What the player handed them to use, and the 宝物 they wear (optional: states from before these).
+	var gift: Variant = state.get("gift", {})
+	if not gift is Dictionary or (not gift.is_empty() and (not content.items.has(gift.get("item", "")) or not _whole(gift.get("realm")) or not _whole(gift.get("lessons")))):
+		return null
+	var gear: Variant = state.get("gear", {})
+	if not gear is Dictionary:
+		return null
+	var worn := {}
+	for slot: Variant in gear:
+		var piece: Dictionary = content.equipment(str(gear[slot])) if gear[slot] is String else {}
+		if not slot is String or piece.is_empty() or str(piece.get("slot", "")) != slot:
+			return null
+		worn[slot] = str(gear[slot])
+	var result := {"items": held, "steps": kept_steps, "doing": str(doing), "need": str(state.need), "memory": str(state.memory), "cause": str(state.cause), "gear": worn,
+		"gift": {} if gift.is_empty() else {"item": str(gift.item), "realm": int(gift.realm), "lessons": int(gift.lessons)}}
 	for key: String in ["day", "since", "until", "hurt_until", "died", "realm", "xp", "lessons", "stones", "herbs"]:
 		result[key] = int(state[key])
 	return result

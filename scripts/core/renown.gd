@@ -144,10 +144,17 @@ static func target_block(s, person_id: String) -> String:
 static func threaten(s, person_id: String) -> String:
 	var rule: Dictionary = data(s).threaten
 	if s.fortune_roll("threaten") < threaten_chance(s, person_id):
+		# Their dearest own thing first (people.gd), else the dearest of their wares.
+		s.People.bring_near(s, person_id)
+		var owned: Array = s.People.belongings(s, person_id)
 		var goods: Array = s.Rapport.goods(s, person_id)
 		goods.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a.price) > int(b.price))
 		var taken := ""
-		if not goods.is_empty():
+		if not owned.is_empty():
+			taken = str(owned[0].item)
+			s.add_item(taken, 1)
+			s.People.take_from(s, person_id, owned[0])
+		elif not goods.is_empty():
 			taken = str(goods[0].item)
 			s.add_item(taken, 1)
 			var dealt: Dictionary = s.Rapport.deal(s, person_id)
@@ -174,7 +181,16 @@ static func rob_won(s, person_id: String) -> String:
 	for good: Dictionary in s.Rapport.goods(s, person_id):
 		s.add_item(str(good.item), 1)
 		loot[str(good.item)] = int(loot.get(str(good.item), 0)) + 1
-	var stones: int = s.Rapport.purse_left(s, person_id)
+	# Everything of their own as well: their things, the 宝物 they wear, every stone (people.gd).
+	s.People.bring_near(s, person_id)
+	for owned: Dictionary in s.People.belongings(s, person_id):
+		for index: int in int(owned.count):
+			s.add_item(str(owned.item), 1)
+			s.People.take_from(s, person_id, owned)
+		loot[str(owned.item)] = int(loot.get(str(owned.item), 0)) + int(owned.count)
+	var held: int = s.People.purse_of(s, person_id)
+	var stones: int = s.Rapport.purse_left(s, person_id) if held < 0 else held
+	s.People.spend_of(s, person_id, stones)
 	s.player.stones = int(s.player.stones) + stones
 	var progress: Dictionary = Events.person(s, person_id)
 	progress["absent_until"] = int(s.world.day) + int(data(s).rob.gone_days)

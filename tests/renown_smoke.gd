@@ -138,7 +138,9 @@ func _rob() -> void:
 	game.interact(mark, "rob")
 	check(str(game.battle.get("context", "")) == "rob" and bool(game.battle.get("deadly", false)), "a robbery is a 死斗 with them")
 	var goods: Array = game.Rapport.goods(game, mark)
-	var purse: int = game.Rapport.purse_left(game, mark)
+	# What they really hold (people.gd): every stone of it goes to the robber.
+	game.People.bring_near(game, mark)
+	var purse: int = game.People.purse_of(game, mark)
 	var stones := int(game.player.stones)
 	var said: String = game.Combat._win(game)
 	check(game.battle.is_empty() and said.contains("名声"), "the duel won ends the robbery: " + said)

@@ -403,6 +403,11 @@ static func _record(ui, person_id: String, person: Dictionary) -> void:
 		lines.append("交往 · " + "；".join(dealings))
 	if session.is_generated(person_id):
 		lines.append("生平 · " + "；".join(_life(session, person_id)))
+		# What they are about now, for those near enough to hear of (people.gd).
+		var doing: Dictionary = session.People.doing_of(session, person_id)
+		if not doing.is_empty():
+			var months := maxi(1, (int(doing.until) - int(session.world.day) + 29) / 30)
+			lines.append("近况 · %s，约还有 %d 个月" % [str(doing.name), months])
 	center.add_child(ui.paragraph("\n".join(lines), ui.INK))
 	# Entries the dialogue box above already shows (those since its action) are not repeated.
 	var entries: Array[Dictionary] = session.chronicle.entries

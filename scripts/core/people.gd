@@ -33,6 +33,7 @@ static func populate(s) -> void:
 	s._projections = {}
 	s._lives_next = -1
 	s._lives_due = {}
+	s._lives_gifted = {}
 	obituaries_changed(s)
 	s.content.person_lookup = s.person
 
@@ -120,7 +121,14 @@ static func person(s, person_id: String) -> Dictionary:
 	var key := "%s:%d" % [person_id, int(now.realm)]
 	if not s._loadouts.has(key):
 		s._loadouts[key] = Population.loadout_for(s.content, int(s.world.seed), life, int(now.realm), int(now.stage))
-	var view: Dictionary = Population.view(s.content, int(s.world.seed), life, day, s._loadouts[key], now)
+	var loadout: Dictionary = s._loadouts[key]
+	# The 宝物 they were sold or given, worn over what their realm brings.
+	var gear: Dictionary = life_state(s, person_id).get("gear", NO_RECORD)
+	if not gear.is_empty():
+		loadout = loadout.duplicate(true)
+		for slot: String in gear:
+			loadout.equipment[slot] = gear[slot]
+	var view: Dictionary = Population.view(s.content, int(s.world.seed), life, day, loadout, now)
 	s._views[person_id] = {"day": day, "view": view}
 	return view
 
@@ -414,6 +422,17 @@ static func request_of(s, person_id: String) -> Dictionary:
 	var item_id: String = rules.items[rng.randi_range(0, rules.items.size() - 1)]
 	var count := rng.randi_range(int(rules.count[0]), int(rules.count[1]))
 	var stones := int(round(float(s.content.item(item_id).price) * count * float(rules.reward_scale)))
+	# One near the player asks for what they truly lack (a pill for 筑基, a 天材地宝), or something for a
+	# wound; the thanks come out of their own purse.
+	if is_near(s, person_id):
+		var state := life_state(s, person_id)
+		var want := str(state.need)
+		if want.is_empty() and int(state.hurt_until) > int(s.world.day):
+			want = str(Lives.rules(s.content).near.heal_item)
+		if not want.is_empty():
+			item_id = want
+			count = 1
+		stones = mini(int(round(float(s.content.item(item_id).price) * count * float(rules.reward_scale))), int(state.stones))
 	return {"item": item_id, "count": count, "stones": stones, "period": period}
 
 ## Whether an acquaintance's request is waiting for an answer.
@@ -547,6 +566,8 @@ static func interact(s, person_id: String, option_id: String) -> String:
 			var rules: Dictionary = s.content.rules.requests
 			s.Inventory.remove_family(s, request.item, int(request.count))
 			s.player.stones += int(request.stones)
+			spend_of(s, person_id, int(request.stones))
+			give_to(s, person_id, str(request.item), int(request.count))
 			Events.apply(s, [{"relation": [person_id, int(rules.favor)]}, {"mind": int(rules.mind)}])
 			s.record_deed("help")
 			s.Renown.deed(s, "help")
@@ -634,7 +655,7 @@ static func _settle(s, life: Dictionary, day: int) -> void:
 	var died := int(state.died)
 	var until := int(state.until)
 	Lives.settle(s.content, int(s.world.seed), life, state, day, int(s.world.lives.year), _shaped(s), _origin(s))
-	if int(state.until) != until or int(state.realm) != realm:
+	if int(state.until) != until or int(state.realm) != realm or str(state.doing).is_empty():
 		s._views.erase(life.id)
 		_queue(s, life.id)
 	if int(state.realm) != realm or int(state.died) != died:
@@ -643,9 +664,17 @@ static func _settle(s, life: Dictionary, day: int) -> void:
 ## Files a near person under the day their action ends, so only those due are settled as time passes.
 static func _queue(s, person_id: String) -> void:
 	var state: Dictionary = s.world.lives.people[person_id]
-	if str(state.doing).is_empty() or int(s._lives_next) < 0:
+	if int(state.died) >= 0 or int(s._lives_next) < 0:
 		return
-	var until := int(state.until)
+	# Doing something: due when it ends; between two things (a choice waiting for its day): that day.
+	# Nothing is due on or after the day they die.
+	var until := int(state.until) if not str(state.doing).is_empty() else int(state.day)
+	if until >= int(life_by_id(s, person_id).death):
+		return
+	# A choice waiting for a year whose near people are not yet decided waits for that decision, which
+	# files everyone near again (time may stop on a year's first day before it is taken).
+	if str(state.doing).is_empty() and Calendar.year(until) > int(s.world.lives.year):
+		return
 	if not s._lives_due.has(until):
 		s._lives_due[until] = []
 	s._lives_due[until].append(person_id)
@@ -722,18 +751,13 @@ static func lives_year(s) -> Array[String]:
 		if not after.has(person_id):
 			var life := life_by_id(s, person_id)
 			Lives.cut(s.content, int(s.world.seed), life, s.world.lives.people[person_id], day, _shaped(s))
+			s.world.lives.people[person_id].gift = {}
 			_refresh_death(s, life)
 	for person_id: String in after:
 		if before.has(person_id):
 			continue
 		var life := life_by_id(s, person_id)
-		var at := Lives.at(s.content, life, projection(s, life), day)
-		var steps: Array = []
-		var held := life_state(s, person_id)
-		if not held.is_empty():
-			steps = held.steps.duplicate(true)
-		steps.append_array(Lives.milestones(projection(s, life), day))
-		s.world.lives.people[person_id] = Lives.taken_up(s.content, int(s.world.seed), life, at, day, steps)
+		_take_up(s, life, day)
 		_refresh_death(s, life)
 		_settle(s, life, day)
 	s._lives_next = -1
@@ -747,20 +771,27 @@ static func lives_catch_up(s) -> Array[String]:
 	# After a load (or a new list) everyone near is filed again.
 	if int(s._lives_next) < 0:
 		s._lives_due = {}
+		s._lives_gifted = {}
 		s._lives_next = 2147483647
 		for person_id: String in s.world.lives.near:
 			_queue(s, person_id)
+			if not s.world.lives.people[person_id].get("gift", NO_RECORD).is_empty():
+				s._lives_gifted[person_id] = true
 	while int(s._lives_next) <= day:
 		var due_day := int(s._lives_next)
 		var ids: Array = s._lives_due.get(due_day, [])
 		s._lives_due.erase(due_day)
 		for person_id: String in ids:
 			# Filed again since (settled early when looked at), or no longer near: passed over here.
-			if is_near(s, person_id) and int(s.world.lives.people[person_id].until) == due_day and not str(s.world.lives.people[person_id].doing).is_empty():
+			if not is_near(s, person_id):
+				continue
+			var state: Dictionary = s.world.lives.people[person_id]
+			if (int(state.until) == due_day and not str(state.doing).is_empty()) or (int(state.day) == due_day and str(state.doing).is_empty()):
 				_settle(s, life_by_id(s, person_id), day)
 		s._lives_next = 2147483647
 		for filed: int in s._lives_due:
 			s._lives_next = mini(int(s._lives_next), filed)
+	messages.append_array(_report_gifts(s))
 	while true:
 		var due := next_obituary(s, day)
 		if due.is_empty() or int(due.day) > day:
@@ -777,3 +808,136 @@ static func confirm_death(s, person_id: String) -> bool:
 	if is_near(s, person_id):
 		_settle(s, life, int(s.world.day))
 	return int(life.death) <= int(s.world.day)
+
+## Takes a life up near on `day`: from where its projection (going on from any earlier state) puts it.
+static func _take_up(s, life: Dictionary, day: int) -> void:
+	var at := Lives.at(s.content, life, projection(s, life), day)
+	var steps: Array = []
+	var held := life_state(s, life.id)
+	if not held.is_empty():
+		steps = held.steps.duplicate(true)
+	steps.append_array(Lives.milestones(projection(s, life), day))
+	var state := Lives.taken_up(s.content, int(s.world.seed), life, at, day, steps)
+	if not held.is_empty():
+		state.gear = held.get("gear", {}).duplicate()
+	s.world.lives.people[life.id] = state
+
+## Brings a living generated person near at once, the player having just handed them something or taken
+## it, so it counts from today. False for anyone it cannot (handwritten, gone or not yet come).
+static func bring_near(s, person_id: String) -> bool:
+	if not is_generated(s, person_id):
+		return false
+	var life := life_by_id(s, person_id)
+	var day := int(s.world.day)
+	if day < int(life.appear) or day >= int(life.death):
+		return false
+	# A world not yet decided (its first day) decides who is near first, as its first span would.
+	if int(s.world.lives.year) < 0:
+		lives_year(s)
+	if not is_near(s, person_id):
+		_take_up(s, life, day)
+		s.world.lives.near[person_id] = true
+		_refresh_death(s, life)
+		s._lives_next = -1
+	_settle(s, life, day)
+	return true
+
+## What the player hands someone goes into their bag: herbs to their herbs, a 宝物 better than the one
+## they wear onto them, anything else among their things. What they lack ends a search or an errand
+## under way and is used soon; how it went comes back by 传音 (lives_catch_up).
+static func give_to(s, person_id: String, item_id: String, count: int) -> void:
+	var item: Dictionary = s.content.item(item_id)
+	if item.is_empty() or count < 1 or not bring_near(s, person_id):
+		return
+	var state: Dictionary = s.world.lives.people[person_id]
+	if str(item.get("category", "")) == "herb":
+		state.herbs = int(state.herbs) + count
+	elif str(item.get("category", "")) == "equipment":
+		_wear(s, person_id, item_id)
+		return
+	else:
+		state.items[item_id] = int(state.items.get(item_id, 0)) + count
+	if item_id != str(state.need):
+		return
+	state.gift = {"item": item_id, "realm": int(state.realm), "lessons": int(state.lessons)}
+	s._lives_gifted[person_id] = true
+	var day := Lives.month_start(int(s.world.day))
+	if str(state.doing) in ["trade", "gather", "alchemy", "commission", "discuss", "mijing"] and int(state.until) > day:
+		var realm := int(state.realm)
+		Lives.cut(s.content, int(s.world.seed), life_by_id(s, person_id), state, day, _shaped(s))
+		_queue(s, person_id)
+		if int(state.realm) != realm or int(state.died) >= 0:
+			_refresh_death(s, life_by_id(s, person_id))
+
+## Puts on a 宝物 when it is better (a higher tier) than what they wear in its slot.
+static func _wear(s, person_id: String, item_id: String) -> void:
+	var piece: Dictionary = s.content.equipment(item_id)
+	var slot := str(piece.get("slot", ""))
+	if slot.is_empty():
+		return
+	var worn := str(person(s, person_id).loadout.get("equipment", {}).get(slot, ""))
+	if not worn.is_empty() and int(s.content.equipment(worn).get("tier", 0)) >= int(piece.tier):
+		return
+	s.world.lives.people[person_id].gear[slot] = item_id
+	s._views.erase(person_id)
+
+## What a near person can pay: the stones they hold.
+static func purse_of(s, person_id: String) -> int:
+	return int(life_state(s, person_id).get("stones", 0)) if is_near(s, person_id) else -1
+
+static func spend_of(s, person_id: String, stones: int) -> void:
+	if is_near(s, person_id):
+		var state: Dictionary = s.world.lives.people[person_id]
+		state.stones = maxi(0, int(state.stones) - stones)
+
+## Their things, dearest first: [{"item", "count", "worth"}], the 宝物 they wear among them.
+static func belongings(s, person_id: String) -> Array:
+	if not is_near(s, person_id):
+		return []
+	var state: Dictionary = s.world.lives.people[person_id]
+	var result: Array = []
+	for item_id: String in state.items:
+		result.append({"item": item_id, "count": int(state.items[item_id]), "worth": int(s.content.item(item_id).get("price", 0))})
+	for slot: String in state.gear:
+		result.append({"item": str(state.gear[slot]), "count": 1, "worth": int(s.content.item(str(state.gear[slot])).get("price", 0)), "slot": slot})
+	result.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a.worth) > int(b.worth) or (int(a.worth) == int(b.worth) and str(a.item) < str(b.item)))
+	return result
+
+## Takes one of their things away (威胁, 劫杀).
+static func take_from(s, person_id: String, good: Dictionary) -> void:
+	var state: Dictionary = s.world.lives.people[person_id]
+	if good.has("slot"):
+		state.gear.erase(str(good.slot))
+		s._views.erase(person_id)
+		return
+	var left := int(state.items.get(str(good.item), 0)) - 1
+	if left > 0:
+		state.items[str(good.item)] = left
+	else:
+		state.items.erase(str(good.item))
+
+## A gift used, found after time passes: how it went comes back by 传音 (a death has its own word).
+static func _report_gifts(s) -> Array[String]:
+	var texts: Array[String] = []
+	for person_id: String in s._lives_gifted.keys():
+		var state := life_state(s, person_id)
+		var gift: Dictionary = state.get("gift", {})
+		if gift.is_empty():
+			s._lives_gifted.erase(person_id)
+			continue
+		if int(state.died) >= 0:
+			state.gift = {}
+			s._lives_gifted.erase(person_id)
+			continue
+		if int(state.items.get(str(gift.item), 0)) > 0:
+			continue
+		var kind := ""
+		if int(state.realm) > int(gift.realm):
+			kind = "bond:used_rose"
+		elif int(state.lessons) > int(gift.lessons):
+			kind = "bond:used_failed"
+		state.gift = {}
+		s._lives_gifted.erase(person_id)
+		if not kind.is_empty():
+			texts.append(s.Storylines.send_letter(s, person_id, {"kind": kind, "item": str(gift.item), "realm_name": str(s.content.realm(int(state.realm) + (0 if kind == "bond:used_rose" else 1)).name)}))
+	return texts
