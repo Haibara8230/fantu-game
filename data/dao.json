@@ -6,6 +6,8 @@
   "paths": {"metal": "金", "wood": "木", "water": "水", "fire": "火", "earth": "土", "qi": "气", "body": "体", "sword": "剑", "spirit": "神", "array": "阵", "alchemy": "丹", "craft": "器"},
   "learning": {"xp_per_tier": 288, "layer_xp": 144, "required_stage_by_tier": [0, 0, 1, 2, 3]},
   "reflection": {"days": 30, "xp_per_day": 30, "battle_insight": 144},
+  "thoughts": {"years": 3, "most": 600},
+  "lecture": {"days": 1, "listen": [200, 300, 450, 650, 900], "teach_stage": 2, "teach_contribution": 15, "teach_thoughts": 150},
   "inspiration": {"start": 20, "most": 100, "per_month": 6, "least": 20, "full": 80, "most_scale": 1.25},
   "debate": {
     "days": 3, "cooldown": 90, "favor": 20, "point_every": 3000,

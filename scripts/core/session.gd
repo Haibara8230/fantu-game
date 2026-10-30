@@ -251,8 +251,9 @@ func advance_days(days: int, interruptible: bool = false, retreat: bool = false)
 			break
 	if ended.is_empty() and not interrupted:
 		world.day = target
-	# 灵感 grows with the days (debate.gd).
+	# 灵感 grows with the days (debate.gd), and 思绪 not absorbed in time are gone (dao.gd).
 	Debate.grow(self, int(world.day) - start)
+	messages.append_array(Dao.expire(self))
 	# Near people's actions that ended meanwhile, and deaths found among them (people.gd).
 	if ended.is_empty():
 		messages.append_array(People.lives_catch_up(self))
@@ -628,7 +629,7 @@ func cultivate(days: int) -> String:
 	# The 主修's 感悟, gathered over the retreat (loadout.gd), waits to be absorbed.
 	var thoughts := Loadout.main_thoughts(self) * int(passed.elapsed) / Calendar.DAYS_PER_MONTH
 	if thoughts > 0:
-		Dao.gain(self, Loadout.main_path(self), thoughts, true)
+		Dao.gain(self, Loadout.main_path(self), thoughts, true, "闭关")
 		milestones.append(log_event("retreat_thoughts", {"technique": str(player.methods[0]), "dao_name": content.dao_data.paths[Loadout.main_path(self)], "amount": thoughts}))
 	if not milestones.is_empty():
 		text += " " + " ".join(milestones)

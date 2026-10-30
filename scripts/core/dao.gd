@@ -40,7 +40,7 @@ static func initial(s) -> Dictionary:
 		var amount := int(art.get("tier", 1)) * int(s.content.dao_data.learning.xp_per_tier)
 		for path: String in paths_for(art):
 			xp[path] = mini(LIMIT, int(xp.get(path, 0)) + amount)
-	return {"xp": xp, "nodes": [], "pending": {}, "debates": {}, "debate_xp": 0, "inspiration": int(s.content.dao_data.inspiration.start) * 1000}
+	return {"xp": xp, "nodes": [], "thoughts": [], "debates": {}, "debate_xp": 0, "inspiration": int(s.content.dao_data.inspiration.start) * 1000, "lecture": -1}
 
 static func state(s) -> Dictionary:
 	return s.player.dao if s.player.has("dao") else initial(s)
@@ -81,12 +81,90 @@ static func points(s) -> int:
 		total -= int(nodes[id].cost)
 	return total
 
-static func gain(s, path: String, amount: int, pending: bool = false) -> void:
+## Understanding gained at once, or (`pending`) a 思绪 to be absorbed in seclusion, told as from `from`.
+static func gain(s, path: String, amount: int, pending: bool = false, from: String = "") -> void:
 	if not s.content.dao_data.paths.has(path) or amount <= 0:
 		return
+	if pending:
+		think(s, path, amount, from)
+		return
 	var current := ensure(s)
-	var target: Dictionary = current.pending if pending else current.xp
-	target[path] = mini(LIMIT, int(target.get(path, 0)) + amount)
+	current.xp[path] = mini(LIMIT, int(current.xp.get(path, 0)) + amount)
+
+# --- 思绪: insight waiting to be absorbed, each lot until a day (batch 4) ------------------------------
+
+## A lot of insight: {"path", "amount", "from", "until"} — gone at the start of `until` (-1: never, the
+## insight of saves from before 思绪 expired). A lot lasts `thoughts.years` from the month's end it came
+## in; lots of one path and source that end together are one.
+static func think(s, path: String, amount: int, from: String) -> void:
+	var day := int(s.world.day)
+	var month := day if posmod(day, 30) == 0 else day - posmod(day, 30) + 30
+	var until := month + int(s.content.dao_data.thoughts.years) * 360
+	var lots: Array = ensure(s).thoughts
+	for lot: Dictionary in lots:
+		if str(lot.path) == path and str(lot.from) == from and int(lot.until) == until:
+			lot.amount = mini(LIMIT, int(lot.amount) + amount)
+			return
+	lots.append({"path": path, "amount": mini(LIMIT, amount), "from": from.left(24), "until": until})
+	if lots.size() > int(s.content.dao_data.thoughts.most):
+		lots.remove_at(_earliest(lots, ""))
+
+## The index of the lot of `path` ("" any) that goes first, -1 when none.
+static func _earliest(lots: Array, path: String) -> int:
+	var found := -1
+	for index: int in lots.size():
+		if not path.is_empty() and str(lots[index].path) != path:
+			continue
+		if found < 0 or _ends(lots[index]) < _ends(lots[found]):
+			found = index
+	return found
+
+static func _ends(lot: Dictionary) -> int:
+	return int(lot.until) if int(lot.until) >= 0 else 1 << 40
+
+## Insight waiting by path: {path: amount}.
+static func pending(s) -> Dictionary:
+	var result := {}
+	for lot: Dictionary in state(s).get("thoughts", []):
+		result[lot.path] = mini(LIMIT, int(result.get(lot.path, 0)) + int(lot.amount))
+	return result
+
+static func pending_of(s, path: String) -> int:
+	return int(pending(s).get(path, 0))
+
+## The lot that goes first, {} when none goes.
+static func next_lost(s) -> Dictionary:
+	var lots: Array = state(s).get("thoughts", [])
+	var index := _earliest(lots, "")
+	return lots[index] if index >= 0 and int(lots[index].until) >= 0 else {}
+
+## How much insight goes within `days` from today.
+static func lost_within(s, days: int) -> int:
+	var total := 0
+	for lot: Dictionary in state(s).get("thoughts", []):
+		if int(lot.until) >= 0 and int(lot.until) <= int(s.world.day) + days:
+			total += int(lot.amount)
+	return total
+
+## Lots whose day has come are gone; told once, a line a path. Nothing is interrupted.
+static func expire(s) -> Array[String]:
+	var texts: Array[String] = []
+	if s.player.is_empty() or not s.player.has("dao"):
+		return texts
+	var day := int(s.world.day)
+	var lost := {}
+	var kept: Array = []
+	for lot: Dictionary in s.player.dao.thoughts:
+		if int(lot.until) >= 0 and int(lot.until) <= day:
+			lost[lot.path] = int(lost.get(lot.path, 0)) + int(lot.amount)
+		else:
+			kept.append(lot)
+	if lost.is_empty():
+		return texts
+	s.player.dao.thoughts = kept
+	for path: String in lost:
+		texts.append(s.log_event("thoughts_lost", {"dao_name": s.content.dao_data.paths[path], "amount": int(lost[path])}))
+	return texts
 
 static func after_learning(s, art: Dictionary, layer: bool = false) -> void:
 	# Bootstrap before the new art is appended; old saves then receive their existing understanding once.
@@ -172,16 +250,25 @@ static func reflect(s, path: String, days: int = 30) -> String:
 	var reason: String = s.Layers.seclusion_block(s, days)
 	if not reason.is_empty():
 		return reason
-	var amount := mini(int(state(s).pending.get(path, 0)), days * int(s.content.dao_data.reflection.xp_per_day))
+	var amount := mini(pending_of(s, path), days * int(s.content.dao_data.reflection.xp_per_day))
 	amount = mini(amount, LIMIT - int(state(s).xp.get(path, 0)))
 	if amount <= 0 or stage_of(s, path) >= 5:
 		return "此道暂无可吸收的感悟。"
+	# Taken up as the door shuts, the lots that go first first, so none goes while it is reflected on
+	# (the days always pass in full unless the life ends).
+	var lots: Array = ensure(s).thoughts
+	var left := amount
+	while left > 0:
+		var index := _earliest(lots, path)
+		var taken := mini(left, int(lots[index].amount))
+		lots[index].amount = int(lots[index].amount) - taken
+		left -= taken
+		if int(lots[index].amount) <= 0:
+			lots.remove_at(index)
 	var passed: Dictionary = s.advance_days(days)
 	s.Cultivation.pay_rent(s, int(passed.elapsed))
 	if not s.ended.is_empty():
 		return s.conclude("", passed)
-	amount = mini(amount, int(passed.elapsed) * int(s.content.dao_data.reflection.xp_per_day))
-	ensure(s).pending[path] = int(state(s).pending.get(path, 0)) - amount
 	gain(s, path, amount)
 	return s.conclude(s.log_event("dao_reflect", {"dao_name": s.content.dao_data.paths[path], "amount": amount}), passed)
 
@@ -194,9 +281,11 @@ static func valid_data(content) -> bool:
 		if not stage is Dictionary or not stage.get("name") is String or not _whole(stage.get("xp"), LIMIT) or int(stage.xp) <= previous:
 			return false
 		previous = int(stage.xp)
-	for key: String in ["learning", "reflection", "debate"]:
+	for key: String in ["learning", "reflection", "debate", "thoughts"]:
 		if not data.get(key) is Dictionary:
 			return false
+	if not _whole(data.thoughts.get("years"), 100) or int(data.thoughts.years) < 1 or not _whole(data.thoughts.get("most"), 10000) or int(data.thoughts.most) < 1:
+		return false
 	for key: String in ["xp_per_day"]:
 		if not data.reflection.has(key):
 			return false
@@ -233,12 +322,29 @@ static func valid_state(content, player: Dictionary, day: int) -> bool:
 	if not player.has("dao"):
 		return true
 	var current: Variant = player.dao
-	if not current is Dictionary or current.keys().any(func(key: Variant) -> bool: return not key in ["xp", "nodes", "pending", "debates", "debate_xp", "inspiration"]) or not _whole(current.get("debate_xp"), 1000000):
+	if not current is Dictionary or current.keys().any(func(key: Variant) -> bool: return not key in ["xp", "nodes", "pending", "thoughts", "debates", "debate_xp", "inspiration", "lecture"]) or not _whole(current.get("debate_xp"), 1000000):
 		return false
 	# 灵感 in thousandths of a point (debate.gd); saves from before it have none.
 	if current.has("inspiration") and not _whole(current.inspiration, int(content.dao_data.inspiration.most) * 1000):
 		return false
+	# 思绪 (thoughts), or a save's `pending` from before them, which restoring turns into lots.
+	if current.has("thoughts") == current.has("pending"):
+		return false
+	if current.has("lecture") and not (_whole(current.lecture, day) or int(current.lecture) == -1):
+		return false
+	if current.has("thoughts"):
+		var lots: Variant = current.thoughts
+		if not lots is Array or lots.size() > int(content.dao_data.thoughts.most):
+			return false
+		for lot: Variant in lots:
+			if not lot is Dictionary or lot.size() != 4 or not content.dao_data.paths.has(lot.get("path")) or not _whole(lot.get("amount"), LIMIT) or int(lot.amount) < 1 or not lot.get("from") is String or str(lot.from).length() > 24:
+				return false
+			var until: Variant = lot.get("until")
+			if not (until is int or until is float) or float(until) != floor(float(until)) or float(until) < -1 or float(until) > float(day) + 360.0 * float(content.dao_data.thoughts.years) + 30.0:
+				return false
 	for key: String in ["xp", "pending"]:
+		if key == "pending" and not current.has("pending"):
+			continue
 		var values: Variant = current.get(key)
 		if not values is Dictionary or values.keys().any(func(path: Variant) -> bool: return not content.dao_data.paths.has(path) or not _whole(values[path], LIMIT)):
 			return false

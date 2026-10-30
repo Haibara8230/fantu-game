@@ -157,6 +157,10 @@ static func render_upcoming(ui) -> void:
 	var session = ui.session
 	var center: VBoxContainer = ui.center
 	center.add_child(ui.label("寿元尽于历元 %d 年" % Calendar.year(session.lifespan_end_day()), 16, ui.MUTED))
+	# 思绪 not absorbed in time are gone (dao.gd).
+	var lost: Dictionary = session.Dao.next_lost(session)
+	if not lost.is_empty():
+		center.add_child(ui.label("感悟 · %s道 %d 点（%s）于 %s 散去，闭关感悟可吸收" % [session.content.dao_data.paths[str(lost.path)], int(lost.amount), str(lost.from), Calendar.short_text(int(lost.until))], 16, Color("#e3c08a")))
 	var soon: Array[Dictionary] = session.upcoming()
 	if soon.is_empty():
 		center.add_child(ui.paragraph("近期没有约定。"))

@@ -304,7 +304,7 @@ static func finish(s) -> String:
 	var current: Dictionary = s.Dao.ensure(s)
 	current.debates[opponent_id] = int(s.world.day)
 	current.debate_xp = mini(1000000, int(current.debate_xp) + int(game.merge_xp) + thoughts)
-	s.Dao.gain(s, str(game.path), thoughts, true)
+	s.Dao.gain(s, str(game.path), thoughts, true, "论道·" + named)
 	if not opponent_id.begins_with(ELDER):
 		Events.person(s, opponent_id).last["debate"] = int(s.world.day)
 		_inspire(s, opponent_id, int(game.done))
@@ -323,6 +323,55 @@ static func _inspire(s, person_id: String, done: int) -> void:
 	if int(state.died) >= 0 or need >= 1 << 40:
 		return
 	state.xp = int(state.xp) + int(round(float(need) * float(rules(s.content).people_xp) * done))
+
+# --- 宗门讲法 ---------------------------------------------------------------------------------------
+
+## The 道 the player's sect lectures on.
+static func lecture_path(s) -> String:
+	return sect_path(s, s.Sect.own_id(s))
+
+## Why the player cannot hear (or, `teach`, give) the month's lecture now, or "": a sect's own, at its
+## gate, once a calendar month; to give it, at least `teach_stage` on the sect's 道.
+static func lecture_block(s, teach: bool) -> String:
+	var reason: String = s.blocked()
+	if not reason.is_empty():
+		return reason
+	if not s.Sect.member(s):
+		return "讲法只对本宗弟子。"
+	if str(s.Sect.own(s).place) != str(s.player.location):
+		return "须回%s。" % s.content.locations[str(s.Sect.own(s).place)].name
+	var last := int(s.Dao.state(s).get("lecture", -1))
+	if last >= 0 and last / Calendar.DAYS_PER_MONTH == int(s.world.day) / Calendar.DAYS_PER_MONTH:
+		return "本月的讲法已经过了，下月再来。"
+	var rule: Dictionary = s.content.dao_data.lecture
+	if teach and s.Dao.stage_of(s, lecture_path(s)) < int(rule.teach_stage):
+		return "%s道到「%s」才能为同门讲法。" % [s.content.dao_data.paths[lecture_path(s)], s.content.dao_data.stages[int(rule.teach_stage) - 1].name]
+	return ""
+
+## The month's lecture: a day passes and insight of the sect's 道 waits — by rank when heard
+## (`listen`), `teach_thoughts` and contribution by 道境 (`teach_contribution` a stage) when given.
+static func lecture(s, teach: bool) -> String:
+	var reason := lecture_block(s, teach)
+	if not reason.is_empty():
+		return reason
+	var rule: Dictionary = s.content.dao_data.lecture
+	var path := lecture_path(s)
+	var passed: Dictionary = s.advance_days(int(rule.days))
+	if not s.ended.is_empty():
+		return s.conclude("", passed)
+	s.Dao.ensure(s).lecture = int(s.world.day)
+	var texts: Array[String] = []
+	var amount := 0
+	if teach:
+		amount = int(rule.teach_thoughts)
+		s.Dao.gain(s, path, amount, true, "讲法")
+		texts.append(s.log_event("lecture_teach", {"dao_name": s.content.dao_data.paths[path], "amount": amount}))
+		texts.append(s.Sect.gain(s, int(rule.teach_contribution) * s.Dao.stage_of(s, path), "为同门讲法"))
+	else:
+		amount = int(rule.listen[clampi(int(s.player.get("rank", 0)), 0, rule.listen.size() - 1)])
+		s.Dao.gain(s, path, amount, true, "宗门讲法")
+		texts.append(s.log_event("lecture_listen", {"dao_name": s.content.dao_data.paths[path], "amount": amount}))
+	return s.conclude(" ".join(texts.filter(func(text: String) -> bool: return not text.is_empty())), passed)
 
 # --- Data -------------------------------------------------------------------------------------------
 
@@ -360,6 +409,11 @@ static func valid_data(content) -> bool:
 		var row: Variant = weights[index]
 		if not row is Array or row.size() != index + 1 or row.any(func(x: Variant) -> bool: return not _whole(x, 100)) or row.reduce(func(total: int, x: Variant) -> int: return total + int(x), 0) != 100:
 			return false
+	var lecture: Variant = data.get("lecture")
+	if not lecture is Dictionary or ["days", "teach_stage", "teach_contribution", "teach_thoughts"].any(func(key: String) -> bool: return not _whole(lecture.get(key), 100000) or int(lecture[key]) <= 0) or int(lecture.teach_stage) > 5:
+		return false
+	if not lecture.get("listen") is Array or lecture.listen.is_empty() or lecture.listen.any(func(x: Variant) -> bool: return not _whole(x, 100000) or int(x) <= 0):
+		return false
 	var elders: Variant = debate.get("elders")
 	if not elders is Dictionary:
 		return false

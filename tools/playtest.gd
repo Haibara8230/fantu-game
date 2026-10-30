@@ -766,6 +766,11 @@ func _tianji() -> bool:
 ## 论道 (debate.gd): once 灵感 has gathered, with a friend here, on the 道 that brings the most, played
 ## the plain way — a click a card.
 func _debate() -> bool:
+	# 宗门讲法: given when the 道 allows, else heard, once a month at the gate.
+	for teach: bool in [true, false]:
+		if s.Debate.lecture_block(s, teach).is_empty():
+			_do("talk", "LECTURE", s.Debate.lecture(s, teach))
+			return true
 	if s.Debate.inspiration(s) < 60:
 		return false
 	for person_id: String in s.present_npcs():
@@ -844,10 +849,10 @@ func _breakthrough() -> bool:
 		# or gathered in duels first.
 		if s.Deifying.applies(int(s.player.realm) + 1) and s.Deifying.paths(s).is_empty():
 			var deepest := ""
-			for path: String in s.Dao.state(s).pending:
-				if deepest.is_empty() or int(s.Dao.state(s).pending[path]) > int(s.Dao.state(s).pending[deepest]):
+			for path: String in s.Dao.pending(s):
+				if deepest.is_empty() or int(s.Dao.pending(s)[path]) > int(s.Dao.pending(s)[deepest]):
 					deepest = path
-			if not deepest.is_empty() and int(s.Dao.state(s).pending[deepest]) > 0:
+			if not deepest.is_empty() and int(s.Dao.pending(s)[deepest]) > 0:
 				_do("retreat", "REFLECT", s.Dao.reflect(s, deepest, 30))
 			else:
 				_outing()

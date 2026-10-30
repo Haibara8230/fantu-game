@@ -44,7 +44,7 @@ func run() -> void:
 	check(dao.stage_of(s, "body") == 0, "unabsorbed insight does not award understanding")
 	s.player.stones = 3000
 	dao.reflect(s, "body")
-	check(int(dao.state(s).xp.body) == xp + 900 and int(dao.state(s).pending.body) == 300, "reflection absorbs only the days spent")
+	check(int(dao.state(s).xp.body) == xp + 900 and dao.pending_of(s, "body") == 300, "reflection absorbs only the days spent")
 	dao.gain(s, "body", 1000)
 	var maximum: int = s.player.max_hp
 	dao.pick(s, "body_blood")
@@ -55,9 +55,12 @@ func run() -> void:
 	check(loaded.player.hp == loaded.player.max_hp, "health above the former cap restores using saved Dao allocation")
 	before = loaded.snapshot()
 	var saved: Dictionary = JSON.parse_string(JSON.stringify(s.snapshot()))
-	for field: String in ["xp", "pending"]:
+	for field: String in ["xp", "thoughts"]:
 		var broken := saved.duplicate(true)
-		broken.player.dao[field].body = -1
+		if field == "xp":
+			broken.player.dao.xp.body = -1
+		else:
+			broken.player.dao.thoughts[0].amount = -1
 		check(not loaded.restore(broken) and loaded.snapshot() == before, "malformed " + field + " is atomic")
 	var broken := saved.duplicate(true)
 	broken.player.dao.nodes.append("body_blood")
@@ -102,7 +105,7 @@ func run() -> void:
 	s.Dao.gain(s, "body", 100, true)
 	s.player.stones = 3000
 	s.Dao.reflect(s, "body")
-	check(int(s.Dao.state(s).xp.body) == 150000 and int(s.Dao.state(s).pending.body) == 99, "reflection only consumes insight needed to reach the final cap")
+	check(int(s.Dao.state(s).xp.body) == 150000 and s.Dao.pending_of(s, "body") == 99, "reflection only consumes insight needed to reach the final cap")
 	s = game()
 	for id: String in s.content.sects:
 		if s.content.sects[id].skills.any(func(art: String) -> bool: return not art in s.player.learned):

@@ -698,7 +698,7 @@ static func use_skill(s, skill_id: String, payment: Variant = null) -> String:
 		s.combat_events.append({"type": "qi_trigger", "actor": "player", "name": t.name, "triggers": preview.triggers.duplicate()})
 		text += " 【%s】" % "／".join(preview.triggers.map(func(key: String) -> String: return QiRelations.LABELS[key]))
 	for path: String in s.Dao.paths_for(t):
-		s.Dao.gain(s, path, spent.size() * 12, true)
+		s.Dao.gain(s, path, spent.size() * 12, true, "斗法")
 	if combo and s.Dao.value(s, "combo_gather", str(t.element)) > 0:
 		var key := "dao_chain_" + str(t.element)
 		if int(s.battle.get(key, 0)) != int(s.battle.turn):
@@ -886,7 +886,7 @@ static func lay_array(s) -> String:
 	if not reason.is_empty():
 		return reason
 	s.battle.array = true
-	s.Dao.gain(s, "array", 288, true)
+	s.Dao.gain(s, "array", 288, true, "布阵")
 	s.battle.next_draw = int(s.battle.get("next_draw", 0)) + int(s.Dao.value(s, "array_gather"))
 	s.combat_events.append({"type": "guard", "amount": 0, "name": "布阵", "sect": str(s.player.get("sect", "wanderer"))})
 	s.log_event("school_array", {})

@@ -103,7 +103,7 @@ static func render_insight(ui) -> void:
 	right.add_child(ui.paragraph("悟性与灵根决定领悟的快慢：功法与灵根同属，耗时更少。闭关时运转的心法与神通也会慢慢积累熟练。", ui.MUTED))
 	var insight: Array[String] = []
 	for path: String in session.content.dao_data.paths:
-		var amount := int(session.Dao.state(session).pending.get(path, 0))
+		var amount: int = session.Dao.pending_of(session, path)
 		if amount > 0:
 			insight.append("%s道 %d" % [session.content.dao_data.paths[path], amount])
 	if not insight.is_empty():
@@ -389,6 +389,9 @@ static func preview_text(session, days: int) -> String:
 		lines.append("第 %d 日%s开始，届时出关" % [stop, woken])
 	if int(plan.days) < stop:
 		lines.append("约第 %d 日修为%s而出关" % [int(plan.days), "臻于此境之极" if int(session.player.xp) + int(plan.xp) >= session.xp_cap() and session.xp_cap() >= 0 else "触及瓶颈"])
+	var lost: int = session.Dao.lost_within(session, int(plan.days))
+	if lost > 0:
+		lines.append("期间有 %d 点感悟未及吸收而散去" % lost)
 	var after := Cultivation.efficiency(session, int(plan.fatigue))
 	lines.append("出关时心神%s，闭关收益 %d%%" % [_mood(after), after])
 	return "\n".join(lines)

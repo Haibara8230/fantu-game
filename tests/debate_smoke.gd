@@ -23,6 +23,9 @@ func _initialize() -> void:
 	_results_differ()
 	_reckoning()
 	_saves()
+	_thoughts()
+	_lectures()
+	_elders()
 	print("DEBATE: %d checks, %d failures" % [checks, failures])
 	quit(0 if failures == 0 else 1)
 
@@ -132,7 +135,7 @@ func _results_differ() -> void:
 			text = Debate.plain_move(game)
 			if game.lundao.is_empty():
 				break
-		results["%s:%d" % case] = [path, game.Dao.state(game).pending.duplicate(), int(game.Dao.state(game).debate_xp)]
+		results["%s:%d" % case] = [path, game.Dao.pending(game), int(game.Dao.state(game).debate_xp)]
 	check(results["first:80"] != results["second:80"], "another topic, another result: %s / %s" % [results["first:80"], results["second:80"]])
 	check(results["first:80"] != results["first:30"] and int(results["first:80"][2]) > int(results["first:30"][2]), "more 灵感, more from it: %s / %s" % [results["first:80"], results["first:30"]])
 
@@ -152,7 +155,7 @@ func _reckoning() -> void:
 	var done := int(game.chronicle.entries[-1].args.get("done", -1)) if not game.chronicle.entries.is_empty() else -1
 	check(game.lundao.is_empty() and int(game.world.day) == day + 3 and text.contains("论道"), "the debate is reckoned after three days: %s" % text.left(120))
 	check(Debate.inspiration(game) < 20, "the 灵感 is spent")
-	check(int(game.Dao.state(game).pending.get(str(topic.path), 0)) == done * int(topic.each) and done > 0, "each topic made good brings its insight (%d topics)" % done)
+	check(game.Dao.pending_of(game, str(topic.path)) == done * int(topic.each) and done > 0, "each topic made good brings its insight (%d topics)" % done)
 	check(int(game.world.lives.people[person_id].xp) > xp_before, "the friend grows from it too")
 	check(not Debate.block(game, person_id).is_empty() and game.npc_options(person_id).any(func(option: Dictionary) -> bool: return str(option.id) == "debate" and not option.available), "and not again for a while")
 
@@ -171,3 +174,88 @@ func _saves() -> void:
 	old.player.dao.erase("inspiration")
 	var older := Session.new()
 	check(older.restore(old) and Debate.inspiration(older) == 20, "a save from before 灵感 starts at 20")
+
+## 思绪: each lot lasts three years from the month it came in, is told once when it goes, never stops a
+## retreat, and the first to go is absorbed first.
+func _thoughts() -> void:
+	var game := _game()
+	game.wait(10)
+	game.Dao.gain(game, "wood", 500, true, "斗法")
+	game.Dao.gain(game, "wood", 300, true, "斗法")
+	var lots: Array = game.Dao.state(game).thoughts
+	check(lots.size() == 1 and int(lots[0].amount) == 800 and int(lots[0].until) == 30 + 1080 and str(lots[0].from) == "斗法", "insight of one source in a month is one lot, lasting three years: %s" % str(lots))
+	game.wait(400)
+	game.Dao.gain(game, "wood", 200, true, "论道")
+	check(game.Dao.pending_of(game, "wood") == 1000 and int(game.Dao.next_lost(game).amount) == 800, "the lot that goes first is told")
+	game.player.stones = 5000
+	game.Dao.reflect(game, "wood", 10)
+	check(game.Dao.pending_of(game, "wood") == 700 and int(game.Dao.state(game).thoughts[0].amount) == 500, "reflecting takes from the first to go: %s" % str(game.Dao.state(game).thoughts))
+	var long := _game()
+	var short := _game()
+	for g: Session in [long, short]:
+		g.Dao.gain(g, "fire", 400, true, "闭关")
+		g.Dao.gain(g, "fire", 100, true, "论道·某人")
+	long.cultivate(1200)
+	for step: int in 40:
+		short.wait(30)
+	check(long.Dao.pending(long).is_empty() and long.Dao.state(long).thoughts == short.Dao.state(short).thoughts, "three years on they are gone, however the days were passed")
+	var told: Array = long.chronicle.entries.filter(func(entry: Dictionary) -> bool: return str(entry.id) == "thoughts_lost")
+	check(told.size() == 1 and int(told[0].args.amount) == 500, "told once, a line a path")
+	check(int(long.world.day) == 1200, "and the retreat went on to its end")
+	var old: Dictionary = JSON.parse_string(JSON.stringify(game.snapshot()))
+	old.player.dao.erase("thoughts")
+	old.player.dao.pending = {"wood": 900, "fire": 0}
+	var older := Session.new()
+	check(older.restore(old) and older.Dao.state(older).thoughts.size() == 1 and int(older.Dao.state(older).thoughts[0].until) == -1 and older.Dao.next_lost(older).is_empty(), "a save's waiting insight becomes a lot that never goes")
+	older.wait(3600)
+	check(older.Dao.pending_of(older, "wood") == 900, "and stays")
+	for broken: Callable in [
+		func(data: Dictionary) -> void: data.player.dao.thoughts[0].path = "nothing",
+		func(data: Dictionary) -> void: data.player.dao.thoughts[0].until = -5,
+		func(data: Dictionary) -> void: data.player.dao.thoughts[0].erase("from"),
+		func(data: Dictionary) -> void: data.player.dao.pending = {},
+	]:
+		var bad: Dictionary = JSON.parse_string(JSON.stringify(game.snapshot()))
+		broken.call(bad)
+		check(not Session.new().restore(bad), "a broken 思绪 is refused")
+
+## 宗门讲法: a sect's own, at its gate, once a month; given at 小成 for contribution.
+func _lectures() -> void:
+	var game := _game()
+	check(not game.Debate.lecture_block(game, false).is_empty() or game.Sect.member(game), "a wanderer hears none")
+	game.player.affiliation = "qingyun"
+	game.player.rank = 0
+	game.player.location = str(game.Sect.info(game, "qingyun").place)
+	var path := game.Debate.lecture_path(game)
+	check(path == "sword" and game.Debate.lecture_block(game, false).is_empty(), "青云's disciples hear of the sword")
+	var day := int(game.world.day)
+	game.Debate.lecture(game, false)
+	check(int(game.world.day) == day + 1 and game.Dao.pending_of(game, "sword") == 200, "a day's lecture, insight by rank")
+	check(not game.Debate.lecture_block(game, false).is_empty(), "once a month")
+	game.wait(30)
+	check(not game.Debate.lecture_block(game, true).is_empty(), "to give it, the sword must be 小成")
+	game.Dao.ensure(game).xp.sword = 8000
+	var contribution := int(game.player.get("contribution", 0))
+	game.Debate.lecture(game, true)
+	check(int(game.player.contribution) == contribution + 30 and game.Dao.pending_of(game, "sword") == 350, "giving it brings contribution and a little insight")
+
+## 拜访长老: the well-known, at a sect's gate, once a year.
+func _elders() -> void:
+	var game := _game()
+	game.player.location = str(game.Sect.info(game, "qingyun").place)
+	check(game.Debate.elders_here(game) == ["qingyun"], "青云's elder is found at its gate")
+	var elder := game.Debate.ELDER + "qingyun"
+	game.Dao.ensure(game).xp.sword = 8000
+	check(game.Debate.block(game, elder).contains("名声"), "not by the unknown")
+	game.Renown.change(game, 160)
+	check(game.Debate.block(game, elder).is_empty(), "by the well-known: %s" % game.Debate.block(game, elder))
+	var topic: Dictionary = game.Debate.topics(game, elder).filter(func(entry: Dictionary) -> bool: return str(entry.path) == "sword")[0]
+	check(str(topic.path) == "sword" and int(topic.need) == 4 and int(topic.count) == 1, "the elder's sword asks much and gives much: %s" % topic)
+	game.Debate.begin(game, elder, "sword")
+	for move: int in 200:
+		game.Debate.plain_move(game)
+		if game.lundao.is_empty():
+			break
+	check(game.lundao.is_empty() and not game.Debate.block(game, elder).is_empty(), "and once a year")
+	game.wait(360)
+	check(not game.Debate.block(game, elder).contains("近期"), "a year on, again")

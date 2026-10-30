@@ -594,8 +594,20 @@ static func restore(s, data: Variant) -> bool:
 	var battle: Dictionary = saved_battle.duplicate(true)
 	if player.has("dao"):
 		for key: String in ["xp", "pending", "debates"]:
-			for id: String in player.dao[key]:
+			for id: String in player.dao.get(key, {}):
 				player.dao[key][id] = int(player.dao[key][id])
+		# 思绪 (dao.gd): a save's insight from before they expire waits as lots that never do.
+		if player.dao.has("pending"):
+			var lots: Array = []
+			for path: String in player.dao.pending:
+				if int(player.dao.pending[path]) > 0:
+					lots.append({"path": path, "amount": int(player.dao.pending[path]), "from": "旧日感悟", "until": -1})
+			player.dao.erase("pending")
+			player.dao["thoughts"] = lots
+		for lot: Dictionary in player.dao.thoughts:
+			lot.amount = int(lot.amount)
+			lot.until = int(lot.until)
+		player.dao["lecture"] = int(player.dao.get("lecture", -1))
 		player.dao.debate_xp = int(player.dao.debate_xp)
 		if player.dao.has("inspiration"):
 			player.dao.inspiration = int(player.dao.inspiration)

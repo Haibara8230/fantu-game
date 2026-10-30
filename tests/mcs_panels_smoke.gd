@@ -73,6 +73,14 @@ func _debate() -> void:
 		await process_frame
 	check(s.lundao.is_empty() and int(s.world.day) == day + 3 and main.selected_npc == friend, "the debate is reckoned and the friend is faced again")
 	s.Events.person(s, friend).relation = 0
+	# The 悟道 page: the insight that goes first, the month's lecture and the elder at the gate.
+	var affiliation: Variant = s.player.get("affiliation", "")
+	s.player.affiliation = "qingyun"
+	s.player.location = str(s.Sect.info(s, "qingyun").place)
+	s.Renown.change(s, 200)
+	await settled("dao")
+	check(words().contains("最近一笔感悟") and button("听讲") != null and not button("听讲").disabled and button("拜访") != null, "the 悟道 page tells of the insight that goes first, the lecture and the elder")
+	s.player.affiliation = affiliation
 	s.world.day += 100
 
 func run() -> void:

@@ -143,11 +143,11 @@ func _main() -> void:
 	check(game.player.methods == ["t:body:metal:2::0", "t:breath:wood:2::0"], "a 心法 replacing the 主修 takes its place")
 	game.player.methods = ["t:breath:wood:2::0"]
 	game.refresh_realm_stats()
-	var before := int(game.Dao.ensure(game).pending.get("wood", 0))
+	var before := game.Dao.pending_of(game, "wood")
 	game.retreat_limits = false
 	var said: String = game.cultivate(60)
 	# At the layer the retreat ends on (it practised the 主修 a layer up here).
-	check(int(game.Dao.ensure(game).pending.get("wood", 0)) - before == game.Loadout.main_thoughts(game) * 2, "two months' retreat gathers two months' 感悟, waiting: " + said)
+	check(game.Dao.pending_of(game, "wood") - before == game.Loadout.main_thoughts(game) * 2, "two months' retreat gathers two months' 感悟, waiting: " + said)
 	check(game.chronicle.entries.any(func(entry: Dictionary) -> bool: return str(entry.id) == "retreat_thoughts"), "the 感悟 is written down")
 
 ## 质变层 (arsenal.gd marks): named mechanisms at the tier's layers, in the duel and out of it.
