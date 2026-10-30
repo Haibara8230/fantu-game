@@ -30,6 +30,51 @@ func settled(page: String) -> void:
 	check(main.window.get_global_rect().end.x <= root.size.x + 1 and main.window.get_global_rect().position.x >= -1, page + " window fits viewport")
 	check(main.center.get_combined_minimum_size().x <= main.window.size.x + 1, page + " content stays within window width")
 
+## 论道 (debate_view.gd): from a friend's options to the topics, the cards and the reckoning, fitting the
+## window at each size.
+func _debate() -> void:
+	var s = main.session
+	main.session.player.location = "town"
+	var friend := ""
+	for person_id: String in s.present_npcs():
+		if s.is_generated(person_id) and s.person(person_id).attitude != "hostile" and not s.Debate.stages_of(s, person_id).is_empty() and s.Debate.block(s, person_id).contains("熟悉"):
+			friend = person_id
+			break
+	s.mark_met(friend)
+	s.Events.person(s, friend).relation = 40
+	for path: String in s.Debate.stages_of(s, friend):
+		s.Dao.ensure(s).xp[path] = 8000
+	s.Dao.ensure(s).inspiration = 80000
+	main.render()
+	main.open_person(friend)
+	await process_frame
+	check(button("论道") != null and not button("论道").disabled, "a friend offers 论道")
+	button("论道").pressed.emit()
+	await process_frame
+	await process_frame
+	check(main.view == "debate" and words().contains("对方") and button("论此道") != null, "论道 opens the topics with the other's 道境")
+	check(main.center.get_combined_minimum_size().x <= main.window.size.x + 1, "the topics fit the window")
+	button("论此道").pressed.emit()
+	await process_frame
+	await process_frame
+	check(not s.lundao.is_empty() and main.center.find_child("DebateCard0", true, false) != null and words().contains("论题"), "choosing a topic deals the cards")
+	check(main.center.get_combined_minimum_size().x <= main.window.size.x + 1 and main.window.get_global_rect().end.x <= root.size.x + 1, "the board fits the window")
+	var day := int(s.world.day)
+	for click: int in 60:
+		if s.lundao.is_empty():
+			break
+		var card: Button = main.center.find_child("DebateCard0", true, false)
+		if card != null and int(s.lundao.hand[0]) >= int(s.lundao.need) and int(s.lundao.done) < int(s.lundao.count):
+			card.pressed.emit()
+		elif button("下一回合") != null:
+			button("下一回合").pressed.emit()
+		else:
+			button("结束论道").pressed.emit()
+		await process_frame
+	check(s.lundao.is_empty() and int(s.world.day) == day + 3 and main.selected_npc == friend, "the debate is reckoned and the friend is faced again")
+	s.Events.person(s, friend).relation = 0
+	s.world.day += 100
+
 func run() -> void:
 	root.size = Vector2i(1920, 1080)
 	main = load("res://scenes/main.tscn").instantiate()
@@ -92,9 +137,11 @@ func run() -> void:
 		check(button("离开") != null and (button("查看") != null or button("收起") != null), "NPC commands preserve persistent profile and exit buttons")
 		main.close_person()
 		break
+	await _debate()
 	root.size = Vector2i(2560, 1440)
 	main.session.player.location = "market"
 	for page: String in ["dao", "arts", "methods", "bag", "alchemy", "forge", "trade"]:
 		await settled(page)
+	await _debate()
 	print("MCS PANELS: %d checks, %d failures" % [checks, failures])
 	quit(1 if failures else 0)

@@ -8,6 +8,7 @@ static func render(ui) -> void:
 	var current: Dictionary = dao.state(s)
 	ui.center.add_child(ui.label("悟 道  ·  余 %d 点" % dao.points(s), 26, ui.GOLD))
 	ui.center.add_child(ui.paragraph("学习、功法突破积累道境；斗法与论道所得感悟需闭关吸收。境界成长、论道积累及各道融会贯通提供悟道点。"))
+	ui.center.add_child(ui.label("灵感 %d / %d · 随时日增长，悟性越高越快；与相熟的人论道时一局用尽，满 %d 起才能论道" % [s.Debate.inspiration(s), int(s.content.dao_data.inspiration.most), int(s.content.dao_data.inspiration.least)], 16, ui.INK))
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 20)
 	ui.center.add_child(row)

@@ -85,6 +85,7 @@ const Arsenal = preload("res://scripts/core/arsenal.gd")
 const Talents = preload("res://scripts/core/talents.gd")
 const Combat = preload("res://scripts/core/combat.gd")
 const Dao = preload("res://scripts/core/dao.gd")
+const Debate = preload("res://scripts/core/debate.gd")
 const Prebattle = preload("res://scripts/core/prebattle.gd")
 const Formulation = preload("res://scripts/core/formulation.gd")
 const Forming = preload("res://scripts/core/forming.gd")
@@ -390,6 +391,8 @@ func _validate() -> String:
 		return "丹器配方配置无效。"
 	if not Dao.valid_data(self):
 		return "悟道配置无效。"
+	if not Debate.valid_data(self):
+		return "论道配置无效。"
 	if not Forming.valid_data(self):
 		return "结丹配置无效。"
 	if not Nascent.valid_data(self):

@@ -6,7 +6,28 @@
   "paths": {"metal": "金", "wood": "木", "water": "水", "fire": "火", "earth": "土", "qi": "气", "body": "体", "sword": "剑", "spirit": "神", "array": "阵", "alchemy": "丹", "craft": "器"},
   "learning": {"xp_per_tier": 288, "layer_xp": 144, "required_stage_by_tier": [0, 0, 1, 2, 3]},
   "reflection": {"days": 30, "xp_per_day": 30, "battle_insight": 144},
-  "debate": {"days": 3, "cooldown": 90, "favor": 20, "xp": 600, "point_every": 3000},
+  "inspiration": {"start": 20, "most": 100, "per_month": 6, "least": 20, "full": 80, "most_scale": 1.25},
+  "debate": {
+    "days": 3, "cooldown": 90, "favor": 20, "point_every": 3000,
+    "topics": {"base": 3, "least": 1, "most": 5},
+    "rounds": 5, "draw": 3, "hand": 8,
+    "draw_weights": [[100], [60, 40], [45, 35, 20], [35, 30, 20, 15], [30, 25, 20, 15, 10]],
+    "topic_xp": [300, 700, 1400, 2400, 3600],
+    "merge_xp": 60,
+    "people_xp": 0.02,
+    "known": {"main": 1, "second": 0, "aptitude": [0, 0, 0, 1, 1]},
+    "elder_renown": 150, "elder_cooldown": 360,
+    "elders": {
+      "qingyun": {"name": "传功长老岳承霄", "dao": {"sword": 4, "metal": 3}},
+      "chixiao": {"name": "离火长老祝炎生", "dao": {"fire": 4, "qi": 3}},
+      "changqing": {"name": "青木长老苏怀谷", "dao": {"wood": 4, "alchemy": 3}},
+      "canglan": {"name": "观澜长老江听潮", "dao": {"water": 4, "spirit": 3}},
+      "xuanyue": {"name": "镇岳长老厉山河", "dao": {"earth": 4, "body": 3}},
+      "baicao": {"name": "药长老何采薇", "dao": {"wood": 3, "alchemy": 3}},
+      "baihua": {"name": "花长老柳拂衣", "dao": {"wood": 3}},
+      "feiyu": {"name": "供奉江老三", "dao": {"water": 3}}
+    }
+  },
   "element_nodes": {
     "guard": {"name": "御", "stage": 1, "cost": 1, "kind": "element_guard", "value": 1, "text": "每持有一颗本属性灵气，受到被克属性的技能伤害减 1。"},
     "strong": {"name": "强", "stage": 2, "cost": 2, "kind": "combo_damage", "value": 6, "text": "施展本属性神通时，上一招若为相生来源属性，伤害加 6。"},

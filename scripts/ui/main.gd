@@ -34,6 +34,7 @@ const MapView = preload("res://scripts/ui/map_view.gd")
 const BagView = preload("res://scripts/ui/bag_view.gd")
 const ArtsView = preload("res://scripts/ui/arts_view.gd")
 const DaoView = preload("res://scripts/ui/dao_view.gd")
+const DebateView = preload("res://scripts/ui/debate_view.gd")
 const BattleView = preload("res://scripts/ui/battle_view.gd")
 const AuctionView = preload("res://scripts/ui/auction_view.gd")
 const FormingView = preload("res://scripts/ui/forming_view.gd")
@@ -119,6 +120,9 @@ var bag_filter := "all"
 var trade: Dictionary = {"sell": {}, "buy": []}
 # The person whose gifts are listed on their page (people_view.gd), or "".
 var gift_for: String = ""
+# 论道 (debate_view.gd): with whom, and the card picked to merge (-1 for none).
+var debate_with := ""
+var debate_pick := -1
 # The brew being set out on the alchemy page (alchemy.gd's plan): {"recipe", "main", "aux", "guide",
 # "batch", "furnace", "fire", "aid"}.
 var alchemy_plan: Dictionary = {}
@@ -634,6 +638,8 @@ func render() -> void:
 		DeifyingView.render(self)
 	elif not session.auction.is_empty():
 		AuctionView.render(self)
+	elif not session.lundao.is_empty():
+		DebateView.render_game(self)
 	else:
 		match view:
 			"map":
@@ -646,6 +652,8 @@ func render() -> void:
 				ArtsView.render_methods(self)
 			"dao":
 				DaoView.render(self)
+			"debate":
+				DebateView.render_topics(self)
 			"retreat":
 				RetreatView.render_retreat(self)
 			"insight":
@@ -708,6 +716,8 @@ func _guide_place() -> String:
 		return "battle"
 	if not session.auction.is_empty():
 		return "auction"
+	if not session.lundao.is_empty():
+		return "debate"
 	if not session.founding.is_empty():
 		return "founding"
 	if not session.forming.is_empty():
@@ -900,6 +910,16 @@ func brew_now() -> void:
 func open_trade() -> void:
 	trade = {"sell": {}, "buy": []}
 	set_view("trade")
+
+## 论道 with someone (debate.gd): the topics first.
+func open_debate(opponent_id: String) -> void:
+	var reason: String = session.Debate.block(session, opponent_id)
+	if not reason.is_empty():
+		notice(reason)
+		return
+	debate_with = opponent_id
+	debate_pick = -1
+	set_view("debate")
 
 ## The trading table with a person (rapport.gd): their goods by key, what they pay for yours.
 func open_npc_trade(person_id: String) -> void:

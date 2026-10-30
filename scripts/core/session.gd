@@ -4,6 +4,7 @@ extends RefCounted
 ## operates on this Session. The forwarders below keep one public interface for the interface and tests.
 const Content = preload("res://scripts/core/content.gd")
 const Dao = preload("res://scripts/core/dao.gd")
+const Debate = preload("res://scripts/core/debate.gd")
 const Prebattle = preload("res://scripts/core/prebattle.gd")
 const Calendar = preload("res://scripts/core/calendar.gd")
 const Chronicle = preload("res://scripts/core/chronicle.gd")
@@ -79,6 +80,8 @@ var forming: Dictionary = {}
 var nascent: Dictionary = {}
 # 化神 under way (deifying.gd), {} otherwise.
 var deifying: Dictionary = {}
+# A debate under way (debate.gd), {} otherwise. Never saved: a debate is reckoned only when it ends.
+var lundao: Dictionary = {}
 # A location event waiting for the player's choice: {"id", "day"}.
 var pending_event: Dictionary = {}
 # Set when this life is over: {"kind", "day"}.
@@ -174,6 +177,7 @@ func new_game(character_name: String = "无名", seed_value: int = -1, roots: Ar
 	forming = {}
 	nascent = {}
 	deifying = {}
+	lundao = {}
 	pending_event = {}
 	ended = {}
 	combat_events.clear()
@@ -247,6 +251,8 @@ func advance_days(days: int, interruptible: bool = false, retreat: bool = false)
 			break
 	if ended.is_empty() and not interrupted:
 		world.day = target
+	# 灵感 grows with the days (debate.gd).
+	Debate.grow(self, int(world.day) - start)
 	# Near people's actions that ended meanwhile, and deaths found among them (people.gd).
 	if ended.is_empty():
 		messages.append_array(People.lives_catch_up(self))
@@ -460,6 +466,8 @@ func blocked() -> String:
 		return "结婴尚未了结。"
 	if not deifying.is_empty():
 		return "化神尚未了结。"
+	if not lundao.is_empty():
+		return "论道尚未结束。"
 	return ""
 
 func act(action: String) -> String:

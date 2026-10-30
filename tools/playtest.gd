@@ -45,7 +45,7 @@ var started_usec := 0
 var losses := 0
 var breakthrough_failures := 0
 # Everyday options of anyone (people.gd, bonds.gd): not what a storyline asks.
-const EVERYDAY := ["talk", "gift", "help", "companion", "consult", "disciple", "instruct", "invite_help", "invite_spar", "sworn", "teach", "inspect", "trade", "threaten", "rob"]
+const EVERYDAY := ["talk", "gift", "help", "companion", "consult", "disciple", "instruct", "invite_help", "invite_spar", "sworn", "teach", "inspect", "trade", "threaten", "rob", "debate"]
 var stuck := 0
 var last_result := ""
 # Appointments already kept ("event:day" of the window's opening).
@@ -315,6 +315,8 @@ func _step() -> void:
 	if _check("bottleneck", _bottleneck):
 		return
 	if _check("learn", _learn):
+		return
+	if _check("debate", _debate):
 		return
 	if _check("settle", _settle):
 		return
@@ -761,6 +763,30 @@ func _tianji() -> bool:
 	return true
 
 ## Out of the room for a while: gather and sell, spar, take a commission — the mind and fatigue recover.
+## 论道 (debate.gd): once 灵感 has gathered, with a friend here, on the 道 that brings the most, played
+## the plain way — a click a card.
+func _debate() -> bool:
+	if s.Debate.inspiration(s) < 60:
+		return false
+	for person_id: String in s.present_npcs():
+		if not s.Debate.block(s, person_id).is_empty():
+			continue
+		var best: Dictionary = {}
+		for topic: Dictionary in s.Debate.topics(s, person_id):
+			if best.is_empty() or int(topic.count) * int(topic.each) > int(best.count) * int(best.each):
+				best = topic
+		_charge("menu", 2)
+		s.Debate.begin(s, person_id, str(best.path))
+		var text := ""
+		var moves := 0
+		while not s.lundao.is_empty() and moves < 100:
+			text = s.Debate.plain_move(s)
+			moves += 1
+		_charge("quick", moves)
+		_do("talk", "DEBATE", "%s · %s" % [s.person(person_id).name, text])
+		return true
+	return false
+
 func _outing() -> void:
 	if s.herb_count() >= 8:
 		_sell_all()

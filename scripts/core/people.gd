@@ -532,6 +532,9 @@ static func interact(s, person_id: String, option_id: String) -> String:
 		return chosen.reason
 	var someone: Dictionary = person(s, person_id)
 	mark_met(s, person_id)
+	# 论道 is chosen and played on its own page (debate_view.gd); nothing is done or counted here.
+	if option_id == "debate":
+		return ""
 	var progress := Events.person(s, person_id)
 	progress.last[option_id] = int(s.world.day)
 	if option_id == "inspect":

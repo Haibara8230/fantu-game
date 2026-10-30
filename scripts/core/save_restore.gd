@@ -597,6 +597,8 @@ static func restore(s, data: Variant) -> bool:
 			for id: String in player.dao[key]:
 				player.dao[key][id] = int(player.dao[key][id])
 		player.dao.debate_xp = int(player.dao.debate_xp)
+		if player.dao.has("inspiration"):
+			player.dao.inspiration = int(player.dao.inspiration)
 	var fresh_hand := false
 	if not battle.is_empty():
 		for key: String in FLOW_TURNS + ["foe_next_draw"]:
@@ -648,6 +650,7 @@ static func restore(s, data: Variant) -> bool:
 	s.forming = forming
 	s.nascent = nascent
 	s.deifying = deifying
+	s.lundao = {}
 	s.pending_event = {} if saved_pending.is_empty() else {"id": saved_pending.id, "day": int(saved_pending.day)}
 	if not saved_pending.get("values", {}).is_empty():
 		s.pending_event["values"] = saved_pending.values.duplicate()

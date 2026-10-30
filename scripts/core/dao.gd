@@ -40,7 +40,7 @@ static func initial(s) -> Dictionary:
 		var amount := int(art.get("tier", 1)) * int(s.content.dao_data.learning.xp_per_tier)
 		for path: String in paths_for(art):
 			xp[path] = mini(LIMIT, int(xp.get(path, 0)) + amount)
-	return {"xp": xp, "nodes": [], "pending": {}, "debates": {}, "debate_xp": 0}
+	return {"xp": xp, "nodes": [], "pending": {}, "debates": {}, "debate_xp": 0, "inspiration": int(s.content.dao_data.inspiration.start) * 1000}
 
 static func state(s) -> Dictionary:
 	return s.player.dao if s.player.has("dao") else initial(s)
@@ -185,37 +185,6 @@ static func reflect(s, path: String, days: int = 30) -> String:
 	gain(s, path, amount)
 	return s.conclude(s.log_event("dao_reflect", {"dao_name": s.content.dao_data.paths[path], "amount": amount}), passed)
 
-static func debate_block(s, person_id: String) -> String:
-	if not s.is_person(person_id) or s.npc_location(person_id) != str(s.player.location):
-		return "道友不在此地。"
-	if not s.blocked().is_empty():
-		return s.blocked()
-	if s.favor(person_id) < int(s.content.dao_data.debate.favor):
-		return "尚不熟悉，难以坐而论道。"
-	var last := int(state(s).debates.get(person_id, -100000))
-	if int(s.world.day) - last < int(s.content.dao_data.debate.cooldown):
-		return "近期已与这位道友论过道。"
-	return ""
-
-static func debate(s, person_id: String) -> String:
-	var reason := debate_block(s, person_id)
-	if not reason.is_empty():
-		return reason
-	var someone: Dictionary = s.person(person_id)
-	var element := str(s.content.sects.get(str(someone.get("sect", "qingyun")), {}).get("element", "qi"))
-	if not s.content.dao_data.paths.has(element):
-		element = "qi"
-	var passed: Dictionary = s.advance_days(int(s.content.dao_data.debate.days))
-	if not s.ended.is_empty():
-		return s.conclude("", passed)
-	var current := ensure(s)
-	current.debates[person_id] = int(s.world.day)
-	var amount := int(s.content.dao_data.debate.xp) * (int(someone.get("realm", 0)) + 1)
-	current.debate_xp = mini(1000000, int(current.debate_xp) + amount)
-	gain(s, element, amount, true)
-	gain(s, "qi", amount / 2, true)
-	return s.conclude(s.log_event("dao_debate", {"npc": person_id, "dao_name": s.content.dao_data.paths[element], "amount": amount}), passed)
-
 static func valid_data(content) -> bool:
 	var data: Dictionary = content.dao_data
 	if not data.get("stages") is Array or data.stages.size() != 5 or not data.get("paths") is Dictionary or data.paths.size() != 12 or not data.get("nodes") is Dictionary or not data.get("element_nodes") is Dictionary:
@@ -231,8 +200,8 @@ static func valid_data(content) -> bool:
 	for key: String in ["xp_per_day"]:
 		if not data.reflection.has(key):
 			return false
-	for key: String in ["days", "xp", "point_every", "favor", "cooldown"]:
-		if not data.debate.has(key):
+	for key: String in ["days", "point_every", "favor", "cooldown"]:
+		if not _whole(data.debate.get(key), LIMIT) or int(data.debate[key]) <= 0:
 			return false
 	for key: String in ["xp_per_tier", "layer_xp"]:
 		if not _whole(data.learning.get(key), LIMIT) or int(data.learning[key]) <= 0:
@@ -240,7 +209,7 @@ static func valid_data(content) -> bool:
 	var requirements: Variant = data.learning.get("required_stage_by_tier")
 	if not requirements is Array or requirements.size() != 5 or requirements.any(func(x: Variant) -> bool: return not _whole(x, 5)):
 		return false
-	for group: Dictionary in [data.reflection, data.debate]:
+	for group: Dictionary in [data.reflection]:
 		if group.values().any(func(x: Variant) -> bool: return not _whole(x, LIMIT) or int(x) <= 0):
 			return false
 	content.dao_nodes.clear()
@@ -264,7 +233,10 @@ static func valid_state(content, player: Dictionary, day: int) -> bool:
 	if not player.has("dao"):
 		return true
 	var current: Variant = player.dao
-	if not current is Dictionary or current.keys().any(func(key: Variant) -> bool: return not key in ["xp", "nodes", "pending", "debates", "debate_xp"]) or not _whole(current.get("debate_xp"), 1000000):
+	if not current is Dictionary or current.keys().any(func(key: Variant) -> bool: return not key in ["xp", "nodes", "pending", "debates", "debate_xp", "inspiration"]) or not _whole(current.get("debate_xp"), 1000000):
+		return false
+	# 灵感 in thousandths of a point (debate.gd); saves from before it have none.
+	if current.has("inspiration") and not _whole(current.inspiration, int(content.dao_data.inspiration.most) * 1000):
 		return false
 	for key: String in ["xp", "pending"]:
 		var values: Variant = current.get(key)
