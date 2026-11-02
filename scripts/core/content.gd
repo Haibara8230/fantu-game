@@ -1143,6 +1143,10 @@ func _validate_lives() -> String:
 	var near: Variant = data.get("near")
 	if not near is Dictionary or not items.has(str(near.get("heal_item", ""))) or not near.get("actions") is Dictionary:
 		return "人物近层行动配置无效。"
+	# What things cost among people (lives.gd price), when not what shops pay.
+	var prices: Variant = near.get("prices", {})
+	if not prices is Dictionary or prices.keys().any(func(item_id: Variant) -> bool: return not items.has(item_id) or not _whole(prices[item_id]) or int(prices[item_id]) < 1):
+		return "人物之间的价格配置无效。"
 	# What they spend off a market's stock when they have stones to spare (market.gd), by realm.
 	var stock: Variant = near.get("stock")
 	if not stock is Dictionary or not stock.get("spend") is Array or stock.spend.size() != int(cap) + 1 or stock.spend.any(func(x: Variant) -> bool: return not _whole(x) or int(x) < 1):

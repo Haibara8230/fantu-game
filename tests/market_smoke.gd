@@ -34,6 +34,7 @@ func _initialize() -> void:
 	_alchemist()
 	_bought_instead()
 	_low_pills()
+	_pills_worth_brewing()
 	print("MARKET: %d checks, %d failures" % [checks, failures])
 	quit(0 if failures == 0 else 1)
 
@@ -434,3 +435,20 @@ func _low_pills() -> void:
 	game.world.day = 0
 	var base := int(game.content.item("liaoshang_pill").price)
 	check(_sells(game, "nanming", "liaoshang_pill") > base * 2 and _sells(game, "wanghai", "liaoshang_pill") > base, "and 南明 and 望海 pay well for 疗伤丹")
+
+## Every recipe's pill now sells for more than its standard herbs do (the common pills and 筑基丹 were
+## raised, 2026-11-02): brewing is worth more than selling the herbs.
+func _pills_worth_brewing() -> void:
+	var game := _game()
+	var poor: Array[String] = []
+	for recipe_id: String in game.content.alchemy_data.recipes:
+		var recipe: Dictionary = game.content.alchemy_data.recipes[recipe_id]
+		var herbs := 0
+		for herb: String in recipe.standard.main:
+			herbs += int(game.content.item(herb).price) * int(recipe.standard.main[herb])
+		for slot: Dictionary in recipe.standard.aux:
+			for herb: String in slot:
+				herbs += int(game.content.item(herb).price) * int(slot[herb])
+		if int(game.content.item(str(recipe.pill)).price) <= herbs:
+			poor.append("%s (%d ≤ %d)" % [recipe_id, int(game.content.item(str(recipe.pill)).price), herbs])
+	check(poor.is_empty(), "every recipe's pill sells for more than its herbs: %s" % str(poor))

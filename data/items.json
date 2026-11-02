@@ -2,14 +2,14 @@
   "foundation_pill": {
     "name": "筑基丹",
     "category": "pill",
-    "price": 40,
+    "price": 180,
     "rarity": 2,
     "description": "突破筑基所需的丹药。"
   },
   "huiqi_pill": {
     "name": "回气丹",
     "category": "pill",
-    "price": 7,
+    "price": 27,
     "rarity": 0,
     "description": "服下恢复 20 点灵力；战前服用，下一场开战时额外吸收两颗灵气，同类药力不能叠加；开战后不可服丹。",
     "battle_preparation": {"opening_orbs": 2},
@@ -18,7 +18,7 @@
   "liaoshang_pill": {
     "name": "疗伤丹",
     "category": "pill",
-    "price": 10,
+    "price": 18,
     "rarity": 0,
     "description": "服下恢复 40 点气血，也能治好斗法留下的外伤。",
     "use": [{"hp": 40}, {"mend_wound": true}]
@@ -26,7 +26,7 @@
   "ningqi_pill": {
     "name": "凝气丹",
     "category": "pill",
-    "price": 30,
+    "price": 60,
     "rarity": 1,
     "description": "服下增加 100 修为。丹毒积累，连服须隔些时日。",
     "use": [{"xp": 100}],
@@ -35,7 +35,7 @@
   "pozhang_pill": {
     "name": "破障丹",
     "category": "pill",
-    "price": 20,
+    "price": 63,
     "rarity": 1,
     "description": "修为卡在瓶颈时服下，可冲开关隘、升入下一小阶段。未遇瓶颈时服之无益。",
     "use": [{"breach": true}]
@@ -43,7 +43,7 @@
   "liaoshang_pill_fine": {
     "name": "上品疗伤丹",
     "category": "pill",
-    "price": 20,
+    "price": 36,
     "rarity": 1,
     "fine_of": "liaoshang_pill",
     "description": "丹纹圆润的上品疗伤丹，服下恢复 70 点气血，也能治好斗法留下的外伤。",
@@ -52,7 +52,7 @@
   "huiqi_pill_fine": {
     "name": "上品回气丹",
     "category": "pill",
-    "price": 14,
+    "price": 54,
     "rarity": 1,
     "fine_of": "huiqi_pill",
     "description": "丹香清冽的上品回气丹，服下恢复 35 点灵力；战前服用，下一场开战时额外吸收三颗灵气，同类药力不能叠加；开战后不可服丹。",
@@ -62,7 +62,7 @@
   "ningqi_pill_fine": {
     "name": "上品凝气丹",
     "category": "pill",
-    "price": 60,
+    "price": 120,
     "rarity": 2,
     "fine_of": "ningqi_pill",
     "toxin": 45,
@@ -72,7 +72,7 @@
   "pozhang_pill_fine": {
     "name": "上品破障丹",
     "category": "pill",
-    "price": 40,
+    "price": 126,
     "rarity": 2,
     "fine_of": "pozhang_pill",
     "description": "上品破障丹，冲开瓶颈之余，还让心境更为通透。未遇瓶颈时服之无益。",
@@ -81,7 +81,7 @@
   "foundation_pill_fine": {
     "name": "上品筑基丹",
     "category": "pill",
-    "price": 280,
+    "price": 360,
     "rarity": 3,
     "fine_of": "foundation_pill",
     "description": "丹纹九转的上品筑基丹，突破筑基时药力更足。"
@@ -468,7 +468,7 @@
   "jiedu_dan": {
     "name": "解毒丹",
     "category": "pill",
-    "price": 30,
+    "price": 72,
     "rarity": 1,
     "description": "长青谷的解毒丹，化得开寻常丹毒，也化得开暗下在饮食丹药里的散功药。斗法前先服一枚，防人做手脚。"
   },
@@ -545,7 +545,7 @@
   "jiedu_dan_fine": {
     "name": "上品解毒丹",
     "category": "pill",
-    "price": 70,
+    "price": 168,
     "rarity": 2,
     "fine_of": "jiedu_dan",
     "description": "冷香炼成的上品解毒丹，丹香清冷。"

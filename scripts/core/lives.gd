@@ -244,7 +244,12 @@ static func lacking(content, state: Dictionary) -> String:
 	var treasure := treasure_for(content, int(state.realm) + 1)
 	return "" if treasure.is_empty() or int(state.items.get(treasure, 0)) > 0 else treasure
 
+## What a thing costs among people: their own table (`near.prices`, the batch 3 calibration), else what
+## shops pay for it.
 static func price(content, item_id: String) -> int:
+	var own: Dictionary = rules(content).near.get("prices", {})
+	if own.has(item_id):
+		return int(own[item_id])
 	return int(content.items.get(item_id, {}).get("price", 0))
 
 ## What they keep in hand for what comes next: the price of the pill or 天材地宝 the next realm asks.

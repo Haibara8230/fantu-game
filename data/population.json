@@ -11,7 +11,7 @@
     "successor_gap_days": [30, 720]
   },
   "lives": {
-    "_note": "第 3 批：生成人物按自己的行动修行。cap_realm 为这批最高可到的境界；pace 为各境界每年修为（乘以人物的 speed）；far_pace 为远层（无人看着时）一年里实际修行的份额；odds 按目标境界、资质五等给出突破成功率；lesson 为每次失败的教训加成；fail_death 按当前境界给出突破失败身陨的几率；pill_years 为远层凑齐筑基丹所需年数；treasure_chance 为远层冲关前得到本境天材地宝的几率；treasure_scale 为天材地宝对人物的加成按玩家的几成算；stones 为每年按境界加一的灵石进项；legacy 为身后事（亲密好友得遗物、继任的晚辈承一半好感或记仇、各种死因的说法）；brief 为出关简报（盯住几人、至多报几人）；near 为近层的行动（trade.found 为每月在坊市里找到所缺之物的几率，一次寻找最长 search_months 个月；impatience 为筑基以后不等天材地宝就冲关的几率；第 5 批：stock.spend 为不缺什么、灵石在下一境所需之外还宽裕时，在家中坊市买一件轮换货的花费，按境界；mijing.rare 为金丹以上探秘境带回一株四品灵草的几率；第 7 批：dual_art_chance 为筑基以上的人进入近层时身上带一卷双修秘术的几率；第 6 批：cap_realm 提到化神，元婴冲化神须合道，人物主修之道的道境为境界加一、资质绝佳与天纵再加一，所以只有这两等能到大道已成而冲关，odds 第四行前三等为 0；化神之后 ascent.years 年内天劫落下，ascent.chance 的人渡劫飞升，其余形神俱灭，都在讣告里写明）。",
+    "_note": "第 3 批：生成人物按自己的行动修行。cap_realm 为这批最高可到的境界；pace 为各境界每年修为（乘以人物的 speed）；far_pace 为远层（无人看着时）一年里实际修行的份额；odds 按目标境界、资质五等给出突破成功率；lesson 为每次失败的教训加成；fail_death 按当前境界给出突破失败身陨的几率；pill_years 为远层凑齐筑基丹所需年数；treasure_chance 为远层冲关前得到本境天材地宝的几率；treasure_scale 为天材地宝对人物的加成按玩家的几成算；stones 为每年按境界加一的灵石进项；legacy 为身后事（亲密好友得遗物、继任的晚辈承一半好感或记仇、各种死因的说法）；brief 为出关简报（盯住几人、至多报几人）；near 为近层的行动（trade.found 为每月在坊市里找到所缺之物的几率，一次寻找最长 search_months 个月；impatience 为筑基以后不等天材地宝就冲关的几率；第 5 批：stock.spend 为不缺什么、灵石在下一境所需之外还宽裕时，在家中坊市买一件轮换货的花费，按境界；mijing.rare 为金丹以上探秘境带回一株四品灵草的几率；第 7 批：dual_art_chance 为筑基以上的人进入近层时身上带一卷双修秘术的几率；prices 为人物之间买卖的价（筑基丹按第 3 批校准时的 40，玩家这边的卖价 2026-11-02 调高后不随之变）；第 6 批：cap_realm 提到化神，元婴冲化神须合道，人物主修之道的道境为境界加一、资质绝佳与天纵再加一，所以只有这两等能到大道已成而冲关，odds 第四行前三等为 0；化神之后 ascent.years 年内天劫落下，ascent.chance 的人渡劫飞升，其余形神俱灭，都在讣告里写明）。",
     "cap_realm": 4,
     "pace": [1.0, 0.9, 1.2, 1.6, 2.0],
     "far_pace": 0.8,
@@ -31,7 +31,7 @@
       "noise": 0.5,
       "impatience": 0.2,
       "heal_item": "liaoshang_pill",
-      "herb_price": 4, "dual_art_chance": 0.05, "stock": {"spend": [130, 400, 1100, 3100, 8000]},
+      "herb_price": 4, "prices": {"foundation_pill": 40}, "dual_art_chance": 0.05, "stock": {"spend": [130, 400, 1100, 3100, 8000]},
       "actions": {
         "retreat": {"name": "闭关", "months": [6, 60], "score": 1.0},
         "gather": {"name": "采药", "months": [3, 8], "score": 0.3, "herbs": [1, 4]},

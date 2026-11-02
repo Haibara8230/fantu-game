@@ -312,7 +312,10 @@ func _items() -> void:
 		game.world.day = month_start + 30 * (month + 2) + 3000
 		prices[game.sell_price("chiyan_flower")] = true
 	check(prices.size() > 1, "prices move from month to month")
-	game.player.stones = 30
+	var asked := {}
+	for good: Dictionary in game.shop_goods():
+		asked[str(good.item)] = int(good.price)
+	game.player.stones = int(asked.liaoshang_pill) + 10
 	check(game.buy("foundation_pill").contains("灵石不足"), "a pill costs more than a new disciple has")
 	game.buy("liaoshang_pill")
 	check(game.item_count("liaoshang_pill") == 1 and int(game.player.stones) == 10, "the shop sells pills")
@@ -332,9 +335,9 @@ func _items() -> void:
 	check(game.journal_lines().any(func(line: String) -> bool: return line.contains("其中 200 点未能化入")), "the rest of the lingzhi is recorded as held back")
 	game.set_item_count("lingzhi", 1)
 	check(game.use_block("lingzhi").contains("瓶颈") and game.item_count("lingzhi") == 1, "pills that give xp wait until the bottleneck is broken")
-	game.player.stones = 40
+	game.player.stones = int(asked.pozhang_pill)
 	game.buy("pozhang_pill")
-	check(game.item_count("pozhang_pill") == 1 and int(game.player.stones) == 0, "the market sells 破障丹 for forty stones")
+	check(game.item_count("pozhang_pill") == 1 and int(game.player.stones) == 0, "the market sells 破障丹 at its price (%d)" % int(asked.pozhang_pill))
 	game.use_item("pozhang_pill")
 	check(game.player.stage == 1 and game.item_count("pozhang_pill") == 0, "and it breaks the bottleneck")
 	game.set_item_count("pozhang_pill", 1)
