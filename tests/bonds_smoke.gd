@@ -201,7 +201,14 @@ func _kin() -> void:
 	game.refresh_realm_stats()
 	var speed: float = game.cultivation_speed()
 	check(game.npc_options(other).any(func(option: Dictionary) -> bool: return option.id == "companion" and option.available), "from foundation, one 亲密 may become 道侣")
-	game.interact(other, "companion")
+	# 表白 (batch 7, courtship.gd): the right answers to their three questions, and a little put by.
+	var answers: Array = []
+	for asked: Array in game.Courtship.questions(game, other):
+		for index: int in asked[1].size():
+			if bool(asked[1][index][1]):
+				answers.append(index)
+	game.player.stones = 10000
+	game.confess(other, answers)
 	check(game.world.companion == other and is_equal_approx(game.cultivation_speed(), speed * 1.1), "a 道侣 quickens cultivation by a tenth")
 	check(game.chronicle.entries.any(func(entry: Dictionary) -> bool: return entry.id == "companion_bound" and entry.major), "and is a milestone")
 	var life: Dictionary = game.life_by_id(other)

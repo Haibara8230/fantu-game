@@ -194,7 +194,7 @@ static func _life(ui, parent: VBoxContainer) -> void:
 	_row(ui, parent, "名声", fame_text, "天南的名声：办委托、帮人、拿下通缉犯会变好；威胁、劫杀、叛出师门、去鬼市销赃雇凶会变坏，每月向寻常回落一点。名声坏到一定地步，凶人榜挂出你的赏格，路上会有杀手来；杀退的人多了，再来的人便会掂量。", ui.INK if bounty <= 0 else WARN)
 	var companion := str(session.world.get("companion", ""))
 	if not companion.is_empty():
-		_row(ui, parent, "道侣", str(session.person(companion).get("name", "")) + ("" if session.Bonds.companion_speed(session) > 0 else " · 已故"), "同修之人在世时，修炼速度 +%d%%" % int(session.content.bonds_data.companion.speed))
+		_row(ui, parent, "道侣", str(session.person(companion).get("name", "")) + ("" if session.Bonds.companion_speed(session) > 0 else " · 已故"), "同修之人在世时，修炼速度 +%d%%；在洞府同修闭关收益 +%d%%，积下的精元下回在洞府闭关时化为修为、道侣同享。精元 %d；双修秘术：%s" % [int(session.content.bonds_data.companion.speed), int(round(session.Courtship.estate_rate(session) * 100.0)), int(session.player.get("jingyuan", 0)), "、".join(session.player.get("dual_arts", []).map(func(art: String) -> String: return str(session.content.bonds_data.companion.arts[art].name))) if not session.player.get("dual_arts", []).is_empty() else "无"])
 	var sworn: Array = session.world.get("sworn", [])
 	if not sworn.is_empty():
 		_row(ui, parent, "结义", "、".join(sworn.map(func(person_id: String) -> String: return str(session.person(person_id).get("name", "")))), "结义兄弟姐妹在信赖时就肯应你的传音求援")

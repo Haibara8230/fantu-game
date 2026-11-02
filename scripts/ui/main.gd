@@ -28,6 +28,7 @@ const SystemView = preload("res://scripts/ui/system_view.gd")
 const WorldMap = preload("res://scripts/ui/world_map.gd")
 const RetreatView = preload("res://scripts/ui/retreat_view.gd")
 const RoamView = preload("res://scripts/ui/roam_view.gd")
+const ConfessView = preload("res://scripts/ui/confess_view.gd")
 const TradeView = preload("res://scripts/ui/trade_view.gd")
 const PlaceView = preload("res://scripts/ui/place_view.gd")
 const PeopleView = preload("res://scripts/ui/people_view.gd")
@@ -103,6 +104,9 @@ var battle_scout_open := false
 var battle_secret_open := false
 ## The sect whose raid terms are shown before it begins (standing.gd), or "".
 var raid_preview := ""
+## 表白 (confess_view.gd): to whom, and the answer picked for each question (-1 none yet).
+var confess_with := ""
+var confess_answers: Array = [-1, -1, -1]
 ## The 死斗 last saved before (day and foe), so the 劫前 save is written once per fight.
 var trial_saved_for := ""
 ## The life-ending choice last saved before (day and event), so the 抉择前 save is written once.
@@ -660,6 +664,8 @@ func render() -> void:
 				DaoView.render(self)
 			"debate":
 				DebateView.render_topics(self)
+			"confess":
+				ConfessView.render(self)
 			"retreat":
 				RetreatView.render_retreat(self)
 			"insight":
@@ -918,6 +924,16 @@ func brew_now() -> void:
 func open_trade() -> void:
 	trade = {"sell": {}, "buy": []}
 	set_view("trade")
+
+## 表白 to someone (courtship.gd): their three questions on a page of their own.
+func open_confess(person_id: String) -> void:
+	var reason: String = session.Courtship.confess_block(session, person_id)
+	if not reason.is_empty():
+		notice(reason)
+		return
+	confess_with = person_id
+	confess_answers = [-1, -1, -1]
+	set_view("confess")
 
 ## 论道 with someone (debate.gd): the topics first.
 func open_debate(opponent_id: String) -> void:

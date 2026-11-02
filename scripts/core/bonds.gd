@@ -60,7 +60,7 @@ static func options(s, person_id: String) -> Array[Dictionary]:
 		result.append({"id": "teach", "label": "求传功法（%s · 耗情分 %d）" % [s.content.technique(taught).name, cost] if not taught.is_empty() else "求传功法"})
 	var companion: Dictionary = rules.companion
 	if favor >= int(companion.favor) and int(s.player.realm) >= int(companion.realm) and s.is_generated(person_id) and str(s.world.get("companion", "")).is_empty() and not person_id in s.world.get("disciples", []):
-		result.append({"id": "companion", "label": "结为道侣（一生一位）"})
+		result.append({"id": "companion", "label": "表白（结为道侣，一生一位）"})
 	var sworn: Dictionary = rules.sworn
 	if favor >= int(sworn.favor) and s.is_generated(person_id) and not person_id in s.world.get("sworn", []) and s.world.get("sworn", []).size() < int(sworn.most) and person_id != str(s.world.get("companion", "")) and not person_id in s.world.get("disciples", []):
 		result.append({"id": "sworn", "label": "义结金兰（至多 %d 人）" % int(sworn.most)})

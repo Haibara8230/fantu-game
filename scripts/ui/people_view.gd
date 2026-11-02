@@ -271,6 +271,8 @@ static func render_person(ui, person_id: String) -> void:
 				press = func() -> void: ui.open_npc_trade(person_id)
 			elif option_id == "debate":
 				press = func() -> void: ui.open_debate(person_id)
+			elif option_id == "companion":
+				press = func() -> void: ui.open_confess(person_id)
 			var choice: Button = ui.button(label, press, reason)
 			choice.disabled = not option.available
 			if option_id == "fight":

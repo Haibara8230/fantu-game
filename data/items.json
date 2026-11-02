@@ -108,6 +108,30 @@
     "rarity": 0,
     "description": "从蒙面劫修手里夺回的货担，丹瓶一个没少，该还给钱货郎。"
   },
+  "shuangxiu_yinyang": {
+    "name": "阴阳合欢诀",
+    "category": "tool",
+    "price": 900,
+    "rarity": 3,
+    "description": "一卷双修秘术。与道侣在洞府同修时，灵气流转更足（闭关收益多一成）。读过即会。",
+    "use": [{"dual_art": "yinyang"}]
+  },
+  "shuangxiu_tongxin": {
+    "name": "同心诀",
+    "category": "tool",
+    "price": 900,
+    "rarity": 3,
+    "description": "一卷双修秘术。道侣在世时，冲关多五分把握，彼此护持心神。读过即会。",
+    "use": [{"dual_art": "tongxin"}]
+  },
+  "shuangxiu_taihe": {
+    "name": "太和精元诀",
+    "category": "tool",
+    "price": 1200,
+    "rarity": 3,
+    "description": "一卷双修秘术。与道侣在洞府同修时，积下的精元多五成。读过即会。",
+    "use": [{"dual_art": "taihe"}]
+  },
   "bijie_dan": {
     "name": "避劫丹",
     "category": "pill",

@@ -78,7 +78,7 @@ func _buying() -> void:
 	check(not mates.is_empty(), "someone at 南明 to cultivate with")
 	if not mates.is_empty():
 		paired.world["companion"] = str(mates[0])
-		check(paired.Bonds.companion_speed(paired) > 0 and is_equal_approx(paired.Estate.rate(paired), 1.2 + 0.15), "a 道侣 alive adds to the retreat at home")
+		check(paired.Bonds.companion_speed(paired) > 0 and is_equal_approx(paired.Estate.rate(paired), 1.2 + 0.05), "a 道侣 alive adds a little to the retreat at home (more with 双修秘术, batch 7)")
 
 func _improving() -> void:
 	var game := _settled()

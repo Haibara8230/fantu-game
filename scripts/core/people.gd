@@ -497,6 +497,8 @@ static func npc_options(s, person_id: String) -> Array[Dictionary]:
 			reason = forbidden(s, "duel")
 		elif str(option.id) == "spell_ask":
 			reason = s.Spells.person_block(s, person_id)
+		elif str(option.id) == "companion":
+			reason = s.Courtship.confess_block(s, person_id)
 		else:
 			reason = Bonds.option_block(s, person_id, str(option.id))
 		result.append({"id": option.id, "label": option.label, "available": reason.is_empty(), "reason": reason, "conditions": option.get("conditions", [])})
@@ -537,8 +539,9 @@ static func interact(s, person_id: String, option_id: String) -> String:
 		return chosen.reason
 	var someone: Dictionary = person(s, person_id)
 	mark_met(s, person_id)
-	# 论道 is chosen and played on its own page (debate_view.gd); nothing is done or counted here.
-	if option_id == "debate":
+	# 论道 is chosen and played on its own page (debate_view.gd), and 表白 answered on its own
+	# (confess_view.gd); nothing is done or counted here.
+	if option_id in ["debate", "companion"]:
 		return ""
 	var progress := Events.person(s, person_id)
 	progress.last[option_id] = int(s.world.day)

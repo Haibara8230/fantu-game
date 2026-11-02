@@ -5,7 +5,7 @@ extends RefCounted
 ## stones: a 丹房 (a furnace lent free), a 器室 (forging without the smith's fee), a 灵田 (the one field a
 ## life, tended here) and a 仓库 (things kept here).
 ## The 灵眼 sets how richly a retreat in the estate goes (`eye[].rate`), and a living 道侣 adds to it
-## (`companion.rate`, 双修); the 阵旗 add to a breakthrough here (`flags[]`); both add to the field's
+## (courtship.gd: a little, more with 阴阳合欢诀); the 阵旗 add to a breakthrough here (`flags[]`); both add to the field's
 ## 灵气 (`eye[].field`, `flags[].growth`, percent).
 ## In the world the estate is spots content.gd adds at every site (`estate` on them): the dwelling
 ## and a spot for each room, each opened by its own world flag ("estate_<site>", "estate_<site>_<room>"),
@@ -55,7 +55,7 @@ static func flags_grade(s) -> Dictionary:
 
 ## How richly a retreat in the estate goes: its 灵眼, and a 道侣 alive to cultivate with.
 static func rate(s) -> float:
-	return float(eye(s).rate) + (float(data(s).companion.rate) if s.Bonds.companion_speed(s) > 0 else 0.0)
+	return float(eye(s).rate) + s.Courtship.estate_rate(s)
 
 static func breakthrough_bonus(s) -> int:
 	return int(flags_grade(s).breakthrough)
@@ -303,7 +303,7 @@ static func valid_data(content) -> bool:
 	for room: String in ["alchemy", "forge", "field"]:
 		if not d.rooms[room].get("offset") is Array or d.rooms[room].offset.size() != 2:
 			return false
-	return d.get("companion") is Dictionary and (d.companion.get("rate") is float or d.companion.get("rate") is int)
+	return true
 
 static func _tag(value: Variant) -> bool:
 	return value is Array and value.size() == 2 and value.all(func(part: Variant) -> bool: return (part is float or part is int) and float(part) >= 0.0 and float(part) <= 1.0)

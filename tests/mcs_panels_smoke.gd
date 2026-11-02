@@ -164,6 +164,26 @@ func _roam() -> void:
 	session.refresh_realm_stats()
 	main.render()
 
+## 表白 (batch 7, confess_view.gd): the three questions, the score's parts, fitting the window.
+func _confess() -> void:
+	var session = main.session
+	var realm_was := int(session.player.realm)
+	session.player.realm = 1
+	var person := ""
+	for candidate: String in session.living_people():
+		if session.is_generated(candidate) and session.People.bring_near(session, candidate):
+			person = candidate
+			break
+	session.Events.person(session, person).relation = 200
+	main.open_confess(person)
+	await process_frame
+	await process_frame
+	check(main.view == "confess" and button("表白") != null and words().contains("合计") and words().contains("1. "), "the 表白 page asks its three questions and tells the score")
+	check(main.center.get_combined_minimum_size().x <= main.window.size.x + 1, "the 表白 page stays within the window")
+	main.close_overlay()
+	session.player.realm = realm_was
+	main.render()
+
 ## City guards and a raid's terms (batch 7, standing.gd), fitting the screen.
 func _standing() -> void:
 	var session = main.session
@@ -276,6 +296,7 @@ func run() -> void:
 	await _roam()
 	await _challenge_page()
 	await _standing()
+	await _confess()
 	root.size = Vector2i(2560, 1440)
 	main.session.player.location = "market"
 	for page: String in ["dao", "arts", "methods", "bag", "alchemy", "forge", "trade"]:
@@ -285,5 +306,6 @@ func run() -> void:
 	await _roam()
 	await _challenge_page()
 	await _standing()
+	await _confess()
 	print("MCS PANELS: %d checks, %d failures" % [checks, failures])
 	quit(1 if failures else 0)

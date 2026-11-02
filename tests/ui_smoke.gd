@@ -661,6 +661,10 @@ func _run() -> void:
 	check(main.center.modulate.a < 1.0, "a new place fades in")
 	await create_timer(0.4).timeout
 	check(is_equal_approx(main.center.modulate.a, 1.0), "and settles fully visible")
+	# A friend's 传音 sometimes arrives on the way and waits as a story moment (an old timing-dependent
+	# difference between runs, docs/MCS_ROADMAP_20261028.md batch 5 part 2): read it first.
+	while not main.story.is_empty():
+		main.close_story()
 	if "storyteller" in main.session.present_npcs():
 		main.open_person("storyteller")
 		check(_button("离开") != null and _texts(main.center, "Label").contains(main.session.person("storyteller").name), "the storyteller profile keeps its name and exit beside interaction choices")

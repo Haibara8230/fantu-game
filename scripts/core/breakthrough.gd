@@ -178,6 +178,9 @@ static func odds(s, plan: Dictionary) -> Dictionary:
 	var method := _method_points(s)
 	if method[1] > 0:
 		parts.append([method[0], method[1]])
+	# 同心诀 with a living 道侣 (courtship.gd).
+	if s.Courtship.breakthrough_bonus(s) > 0:
+		parts.append(["同心诀", s.Courtship.breakthrough_bonus(s)])
 	var guard := str(plan.get("guard", ""))
 	if not guard.is_empty():
 		var bonus := int(r.guard.mentor_bonus) if guard == str(r.guard.mentor) else int(r.guard.bonus)

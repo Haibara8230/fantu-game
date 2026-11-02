@@ -102,6 +102,7 @@ const Market = preload("res://scripts/core/market.gd")
 const Spells = preload("res://scripts/core/spells.gd")
 const Difficulty = preload("res://scripts/core/difficulty.gd")
 const Standing = preload("res://scripts/core/standing.gd")
+const Courtship = preload("res://scripts/core/courtship.gd")
 
 func load_data() -> bool:
 	var parsed: Variant = _read_json("res://data/world.json")
@@ -424,6 +425,8 @@ func _validate() -> String:
 		return "难度配置无效。"
 	if not Standing.valid_data(self):
 		return "声望余项配置无效。"
+	if not Courtship.valid_data(self):
+		return "道侣配置无效。"
 	# 禁忌秘术 (combat.gd).
 	for art_id: String in rules.get("duel", {}).get("secret_arts", {}):
 		var art: Variant = rules.duel.secret_arts[art_id]
@@ -2725,6 +2728,8 @@ func _validate_effects(effects: Variant) -> String:
 				ok = value is Array and value.size() == 2 and value[0] is String and _whole(value[1]) and int(value[1]) >= 1
 			"tribulation_delay":
 				ok = _whole(value) and int(value) == 1
+			"dual_art":
+				ok = bonds_data.get("companion", {}).get("arts", {}).has(value)
 			"renown":
 				ok = _signed(value) and int(value) != 0
 		if not ok:

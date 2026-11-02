@@ -61,6 +61,9 @@ static func restore(s, data: Variant) -> bool:
 	if deifying == null or (not deifying.is_empty() and (not forming.is_empty() or not founding.is_empty() or not nascent.is_empty() or not saved_battle.is_empty() or not saved_pending.is_empty() or saved_player.has("attempt") or int(saved_player.get("realm", -1)) != 3)):
 		return false
 	# What the 化神 kept (optional: deifying.gd).
+	# 双修秘术 learned and 精元 held (optional: courtship.gd).
+	if not s.Courtship.valid_saved(content, saved_player):
+		return false
 	# 难度 (optional: difficulty.gd; journeys from before it are 普通).
 	if saved_player.has("difficulty") and not s.Difficulty.valid_id(content, saved_player.difficulty):
 		return false

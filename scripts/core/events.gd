@@ -290,6 +290,9 @@ static func apply(s, effects: Array) -> void:
 			# 避劫丹 (ascension.gd): the 天劫 put off.
 			"tribulation_delay":
 				s.Ascension.delay(s)
+			# 双修秘术 (courtship.gd).
+			"dual_art":
+				s.Courtship.learn(s, str(value))
 			"herbs":
 				if int(value) >= 0:
 					s.add_item("huichun_grass", int(value))

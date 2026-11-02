@@ -59,6 +59,7 @@ const Market = preload("res://scripts/core/market.gd")
 const Spells = preload("res://scripts/core/spells.gd")
 const Difficulty = preload("res://scripts/core/difficulty.gd")
 const Standing = preload("res://scripts/core/standing.gd")
+const Courtship = preload("res://scripts/core/courtship.gd")
 const SaveRestore = preload("res://scripts/core/save_restore.gd")
 const SaveMigration = preload("res://scripts/core/save_migration.gd")
 const SAVE_VERSION := SaveMigration.CURRENT_VERSION
@@ -653,6 +654,10 @@ func cultivate(days: int) -> String:
 	var tended := Alchemy.tend(self)
 	if not tended.is_empty():
 		milestones.append(tended)
+	# 精元 with the 道侣 in the estate (courtship.gd).
+	var essence := Courtship.after_retreat(self, int(passed.elapsed))
+	if not essence.is_empty():
+		milestones.append(essence)
 	# The 主修's 感悟, gathered over the retreat (loadout.gd), waits to be absorbed.
 	var thoughts := Loadout.main_thoughts(self) * int(passed.elapsed) / Calendar.DAYS_PER_MONTH
 	if thoughts > 0:
@@ -1354,6 +1359,10 @@ func face_phantom() -> String:
 
 func cast_spell(key: String) -> String:
 	return Spells.cast(self, key)
+
+## 表白 (courtship.gd): the answers to the person's three questions given.
+func confess(person_id: String, answers: Array) -> String:
+	return Courtship.confess(self, person_id, answers)
 
 ## 声望余项 (standing.gd): the guards paid off, a sect's 不传之秘 learned, a sect stormed.
 func bribe_guards() -> String:
