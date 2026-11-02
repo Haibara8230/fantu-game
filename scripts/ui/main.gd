@@ -1716,7 +1716,7 @@ func begin() -> void:
 	tip_page = {}
 	var skipped := is_instance_valid(skip_intro) and skip_intro.button_pressed
 	var mark: int = session.chronicle.added
-	session.new_game(character_name, -1, welcome_roots, "free" if skipped else "rushi", welcome_born)
+	session.new_game(character_name, -1, welcome_roots, "free" if skipped else "rushi", welcome_born, str(welcome_choice.get("challenge", "")))
 	# The next new journey is chosen afresh.
 	welcome_choice = {}
 	welcome_filter = {}

@@ -1,5 +1,6 @@
 extends RefCounted
-## 开局 (docs/OPENING_DRAFT_20261022.md), after 觅长生: a difficulty gives the talent points, then the
+## 开局 (docs/OPENING_DRAFT_20261022.md), after 觅长生: a 起点 (`difficulties`) gives the talent points,
+## a 难度 (`challenges`, difficulty.gd: duels only) is chosen apart from it, then the
 ## spirit roots are chosen by kind and element and one entry is taken on each page (出身, 先天体质, 天资,
 ## 性格, 儿时经历, 青年经历; or none of them, for nothing). A talent costs its tier's price; a flaw gives
 ## points back by how heavy it is (`refunds`); the roots cost by how many there are. Some talents need a
@@ -7,6 +8,7 @@ extends RefCounted
 ## content and a choice: {"difficulty", "roots": [elements], "root_count", "picks": {page id: talent or
 ## flaw id}}; the welcome screen (welcome_screen.gd) shows them and Session.new_game starts from them.
 const Talents = preload("res://scripts/core/talents.gd")
+const Difficulty = preload("res://scripts/core/difficulty.gd")
 
 static func data(content) -> Dictionary:
 	return content.opening_data
@@ -23,7 +25,7 @@ static func fresh(content) -> Dictionary:
 	for entry: Dictionary in data(content).difficulties:
 		if bool(entry.get("default", false)):
 			chosen = str(entry.id)
-	return {"difficulty": chosen, "roots": [], "root_count": int(data(content).default_roots), "picks": {}}
+	return {"difficulty": chosen, "challenge": Difficulty.default_id(content), "roots": [], "root_count": int(data(content).default_roots), "picks": {}}
 
 ## Points the roots cost (negative: points given back).
 static func root_cost(content, count: int) -> int:
@@ -106,6 +108,8 @@ static func pick_block(content, choice: Dictionary, page_id: String, id: String)
 ## Why the journey cannot start from this choice, or "".
 static func block(content, choice: Dictionary) -> String:
 	if difficulty(content, str(choice.get("difficulty", ""))).is_empty():
+		return "先选起点。"
+	if not Difficulty.valid_id(content, choice.get("challenge", Difficulty.default_id(content))):
 		return "先选难度。"
 	var roots: Array = choice.get("roots", [])
 	var count := int(choice.get("root_count", 3))

@@ -57,6 +57,7 @@ const Bonds = preload("res://scripts/core/bonds.gd")
 const Alchemy = preload("res://scripts/core/alchemy.gd")
 const Market = preload("res://scripts/core/market.gd")
 const Spells = preload("res://scripts/core/spells.gd")
+const Difficulty = preload("res://scripts/core/difficulty.gd")
 const SaveRestore = preload("res://scripts/core/save_restore.gd")
 const SaveMigration = preload("res://scripts/core/save_migration.gd")
 const SAVE_VERSION := SaveMigration.CURRENT_VERSION
@@ -137,7 +138,7 @@ func _init() -> void:
 ## any storyline (the systems' own tests).
 ## `born` holds the talents sensed at creation ({"talents", "flaws"}, see roll_talents); without it the
 ## player has none, which keeps the systems' own tests to the plain rules.
-func new_game(character_name: String = "无名", seed_value: int = -1, roots: Array = [], start: String = "plain", born: Dictionary = {}) -> void:
+func new_game(character_name: String = "无名", seed_value: int = -1, roots: Array = [], start: String = "plain", born: Dictionary = {}, challenge: String = "") -> void:
 	if seed_value >= 0:
 		combat_rng.seed = seed_value
 		world_rng.seed = hash(str(seed_value) + ":world")
@@ -152,6 +153,8 @@ func new_game(character_name: String = "无名", seed_value: int = -1, roots: Ar
 	populate()
 	player = {
 		"name": chosen_name, "birth_day": -int(content.rules.starting_age) * Calendar.DAYS_PER_YEAR,
+		# 难度 (difficulty.gd), fixed for the journey.
+		"difficulty": challenge if Difficulty.valid_id(content, challenge) else Difficulty.default_id(content),
 		"realm": 0, "stage": 0, "xp": 0, "hp": 0, "qi": 0, "cultivation_carry": 0, "warned_for": -1, "wake": [], "leases": {}, "arena_best": {}, "series_last": {}, "trials": {}, "guests": [], "betrayed": [], "sect_day": 0, "league": {}, "tianji": {}, "roots": roots.duplicate(),
 		"fatigue": 0, "fatigue_day": 0, "insight": 0, "mind": 0,
 		"stones": int(content.rules.starting_stones), "items": {},

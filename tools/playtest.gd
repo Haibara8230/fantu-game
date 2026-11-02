@@ -78,6 +78,7 @@ func _initialize() -> void:
 	var opening := str(args[2]) if args.size() > 2 else "random"
 	strategy = str(args[3]) if args.size() > 3 else "cultivate"
 	route = str(args[4]) if args.size() > 4 else "sect"
+	var challenge := str(args[5]) if args.size() > 5 else ""
 	if not route in ["sect", "wanderer"]:
 		printerr("Route must be sect or wanderer")
 		quit(1)
@@ -93,7 +94,7 @@ func _initialize() -> void:
 	if opening != "random":
 		roots = ["metal", "wood", "water", "fire", "earth"] if opening == "poor" else (["metal", "wood", "water"] if opening == "ordinary" else ["metal"])
 		born = {"talents": [], "flaws": []}
-	s.new_game("试玩", seed_value, roots, "rushi", born)
+	s.new_game("试玩", seed_value, roots, "rushi", born, challenge)
 	for cave_id: String in s.content.cave_data:
 		for room: Dictionary in s.content.cave_data[cave_id].rooms:
 			if room.has("flag"):

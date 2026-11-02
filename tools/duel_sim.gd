@@ -2,7 +2,7 @@ extends SceneTree
 ## Duel balance under the qi-orb rules, headless: many fights of a fresh character (and of one at
 ## foundation) against the opponents near them, played by the plain policy (Combat.plain_turn: heal
 ## when low, otherwise the strongest affordable arts, 相生 idle orbs, end the turn). Prints turns, win
-## rate and health left per opponent.
+## rate and health left per opponent. FANTU_DIFFICULTY=<id> plays them at a 难度 (difficulty.gd).
 const Session = preload("res://scripts/core/session.gd")
 const SERIES := [["beast_tide", "town", 1, 0, ["qingyun"]], ["beast_tide", "town", 1, 1, ["qingyun"]], ["beast_tide", "town", 1, 1, []], ["beast_tide", "town", 1, 2, []], ["escort_qingshi", "town", 0, 1, []], ["escort_qingshi", "town", 0, 2, []], ["escort_qingshi", "town", 0, 2, ["qingyun"]], ["escort_qingshi", "town", 0, 3, ["qingyun"]], ["escort_nanming", "nanming", 1, 2, ["qingyun"]], ["escort_nanming", "nanming", 1, 3, []]]
 const ROOTS := [["metal", "wood", "fire"], ["water", "earth"], ["metal"], ["wood", "water", "fire", "earth"], ["fire", "earth", "metal"]]
@@ -50,7 +50,7 @@ func _spars() -> void:
 	for seed_value: int in range(20):
 		var game := Session.new()
 		game.encounters_enabled = false
-		game.new_game("试", 2000 + seed_value, ROOTS[seed_value % ROOTS.size()])
+		game.new_game("试", 2000 + seed_value, ROOTS[seed_value % ROOTS.size()], "plain", {}, OS.get_environment("FANTU_DIFFICULTY"))
 		game.Loadout.take_lineage(game, "qingyun")
 		var people: Array = game.present_npcs().filter(func(id: String) -> bool: return game.is_generated(id))
 		if people.is_empty():
@@ -82,7 +82,7 @@ func _report(enemy_id: String, realm: int, stage: int, lineage: Array, prepared:
 	for seed_value: int in range(60):
 		var game := Session.new()
 		game.encounters_enabled = false
-		game.new_game("试", 1000 + seed_value, ROOTS[seed_value % ROOTS.size()])
+		game.new_game("试", 1000 + seed_value, ROOTS[seed_value % ROOTS.size()], "plain", {}, OS.get_environment("FANTU_DIFFICULTY"))
 		game.player.realm = realm
 		game.player.stage = stage
 		if not lineage.is_empty():
@@ -113,7 +113,7 @@ func _series(series_id: String, location: String, realm: int, stage: int, lineag
 	for seed_value: int in range(runs):
 		var game := Session.new()
 		game.encounters_enabled = false
-		game.new_game("试", 4000 + seed_value, ROOTS[seed_value % ROOTS.size()])
+		game.new_game("试", 4000 + seed_value, ROOTS[seed_value % ROOTS.size()], "plain", {}, OS.get_environment("FANTU_DIFFICULTY"))
 		game.player.realm = realm
 		game.player.stage = stage
 		if not lineage.is_empty():
@@ -139,7 +139,7 @@ func _trial(trial: String, realm: int, stage: int) -> void:
 	for seed_value: int in range(runs):
 		var game := Session.new()
 		game.encounters_enabled = false
-		game.new_game("试", 5000 + seed_value, ROOTS[seed_value % ROOTS.size()])
+		game.new_game("试", 5000 + seed_value, ROOTS[seed_value % ROOTS.size()], "plain", {}, OS.get_environment("FANTU_DIFFICULTY"))
 		game.player.realm = realm
 		game.player.stage = stage
 		game.Loadout.take_lineage(game, "qingyun")
@@ -171,7 +171,7 @@ func _summit(realm: int, stage: int) -> void:
 	for seed_value: int in range(runs):
 		var game := Session.new()
 		game.encounters_enabled = false
-		game.new_game("试", 3000 + seed_value, ROOTS[seed_value % ROOTS.size()])
+		game.new_game("试", 3000 + seed_value, ROOTS[seed_value % ROOTS.size()], "plain", {}, OS.get_environment("FANTU_DIFFICULTY"))
 		game.Loadout.take_lineage(game, "qingyun")
 		game.player.realm = realm
 		game.player.stage = stage

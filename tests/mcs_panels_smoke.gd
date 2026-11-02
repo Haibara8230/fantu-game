@@ -1,6 +1,7 @@
 extends SceneTree
 const SaveStore = preload("res://scripts/core/save_store.gd")
 const Lives = preload("res://scripts/core/lives.gd")
+const WelcomeScreen = preload("res://scripts/ui/welcome_screen.gd")
 var main
 var checks := 0
 var failures := 0
@@ -163,6 +164,20 @@ func _roam() -> void:
 	session.refresh_realm_stats()
 	main.render()
 
+## The opening's 难度 page (batch 7, welcome_screen.gd), fitting the screen.
+func _challenge_page() -> void:
+	main.welcome_choice = {}
+	main._show_welcome()
+	await process_frame
+	WelcomeScreen.goto(main, 1)
+	await process_frame
+	await process_frame
+	var choices: Array = main.welcome_layer.find_children("*", "Button", true, false).filter(func(node: Button) -> bool: return node.text.begins_with("普通 · ") or node.text.begins_with("绝境 · "))
+	check(choices.size() == 2, "the opening's 难度 page lists the levels")
+	check(choices.all(func(node: Button) -> bool: return node.get_global_rect().end.x <= root.size.x + 1 and node.get_global_rect().position.x >= -1), "and they fit the screen")
+	main.close_welcome()
+	main.render()
+
 func run() -> void:
 	root.size = Vector2i(1920, 1080)
 	main = load("res://scenes/main.tscn").instantiate()
@@ -228,6 +243,7 @@ func run() -> void:
 	await _debate()
 	await _market()
 	await _roam()
+	await _challenge_page()
 	root.size = Vector2i(2560, 1440)
 	main.session.player.location = "market"
 	for page: String in ["dao", "arts", "methods", "bag", "alchemy", "forge", "trade"]:
@@ -235,5 +251,6 @@ func run() -> void:
 	await _debate()
 	await _market()
 	await _roam()
+	await _challenge_page()
 	print("MCS PANELS: %d checks, %d failures" % [checks, failures])
 	quit(1 if failures else 0)

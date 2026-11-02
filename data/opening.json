@@ -1,4 +1,11 @@
 {
+  "challenges": [
+    {"id": "easy", "name": "轻松", "foe_damage": 0.7, "foe_hp": 0.8, "draw": 1, "opening": 0, "text": "对手出手轻、底子薄，每回合多吸一颗灵气。"},
+    {"id": "normal", "name": "普通", "foe_damage": 1.0, "foe_hp": 1.0, "draw": 0, "opening": 0, "text": "本来的斗法。", "default": true},
+    {"id": "hard", "name": "困难", "foe_damage": 1.2, "foe_hp": 1.15, "draw": 0, "opening": 0, "text": "对手下手更重、更经打。"},
+    {"id": "nightmare", "name": "噩梦", "foe_damage": 1.4, "foe_hp": 1.3, "draw": 0, "opening": -1, "text": "对手凶狠难缠，开局少一颗灵气。"},
+    {"id": "despair", "name": "绝境", "foe_damage": 1.7, "foe_hp": 1.5, "draw": 0, "opening": -1, "text": "九死一生，开局少一颗灵气，每一场都要算计。"}
+  ],
   "difficulties": [
     {"id": "fanren", "name": "凡人", "points": 10, "text": "家世寻常，天资有限，一切要靠自己挣。"},
     {"id": "xiushi", "name": "修士", "points": 20, "text": "寻常修士的起点。", "default": true},

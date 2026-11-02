@@ -176,6 +176,8 @@ static func _life(ui, parent: VBoxContainer) -> void:
 	_row(ui, parent, "心神", "%s · 闭关收益 %d%%" % [mood, efficiency], "连日闭关心神渐倦；外出做些别的事可平复")
 	_row(ui, parent, "闭关上限", Calendar.duration_text(session.retreat_cap()), "单次闭关至多这么久，随境界与心境放宽")
 	_row(ui, parent, "年岁", "%d 岁 · 寿元 %d · 尽于历元 %d 年" % [session.age(), session.lifespan(), Calendar.year(session.lifespan_end_day())], "寿元耗尽此生便终；突破境界可增寿")
+	var challenge: Dictionary = session.Difficulty.current(session)
+	_row(ui, parent, "难度", str(challenge.name), "只管斗法：对手伤害 ×%s、气血 ×%s。%s" % [str(challenge.foe_damage), str(challenge.foe_hp), str(challenge.text)])
 	# 千年天劫 (ascension.gd), from 化神 on.
 	var due: int = session.Ascension.due(session)
 	if due >= 0:

@@ -106,9 +106,15 @@ func _guided() -> void:
 	main.welcome_choice = {}
 	main._show_welcome()
 	# The journey is chosen page by page after 觅长生: difficulty, roots, then a talent on each page.
-	check(_welcome_button("修士 · 20 点") != null and _welcome_button("修士 · 20 点").button_pressed and _texts(main.welcome_layer, "Label").contains("天赋点 · 剩余 20 / 20"), "the welcome opens on the difficulty, 修士's twenty points chosen")
+	check(_welcome_button("修士 · 20 点") != null and _welcome_button("修士 · 20 点").button_pressed and _texts(main.welcome_layer, "Label").contains("天赋点 · 剩余 20 / 20"), "the welcome opens on the 起点, 修士's twenty points chosen")
 	_welcome_button("天骄 · 40 点").pressed.emit()
 	check(_texts(main.welcome_layer, "Label").contains("剩余 40 / 40"), "天骄 gives forty points")
+	_welcome_button("下一页").pressed.emit()
+	# 难度 (batch 7), apart from the 起点: duels only, 普通 unless chosen.
+	check(_welcome_button("普通 · ") != null and _welcome_button("普通 · ").button_pressed and _welcome_button("绝境 · ") != null, "the next page is the 难度, 普通 chosen")
+	_welcome_button("困难 · ").pressed.emit()
+	check(str(main.welcome_choice.challenge) == "hard", "a 难度 is chosen")
+	_welcome_button("普通 · ").pressed.emit()
 	_welcome_button("下一页").pressed.emit()
 	_welcome_button("天灵根（8").pressed.emit()
 	_welcome_button("金").pressed.emit()

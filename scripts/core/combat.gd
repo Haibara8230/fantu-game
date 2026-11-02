@@ -183,7 +183,7 @@ static func hand_cap(s) -> int:
 ## Orbs the player draws each turn: the realm's, and what talents, arts, equipment and an unfolded
 ## 领域 add (orb_draw); heavy 丹毒 takes some away (alchemy.gd).
 static func draw_count(s) -> int:
-	return maxi(1, _by_realm(s, "draw", int(s.player.realm)) + int(s.orb_bonus("orb_draw")) + int(s.Dao.value(s, "orb_draw")) + s.Domain.held_count(s, "draw") - s.Alchemy.duel_short(s))
+	return maxi(1, _by_realm(s, "draw", int(s.player.realm)) + int(s.orb_bonus("orb_draw")) + int(s.Dao.value(s, "orb_draw")) + s.Domain.held_count(s, "draw") - s.Alchemy.duel_short(s) + s.Difficulty.draw(s))
 
 static func _dao_draw(s) -> Array:
 	var result: Array = []
@@ -254,7 +254,9 @@ static func open_hand(s) -> void:
 	# A swallowed preparation belongs to the next battle only, regardless of its entry/context.
 	var preparation: Dictionary = s.Prebattle.consume(s)
 	s.battle.shield = int(preparation.get("opening_shield", 0))
-	var extra := int(rules(s).first_extra) + int(s.orb_bonus("orb_first")) + int(preparation.get("opening_orbs", 0)) + int(s.Dao.value(s, "opening_draw"))
+	var extra: int = int(rules(s).first_extra) + int(s.orb_bonus("orb_first")) + int(preparation.get("opening_orbs", 0)) + int(s.Dao.value(s, "opening_draw")) + int(s.Difficulty.opening(s))
+	# 难度 (difficulty.gd): how much a foe takes.
+	s.Difficulty.scale_foe(s)
 	var tide := tide_orbs(s)
 	# The 金丹's kind opens the duel with more qi (forming.gd).
 	var core_orbs: Array = s.Forming.opening_orbs(s)
@@ -1173,7 +1175,7 @@ static func add_pack(s, enemy_ids: Array) -> void:
 	if not s.battle.has("pack"):
 		s.battle.pack = []
 	for enemy_id: Variant in enemy_ids:
-		s.battle.pack.append({"enemy_id": str(enemy_id), "hp": int(round(float(s.content.enemies[str(enemy_id)].hp) * PACK_HP))})
+		s.battle.pack.append({"enemy_id": str(enemy_id), "hp": int(round(float(s.content.enemies[str(enemy_id)].hp) * PACK_HP * s.Difficulty.foe_hp(s)))})
 	s.battle.target = 0
 	s.changed.emit()
 
@@ -1996,6 +1998,8 @@ static func _enemy_turn(s) -> String:
 
 ## One blow at the player through defense, weakening and the shield. True when it fells them.
 static func _hurt_player(s, roll: int, factor: float, look: Dictionary) -> bool:
+	# 难度 (difficulty.gd): how hard foes strike.
+	factor *= s.Difficulty.foe_damage(s)
 	var sundered: Dictionary = s.battle.get("player_status", {})
 	if sundered.has("sunder"):
 		factor *= 1.0 + float(sundered.sunder[0])

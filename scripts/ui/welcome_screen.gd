@@ -76,7 +76,7 @@ static func build(ui) -> void:
 
 ## The pages in order: difficulty, roots, the talent pages, the overview.
 static func pages(content) -> Array[Dictionary]:
-	var found: Array[Dictionary] = [{"id": "difficulty", "name": "难度"}, {"id": "roots", "name": "灵根"}]
+	var found: Array[Dictionary] = [{"id": "difficulty", "name": "起点"}, {"id": "challenge", "name": "难度"}, {"id": "roots", "name": "灵根"}]
 	for entry: Dictionary in Opening.data(content).pages:
 		found.append({"id": str(entry.id), "name": str(entry.name)})
 	found.append({"id": "summary", "name": "总览"})
@@ -115,6 +115,8 @@ static func _render(ui) -> void:
 	match str(page.id):
 		"difficulty":
 			_difficulty(ui, body)
+		"challenge":
+			_challenge(ui, body)
 		"roots":
 			_roots(ui, body)
 		"summary":
@@ -131,7 +133,7 @@ static func _render(ui) -> void:
 
 static func _difficulty(ui, body: VBoxContainer) -> void:
 	var content = ui.session.content
-	body.add_child(ui.paragraph("难度只决定开局的天赋点，不改别的规则。"))
+	body.add_child(ui.paragraph("起点只决定开局的天赋点，不改别的规则；斗法的难易在下一页另选。"))
 	for entry: Dictionary in Opening.data(content).difficulties:
 		var id := str(entry.id)
 		var choice: Button = ui.button("%s · %d 点　%s" % [entry.name, int(entry.points), entry.get("text", "")], func() -> void:
@@ -139,6 +141,21 @@ static func _difficulty(ui, body: VBoxContainer) -> void:
 			_render(ui))
 		choice.toggle_mode = true
 		choice.button_pressed = str(ui.welcome_choice.get("difficulty", "")) == id
+		choice.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		body.add_child(choice)
+
+## 难度 (difficulty.gd): duels only, fixed for the journey.
+static func _challenge(ui, body: VBoxContainer) -> void:
+	var content = ui.session.content
+	body.add_child(ui.paragraph("难度只管斗法：对手下手多重、多经打，每回合与开局吸几颗灵气；天劫、心魔也照此。一局定下便不能改。"))
+	for entry: Dictionary in Opening.Difficulty.levels(content):
+		var id := str(entry.id)
+		var about := "%s · 对手伤害 ×%s、气血 ×%s　%s" % [entry.name, str(entry.foe_damage), str(entry.foe_hp), entry.get("text", "")]
+		var choice: Button = ui.button(about, func() -> void:
+			ui.welcome_choice.challenge = id
+			_render(ui))
+		choice.toggle_mode = true
+		choice.button_pressed = str(ui.welcome_choice.get("challenge", Opening.Difficulty.default_id(content))) == id
 		choice.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		body.add_child(choice)
 
@@ -280,7 +297,7 @@ static func _summary(ui, body: VBoxContainer) -> void:
 	var content = ui.session.content
 	var choice: Dictionary = ui.welcome_choice
 	var roots: Array = choice.get("roots", [])
-	body.add_child(ui.label("%s · 灵根 %s" % [Opening.difficulty(content, str(choice.get("difficulty", ""))).get("name", ""), content.root_title(roots) if roots.size() == int(choice.root_count) else "未选全"], 18, ui.GOLD))
+	body.add_child(ui.label("%s · 难度%s · 灵根 %s" % [Opening.difficulty(content, str(choice.get("difficulty", ""))).get("name", ""), Opening.Difficulty.level(content, str(choice.get("challenge", Opening.Difficulty.default_id(content)))).get("name", ""), content.root_title(roots) if roots.size() == int(choice.root_count) else "未选全"], 18, ui.GOLD))
 	var born: Dictionary = ui.welcome_born
 	body.add_child(TalentCards.row(ui, content, born))
 	# What the 出身 and the rest bring from home, spelled out before the journey begins.
