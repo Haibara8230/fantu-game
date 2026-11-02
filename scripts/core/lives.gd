@@ -77,6 +77,12 @@ static func need_xp(content, realm: int) -> int:
 static func yearly(content, life: Dictionary, realm: int) -> float:
 	return float(life.speed) * float(rules(content).pace[mini(realm, rules(content).pace.size() - 1)])
 
+## Whether a life can try for the realm above at all: odds of nothing for its 资质 mean never (元婴 to
+## 化神 asks a 道 at 大道已成, which only the best 资质 reach: batch 6).
+static func can_rise(content, world_seed: int, life: Dictionary, realm: int, shaped: bool) -> bool:
+	var data := rules(content)
+	return realm < data.odds.size() and float(data.odds[realm][int(traits(content, world_seed, life, shaped).grade)]) > 0.0
+
 ## The odds of an attempt from `realm`.
 static func odds(content, world_seed: int, life: Dictionary, realm: int, lessons: int, treasure: bool, shaped: bool) -> float:
 	var data := rules(content)
@@ -127,7 +133,7 @@ static func project(content, world_seed: int, life: Dictionary, from: Dictionary
 		var end := natural_end(content, world_seed, life, realm, shaped, origin)
 		var need := need_xp(content, realm)
 		var pace := yearly(content, life, realm) * float(data.far_pace)
-		if need >= 1 << 40 or pace <= 0.0:
+		if need >= 1 << 40 or pace <= 0.0 or not can_rise(content, world_seed, life, realm, shaped):
 			return {"segments": segments, "death": end, "cause": "age"}
 		var rng := RandomNumberGenerator.new()
 		rng.seed = hash([world_seed, life.id, "far", realm, attempt, day])
@@ -328,7 +334,7 @@ static func _attempt(content, world_seed: int, life: Dictionary, state: Dictiona
 
 ## Chooses what they do from state.day (from the next month's start, when taken up within one), and until
 ## when (whole months).
-static func choose(content, world_seed: int, life: Dictionary, state: Dictionary) -> void:
+static func choose(content, world_seed: int, life: Dictionary, state: Dictionary, shaped: bool = true) -> void:
 	var data := rules(content)
 	var actions: Dictionary = data.near.actions
 	# Taken up within a month, they begin with the next one.
@@ -336,7 +342,7 @@ static func choose(content, world_seed: int, life: Dictionary, state: Dictionary
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash([world_seed, life.id, "choose", day])
 	state.need = lacking(content, state)
-	var ready := int(state.xp) >= need_xp(content, int(state.realm))
+	var ready := int(state.xp) >= need_xp(content, int(state.realm)) and can_rise(content, world_seed, life, int(state.realm), shaped)
 	var chosen := ""
 	var months := 1
 	if int(state.hurt_until) > day:
@@ -419,7 +425,7 @@ static func settle(content, world_seed: int, life: Dictionary, state: Dictionary
 			return
 		if Calendar.year(int(state.day)) > decided_year:
 			return
-		choose(content, world_seed, life, state)
+		choose(content, world_seed, life, state, shaped)
 
 ## Ends the action under way on `day` (a month's start), its outcome counted for the months it ran: for
 ## one who stops being near, so a projection can go on from there.

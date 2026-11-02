@@ -318,6 +318,8 @@ func _step() -> void:
 		return
 	if _check("debate", _debate):
 		return
+	if _check("reflect", _reflect):
+		return
 	if _check("settle", _settle):
 		return
 	if _check("earn", _earn):
@@ -651,6 +653,32 @@ func _learn() -> bool:
 				_say("SLIP", s.take_slip(technique_id))
 				_say("LEARN", s.study_manual("j:" + technique_id))
 				return true
+	# A better 心法 of the 主修's own 道 (batch 6: one 道 followed, its 思绪 growing with the 主修's grade):
+	# from the sect's exchange for contribution, or off a shop's stock for stones, once the realm allows.
+	if not s.player.methods.is_empty():
+		var main: Dictionary = s.Loadout.main_method(s)
+		var offers: Array = []
+		if s.available_here("sect") and s.Sect.member(s):
+			for good: Dictionary in s.Sect.goods(s):
+				if str(good.block).is_empty():
+					offers.append({"item": str(good.item), "key": str(good.key), "from": "exchange"})
+		for good: Dictionary in s.shop_goods():
+			if good.has("key") and int(good.price) <= int(s.player.stones):
+				offers.append({"item": str(good.item), "key": str(good.key), "from": "shop"})
+		for offer: Dictionary in offers:
+			if not str(offer.item).begins_with("j:"):
+				continue
+			var technique_id := str(offer.item).trim_prefix("j:")
+			var t: Dictionary = s.content.technique(technique_id)
+			if t.is_empty() or str(t.get("slot", "")) != "method" or int(t.tier) <= int(main.get("tier", 0)) or str(t.get("element", "")) != str(main.get("element", "")) or not s.learn_block(technique_id).is_empty():
+				continue
+			_charge("study")
+			_say("SLIP", s.Sect.exchange(s, str(offer.key)) if str(offer.from) == "exchange" else s.buy(str(offer.item)))
+			_say("LEARN", s.study_manual(str(offer.item)))
+			if technique_id in s.player.learned:
+				_say("MAIN", s.equip_technique(technique_id, str(s.player.methods[0])))
+				s.make_main(technique_id)
+			return true
 	for art_id: String in s.active_skills():
 		if s.comprehend_block(art_id).is_empty() and int(s.Layers.comprehend_cost(s, art_id).days) <= 36 and int(s.Layers.comprehend_cost(s, art_id).stones) == 0:
 			_charge("study")
@@ -800,6 +828,30 @@ func _outing() -> void:
 		_sell_all()
 		return
 	_gather()
+
+## 感悟闭关 (batch 6): a player absorbs the 思绪 gathered before they lapse — the 主修's 道 first, any
+## other whose lots would go within a year — a month at a time where one may retreat, once a month's worth
+## waits.
+func _reflect() -> bool:
+	var pending: Dictionary = s.Dao.pending(s)
+	var month := int(s.content.dao_data.reflection.xp_per_day) * 30
+	var chosen := ""
+	var main: String = s.Loadout.main_path(s)
+	if int(pending.get(main, 0)) >= month and s.Dao.stage_of(s, main) < 5:
+		chosen = main
+	else:
+		var going: Dictionary = s.Dao.next_lost(s)
+		if not going.is_empty() and int(going.until) - int(s.world.day) <= 360 and int(pending.get(str(going.path), 0)) >= month / 2 and s.Dao.stage_of(s, str(going.path)) < 5:
+			chosen = str(going.path)
+	if chosen.is_empty():
+		return false
+	if not s.Layers.seclusion_block(s, 30).is_empty():
+		if not s.available_here("cultivate"):
+			return _go(_home())
+		return false
+	_charge("retreat")
+	_do("retreat", "REFLECT", s.Dao.reflect(s, chosen, 30))
+	return true
 
 ## 丹修 (strategy "alchemy", batch 5): learns 疗伤丹 or 回气丹 at 云溪 first; plants an herb it holds
 ## plenty of in an empty plot of the field; brews whatever known recipe its herbs make up at the nearest

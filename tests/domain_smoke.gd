@@ -68,8 +68,10 @@ func _merging() -> void:
 	game.Dao.ensure(game).xp["alchemy"] = 150000
 	check(game.Deifying.paths(game).is_empty(), "丹道 has no domain, so cannot be merged with even at 大道已成")
 	check(game.Deifying.path_block(game, "alchemy").contains("有领域"), "the panel says which 道 have a domain")
-	game.Dao.ensure(game).xp["sword"] = 8000
-	check(game.Deifying.paths(game) == ["sword"], "剑道 at 略有小成 can be")
+	game.Dao.ensure(game).xp["sword"] = 149999
+	check(game.Deifying.paths(game).is_empty(), "剑道 short of 大道已成 cannot be merged with (batch 6)")
+	game.Dao.ensure(game).xp["sword"] = 150000
+	check(game.Deifying.paths(game) == ["sword"], "剑道 at 大道已成 can be")
 	check(game.Deifying.path_block(game, "alchemy").contains("没有领域"), "and 丹道 is turned away by name")
 	check(game.Deifying.path_block(game, "sword").is_empty(), "剑道 is open")
 	check(not game.Deifying.valid_deity(game.content, {"dao": "alchemy", "temper": 0, "soul": 0}), "a saved 化神 merged with 丹道 is refused")

@@ -410,7 +410,8 @@ func _bought_instead() -> void:
 		if not pill.is_empty() and not sold.has(pill):
 			missing.append(pill)
 		var treasure := Lives.treasure_for(game.content, realm + 1)
-		if realm > 0 and not treasure.is_empty() and not sold.has(treasure):
+		# 化神's (the top realm's) comes only by 机缘.
+		if realm > 0 and realm + 1 < game.content.realms.size() - 1 and not treasure.is_empty() and not sold.has(treasure):
 			missing.append(treasure)
 	check(missing.is_empty(), "one who brews nothing can buy every breakthrough's key thing: %s" % str(missing))
 

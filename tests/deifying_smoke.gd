@@ -28,7 +28,7 @@ func _initialize() -> void:
 	print("DEIFYING: %d checks, %d failures" % [checks, failures])
 	quit(0 if failures == 0 else 1)
 
-func _game(dao_xp: int = 8000, path: String = "fire", roots: Array = ["metal", "wood", "fire"], seed_value: int = 11) -> Session:
+func _game(dao_xp: int = 150000, path: String = "fire", roots: Array = ["metal", "wood", "fire"], seed_value: int = 11) -> Session:
 	var game := Session.new()
 	game.encounters_enabled = false
 	game.new_game("化神", seed_value, roots)
@@ -73,10 +73,10 @@ func _merging() -> void:
 	var none := _game(0)
 	check(Deifying.paths(none).is_empty() and none.breakthrough_block(none.breakthrough_plan()).contains("合道"), "no 道 far enough along: no 化神")
 	check(not _begin(none) and none.deifying.is_empty() and int(none.player.xp) == 200000, "and nothing is spent trying")
-	var shallow := _game(7999)
-	check(Deifying.paths(shallow).is_empty(), "a 道 just short of 略有小成 is not enough")
-	var game := _game(8000)
-	game.Dao.ensure(game).xp["sword"] = 30000
+	var shallow := _game(149999)
+	check(Deifying.paths(shallow).is_empty(), "a 道 just short of 大道已成 is not enough (batch 6)")
+	var game := _game(150000)
+	game.Dao.ensure(game).xp["sword"] = 160000
 	check(Deifying.paths(game) == ["sword", "fire"], "the 道 far enough along, the furthest first")
 	check(str(game.breakthrough_plan().dao) == "sword", "the plain plan merges with the furthest")
 	check(not game.breakthrough_block({"pills": 0, "treasure": "", "guard": "", "dao": "water"}).is_empty(), "a 道 not far enough along cannot be chosen")
@@ -84,18 +84,16 @@ func _merging() -> void:
 	check(not bool(game.breakthrough_odds(game.breakthrough_plan()).demon) or true, "the odds are told as before")
 
 func _opening() -> void:
-	var game := _game(8000)
+	var game := _game(150000)
 	var odds: int = int(game.breakthrough_odds(game.breakthrough_plan()).total)
 	check(_begin(game, {"dao": "fire"}), "breaking through to 化神 opens the stage instead of a roll")
 	check(int(game.player.realm) == 3 and game.battle.is_empty() and not game.player.has("attempt"), "no realm entered yet, no duel, no attempt waiting")
 	var d: Dictionary = Deifying.data(game)
-	check(int(game.deifying.immortal) == odds / int(d.odds_per) + int(d.dao.bonus[2]) and int(game.deifying.mortal) == 0, "the 仙性 opens from the odds (%d → %d)" % [odds, int(game.deifying.immortal)])
+	check(int(game.deifying.immortal) == odds / int(d.odds_per) + int(d.dao.bonus[5]) and int(game.deifying.mortal) == 0, "the 仙性 opens from the odds (%d → %d)" % [odds, int(game.deifying.immortal)])
 	check(str(game.deifying.dao) == "fire" and game.deifying.orbs.size() == int(d.draw), "the 道 chosen is kept; the first round draws its qi")
 	check(not game.blocked().is_empty() and game.travel("market") != "" and str(game.player.location) == "sect", "nothing else can be done while forming the 化神")
 	check(game.journal_lines().any(func(line: String) -> bool: return line.contains("合道")), "the chronicle tells the 道 merged with")
-	var deep := _game(150000)
-	_begin(deep)
-	check(int(deep.deifying.immortal) == int(game.deifying.immortal) + int(d.dao.bonus[5]) - int(d.dao.bonus[2]), "大道已成 opens with more 仙性 (%d)" % int(deep.deifying.immortal))
+	check(int(d.dao.least) == 5 and int(d.dao.bonus[5]) > 0, "合道 asks 大道已成, which opens with its 仙性")
 
 func _arts() -> void:
 	var game := _game()
@@ -169,7 +167,7 @@ func _saved() -> void:
 	check(Session.new().restore(older), "saves from before the stage still load")
 
 func _formed() -> void:
-	var game := _game(70000)
+	var game := _game(150000)
 	_begin(game)
 	var hp_before := int(game.player.max_hp)
 	game.deifying.temper = 4
@@ -192,10 +190,10 @@ func _formed() -> void:
 	check(game.sense() == sense_without + 3 * int(rewards.soul_sense), "塑魂 adds to the 神识")
 	var copy := _reload(game)
 	check(copy.player.deity == game.player.deity and int(copy.player.max_hp) == int(game.player.max_hp), "the 化神 record survives a save")
-	var auto := _game(30000, "fire", ["fire"])
-	_begin(auto)
+	var auto := _game(150000, "fire", ["fire"])
+	var began := _begin(auto)
 	auto.deifying_auto()
-	check(auto.deifying.is_empty() and (str(auto.battle.get("context", "")) == "tribulation" or int(auto.player.lessons) == 1), "played out the plain way, it forms or fails")
+	check(auto.deifying.is_empty() and (str(auto.battle.get("context", "")) == "tribulation" or int(auto.player.lessons) == 1), "played out the plain way, it forms or fails (%s, %s, lessons %d, realm %d, event %s, began %s)" % [str(auto.deifying.keys()), str(auto.battle.get("context", "")), int(auto.player.get("lessons", 0)), int(auto.player.realm), str(auto.pending_event), str(began)])
 
 func _broken() -> void:
 	var game := _game()

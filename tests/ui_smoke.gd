@@ -1004,10 +1004,10 @@ func _run() -> void:
 	main.session.player.hp = main.session.player.max_hp
 	main.set_view("breakthrough")
 	check(_texts(main.center, "Label").contains("合道") and _button("开始突破").disabled, "the 突破 tab for 化神 asks a 道 far enough along")
-	main.session.Dao.ensure(main.session).xp["fire"] = 30000
+	main.session.Dao.ensure(main.session).xp["fire"] = 150000
 	main.render()
 	var merge_text := _texts(main.center, "Label")
-	check(merge_text.contains("开局仙性  ") and merge_text.contains("亲手化神") and _button("火道 · 融会贯通") != null and not _button("开始突破").disabled, "with one, it offers the 道 and tells the opening 仙性")
+	check(merge_text.contains("开局仙性  ") and merge_text.contains("亲手化神") and _button("火道 · 大道已成") != null and not _button("开始突破").disabled, "with one, it offers the 道 and tells the opening 仙性")
 	_button("开始突破").pressed.emit()
 	while not main.story.is_empty():
 		main.close_story()

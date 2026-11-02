@@ -63,7 +63,7 @@
     "discard": 1,
     "goal": 100,
     "odds_per": 4,
-    "dao": {"least": 2, "bonus": [0, 0, 0, 4, 8, 14]},
+    "dao": {"least": 5, "bonus": [0, 0, 0, 4, 8, 14]},
     "strain": [6, 7, 8, 9, 10, 11, 12, 13, 14],
     "rewards": {"temper_hp": 15, "soul_sense": 3},
     "domain": {
