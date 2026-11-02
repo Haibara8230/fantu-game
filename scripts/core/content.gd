@@ -99,6 +99,7 @@ const Rapport = preload("res://scripts/core/rapport.gd")
 const Estate = preload("res://scripts/core/estate.gd")
 const Renown = preload("res://scripts/core/renown.gd")
 const Market = preload("res://scripts/core/market.gd")
+const Spells = preload("res://scripts/core/spells.gd")
 
 func load_data() -> bool:
 	var parsed: Variant = _read_json("res://data/world.json")
@@ -415,6 +416,8 @@ func _validate() -> String:
 		return "名声配置无效。"
 	if not Market.valid_data(self):
 		return "产地与求购配置无效。"
+	if not Spells.valid_data(self):
+		return "仙术配置无效。"
 	# 禁忌秘术 (combat.gd).
 	for art_id: String in rules.get("duel", {}).get("secret_arts", {}):
 		var art: Variant = rules.duel.secret_arts[art_id]

@@ -354,7 +354,7 @@ static func restore(s, data: Variant) -> bool:
 		for skill_id: Variant in saved_battle.cooldowns:
 			if not skill_id is String or content.technique(skill_id).is_empty() or not _whole_nonnegative(saved_battle.cooldowns[skill_id]):
 				return false
-		if saved_battle.has("context") and not saved_battle.context in ["event", "spar", "tournament", "summit", "arena", "demon", "tribulation", "tianji", "mijing", "guishi"]:
+		if saved_battle.has("context") and not saved_battle.context in ["event", "spar", "tournament", "summit", "arena", "demon", "tribulation", "tianji", "mijing", "guishi", "phantom"]:
 			return false
 		# The 金丹's opening qi held back while a quicker foe moved first (combat.gd open_hand).
 		var held_back: Variant = saved_battle.get("core_orbs", [])
@@ -533,7 +533,14 @@ static func restore(s, data: Variant) -> bool:
 		player[key] = int(player[key])
 	# What the 化神 kept (deifying.gd), its counts whole again.
 	if not player.get("deity", {}).is_empty():
-		player.deity = {"dao": str(player.deity.dao), "temper": int(player.deity.temper), "soul": int(player.deity.soul)}
+		var deity := {"dao": str(player.deity.dao), "temper": int(player.deity.temper), "soul": int(player.deity.soul)}
+		# The 仙术 held (optional: spells.gd).
+		if player.deity.has("spells"):
+			var spells := {}
+			for key: String in player.deity.spells:
+				spells[key] = int(player.deity.spells[key])
+			deity["spells"] = spells
+		player.deity = deity
 	player["elixirs"] = elixirs
 	player["estate"] = estate
 	player.birth_day = int(birth)

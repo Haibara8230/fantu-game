@@ -771,7 +771,7 @@ static func _dao_attack_scale(s, art: Dictionary, count: int) -> float:
 ## An opponent's art as they hold it: at the cap of their realm (layers.gd); the 心魔 holds the player's
 ## own layers.
 static func foe_art(s, foe: Dictionary, art_id: String) -> Dictionary:
-	if str(foe.get("name", "")) == "心魔" and art_id in s.player.get("learned", []):
+	if str(foe.get("name", "")) in ["心魔", "己身幻象"] and art_id in s.player.get("learned", []):
 		return s.held_technique(art_id)
 	return s.Layers.at_realm(s.content, art_id, int(foe.get("realm", s.content.realms.size())))
 
@@ -1386,7 +1386,7 @@ static func foe_speed(s) -> int:
 ## Whether the opponent moves first: only when it is the quicker (a tie goes to the player); 天劫 and
 ## 心魔 do not race.
 static func foe_leads(s) -> bool:
-	return not s.battle.get("context", "") in ["tribulation", "demon"] and not leads(s) and foe_speed(s) > speed(s)
+	return not s.battle.get("context", "") in ["tribulation", "demon", "phantom"] and not leads(s) and foe_speed(s) > speed(s)
 
 ## Whether the worn weapon always strikes first (a spear's 先手, data/equipment.json bases' `lead`).
 static func leads(s) -> bool:
@@ -1426,8 +1426,8 @@ static func flee(s) -> String:
 		return s.Arena.over(s, false)
 	if s.battle.get("context", "") == "tribulation":
 		return "天劫临身，无处可逃。"
-	# Turning from 心魔 is evading it.
-	if s.battle.get("context", "") == "demon":
+	# Turning from 心魔 is evading it; from one's phantom (spells.gd), letting it be.
+	if s.battle.get("context", "") in ["demon", "phantom"]:
 		s.combat_events.append({"type": "end", "result": "flee"})
 		return _trial_over(s, "fled")
 	# A bout among fellows can always be conceded; a real fight may not let go (遁逃 by the odds).
@@ -1856,6 +1856,8 @@ static func _enemy_turn(s) -> String:
 				var roll: int = s.combat_rng.randi_range(int(stats.damage_min), int(stats.damage_max))
 				if s.battle.get("context", "") == "tribulation":
 					roll = maxi(1, roll - int(s.battle.get("dispel", 0)) * DISPEL_PERCENT / 100)
+					# 感应 (spells.gd) lessens the bolts while it lasts.
+					roll = s.Spells.lessen(s, roll)
 					s.battle.dispel = 0
 					blow = {"style": "enemy", "name": str(stats.name), "vfx": "sword_rain", "tier": 3}
 				if _hurt_player(s, roll, strength, blow):
@@ -2068,7 +2070,12 @@ static func _trial_over(s, outcome: String) -> String:
 	var context := str(s.battle.context)
 	# The 飞升天劫 (ascension.gd) ends a life or wounds it, apart from any breakthrough.
 	var ascension := str(s.battle.get("ascension", ""))
+	var kept := float(maxi(0, int(s.player.hp))) / float(maxi(1, int(s.player.max_hp)))
 	s.battle.clear()
+	# One's phantom faced (spells.gd 感应): nothing else hangs on it.
+	if context == "phantom":
+		s.player.hp = maxi(int(s.player.hp), 1)
+		return s.Spells.phantom_over(s, outcome, kept)
 	if not ascension.is_empty():
 		s.player.hp = maxi(int(s.player.hp), 1)
 		return s.Ascension.over(s, ascension, outcome == "won")
@@ -2103,7 +2110,7 @@ static func review_advice(s) -> String:
 
 static func _lose(s) -> String:
 	s.combat_events.append({"type": "end", "result": "lose"})
-	if s.battle.get("context", "") in ["demon", "tribulation"]:
+	if s.battle.get("context", "") in ["demon", "tribulation", "phantom"]:
 		return _trial_over(s, "lost")
 	if s.battle.get("context", "") == "arena":
 		return s.Arena.over(s, false)
@@ -2313,7 +2320,7 @@ static func _win(s) -> String:
 	if not s.battle.get("pack", []).is_empty():
 		return _next_foe(s)
 	s.combat_events.append({"type": "end", "result": "win"})
-	if s.battle.get("context", "") in ["demon", "tribulation"]:
+	if s.battle.get("context", "") in ["demon", "tribulation", "phantom"]:
 		return _trial_over(s, "won")
 	if s.battle.get("context", "") == "arena":
 		return s.Arena.over(s, true)

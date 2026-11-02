@@ -27,6 +27,7 @@ const TasksView = preload("res://scripts/ui/tasks_view.gd")
 const SystemView = preload("res://scripts/ui/system_view.gd")
 const WorldMap = preload("res://scripts/ui/world_map.gd")
 const RetreatView = preload("res://scripts/ui/retreat_view.gd")
+const RoamView = preload("res://scripts/ui/roam_view.gd")
 const TradeView = preload("res://scripts/ui/trade_view.gd")
 const PlaceView = preload("res://scripts/ui/place_view.gd")
 const PeopleView = preload("res://scripts/ui/people_view.gd")
@@ -57,7 +58,7 @@ var dao_path := "earth"
 var arts_slot := 0
 var bag_selected := ""
 const SCROLL_TABS := [["goals", "当前目标"], ["stories", "剧情"], ["quests", "委托"], ["letters", "传音"], ["upcoming", "约定"], ["messages", "消息"]]
-const RETREAT_TABS := [["retreat", "修炼"], ["insight", "领悟"], ["breakthrough", "突破"]]
+const RETREAT_TABS := [["retreat", "修炼"], ["insight", "领悟"], ["breakthrough", "突破"], ["roam", "神游"]]
 const TAB_GROUPS := {"panel": PANEL_TABS, "scroll": SCROLL_TABS, "retreat": RETREAT_TABS, "trade": [["trade", "交易"]], "alchemy": [["alchemy", "炼丹"]], "field": [["field", "灵田"]], "forge": [["forge", "炼器"]], "tianji": [["tianji", "天骄榜"]], "guishi": [["guishi", "鬼市"]], "estate": [["estate", "洞府"]]}
 var session = Session.new()
 var manual_store = SaveStore.new("user://saves/manual")
@@ -528,6 +529,9 @@ func _arrange(screen: String) -> void:
 	if tab_row.visible:
 		for pair: Array in TAB_GROUPS[screen]:
 			var view_id: String = pair[0]
+			# 神游 (roam_view.gd) is there from 化神 on.
+			if view_id == "roam" and int(session.player.realm) < session.content.realms.size() - 1:
+				continue
 			var tab: Button = button(pair[1], func() -> void: set_view(view_id))
 			tab.disabled = view_id == view
 			tab_row.add_child(tab)
@@ -658,6 +662,8 @@ func render() -> void:
 				RetreatView.render_retreat(self)
 			"insight":
 				RetreatView.render_insight(self)
+			"roam":
+				RoamView.render(self)
 			"breakthrough":
 				RetreatView.render_breakthrough(self)
 			"trade":
@@ -1446,6 +1452,8 @@ func battle_action(action: String) -> void:
 		message = session.Combat.open_domain(session)
 	elif action.begins_with("secret:"):
 		message = session.Combat.use_secret(session, action.trim_prefix("secret:"))
+	elif action.begins_with("spell:"):
+		message = session.cast_spell(action.trim_prefix("spell:"))
 	elif action.begins_with("target:"):
 		message = session.set_target(int(action.trim_prefix("target:")))
 	else:

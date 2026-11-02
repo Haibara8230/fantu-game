@@ -463,6 +463,9 @@ static func npc_options(s, person_id: String) -> Array[Dictionary]:
 		if s.Renown.target_block(s, person_id).is_empty():
 			options.append({"id": "threaten", "label": "威胁（约 %d 成把握，逼他交出随身之物，名声变坏）" % int(round(s.Renown.threaten_chance(s, person_id) * 10.0)), "cooldown_days": int(s.Renown.data(s).threaten.cooldown_days)})
 			options.append({"id": "rob", "label": "劫杀（死斗：夺其所有，名声大坏）"})
+	# 秘术 (spells.gd): a 化神 person, asked by a 化神.
+	if int(s.player.realm) >= s.content.realms.size() - 1 and is_generated(s, person_id) and is_near(s, person_id) and int(life_state(s, person_id).realm) >= s.content.realms.size() - 1:
+		options.append({"id": "spell_ask", "label": "请教仙术（%d 日）" % int(s.Spells.data(s).secret.days)})
 	if request_open(s, person_id):
 		var request := request_of(s, person_id)
 		options.append({"id": "help", "label": "相助：送上%s×%d（好感 +%d，酬谢 %d 灵石）" % [s.content.item(request.item).name, int(request.count), int(s.content.rules.requests.favor), int(request.stones)], "conditions": [{"item_at_least": [request.item, int(request.count)]}]})
@@ -492,6 +495,8 @@ static func npc_options(s, person_id: String) -> Array[Dictionary]:
 			reason = "条件不足。"
 		elif _duels(option) and not forbidden(s, "duel").is_empty():
 			reason = forbidden(s, "duel")
+		elif str(option.id) == "spell_ask":
+			reason = s.Spells.person_block(s, person_id)
 		else:
 			reason = Bonds.option_block(s, person_id, str(option.id))
 		result.append({"id": option.id, "label": option.label, "available": reason.is_empty(), "reason": reason, "conditions": option.get("conditions", [])})
@@ -544,6 +549,8 @@ static func interact(s, person_id: String, option_id: String) -> String:
 		return ""
 	if option_id == "threaten":
 		return s.Renown.threaten(s, person_id)
+	if option_id == "spell_ask":
+		return s.Spells.ask(s, person_id)
 	if option_id == "rob":
 		return s.Renown.rob(s, person_id)
 	if option_id in ["consult", "teach", "invite_spar", "invite_help", "companion", "disciple", "instruct", "sworn", "debate"]:

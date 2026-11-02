@@ -11,6 +11,7 @@ extends RefCounted
 const Forming = preload("res://scripts/core/forming.gd")
 const QiRelations = preload("res://scripts/core/qi_relations.gd")
 const Domain = preload("res://scripts/core/domain.gd")
+const Spells = preload("res://scripts/core/spells.gd")
 const MEASURE := "凡性"
 const EFFECTS := ["immortal", "mortal", "temper", "soul"]
 const STEP := 5
@@ -331,7 +332,8 @@ static func valid_deity(content, deity: Variant) -> bool:
 		return false
 	if deity.is_empty():
 		return true
-	return Domain.has_path(content, str(deity.get("dao", ""))) and Forming._count(deity.get("temper")) and Forming._count(deity.get("soul")) and int(deity.temper) <= 1000 and int(deity.soul) <= 1000
+	# The 仙术 held (optional: spells.gd, batch 6).
+	return Domain.has_path(content, str(deity.get("dao", ""))) and Forming._count(deity.get("temper")) and Forming._count(deity.get("soul")) and int(deity.temper) <= 1000 and int(deity.soul) <= 1000 and Spells.valid_saved(content, deity.get("spells", {}))
 
 # --- The plain policy (速成, the playtest, tests) -------------------------------------------------------
 

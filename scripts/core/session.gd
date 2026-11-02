@@ -56,6 +56,7 @@ const Sect = preload("res://scripts/core/sect.gd")
 const Bonds = preload("res://scripts/core/bonds.gd")
 const Alchemy = preload("res://scripts/core/alchemy.gd")
 const Market = preload("res://scripts/core/market.gd")
+const Spells = preload("res://scripts/core/spells.gd")
 const SaveRestore = preload("res://scripts/core/save_restore.gd")
 const SaveMigration = preload("res://scripts/core/save_migration.gd")
 const SAVE_VERSION := SaveMigration.CURRENT_VERSION
@@ -1330,6 +1331,20 @@ func delivery_block(quest: Dictionary) -> String:
 
 func deliver_commission(key: String) -> String:
 	return Commissions.deliver(self, key)
+
+## 神游太虚 and 仙术 (spells.gd): a roam, a 秘术 asked of an elder or a 化神 person, one's phantom faced,
+## a 仙术 cast in the 飞升天劫.
+func roam() -> String:
+	return Spells.roam(self)
+
+func ask_spell(source: String) -> String:
+	return Spells.ask(self, source)
+
+func face_phantom() -> String:
+	return Spells.phantom(self)
+
+func cast_spell(key: String) -> String:
+	return Spells.cast(self, key)
 
 ## Answers a 求购 notice on the board here (market.gd).
 func answer_notice(person_id: String) -> String:

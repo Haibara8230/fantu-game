@@ -320,6 +320,8 @@ func _step() -> void:
 		return
 	if _check("reflect", _reflect):
 		return
+	if _check("immortal", _immortal):
+		return
 	if _check("settle", _settle):
 		return
 	if _check("earn", _earn):
@@ -852,6 +854,30 @@ func _reflect() -> bool:
 	_charge("retreat")
 	_do("retreat", "REFLECT", s.Dao.reflect(s, chosen, 30))
 	return true
+
+## 化神 (batch 6, spells.gd): asks the elder of its own sect for a 秘术, faces its phantom once, and roams
+## the 太虚 while a roam still brings a 仙术.
+func _immortal() -> bool:
+	if int(s.player.realm) < s.content.realms.size() - 1 or s.player.get("deity", {}).is_empty():
+		return false
+	var sect: String = s.Sect.own_id(s) if s.Sect.member(s) else ""
+	if not sect.is_empty() and s.Spells.level(s, s.Spells.secret_key(sect)) == 0 and s.Renown.value(s) >= int(s.content.dao_data.debate.elder_renown):
+		if _go(str(s.Sect.own(s).place)):
+			return true
+		if s.Spells.elder_block(s, sect).is_empty():
+			_do("retreat", "SECRET", s.ask_spell(sect))
+			return true
+	if s.Spells.level(s, "sense") == 0 and s.Spells.phantom_block(s).is_empty():
+		_do("act", "PHANTOM", s.face_phantom())
+		return true
+	if not s.Spells.next_roam(s).is_empty():
+		if s.Spells.roam_block(s).is_empty():
+			_charge("retreat")
+			_do("retreat", "ROAM", s.roam())
+			return true
+		if not s.available_here("cultivate"):
+			return _go(_home())
+	return false
 
 ## 丹修 (strategy "alchemy", batch 5): learns 疗伤丹 or 回气丹 at 云溪 first; plants an herb it holds
 ## plenty of in an empty plot of the field; brews whatever known recipe its herbs make up at the nearest

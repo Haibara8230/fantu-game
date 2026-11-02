@@ -38,7 +38,12 @@ static func render(ui) -> void:
 		record.custom_minimum_size = Vector2(540, 160)
 		record.add_theme_stylebox_override("panel", ui.style(Color(0.03, 0.07, 0.08, 0.94), Color("#8d915d"), 10))
 		if ui.battle_secret_open:
-			record.add_child(_secret_row(ui))
+			var rows := VBoxContainer.new()
+			rows.add_child(_secret_row(ui))
+			# 仙术 (spells.gd) in the 飞升天劫.
+			if not str(session.battle.get("ascension", "")).is_empty() and not session.Spells.keys(session).is_empty():
+				rows.add_child(_spell_row(ui))
+			record.add_child(rows)
 		else:
 			var shown: Array = session.Combat.scout(session).lines if ui.battle_scout_open else session.journal_lines().slice(-RECORD_LINES)
 			var lines: Label = ui.label("\n".join(shown), 14, ui.INK)
@@ -144,7 +149,8 @@ static func render(ui) -> void:
 	side.add_child(record_toggle)
 	var seen: bool = session.Combat.scout(session).seen
 	if int(session.player.realm) >= 1 and not session.battle.get("context", "") in ["spar", "tournament", "summit", "arena", "tianji"]:
-		var secret_toggle: Button = ui.button("收起秘术" if ui.battle_secret_open else "禁忌秘术", ui.toggle_battle_secret, "以寿元、重伤或妖丹换一时爆发，每门每场一次")
+		var spells: bool = not str(session.battle.get("ascension", "")).is_empty() and not session.Spells.keys(session).is_empty()
+		var secret_toggle: Button = ui.button("收起秘术" if ui.battle_secret_open else ("秘术 · 仙术" if spells else "禁忌秘术"), ui.toggle_battle_secret, "以寿元、重伤或妖丹换一时爆发，每门每场一次" + ("；渡劫时另有仙术" if spells else ""))
 		_small(secret_toggle)
 		side.add_child(secret_toggle)
 	var scout_toggle: Button = ui.button("收起探查" if ui.battle_scout_open else "神识探查", ui.toggle_battle_scout, "以神识探查对手：神识压过对手可看清它的招式、阶段、五行与身上可取之物" if seen else "神识不及对手，只能看出大致修为")
@@ -165,6 +171,22 @@ static func _secret_row(ui) -> HBoxContainer:
 		cast.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		cast.custom_minimum_size = Vector2(0, 58)
 		ui.tint(cast, Color("#c9785f"))
+		row.add_child(cast)
+	return row
+
+## 仙术 in the 飞升天劫 (spells.gd): each once a fight, not taking the turn.
+static func _spell_row(ui) -> HBoxContainer:
+	var session = ui.session
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	for key: String in session.Spells.keys(session):
+		var reason: String = session.Spells.cast_block(session, key)
+		var cast: Button = ui.button("%s
+%s" % [session.Spells.name_of(session, key), session.Spells.effect_text(session, key)], func() -> void: ui.battle_action("spell:" + key), reason if not reason.is_empty() else "第 %d 层，每场一次，不占回合" % session.Spells.level(session, key))
+		cast.disabled = not reason.is_empty()
+		cast.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		cast.custom_minimum_size = Vector2(0, 58)
+		ui.tint(cast, Color("#8fb8d8"))
 		row.add_child(cast)
 	return row
 

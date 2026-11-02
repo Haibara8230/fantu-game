@@ -122,6 +122,40 @@ func _market() -> void:
 	check(main.center.get_combined_minimum_size().x <= main.window.size.x + 1, "board content stays within window width")
 	main.close_spot()
 
+## 神游太虚 (roam_view.gd) from 化神, and the 仙术 row in the 飞升天劫 (battle_view.gd), fitting the window.
+func _roam() -> void:
+	var session = main.session
+	var realm_was := int(session.player.realm)
+	var location_was := str(session.player.location)
+	session.player.realm = 4
+	session.player["deity"] = {"dao": "earth", "temper": 0, "soul": 0}
+	session.Dao.ensure(session).xp["earth"] = 150000
+	session.player.location = "sect"
+	session.player.stones = maxi(int(session.player.stones), 3000)
+	session.refresh_realm_stats()
+	session.roam()
+	await settled("roam")
+	check(button("神游太虚") != null and words().contains("天地·土") and button("照见己身幻象") != null, "the 神游 page lists the 仙术 held and offers a roam and the phantom")
+	session.Combat.begin_tribulation(session, "tribulation_ascend")
+	session.battle.ascension = "reopen"
+	main.battle_secret_open = true
+	main.battle_record_open = true
+	main.render()
+	await process_frame
+	await process_frame
+	var spell := false
+	for node: Button in main.find_children("*", "Button", true, false):
+		spell = spell or node.text.begins_with("天地·土")
+	check(spell, "in the 飞升天劫 the 仙术 sit beside the 禁忌秘术")
+	main.battle_secret_open = false
+	main.battle_record_open = false
+	session.battle.clear()
+	session.player.erase("deity")
+	session.player.realm = realm_was
+	session.player.location = location_was
+	session.refresh_realm_stats()
+	main.render()
+
 func run() -> void:
 	root.size = Vector2i(1920, 1080)
 	main = load("res://scenes/main.tscn").instantiate()
@@ -186,11 +220,13 @@ func run() -> void:
 		break
 	await _debate()
 	await _market()
+	await _roam()
 	root.size = Vector2i(2560, 1440)
 	main.session.player.location = "market"
 	for page: String in ["dao", "arts", "methods", "bag", "alchemy", "forge", "trade"]:
 		await settled(page)
 	await _debate()
 	await _market()
+	await _roam()
 	print("MCS PANELS: %d checks, %d failures" % [checks, failures])
 	quit(1 if failures else 0)
