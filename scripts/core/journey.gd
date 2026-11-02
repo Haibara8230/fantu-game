@@ -117,7 +117,12 @@ static func _walk(s) -> String:
 			# carried (market.gd).
 			if not s.Feuds.ambush(s, route) and not s.Renown.ambush(s, route) and not s.Market.waylay(s, route):
 				parts.append(Events.roll_encounter(s, route))
-		if s.pending_event.is_empty():
+		# A sect the player raided sets on them at its gate (standing.gd).
+		var set_on := ""
+		if s.pending_event.is_empty() and s.battle.is_empty():
+			set_on = s.Standing.on_arrive(s)
+			parts.append(set_on)
+		if s.pending_event.is_empty() and set_on.is_empty():
 			parts.append_array(Events.check_location(s, not s.player.journey.is_empty()))
 		if not s.pending_event.is_empty() or not s.battle.is_empty():
 			break

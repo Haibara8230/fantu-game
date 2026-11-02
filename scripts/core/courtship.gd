@@ -1,6 +1,6 @@
 extends RefCounted
 ## 道侣 (docs/MCS_ROADMAP_20261028.md, batch 7, after 觅长生): becoming one is a confession — three
-## questions by the other's temper, then a score of what was answered right, the favor, the realms
+## questions by the other's temper and side, then a score of what was answered right, the favor, the realms
 ## between, the years between, 名声 and wealth; enough of it and it is done (bonds.gd
 ## keeps world.companion), too little and one waits a year, thought a little less of. 双修秘术 learned
 ## from slips (player.dual_arts) give the bond more; 精元 gathered with a living companion in the estate
@@ -13,11 +13,19 @@ static func data(s) -> Dictionary:
 
 # --- 表白 ------------------------------------------------------------------------------------------
 
-## The three questions a person asks, by their temper: [[question, [[answer, right], ...]], ...].
+## The three questions a person asks: two by their temper, one by their side (正邪: a sect's disciples
+## by its side, 散修 neutral): [[question, [[answer, right], ...]], ...].
 static func questions(s, person_id: String) -> Array:
-	var temper := str(s.person(person_id).get("personality", ""))
+	var someone: Dictionary = s.person(person_id)
 	var all: Dictionary = data(s).confess.questions
-	return all.get(temper, all.values()[0])
+	var asked: Array = all.get(str(someone.get("personality", "")), all.values()[0]).slice(0, 2)
+	asked.append(data(s).confess.side_questions[side_of(s, person_id)])
+	return asked
+
+## A person's side: their sect's, else 中立.
+static func side_of(s, person_id: String) -> String:
+	var sect := str(s.person(person_id).get("sect", ""))
+	return str(s.content.sect_data.sects.get(sect, {}).get("side", "neutral"))
 
 ## The score of a confession with these answers (an index for each question, -1 unanswered):
 ## {"parts": [[label, points]], "total", "need"}.
@@ -139,8 +147,13 @@ static func valid_data(content) -> bool:
 	if not d is Dictionary or not d.get("confess") is Dictionary or not d.get("arts") is Dictionary or not d.get("jingyuan") is Dictionary:
 		return false
 	var questions: Variant = d.confess.get("questions")
-	if not questions is Dictionary or questions.is_empty():
+	var sides: Variant = d.confess.get("side_questions")
+	if not questions is Dictionary or questions.is_empty() or not sides is Dictionary:
 		return false
+	for side: String in content.sect_data.sides:
+		var entry: Variant = sides.get(side)
+		if not entry is Array or entry.size() != 2 or not entry[0] is String or not entry[1] is Array or entry[1].filter(func(answer: Variant) -> bool: return answer is Array and answer.size() == 2 and bool(answer[1])).size() != 1:
+			return false
 	for temper: Variant in questions:
 		var asked: Variant = questions[temper]
 		if not asked is Array or asked.size() != 3:

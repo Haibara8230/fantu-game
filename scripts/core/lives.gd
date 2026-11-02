@@ -220,9 +220,16 @@ static func taken_up(content, world_seed: int, life: Dictionary, standing: Dicti
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash([world_seed, life.id, "purse", day])
 	var data := rules(content)
+	var stones := rng.randi_range(int(data.stones[0]), int(data.stones[1])) * (int(standing.realm) + 1) * 3
+	# Now and then one from 筑基 on carries a 双修秘术 (batch 7, courtship.gd): to be traded for or taken.
+	var items := {}
+	if int(standing.realm) >= 1 and rng.randf() < float(data.near.get("dual_art_chance", 0.0)):
+		var slips: Array = content.bonds_data.companion.arts.values().map(func(art: Dictionary) -> String: return str(art.item))
+		slips.sort()
+		items[slips[rng.randi_range(0, slips.size() - 1)]] = 1
 	return {
 		"day": day, "realm": int(standing.realm), "xp": int(standing.xp), "lessons": int(standing.get("lessons", 0)),
-		"stones": rng.randi_range(int(data.stones[0]), int(data.stones[1])) * (int(standing.realm) + 1) * 3, "items": {}, "herbs": 0,
+		"stones": stones, "items": items, "herbs": 0,
 		"doing": "", "since": day, "until": month_start(day), "hurt_until": -1, "need": "", "memory": "", "died": -1, "cause": "",
 		"steps": steps.duplicate(true), "gift": {}, "gear": {},
 	}

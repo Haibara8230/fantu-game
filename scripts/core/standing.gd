@@ -133,6 +133,17 @@ static func raid_block(s, sect_id: String) -> String:
 		return "伤还没好。"
 	return ""
 
+## Arriving at the gate of a sect the player raided (journey.gd): its disciples set on them at once (an
+## ordinary fight with its gate's guard, by the player's realm). Returns the words, or "".
+static func on_arrive(s) -> String:
+	var sect: String = s.Sect.here(s)
+	if sect.is_empty() or not hostile(s, sect) or not s.battle.is_empty() or not s.pending_event.is_empty():
+		return ""
+	var rule: Dictionary = data(s).raid
+	s.Combat.begin_battle(s, str(rule.guard[clampi(int(s.player.realm), 0, rule.guard.size() - 1)]), "event")
+	s.battle.title = "%s弟子" % s.Sect.name_of(s, sect)
+	return s.log_event("raid_grudge", {"sect_name": s.Sect.name_of(s, sect)})
+
 ## What a raid on a sect would bring and cost, in words: [line] (shown before it begins).
 static func raid_terms(s, sect_id: String) -> Array[String]:
 	var rule: Dictionary = data(s).raid

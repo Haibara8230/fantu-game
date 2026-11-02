@@ -86,6 +86,12 @@ func _raid() -> void:
 	check(Standing.hostile(game, "chixiao") and game.Renown.value(game) == renown - 150 and int(game.player.stones) > stones and game.player.items.keys().any(func(id: String) -> bool: return id.begins_with("j:")), "broken, its slip and stones taken, 名声 −150, the sect an enemy")
 	check(game.Sect.join_block(game, "chixiao").contains("劫过") and not game.available_here("forge") and game.available_here("join_sect"), "it takes no one who stormed it and shuts its gate")
 	check(Standing.raid_block(game, "chixiao").contains("年内"), "nor can it be stormed again within ten years")
+	# Its disciples set on the player at its gate.
+	game.world.flags["tiannan_known"] = true
+	game.player.location = "chifeng"
+	game.battle.clear()
+	game.travel("chixiao_gate")
+	check(not game.battle.is_empty() and str(game.battle.get("title", "")).contains("赤霄门弟子"), "arriving at its gate, its disciples set on the player")
 	var failed := _game(24)
 	failed.player.location = "xuanyue_gate"
 	failed.Renown.change(failed, -20)

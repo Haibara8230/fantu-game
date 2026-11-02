@@ -152,6 +152,9 @@ func _check(name: String, decide: Callable) -> bool:
 	entry.calls = int(entry.calls) + 1
 	entry.usec = int(entry.usec) + Time.get_ticks_usec() - before
 	entry.taken = int(entry.taken) + (1 if taken else 0)
+	# FANTU_TRACE=<year>: from that year on, say which decision each step took.
+	if taken and not OS.get_environment("FANTU_TRACE").is_empty() and s.Calendar.year(int(s.world.day)) >= int(OS.get_environment("FANTU_TRACE")):
+		print("TRACE %s @ %s" % [name, str(s.player.location)])
 	return taken
 
 ## A step done: its label's count, days and time, overall and in the realm it began in; the run of one
@@ -501,10 +504,14 @@ func _story() -> bool:
 			continue
 		if _go(place):
 			return true
-		# Something asked of a person here.
+		# Something asked of a person here — not the same thing twice in a day (see asked_on).
 		for person_id: String in s.present_npcs():
 			for option: Dictionary in _options(person_id):
+				var asked_key := "%s:%s" % [person_id, str(option.id)]
+				if int(asked_on.get(asked_key, -1)) == int(s.world.day):
+					continue
 				if option.get("reason", "").is_empty() and not str(option.id) in EVERYDAY and _story_option(option):
+					asked_on[asked_key] = int(s.world.day)
 					_charge("talk")
 					_say("ASK", "%s · %s → %s" % [s.person(person_id).name, option.label, s.interact(person_id, str(option.id))])
 					return true
@@ -551,14 +558,22 @@ func _story() -> bool:
 			idle[idle_key] = int(s.world.day) + Calendar.DAYS_PER_MONTH
 	return false
 
-## Something a storyline asks of a person present, or something they offer only once: asked at once.
+## Something a storyline asks of a person present, or something they offer only once: asked at once —
+## but never the same thing of the same person twice in a day (a step offering to switch between two ways,
+## 顾长庚's 考校, would otherwise be switched back and forth for ever).
+var asked_on := {}
+
 func _ask_here() -> bool:
 	for person_id: String in s.present_npcs():
 		# Only handwritten people have a storyline's part or a once-only offer (_advances_story, _once).
 		if not s.content.people.has(person_id):
 			continue
 		for option: Dictionary in _options(person_id):
+			var key := "%s:%s" % [person_id, str(option.id)]
+			if int(asked_on.get(key, -1)) == int(s.world.day):
+				continue
 			if option.get("reason", "").is_empty() and not str(option.id) in EVERYDAY and _story_option(option) and (_advances_story(person_id, str(option.id)) or _once(person_id, str(option.id))):
+				asked_on[key] = int(s.world.day)
 				_charge("talk")
 				_say("ASK", "%s · %s → %s" % [s.person(person_id).name, option.label, s.interact(person_id, str(option.id))])
 				return true
@@ -689,8 +704,9 @@ func _learn() -> bool:
 			return true
 	return false
 
-## A 散修 whose purse would not pay two months of the inn goes out to earn: a commission from the
-## board, else herbs gathered and sold.
+## A 散修 whose purse would not pay a month of the inn goes out to earn: a commission from the board, else
+## herbs gathered and sold. (Asking two months kept a poor 散修 earning for ever: gathering and selling
+## never put that much by.)
 func _earn() -> bool:
 	if s.Sect.member(s) or not s.has_flag("rushi_done") or s.has_flag("yunxi_abode"):
 		return false
@@ -698,7 +714,7 @@ func _earn() -> bool:
 	for spot: Dictionary in s.content.locations[_home()].spots:
 		if spot.has("lodging"):
 			inn = spot.lodging
-	if inn.is_empty() or int(s.player.stones) >= int(inn.rent) * 2:
+	if inn.is_empty() or int(s.player.stones) >= int(inn.rent):
 		return false
 	if _commissions():
 		return true
@@ -849,7 +865,9 @@ func _reflect() -> bool:
 	if chosen.is_empty():
 		return false
 	if not s.Layers.seclusion_block(s, 30).is_empty():
-		if not s.available_here("cultivate"):
+		# Home to reflect only with the room's month in hand: a poor 散修 sent home and back out to earn
+		# would walk between the two for ever.
+		if not s.available_here("cultivate") and int(s.player.stones) >= 40:
 			return _go(_home())
 		return false
 	_charge("retreat")

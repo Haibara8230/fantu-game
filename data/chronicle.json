@@ -239,6 +239,7 @@
   "trial_passed": "你过了幻象考验，所有仙术都深了一层。",
   "guards_bribed": "你塞给城卫 {stones} 灵石，{days} 日内他们只当没看见你。",
   "secret_taught": "费 {days} 日，{sect_name}把不传之秘相授，你得了{item_name}。",
+  "raid_grudge": "{sect_name}的弟子认出了你，二话不说便动了手。",
   "raid_begun": "你杀上了{sect_name}的山门。",
   "raid_fight": "劫掠第 {at} 场。",
   "raid_lost": "你没能打穿{sect_name}的山门，带伤逃了出来，要养 {days} 日。",

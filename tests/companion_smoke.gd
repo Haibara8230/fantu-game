@@ -57,6 +57,13 @@ func _confessing() -> void:
 	var person := _beloved(game)
 	var asked: Array = Courtship.questions(game, person)
 	check(asked.size() == 3 and str(game.person(person).personality) != "", "three questions by their temper (%s)" % str(game.person(person).personality))
+	check(asked[2] == Courtship.data(game).confess.side_questions[Courtship.side_of(game, person)], "the third by their side (%s)" % Courtship.side_of(game, person))
+	# A near person from 筑基 on now and then carries a 双修秘术 (lives.gd).
+	var carried := 0
+	for index: int in 400:
+		var state: Dictionary = game.People.Lives.taken_up(game.content, index, {"id": "g:%d:0" % index}, {"realm": 1, "xp": 0}, 0, [])
+		carried += 1 if state.items.keys().any(func(id: String) -> bool: return id.begins_with("shuangxiu_")) else 0
+	check(carried > 0 and carried < 60, "some near people carry a 双修秘术 (%d of 400)" % carried)
 	var offered: Array = game.npc_options(person).filter(func(option: Dictionary) -> bool: return str(option.id) == "companion")
 	check(offered.size() == 1 and str(offered[0].label).begins_with("表白") and bool(offered[0].available), "the 表白 is offered once favor allows")
 	check(game.interact(person, "companion") == "", "it opens its own page, nothing done yet")
