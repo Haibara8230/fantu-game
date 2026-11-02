@@ -1,7 +1,10 @@
 extends SceneTree
-## 第 6 批 (spells.gd): after 化神, roaming the 太虚 learns and deepens 仙术 — 天地 as deep as the 道
-## merged with, 秘术 asked of elders and of 化神 people, 感应 by besting one's own phantom; 仙术 are cast
-## only in the 飞升天劫, each once a fight; they are saved with the 化神.
+## 第 6 批 (spells.gd, ascension.gd): after 化神, roaming the 太虚 learns and deepens 仙术 — 天地 as deep
+## as the 道 merged with, 秘术 asked of elders and of 化神 people, 感应 by besting one's own phantom; 仙术
+## are cast only in the 飞升天劫, each once a fight; they are saved with the 化神. The 千年天劫 falls a
+## thousand years after 化神 (before the lifespan ends), nearer for each 领域, later for each 避劫丹; it
+## is fought in phases that differ by the way settled; due, it falls where the player is and failing it is
+## death. 化神 people meet theirs too.
 const Session = preload("res://scripts/core/session.gd")
 const Spells = preload("res://scripts/core/spells.gd")
 var checks := 0
@@ -20,6 +23,10 @@ func _initialize() -> void:
 	_phantom()
 	_casting()
 	_saves()
+	_countdown()
+	_phases()
+	_falling()
+	_people()
 	print("IMMORTAL: %d checks, %d failures" % [checks, failures])
 	quit(0 if failures == 0 else 1)
 
@@ -139,3 +146,96 @@ func _saves() -> void:
 	old.player.deity.erase("spells")
 	var older := Session.new()
 	check(older.restore(old) and Spells.keys(older).is_empty(), "a 化神 from before 仙术 loads with none")
+
+func _countdown() -> void:
+	var game := _deity()
+	game.Ascension.start_countdown(game)
+	var latest: int = game.lifespan_end_day() - 10 * 360
+	check(game.Ascension.due(game) == mini(int(game.world.day) + 1000 * 360, latest), "the 天劫 falls a thousand years after 化神, or ten before the lifespan ends (%d)" % game.Ascension.due(game))
+	var due: int = game.Ascension.due(game)
+	game.Ascension.domain_used(game)
+	check(game.Ascension.due(game) == due - 3 * 360, "a 领域 unfolded brings it three years nearer")
+	due = game.Ascension.due(game)
+	game.add_item("bijie_dan", 4)
+	game.use_item("bijie_dan")
+	check(game.Ascension.due(game) == due + 100 * 360 and is_equal_approx(game.Ascension.harm(game), 1.15), "a 避劫丹 puts it off a hundred years, the 天劫 15%% heavier")
+	game.use_item("bijie_dan")
+	game.use_item("bijie_dan")
+	check(not game.use_block("bijie_dan").is_empty() and game.item_count("bijie_dan") == 1, "no more than three")
+	var mortal := Session.new()
+	mortal.new_game("凡", 31, ["metal"])
+	mortal.add_item("bijie_dan", 1)
+	check(not mortal.use_block("bijie_dan").is_empty(), "only a 化神 can take one")
+	var saved: Dictionary = JSON.parse_string(JSON.stringify(game.snapshot()))
+	saved.player.deity.erase("due")
+	saved.player.deity.erase("delays")
+	var older := Session.new()
+	check(older.restore(saved) and older.Ascension.due(older) > int(older.world.day), "a 化神 from before counts the 天劫 from the day loaded")
+	var heavy: Dictionary = JSON.parse_string(JSON.stringify(game.snapshot()))
+	heavy.player.deity.delays = 4
+	check(not Session.new().restore(heavy), "more 避劫丹 than allowed is refused")
+
+func _phases() -> void:
+	var game := _deity()
+	game.Ascension.start_countdown(game)
+	check(game.Ascension.phases(game, "reopen") == ["thunder", "demon", "cloud"], "修复重开: 雷劫, 心魔劫, 劫云")
+	var plain: float = game.Ascension.bolt_scale(game, "reopen", "thunder")
+	for flag: String in ["shouchuan_joined", "shouchuan_pact", "wuzong_champion"]:
+		game.world.flags[flag] = true
+	check(game.Ascension.phases(game, "reopen") == ["thunder", "demon"] and is_equal_approx(game.Ascension.bolt_scale(game, "reopen", "thunder"), plain * 0.7), "three who help spare 劫云 and lessen each bolt by three tenths")
+	check(game.Ascension.phases(game, "replace") == ["thunder", "demon", "cloud"], "替换旧阵 without the 阵道 keeps 心魔劫")
+	game.Dao.ensure(game).xp["array"] = 30000
+	check(game.Ascension.phases(game, "replace") == ["thunder", "array", "cloud"] and game.Ascension.bolt_scale(game, "replace", "array") < game.Ascension.bolt_scale(game, "replace", "thunder"), "with the 阵道 融会贯通, 心魔劫 turns to 阵劫, its bolts lessened")
+	check(game.Ascension.phases(game, "self")[0] == "trial" and game.Ascension.readiness(game, "self").size() >= 2, "自寻通路 begins with a trial, and the page says what each way holds")
+	# Early, at the crossing: each phase won brings the next; the trial deepens every 仙术.
+	game.roam()
+	game.world.flags["path_self"] = true
+	game.world.flags["ascension_open"] = true
+	game.player.location = "ferry"
+	game.act("ascend")
+	check(str(game.battle.get("ascension", "")) == "self" and str(game.battle.get("title", "")) == "幻象考验" and not bool(game.battle.get("deadly", false)), "going early, the trial comes first and is not to the death")
+	var held := Session.new()
+	check(held.restore(JSON.parse_string(JSON.stringify(game.snapshot()))) and int(held.player.ascending.at) == 0, "a 天劫 under way survives a save")
+	game.battle.clear()
+	var heaven := Spells.level(game, "heaven")
+	game.player.hp = 10
+	var told: String = game.Ascension.over(game, "self", true)
+	check(Spells.level(game, "heaven") == heaven + 1 and int(game.player.ascending.at) == 1 and str(game.battle.get("title", "")) == "雷劫" and int(game.player.hp) > 10, "past the trial every 仙术 deepens, health partly back, then 雷劫: %s" % told)
+	check(float(game.battle.get("bolt_scale", 0.0)) > 0.0, "the bolts carry the way's weight")
+	game.battle.clear()
+	game.Ascension.over(game, "self", true)
+	game.battle.clear()
+	game.Ascension.over(game, "self", true)
+	game.battle.clear()
+	game.Ascension.over(game, "self", true)
+	check(str(game.ended.get("kind", "")) == "ascension" and str(game.ended.get("route", "")) == "self", "the last phase weathered, the life ends in ascension")
+	var broken: Dictionary = JSON.parse_string(JSON.stringify(held.snapshot()))
+	broken.player.ascending.at = 9
+	check(not Session.new().restore(broken), "a phase past the last is refused")
+
+func _falling() -> void:
+	var game := _deity()
+	game.Ascension.start_countdown(game)
+	game.player.deity.due = int(game.world.day) + 20
+	game.wait(60)
+	check(int(game.world.day) == game.Ascension.due(game) and not game.battle.is_empty() and bool(game.battle.get("deadly", false)) and bool(game.player.ascending.forced), "due, the 天劫 falls where the player is, stopping the days, to the death")
+	check(str(game.player.ascending.route) == "self", "with no way settled it is weathered as 自寻通路")
+	game.battle.clear()
+	game.Ascension.over(game, "self", false)
+	check(str(game.ended.get("kind", "")) == "fallen", "failing it is death")
+	var early := _deity()
+	early.Ascension.start_countdown(early)
+	early.world.flags["path_reopen"] = true
+	early.world.flags["ascension_open"] = true
+	early.player.location = "ferry"
+	early.act("ascend")
+	early.battle.clear()
+	early.Ascension.over(early, "reopen", false)
+	check(early.ended.is_empty() and early.ascend_block().contains("伤"), "going early, failing only wounds")
+
+func _people() -> void:
+	var game := _deity()
+	var life := {"id": "g:1:0", "birth": 0}
+	var first: Dictionary = game.People.Lives.ascent(game.content, 5, life, 3600)
+	check(first == game.People.Lives.ascent(game.content, 5, life, 3600) and int(first.day) >= 3600 + 200 * 360 and int(first.day) <= 3600 + 900 * 360 and str(first.cause) in ["ascended", "tribulation"], "a 化神 person's 天劫 falls some centuries on, the same every time: %s" % str(first))
+	check(game.People.cause_text(game, "ascended") != game.People.cause_text(game, "age") and game.People.cause_text(game, "tribulation").contains("渡劫"), "and the obituary says how it went")

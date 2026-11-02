@@ -287,6 +287,9 @@ static func apply(s, effects: Array) -> void:
 				s.Alchemy.learn_tier(s, int(value))
 			"longevity":
 				s.extend_life(str(value[0]), int(value[1]))
+			# 避劫丹 (ascension.gd): the 天劫 put off.
+			"tribulation_delay":
+				s.Ascension.delay(s)
 			"herbs":
 				if int(value) >= 0:
 					s.add_item("huichun_grass", int(value))
@@ -466,6 +469,10 @@ static func next_due(s, from_day: int) -> Dictionary:
 	if int(s.player.get("warned_for", -1)) != lifespan_end:
 		best = _earlier(best, {"day": maxi(from_day, warning_day), "kind": "lifespan_warning", "event": ""})
 	best = _earlier(best, {"day": maxi(from_day, lifespan_end), "kind": "lifespan_end", "event": ""})
+	# The 千年天劫 due (ascension.gd), unless it is under way.
+	var tribulation: int = s.Ascension.due(s)
+	if tribulation >= 0 and s.player.get("ascending", {}).is_empty() and s.battle.is_empty():
+		best = _earlier(best, {"day": maxi(from_day, tribulation), "kind": "tribulation", "event": ""})
 	# Who is near the player is decided at each year's start (people.gd).
 	best = _earlier(best, {"day": maxi(from_day, s.People.lives_due(s, from_day)), "kind": "lives", "event": ""})
 	var obituary: Dictionary = s.next_obituary(from_day)
@@ -569,6 +576,8 @@ static func fire(s, due: Dictionary) -> Dictionary:
 			return {"interrupt": false, "message": " ".join(s.People.lives_year(s))}
 		"loan":
 			return {"interrupt": false, "message": " ".join(s.Bonds.settle_loans(s))}
+		"tribulation":
+			return {"interrupt": true, "stop": true, "message": s.Ascension.fall(s)}
 		"lifespan_end":
 			# Once in a life the end waits on a choice: to sit in peace, or to defy fate.
 			if not s.player.get("longevity", {}).has("defied"):

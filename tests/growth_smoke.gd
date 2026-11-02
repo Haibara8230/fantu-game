@@ -460,8 +460,16 @@ func _golden_core() -> void:
 	check(game.act("ascend").contains("阵枢"), "a 化神 with no way settled finds no path over the river")
 	game.world.flags["path_self"] = true
 	game.act("ascend")
-	check(str(game.battle.get("context", "")) == "tribulation" and str(game.battle.get("ascension", "")) == "self", "the 飞升天劫 comes down")
-	_weather(game)
+	# 自寻通路 (batch 6, ascension.gd): a trial against one's phantom first, then the bolts and 心魔.
+	check(str(game.battle.get("ascension", "")) == "self" and str(game.battle.get("title", "")) == "幻象考验", "the 飞升天劫 comes down, 自寻通路 opening with its trial")
+	var phases := 0
+	while not game.battle.is_empty() and phases < 8:
+		phases += 1
+		if str(game.battle.get("context", "")) == "tribulation":
+			_weather(game)
+		else:
+			game.battle.clear()
+			game.Ascension.over(game, "self", true)
 	check(game.ended.get("kind", "") == "ascension" and str(game.ended.get("route", "")) == "self" and game.chronicle.entries.back().id == "ascended", "weathered, the life ends in the way of the Dao")
 	var risen := Session.new()
 	check(risen.restore(JSON.parse_string(JSON.stringify(game.snapshot()))) and risen.ended.kind == "ascension", "an ascension survives a save")

@@ -332,7 +332,12 @@ static func valid_deity(content, deity: Variant) -> bool:
 		return false
 	if deity.is_empty():
 		return true
-	# The 仙术 held (optional: spells.gd, batch 6).
+	# The 仙术 held (optional: spells.gd, batch 6), and the 千年天劫's day and the 避劫丹 taken (optional:
+	# ascension.gd).
+	var due: Variant = deity.get("due", 0)
+	var delays: Variant = deity.get("delays", 0)
+	if not Forming._count(due) or not Forming._count(delays) or int(delays) > int(content.rules.ascension.delay.most):
+		return false
 	return Domain.has_path(content, str(deity.get("dao", ""))) and Forming._count(deity.get("temper")) and Forming._count(deity.get("soul")) and int(deity.temper) <= 1000 and int(deity.soul) <= 1000 and Spells.valid_saved(content, deity.get("spells", {}))
 
 # --- The plain policy (速成, the playtest, tests) -------------------------------------------------------

@@ -945,6 +945,10 @@ static func open_domain(s) -> String:
 	if not orbs.is_empty():
 		_gain(s, orbs)
 	var text: String = s.log_event("domain_open", {"domain": name, "effect": s.Domain.describe(s, path)})
+	# Each 领域 unfolded brings the 天劫 nearer (ascension.gd).
+	var nearer: String = s.Ascension.domain_used(s)
+	if not nearer.is_empty():
+		text += " " + nearer
 	s.changed.emit()
 	return text
 
@@ -1856,7 +1860,8 @@ static func _enemy_turn(s) -> String:
 				var roll: int = s.combat_rng.randi_range(int(stats.damage_min), int(stats.damage_max))
 				if s.battle.get("context", "") == "tribulation":
 					roll = maxi(1, roll - int(s.battle.get("dispel", 0)) * DISPEL_PERCENT / 100)
-					# 感应 (spells.gd) lessens the bolts while it lasts.
+					# The phase and the way (ascension.gd) weigh on the bolt; 感应 (spells.gd) lessens it while it lasts.
+					roll = maxi(1, int(round(float(roll) * float(s.battle.get("bolt_scale", 1.0)))))
 					roll = s.Spells.lessen(s, roll)
 					s.battle.dispel = 0
 					blow = {"style": "enemy", "name": str(stats.name), "vfx": "sword_rain", "tier": 3}

@@ -67,6 +67,31 @@ static func natural_end(content, world_seed: int, life: Dictionary, realm: int, 
 		end = mini(end, int(held.accident))
 	return end
 
+## A 化神's 天劫 (batch 6): the day it falls, some centuries after `reached` (the day 化神 was entered),
+## and how it goes: {"day", "cause": "ascended" | "tribulation"}.
+static func ascent(content, world_seed: int, life: Dictionary, reached: int) -> Dictionary:
+	var rule: Dictionary = rules(content).ascent
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([world_seed, life.id, "ascent", reached])
+	var day := reached + rng.randi_range(int(rule.years[0]), int(rule.years[1])) * YEAR
+	return {"day": day, "cause": "ascended" if rng.randf() < float(rule.chance) else "tribulation"}
+
+## The day the top realm (化神) was entered, by a state's steps ([[day, realm], ...]), or -1.
+static func deity_day(content, steps: Array) -> int:
+	for step: Array in steps:
+		if int(step[1]) >= int(rules(content).cap_realm):
+			return int(step[0])
+	return -1
+
+## The day a life at `realm` ends, its 天劫 counted for a 化神 (entered on `reached`), with its cause.
+static func end_at(content, world_seed: int, life: Dictionary, realm: int, shaped: bool, origin: int, reached: int) -> Dictionary:
+	var end := natural_end(content, world_seed, life, realm, shaped, origin)
+	if realm >= int(rules(content).cap_realm) and reached >= 0:
+		var falls := ascent(content, world_seed, life, reached)
+		if int(falls.day) < end:
+			return falls
+	return {"day": end, "cause": "age"}
+
 ## Xp to the next realm, or a number never reached at the cap.
 static func need_xp(content, realm: int) -> int:
 	if realm >= int(rules(content).cap_realm) or realm + 1 >= content.realms.size():
@@ -127,6 +152,8 @@ static func project(content, world_seed: int, life: Dictionary, from: Dictionary
 	var realm := int(from.realm)
 	var xp := float(from.xp)
 	var lessons := int(from.get("lessons", 0))
+	# The day 化神 was entered, when starting from it (a state taken up near, people.gd).
+	var reached := int(from.get("reached", day))
 	var segments: Array = [{"day": day, "realm": realm, "xp": int(xp)}]
 	var attempt := 0
 	while true:
@@ -134,7 +161,8 @@ static func project(content, world_seed: int, life: Dictionary, from: Dictionary
 		var need := need_xp(content, realm)
 		var pace := yearly(content, life, realm) * float(data.far_pace)
 		if need >= 1 << 40 or pace <= 0.0 or not can_rise(content, world_seed, life, realm, shaped):
-			return {"segments": segments, "death": end, "cause": "age"}
+			var closing := end_at(content, world_seed, life, realm, shaped, origin, reached)
+			return {"segments": segments, "death": int(closing.day), "cause": str(closing.cause)}
 		var rng := RandomNumberGenerator.new()
 		rng.seed = hash([world_seed, life.id, "far", realm, attempt, day])
 		attempt += 1
@@ -150,6 +178,7 @@ static func project(content, world_seed: int, life: Dictionary, from: Dictionary
 			realm += 1
 			xp = 0.0
 			day = ready
+			reached = ready
 			segments.append({"day": day, "realm": realm, "xp": 0})
 			continue
 		lessons += 1
@@ -411,7 +440,7 @@ static func _pick(content, state: Dictionary, ready: bool, rng: RandomNumberGene
 ## Settles a near state through `to_day`: each action ending by then resolved and the next chosen, except
 ## at a year's start not yet decided (who is near), where it waits. Stops at death.
 static func settle(content, world_seed: int, life: Dictionary, state: Dictionary, to_day: int, decided_year: int, shaped: bool, origin: int, sales: Array = []) -> void:
-	var end := natural_end(content, world_seed, life, int(state.realm), shaped, origin)
+	var end := int(end_at(content, world_seed, life, int(state.realm), shaped, origin, deity_day(content, state.steps)).day)
 	while int(state.died) < 0:
 		if not str(state.doing).is_empty():
 			if int(state.until) > to_day or int(state.until) >= end:
@@ -419,7 +448,7 @@ static func settle(content, world_seed: int, life: Dictionary, state: Dictionary
 			var realm := int(state.realm)
 			resolve(content, world_seed, life, state, shaped, sales)
 			if int(state.realm) != realm:
-				end = natural_end(content, world_seed, life, int(state.realm), shaped, origin)
+				end = int(end_at(content, world_seed, life, int(state.realm), shaped, origin, deity_day(content, state.steps)).day)
 			continue
 		if int(state.day) > to_day or int(state.day) >= end:
 			return
@@ -439,7 +468,11 @@ static func cut(content, world_seed: int, life: Dictionary, state: Dictionary, d
 static func near_death(content, world_seed: int, life: Dictionary, state: Dictionary, shaped: bool, origin: int) -> int:
 	if int(state.died) >= 0:
 		return int(state.died)
-	return natural_end(content, world_seed, life, int(state.realm), shaped, origin)
+	return int(end_at(content, world_seed, life, int(state.realm), shaped, origin, deity_day(content, state.steps)).day)
+
+## How a near state ends when nothing has killed it yet: of age, or in a 化神's 天劫.
+static func near_cause(content, world_seed: int, life: Dictionary, state: Dictionary, shaped: bool, origin: int) -> String:
+	return str(end_at(content, world_seed, life, int(state.realm), shaped, origin, deity_day(content, state.steps)).cause)
 
 # --- Saves ---------------------------------------------------------------------------
 

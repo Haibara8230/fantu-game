@@ -108,6 +108,14 @@
     "rarity": 0,
     "description": "从蒙面劫修手里夺回的货担，丹瓶一个没少，该还给钱货郎。"
   },
+  "bijie_dan": {
+    "name": "避劫丹",
+    "category": "pill",
+    "price": 2400,
+    "rarity": 4,
+    "description": "丹道大成者以天材地宝炼成的延劫之药，服下天劫推迟百年，只是推得越久，落下时越重。一生至多服三颗，唯化神服之有用。",
+    "use": [{"tribulation_delay": 1}]
+  },
   "ore_qinggang": {
     "origin": "qingyun",
     "name": "青钢锭",

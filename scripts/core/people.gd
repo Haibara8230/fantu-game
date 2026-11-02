@@ -613,7 +613,7 @@ static func projection(s, life: Dictionary) -> Dictionary:
 	if s._projections.has(life.id):
 		return s._projections[life.id]
 	var state := life_state(s, life.id)
-	var from: Dictionary = Lives.start(s.content, life, _origin(s)) if state.is_empty() else {"day": int(state.day), "realm": int(state.realm), "xp": int(state.xp), "lessons": int(state.lessons)}
+	var from: Dictionary = Lives.start(s.content, life, _origin(s)) if state.is_empty() else {"day": int(state.day), "realm": int(state.realm), "xp": int(state.xp), "lessons": int(state.lessons), "reached": Lives.deity_day(s.content, state.steps) if Lives.deity_day(s.content, state.steps) >= 0 else int(state.day)}
 	var result := Lives.project(s.content, int(s.world.seed), life, from, _shaped(s), _origin(s))
 	s._projections[life.id] = result
 	return result
@@ -973,7 +973,7 @@ static func cause_of(s, person_id: String) -> String:
 	if not state.is_empty() and int(state.died) >= 0:
 		return str(state.cause)
 	if not state.is_empty() and is_near(s, person_id):
-		return "age"
+		return Lives.near_cause(s.content, int(s.world.seed), life, state, _shaped(s), _origin(s))
 	return str(projection(s, life).cause)
 
 ## The words for a cause (data `lives.legacy.causes`).

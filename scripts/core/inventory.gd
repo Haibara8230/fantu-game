@@ -342,6 +342,8 @@ static func use_block(s, item_id: String) -> String:
 			return "同种延寿之物一生只见效一次，此物于你已无效。"
 		if effect.has("breach") and not s.at_bottleneck():
 			return "修为未至瓶颈，服之无益。"
+		if effect.has("tribulation_delay") and not s.Ascension.delay_block(s).is_empty():
+			return s.Ascension.delay_block(s)
 		if effect.has("xp") and s.at_bottleneck():
 			return "修为卡在瓶颈，药力难以化入，先冲开瓶颈再服。"
 	return ""

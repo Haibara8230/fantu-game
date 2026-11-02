@@ -405,6 +405,8 @@ static func _ascend(s, grade: int, days: int, texts: Array, passed: Dictionary) 
 	if int(s.player.realm) <= 3:
 		reached.grade = grade
 	texts.append(s.log_event("breakthrough", reached, true))
+	# 化神 entered: the 千年天劫 is counted from today (ascension.gd).
+	s.Ascension.start_countdown(s)
 	# A realm entered at the 灵眼 draws its qi into the strongest root: that element's 道脉, once.
 	if at_eye(s) and not s.player.get("roots", []).is_empty():
 		var vein := str(rules(s).eye.get("veins", {}).get(str(s.player.roots[0]), ""))

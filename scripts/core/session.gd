@@ -247,7 +247,8 @@ func advance_days(days: int, interruptible: bool = false, retreat: bool = false)
 		var result: Dictionary = Events.fire(self, due)
 		if not str(result.message).is_empty():
 			messages.append(result.message)
-		if result.interrupt and interruptible and int(world.day) < target and (not retreat or due.kind in RETREAT_ALARMS):
+		# The 天劫 falling (ascension.gd) stops any span: a fight is under way.
+		if result.get("stop", false) or (result.interrupt and interruptible and int(world.day) < target and (not retreat or due.kind in RETREAT_ALARMS)):
 			interrupted = true
 			by = str(due.kind)
 			break

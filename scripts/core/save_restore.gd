@@ -61,6 +61,9 @@ static func restore(s, data: Variant) -> bool:
 	if deifying == null or (not deifying.is_empty() and (not forming.is_empty() or not founding.is_empty() or not nascent.is_empty() or not saved_battle.is_empty() or not saved_pending.is_empty() or saved_player.has("attempt") or int(saved_player.get("realm", -1)) != 3)):
 		return false
 	# What the 化神 kept (optional: deifying.gd).
+	# The 天劫 under way (optional: ascension.gd).
+	if not s.Ascension.valid_ascending(content, saved_player.get("ascending", {})):
+		return false
 	if not Deifying.valid_deity(content, saved_player.get("deity", {})):
 		return false
 	# 属性丹 taken and what they gave (optional: elixirs.gd).
@@ -295,7 +298,9 @@ static func restore(s, data: Variant) -> bool:
 	if storylines == null or letters == null or deeds == null or not taught is Array or taught.any(func(tip: Variant) -> bool: return not tip is String):
 		return false
 	# An attempt waits on 心魔 while its choice is pending or its duel is fought.
-	var progress: Variant = _valid_breakthrough(content, saved_player, saved_pending if str(saved_battle.get("context", "")) != "demon" else {"id": "heart_demon"})
+	# A 心魔 of the 飞升天劫 (ascension.gd) waits on no attempt.
+	var waits_on_demon: bool = str(saved_battle.get("context", "")) == "demon" and str(saved_battle.get("ascension", "")).is_empty()
+	var progress: Variant = _valid_breakthrough(content, saved_player, {"id": "heart_demon"} if waits_on_demon else saved_pending)
 	var standing: Variant = _valid_standing(content, saved_player, day)
 	var alchemy: Variant = _valid_alchemy(content, saved_player, day)
 	if progress == null or standing == null or alchemy == null:
@@ -534,6 +539,11 @@ static func restore(s, data: Variant) -> bool:
 	# What the 化神 kept (deifying.gd), its counts whole again.
 	if not player.get("deity", {}).is_empty():
 		var deity := {"dao": str(player.deity.dao), "temper": int(player.deity.temper), "soul": int(player.deity.soul)}
+		# The 千年天劫's day and the 避劫丹 taken (optional: ascension.gd); a 化神 from before is given its day
+		# once loaded.
+		for key: String in ["due", "delays"]:
+			if player.deity.has(key):
+				deity[key] = int(player.deity[key])
 		# The 仙术 held (optional: spells.gd).
 		if player.deity.has("spells"):
 			var spells := {}
@@ -705,6 +715,8 @@ static func restore(s, data: Variant) -> bool:
 		s.log_event("talents_awaken", {"talents": ",".join(born.talents + born.flaws)}, true)
 	# The estate's spots open by flags derived from it, whatever the save said of them.
 	Estate.sync(s)
+	# A 化神 from before the 千年天劫 counts it from the day loaded (ascension.gd).
+	s.Ascension.start_countdown(s)
 	s.changed.emit()
 	return true
 

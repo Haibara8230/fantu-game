@@ -10,6 +10,7 @@
     ]
   },
   "road_robbers": {"title": "劫道", "trigger": "manual", "text": "你背着一身货走到僻静处，{foe}从路旁闪了出来，眼睛只盯着你的行囊：“货留下，人可以走。”", "choices": [{"id": "fight", "label": "动手（打输了被抢走三成货）", "effects": [{"market": "rob_fight"}], "chronicle": "你放下货担，拔出了兵刃。"}, {"id": "ward", "label": "捏碎一张{ward}遁走", "conditions": [{"item_at_least": ["dundi_fu", 1]}], "effects": [{"market": "rob_ward"}], "chronicle": "你捏碎一张{ward}，连人带货遁入地下，从三里外钻了出来。"}, {"id": "pay", "label": "交出三成货脱身", "effects": [{"market": "rob_pay"}], "chronicle": "你解下几包货扔了过去，那人掂了掂，让开了路。"}]},
+  "bijie_recipe": {"title": "避劫丹", "trigger": "location", "location": "canglan", "priority": 6, "conditions": [{"year_at_least": 600}, {"realm_at_least": 4}], "text": "丹会后院，一位须发皆白的老丹师认出了你：“化神了？天劫可有着落？老夫炼丹炼了一辈子，只会一样能跟老天讨价还价的东西——避劫丹。缺一味天材地宝作主药，你若带着，老夫这就开炉。”", "choices": [{"id": "yanghun", "label": "交出养魂木，请他开炉", "conditions": [{"item_at_least": ["yanghun_mu", 1]}], "effects": [{"item": ["yanghun_mu", -1]}, {"item": ["bijie_dan", 1]}], "chronicle": "老丹师闭炉七日，开炉时一颗灰白的丹丸滚进你掌心：“推得了百年，推不掉它。往后落下来，可就更重了。”"}, {"id": "zhuguo", "label": "交出千年朱果，请他开炉", "conditions": [{"item_at_least": ["qiannian_zhuguo", 1]}], "effects": [{"item": ["qiannian_zhuguo", -1]}, {"item": ["bijie_dan", 1]}], "chronicle": "老丹师闭炉七日，开炉时一颗灰白的丹丸滚进你掌心：“推得了百年，推不掉它。往后落下来，可就更重了。”"}, {"id": "decline", "label": "谢过他，不必了", "chronicle": "老丹师点点头：“也好。躲得了一时，躲不了一世。”"}]},
   "bounty_hunter": {
     "title": "赏格",
     "trigger": "manual",

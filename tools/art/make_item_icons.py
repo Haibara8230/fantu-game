@@ -630,13 +630,14 @@ PILLS = {  # main, deep, light
     'pozhang': ('#ffa765', '#b9452a', '#ffe8b8'),
     'jiedu': ('#7fcf8a', '#3f8a4c', '#d8f5d0'),
     'xueyuan': ('#c8303c', '#7a1420', '#f4a8a8'),
+    'bijie': ('#c9ccd2', '#5d6470', '#f1f3f6'),
 }
 
 def p(kind, fine=False, extra=''):
     main, deep, light = PILLS[kind]
     if kind == 'pozhang':
         extra += pill_crack(deep)
-    if kind == 'foundation':
+    if kind in ('foundation', 'bijie'):
         extra += pill_band()
     return pill(main, deep, light, fine, extra)
 
@@ -658,6 +659,7 @@ GOODS = {  # item id: (back, subject)
     'foundation_pill_fine': ('earth', p('foundation', True)),
     'polin_powder': ('wood', powder_packet()),
     'yanshou_dan': ('wood', peach_pill()),
+    'bijie_dan': ('metal', p('bijie')),
     'jiedu_dan': ('wood', p('jiedu')),
     'xiaxue_zhi': ('fire', xiaxue()),
     'xueyuan_dan': ('fire', p('xueyuan')),

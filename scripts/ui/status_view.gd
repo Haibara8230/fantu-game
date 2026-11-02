@@ -176,6 +176,10 @@ static func _life(ui, parent: VBoxContainer) -> void:
 	_row(ui, parent, "心神", "%s · 闭关收益 %d%%" % [mood, efficiency], "连日闭关心神渐倦；外出做些别的事可平复")
 	_row(ui, parent, "闭关上限", Calendar.duration_text(session.retreat_cap()), "单次闭关至多这么久，随境界与心境放宽")
 	_row(ui, parent, "年岁", "%d 岁 · 寿元 %d · 尽于历元 %d 年" % [session.age(), session.lifespan(), Calendar.year(session.lifespan_end_day())], "寿元耗尽此生便终；突破境界可增寿")
+	# 千年天劫 (ascension.gd), from 化神 on.
+	var due: int = session.Ascension.due(session)
+	if due >= 0:
+		_row(ui, parent, "天劫", "还有 %d 年 · 落于历元 %d 年" % [maxi(0, (due - int(session.world.day)) / Calendar.DAYS_PER_YEAR), Calendar.year(due)], "到期天劫在你所在之处落下，撑不过便身死道消；也可先去白鹭渡主动渡劫（失败只是养伤）。每展开一次领域提前 %d 年，避劫丹可推迟。" % int(session.Ascension.rules(session).domain_years))
 	var fame: Dictionary = session.Renown.tier(session)
 	var bounty: int = session.Renown.bounty(session)
 	var fame_text := "%s · %d" % [fame.name, session.Renown.value(session)]

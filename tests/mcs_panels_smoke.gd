@@ -136,6 +136,13 @@ func _roam() -> void:
 	session.roam()
 	await settled("roam")
 	check(button("神游太虚") != null and words().contains("天地·土") and button("照见己身幻象") != null, "the 神游 page lists the 仙术 held and offers a roam and the phantom")
+	session.Ascension.start_countdown(session)
+	main.render()
+	await process_frame
+	check(words().contains("天 劫") and words().contains("劫数：") and words().contains("通路："), "and when the 天劫 falls and what the way has made ready")
+	check(main.center.get_combined_minimum_size().x <= main.window.size.x + 1, "the 神游 page stays within the window")
+	await settled("status")
+	check(words().contains("落于历元"), "the status page keeps the 天劫 in sight")
 	session.Combat.begin_tribulation(session, "tribulation_ascend")
 	session.battle.ascension = "reopen"
 	main.battle_secret_open = true

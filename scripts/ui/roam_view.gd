@@ -43,3 +43,20 @@ static func render(ui) -> void:
 		actions.add_child(elder)
 	else:
 		center.add_child(ui.paragraph("各宗山门的长老都懂秘术；名声到「侠名远播」，到山门便可请教。化神的人交情深了也肯传授。", ui.MUTED))
+	_tribulation(ui, center)
+
+## 千年天劫 (ascension.gd): when it falls, the way settled and what that way has made ready or lacks.
+static func _tribulation(ui, center: VBoxContainer) -> void:
+	var session = ui.session
+	var ascension = session.Ascension
+	center.add_child(HSeparator.new())
+	center.add_child(ui.label("天 劫", 18, ui.GOLD))
+	var due: int = ascension.due(session)
+	if due >= 0:
+		var years := maxi(0, (due - int(session.world.day)) / session.Calendar.DAYS_PER_YEAR)
+		center.add_child(ui.label("还有 %d 年，落于历元 %d 年。到期在你所在之处落下，撑不过便身死道消；先去白鹭渡主动渡劫，失败只是养伤一年。" % [years, session.Calendar.year(due)], 15, ui.INK))
+	var way: String = ascension.route(session)
+	var settled := way if not way.is_empty() else "self"
+	center.add_child(ui.label("通路：%s" % (str(ascension.rules(session).routes[way].name) if not way.is_empty() else "未定（到期按自寻通路渡劫）"), 15, ui.INK))
+	for line: String in ascension.readiness(session, settled):
+		center.add_child(ui.label(line, 15, ui.INK))

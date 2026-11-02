@@ -215,7 +215,7 @@ static func phantom_over(s, outcome: String, kept: float) -> String:
 
 ## Why a 仙术 cannot be cast now, or "".
 static func cast_block(s, key: String) -> String:
-	if s.battle.is_empty() or str(s.battle.get("context", "")) != "tribulation" or str(s.battle.get("ascension", "")).is_empty():
+	if s.battle.is_empty() or str(s.battle.get("ascension", "")).is_empty():
 		return "仙术只在飞升天劫里用得上。"
 	if level(s, key) <= 0:
 		return "还没有这门仙术。"

@@ -1122,7 +1122,10 @@ func _validate_lives() -> String:
 	var legacy: Variant = data.get("legacy")
 	if not legacy is Dictionary or not _whole(legacy.get("keepsake_favor")) or not _signed(legacy.get("grudge")) or not (legacy.get("heir_chance") is float or legacy.get("heir_chance") is int) or not (legacy.get("heir_share") is float or legacy.get("heir_share") is int) or not legacy.get("causes") is Dictionary:
 		return "人物身后事配置无效。"
-	for cause: String in ["age", "breakthrough", "mijing", "slain"]:
+	var ascent: Variant = data.get("ascent")
+	if not ascent is Dictionary or not ascent.get("years") is Array or ascent.years.size() != 2 or not _whole(ascent.years[0]) or int(ascent.years[0]) < 1 or int(ascent.years[1]) < int(ascent.years[0]) or not (ascent.get("chance") is float or ascent.get("chance") is int):
+		return "人物渡劫配置无效。"
+	for cause: String in ["age", "breakthrough", "mijing", "slain", "ascended", "tribulation"]:
 		if not legacy.causes.get(cause) is String:
 			return "人物死因缺少说法：" + cause
 	var brief: Variant = data.get("brief")
@@ -2714,6 +2717,8 @@ func _validate_effects(effects: Variant) -> String:
 				ok = value is Array and value.size() == 2 and cave_data.has(str(value[0])) and (str(value[1]).is_empty() or cave_data[value[0]].get("companions", {}).has(str(value[1])))
 			"longevity":
 				ok = value is Array and value.size() == 2 and value[0] is String and _whole(value[1]) and int(value[1]) >= 1
+			"tribulation_delay":
+				ok = _whole(value) and int(value) == 1
 			"renown":
 				ok = _signed(value) and int(value) != 0
 		if not ok:
