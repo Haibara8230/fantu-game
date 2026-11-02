@@ -643,6 +643,10 @@ func cultivate(days: int) -> String:
 		text += " " + log_event("rent", {"stones": paid})
 	var milestones := gain_xp(int(done.xp))
 	milestones.append_array(Layers.after_retreat(self, int(passed.elapsed)))
+	# The field here was tended all along (alchemy.gd).
+	var tended := Alchemy.tend(self)
+	if not tended.is_empty():
+		milestones.append(tended)
 	# The 主修's 感悟, gathered over the retreat (loadout.gd), waits to be absorbed.
 	var thoughts := Loadout.main_thoughts(self) * int(passed.elapsed) / Calendar.DAYS_PER_MONTH
 	if thoughts > 0:

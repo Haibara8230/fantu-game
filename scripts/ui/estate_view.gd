@@ -19,7 +19,7 @@ static func render(ui) -> void:
 	heading.add_child(ui.label(str(session.content.locations[estate.site(session)].name), 16, ui.MUTED))
 	var eye: Dictionary = estate.eye(session)
 	var flags: Dictionary = estate.flags_grade(session)
-	var lines := "%s · 闭关收益 ×%.2f%s\n%s · 在此突破把握 +%d · 灵田长得快 %d%%" % [eye.name, estate.rate(session), "（含道侣同修）" if session.Bonds.companion_speed(session) > 0 else "", flags.name, int(flags.breakthrough), int(flags.growth)]
+	var lines := "%s · 闭关收益 ×%.2f%s · 灵田灵气 +%d%%\n%s · 在此突破把握 +%d · 灵田灵气 +%d%%" % [eye.name, estate.rate(session), "（含道侣同修）" if session.Bonds.companion_speed(session) > 0 else "", int(eye.field), flags.name, int(flags.breakthrough), int(flags.growth)]
 	center.add_child(ui.label(lines, 16, ui.INK))
 	if not estate.here(session):
 		center.add_child(ui.paragraph("须回%s才能打理洞府。" % session.content.locations[estate.site(session)].name, WARN))
@@ -34,7 +34,7 @@ static func render(ui) -> void:
 		if next.is_empty():
 			grades.add_child(ui.label(("灵眼" if part == "eye" else "阵旗") + "已是最好", 15, ui.MUTED))
 			continue
-		var about := "闭关收益升到 ×%.2f" % float(next.rate) if part == "eye" else "在此突破把握 +%d，灵田长得快 %d%%%s" % [int(next.breakthrough), int(next.growth), "；阵道够深，只要半价" if estate.upgrade_cost(session, part) < int(next.cost) else "；阵道达到这一阶便只要半价"]
+		var about := "闭关收益升到 ×%.2f，灵田灵气 +%d%%" % [float(next.rate), int(next.field)] if part == "eye" else "在此突破把握 +%d，灵田灵气 +%d%%%s" % [int(next.breakthrough), int(next.growth), "；阵道够深，只要半价" if estate.upgrade_cost(session, part) < int(next.cost) else "；阵道达到这一阶便只要半价"]
 		var reason: String = estate.upgrade_block(session, part)
 		var raise: Button = ui.button("修成%s · %d 灵石" % [next.name, estate.upgrade_cost(session, part)], func() -> void: ui.run(func() -> String: return session.Estate.upgrade(session, chosen)), reason if not reason.is_empty() else about)
 		raise.disabled = not reason.is_empty()

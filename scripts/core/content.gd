@@ -1788,11 +1788,11 @@ func _validate_alchemy() -> String:
 	if not toxin is Dictionary or ["limit", "decay_per_day", "breakthrough_step", "duel_from", "duel_short"].any(func(key: String) -> bool: return not _whole(toxin.get(key)) or int(toxin[key]) < 1) or not _whole(toxin.get("ascend_keep")) or int(toxin.ascend_keep) > 100:
 		return "丹毒配置无效。"
 	var field: Variant = data.get("field")
-	if not field is Dictionary or rank_index(str(field.get("rank", ""))) < 0 or not field.get("grades") is Array or field.grades.is_empty():
+	if not field is Dictionary or rank_index(str(field.get("rank", ""))) < 0 or not field.get("grades") is Array or field.grades.is_empty() or not _whole(field.get("standard")) or int(field.standard) < 1 or not _whole(field.get("share_most")) or int(field.share_most) < int(field.standard):
 		return "灵田配置无效。"
 	for index: int in field.grades.size():
 		var grade: Variant = field.grades[index]
-		if not grade is Dictionary or not grade.get("name") is String or not _whole(grade.get("plots")) or int(grade.plots) < 1 or not _whole(grade.get("growth")) or int(grade.growth) < 1 or not _whole(grade.get("bonus")):
+		if not grade is Dictionary or not grade.get("name") is String or not _whole(grade.get("plots")) or int(grade.plots) < 1 or not _whole(grade.get("qi")) or int(grade.qi) < 1 or not _whole(grade.get("bonus")):
 			return "灵田品级无效：%d" % index
 		if index > 0 and (not grade.get("cost") is Dictionary or not _whole(grade.cost.get("stones")) or not _whole(grade.cost.get("contribution")) or not grade.get("stage") is Array or grade.stage.size() != 2 or not _whole(grade.stage[0]) or int(grade.stage[0]) >= realms.size() or not _whole(grade.stage[1])):
 			return "灵田扩建配置无效：%d" % index

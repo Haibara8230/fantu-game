@@ -1222,7 +1222,13 @@ static func _valid_alchemy(content, saved_player: Dictionary, day: int) -> Varia
 			continue
 		if not plot.get("herb") is String or not _whole_nonnegative(plot.get("day")) or int(plot.day) > day:
 			return null
-		plots.append({"herb": plot.herb, "day": int(plot.day)} if content.item(plot.herb).has("grow") else {})
+		# How far it has grown, as of when (optional: batch 5's shared 灵气; older plots start from the day
+		# they were planted, at the field's 灵气 as it is now).
+		var grown: Variant = plot.get("grown", 0.0)
+		var since: Variant = plot.get("since", plot.day)
+		if not (grown is float or grown is int) or float(grown) < 0.0 or float(grown) > 1.0 or not _whole_nonnegative(since) or int(since) < int(plot.day) or int(since) > day:
+			return null
+		plots.append({"herb": plot.herb, "day": int(plot.day), "grown": snappedf(float(grown), 0.0001), "since": int(since)} if content.item(plot.herb).has("grow") else {})
 	result["field"] = {"grade": int(field.grade), "plots": plots}
 	# What is known of the herbs and the wear on the furnaces in use (optional: alchemy.gd). Herbs and
 	# furnaces no longer in the content are dropped.

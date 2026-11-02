@@ -87,17 +87,19 @@
   "toxin": {"limit": 100, "decay_per_day": 2, "breakthrough_step": 10, "duel_from": 60, "duel_short": 1, "ascend_keep": 50, "note": "丹毒到 duel_from 起斗法每回合少吸 duel_short 颗灵气（仿觅长生丹毒过高斗法出负面）；突破大境界后只留 ascend_keep% 。"},
   "field": {
     "rank": "inner",
+    "standard": 100,
+    "share_most": 300,
     "grades": [
       {
         "name": "下品灵田",
         "plots": 2,
-        "growth": 100,
+        "qi": 200,
         "bonus": 0
       },
       {
         "name": "中品灵田",
         "plots": 3,
-        "growth": 80,
+        "qi": 360,
         "bonus": 1,
         "cost": {
           "stones": 300,
@@ -111,7 +113,7 @@
       {
         "name": "上品灵田",
         "plots": 4,
-        "growth": 60,
+        "qi": 640,
         "bonus": 2,
         "cost": {
           "stones": 800,

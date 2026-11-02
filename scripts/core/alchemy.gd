@@ -22,8 +22,14 @@ extends RefCounted
 ## standard herbs where they stand) or a brew (the herbs where they stood).
 ## 丹毒: pills that carry it add to player.toxin, which fades by the day; a pill is refused while it
 ## would pass the limit, and toxin at a breakthrough costs a little of the odds.
-## 灵田: an inner disciple's 洞府 has plots by the field's grade. A herb planted ripens after its days
-## (sooner on a better field) and yields its count (more on a better field); nothing is left to chance.
+## 灵田 (after 觅长生, batch 5): an inner disciple's 洞府 has plots by the field's grade, and a store of
+## 灵气 (`qi`, raised by the estate's 灵眼 and 阵旗 when the field is the estate's) shared evenly among
+## the plots that grow something: each grows at its share against `standard` (at most `share_most`), so
+## the fewer planted, the faster each. A herb ripens when grown whole and yields its count (more on a
+## better field); nothing is left to chance. A plot keeps how far it has grown ("grown", 0–1, as of
+## "since"); whenever the plots planted or the 灵气 change, every plot's growth is counted up to that day
+## first, so what is planted later never reaches back. A retreat where the field is tends it (tend):
+## what ripens is gathered and the same herb planted again, all told on coming out.
 ## player.recipes lists the recipes known; player.practice counts brews per recipe; player.furnace_wear is
 ## the wear on the one furnace of each kind in use ({item_id: points}); player.toxin is the toxin as of
 ## player.toxin_day; player.field is {"grade", "plots": [{"herb", "day"} or {}]}.
@@ -596,10 +602,71 @@ static func plantable(s) -> Array[String]:
 			result.append(herb_id)
 	return result
 
-## The day a plot's herb ripens, on the field as it is now.
-static func ripe_day(s, plot: Dictionary) -> int:
-	var grow: Dictionary = s.content.item(str(plot.herb)).grow
-	return int(plot.day) + int(ceil(float(int(grow.days) * int(field_grade(s).growth) * (100 - s.Estate.growth_cut(s))) / 10000.0))
+## The field's 灵气: its grade's, raised by the estate's 灵眼 and 阵旗 (percent) when it is the estate's.
+static func field_qi(s) -> int:
+	var total := float(field_grade(s).qi)
+	if s.Estate.has_room(s, "field"):
+		total *= 1.0 + float(s.Estate.field_boost(s)) / 100.0
+	return int(round(total))
+
+## Plots growing something.
+static func planted(s) -> int:
+	return plots(s).filter(func(plot: Dictionary) -> bool: return not plot.is_empty()).size()
+
+## Each growing plot's share of the 灵气 against the standard, with `count` plots growing.
+static func share(s, count: int) -> float:
+	var rule: Dictionary = data(s).field
+	return minf(float(rule.share_most), float(field_qi(s)) / float(maxi(1, count))) / float(rule.standard)
+
+## How much of a herb grows a day with `count` plots growing.
+static func _rate(s, herb_id: String, count: int) -> float:
+	return share(s, count) / float(int(s.content.item(herb_id).grow.days))
+
+## How far a plot has grown today (0–1).
+static func growth(s, plot: Dictionary, count: int = -1) -> float:
+	var held := count if count >= 0 else planted(s)
+	return minf(1.0, float(plot.get("grown", 0.0)) + float(int(s.world.day) - int(plot.get("since", plot.day))) * _rate(s, str(plot.herb), held))
+
+## The day a plot's herb ripens, on the field as it is now; `extra` more plots counted as growing (a
+## herb about to be planted).
+static func ripe_day(s, plot: Dictionary, extra: int = 0) -> int:
+	var count := planted(s) + extra
+	var since := int(plot.get("since", plot.day))
+	return since + int(ceil((1.0 - float(plot.get("grown", 0.0))) / _rate(s, str(plot.herb), count) - 0.000001))
+
+## Counts every plot's growth up to today: before the plots planted or the 灵气 change.
+static func rebase(s) -> void:
+	var count := planted(s)
+	for plot: Dictionary in plots(s):
+		if plot.is_empty():
+			continue
+		plot.grown = snappedf(growth(s, plot, count), 0.0001)
+		plot.since = int(s.world.day)
+
+## A retreat at the field (session.gd cultivate), once time has passed: what ripened since is gathered
+## and the same herb planted again, one of the harvest for seed, over and over; returns the words for it.
+static func tend(s) -> String:
+	if not field_open(s) or not s.available_here("field"):
+		return ""
+	var count := planted(s)
+	var day := int(s.world.day)
+	var haul := {}
+	for plot: Dictionary in plots(s):
+		if plot.is_empty():
+			continue
+		while ripe_day(s, plot) <= day:
+			var ripe := ripe_day(s, plot)
+			var herb := str(plot.herb)
+			haul[herb] = int(haul.get(herb, 0)) + harvest_count(s, plot) - 1
+			plot.day = ripe
+			plot.since = ripe
+			plot.grown = 0.0
+	if haul.is_empty():
+		return ""
+	for herb: String in haul:
+		s.add_item(herb, int(haul[herb]))
+	s.record_deed("gather")
+	return s.log_event("field_tended", {"loot": s.Inventory.loot_code(haul)})
 
 static func harvest_count(s, plot: Dictionary) -> int:
 	return int(s.content.item(str(plot.herb)).grow.yield) + int(field_grade(s).bonus)
@@ -627,7 +694,8 @@ static func plant(s, index: int, herb_id: String) -> String:
 		return "此物种不活。"
 	if not s.remove_item(herb_id, 1):
 		return "行囊里没有%s。" % s.content.item(herb_id).name
-	held[index] = {"herb": herb_id, "day": int(s.world.day)}
+	rebase(s)
+	held[index] = {"herb": herb_id, "day": int(s.world.day), "grown": 0.0, "since": int(s.world.day)}
 	return s.conclude(s.log_event("field_plant", {"item": herb_id, "days": ripe_day(s, held[index]) - int(s.world.day)}))
 
 static func harvest(s, index: int) -> String:
@@ -642,6 +710,7 @@ static func harvest(s, index: int) -> String:
 		return "%s尚未长成，还需%s。" % [s.content.item(str(plot.herb)).name, Calendar.duration_text(ripe_day(s, plot) - int(s.world.day))]
 	var count := harvest_count(s, plot)
 	s.add_item(str(plot.herb), count)
+	rebase(s)
 	held[index] = {}
 	s.record_deed("gather")
 	return s.conclude(s.log_event("field_harvest", {"loot": "%s:%d" % [plot.herb, count]}))
@@ -676,6 +745,7 @@ static func upgrade(s) -> String:
 	var next := next_grade(s)
 	s.player.stones = int(s.player.stones) - int(next.cost.stones)
 	s.player.contribution = int(s.player.contribution) - int(next.cost.contribution)
+	rebase(s)
 	s.player.field.grade = int(s.player.field.get("grade", 0)) + 1
 	plots(s)
 	return s.conclude(s.log_event("field_upgrade", {"field": str(next.name)}, true))

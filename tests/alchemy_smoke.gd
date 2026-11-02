@@ -367,7 +367,9 @@ func _field() -> void:
 	check(game.plant(0, "huichun_grass").contains("种着"), "one herb to a plot")
 	game.set_item_count("lingzhi", 1)
 	check(game.plant(1, "lingzhi").contains("种不活"), "a 百年灵芝 cannot be grown")
-	game.advance_days(29)
+	# Alone in the plainest field (200 灵气 for one plot) it grows at twice the standard: 30 days become 15.
+	check(game.Alchemy.ripe_day(game, game.field_plots()[0]) == int(game.world.day) + 15, "a herb alone takes the field's whole 灵气 (%d)" % game.Alchemy.ripe_day(game, game.field_plots()[0]))
+	game.advance_days(14)
 	check(game.harvest(0).contains("尚未长成"), "nothing comes before it ripens")
 	game.advance_days(1)
 	game.harvest(0)
@@ -379,11 +381,33 @@ func _field() -> void:
 	game.player.contribution = 100
 	game.upgrade_field()
 	check(game.field_plots().size() == 3 and int(game.player.stones) == 0 and int(game.player.contribution) == 0, "the field is improved for stones and contribution")
-	game.set_item_count("chiyan_flower", 1)
+	game.set_item_count("chiyan_flower", 3)
 	game.plant(2, "chiyan_flower")
-	check(game.Alchemy.ripe_day(game, game.field_plots()[2]) == int(game.world.day) + 48 and game.Alchemy.harvest_count(game, game.field_plots()[2]) == 4, "a better field grows faster and yields more")
+	# 中品: 360 灵气, but one plot takes at most three times the standard: 60 days become 20.
+	check(game.Alchemy.ripe_day(game, game.field_plots()[2]) == int(game.world.day) + 20 and game.Alchemy.harvest_count(game, game.field_plots()[2]) == 4, "a better field grows faster and yields more")
 	game.player.location = "town"
 	check(game.harvest(2).contains("洞府"), "the field is tended at the 洞府")
+	game.player.location = "sect"
+	# Sharing (batch 5): the more planted, the slower each; what grew before counts as grown.
+	game.advance_days(10)
+	game.plant(0, "chiyan_flower")
+	game.plant(1, "chiyan_flower")
+	var first: Dictionary = game.field_plots()[2]
+	check(is_equal_approx(float(first.grown), 0.5) and game.Alchemy.ripe_day(game, first) == int(game.world.day) + 25, "planting more slows the others from today, not before (%s, ripe in %d)" % [str(first), game.Alchemy.ripe_day(game, first) - int(game.world.day)])
+	check(game.Alchemy.ripe_day(game, game.field_plots()[0]) == int(game.world.day) + 50, "three sharing 360 灵气 take 50 days for 60")
+	# A retreat where the field is tends it: what ripens is gathered and planted again.
+	game.player.mind = 100000
+	game.player.longevity = {"test": 300}
+	var before := game.item_count("chiyan_flower")
+	var told: String = game.cultivate(160)
+	var tended := game.item_count("chiyan_flower") - before
+	# Plot 2 ripens on day 25 then every 50 days (75, 125); plots 0 and 1 on 50, 100, 150: nine harvests of
+	# four, a seed back into the ground each time.
+	check(tended == 9 * 3 and told.contains("灵田") and not game.field_plots()[0].is_empty(), "a retreat at the field gathers and replants what ripens (%d): %s" % [tended, told])
+	game.player.location = "town"
+	before = game.item_count("chiyan_flower")
+	game.wait(200)
+	check(game.item_count("chiyan_flower") == before, "away from the field nothing is gathered")
 
 func _saves() -> void:
 	var game := _game()
@@ -415,6 +439,14 @@ func _saves() -> void:
 	var bad: Dictionary = JSON.parse_string(JSON.stringify(game.snapshot()))
 	bad.player.field.plots = [{}, {}, {}]
 	check(not Session.new().restore(bad), "more plots than the field has are rejected")
+	var grown: Dictionary = JSON.parse_string(JSON.stringify(game.snapshot()))
+	grown.player.field.plots[1].grown = 1.5
+	check(not Session.new().restore(grown), "a plot grown past whole is rejected")
+	var plain: Dictionary = JSON.parse_string(JSON.stringify(game.snapshot()))
+	plain.player.field.plots[1].erase("grown")
+	plain.player.field.plots[1].erase("since")
+	var replanted := Session.new()
+	check(replanted.restore(plain) and replanted.Alchemy.ripe_day(replanted, replanted.field_plots()[1]) == int(plain.player.field.plots[1].day) + 15, "a plot from before shared 灵气 grows from its planting day at the field's 灵气 now")
 	bad = JSON.parse_string(JSON.stringify(game.snapshot()))
 	bad.player.toxin = 500
 	check(not Session.new().restore(bad), "toxin beyond the limit is rejected")

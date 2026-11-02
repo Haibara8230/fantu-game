@@ -82,8 +82,8 @@ func _initialize() -> void:
 		printerr("Route must be sect or wanderer")
 		quit(1)
 		return
-	if not strategy in ["cultivate", "social", "explore"]:
-		printerr("Strategy must be cultivate, social or explore")
+	if not strategy in ["cultivate", "social", "explore", "alchemy"]:
+		printerr("Strategy must be cultivate, social, explore or alchemy")
 		quit(1)
 		return
 	if not opening in ["random", "poor", "ordinary", "good"]:
@@ -122,7 +122,7 @@ func _initialize() -> void:
 	_say("END", "%s · %s · 灵石 %d · 现实约 %d 分钟、%d 次点击、%d 场斗法 · 结局 %s" % [s.time_name(), s.realm_name(), int(s.player.stones), seconds / 60, clicks, duels, str(s.ended.get("kind", "无"))])
 	for key: String in marks:
 		print("MARK %s: %s" % [key, marks[key]])
-	print("PLAYTEST_RESULT ", JSON.stringify({"seed":seed_value,"opening":opening,"strategy":strategy,"route":route,"day":int(s.world.day),"realm":int(s.player.realm),"stones":int(s.player.stones),"estimated_minutes":float(seconds)/60.0,"clicks":clicks,"duels":duels,"steps":guard,"guard_exhausted":guard>=STEP_CAP,"wall_seconds":float(Time.get_ticks_usec()-started_usec)/1000000.0,"actions":actions,"by_realm":by_realm,"longest_streak":longest,"outgrown_fights":outgrown,"decision_checks":checks,"slowest_steps":slowest,"milestone_days":milestone_days,"losses":losses,"breakthrough_failures":breakthrough_failures,"early_serpent":s.Storylines.deed_count(s,"win:serpent")>0,"aftermath":s.story_state("valley_aftermath"),"recovery":s.story_state("valley_recovery"),"flags":REPORTED.filter(func(flag: String) -> bool: return s.has_flag(flag)),"mirror":str(s.Storylines.current_step(s, "mirror").get("id", s.story_state("mirror"))),"dao":s.Dao.state(s).xp}))
+	print("PLAYTEST_RESULT ", JSON.stringify({"seed":seed_value,"opening":opening,"strategy":strategy,"route":route,"day":int(s.world.day),"realm":int(s.player.realm),"stones":int(s.player.stones),"estimated_minutes":float(seconds)/60.0,"clicks":clicks,"duels":duels,"steps":guard,"guard_exhausted":guard>=STEP_CAP,"wall_seconds":float(Time.get_ticks_usec()-started_usec)/1000000.0,"actions":actions,"by_realm":by_realm,"longest_streak":longest,"outgrown_fights":outgrown,"decision_checks":checks,"slowest_steps":slowest,"milestone_days":milestone_days,"losses":losses,"breakthrough_failures":breakthrough_failures,"early_serpent":s.Storylines.deed_count(s,"win:serpent")>0,"aftermath":s.story_state("valley_aftermath"),"recovery":s.story_state("valley_recovery"),"flags":REPORTED.filter(func(flag: String) -> bool: return s.has_flag(flag)),"mirror":str(s.Storylines.current_step(s, "mirror").get("id", s.story_state("mirror"))),"dao":s.Dao.state(s).xp,"alchemy":{"brews":brewed,"pill_income":pill_income,"recipes":s.known_recipes()}}))
 	quit(0)
 
 # --- Reporting ------------------------------------------------------------------------------------
@@ -321,6 +321,8 @@ func _step() -> void:
 	if _check("settle", _settle):
 		return
 	if _check("earn", _earn):
+		return
+	if _check("alchemy", _alchemy):
 		return
 	if decisions % 7 == 0 and _check("preferred_outing", _preferred_outing):
 		return
@@ -793,10 +795,78 @@ func _debate() -> bool:
 	return false
 
 func _outing() -> void:
-	if s.herb_count() >= 8:
+	# A 丹修 keeps the herbs for the furnace.
+	if s.herb_count() >= 8 and strategy != "alchemy":
 		_sell_all()
 		return
 	_gather()
+
+## 丹修 (strategy "alchemy", batch 5): learns 疗伤丹 or 回气丹 at 云溪 first; plants an herb it holds
+## plenty of in an empty plot of the field; brews whatever known recipe its herbs make up at the nearest
+## furnace (the sect's chamber for a disciple, else 云溪's 药铺); sells the pills at a market once it
+## holds ten, keeping the herbs. Gathering for the herbs is the ordinary outing.
+var brewed := 0
+var pill_income := 0
+
+func _alchemy() -> bool:
+	if strategy != "alchemy" or not s.has_flag("rushi_done"):
+		return false
+	if s.known_recipes().is_empty():
+		if int(s.player.stones) < 40:
+			return false
+		if _go("market"):
+			return true
+		for good: Dictionary in s.shop_goods():
+			if str(good.item) in ["recipe_liaoshang", "recipe_huiqi"] and int(s.player.stones) >= int(good.price):
+				_do("act", "RECIPE", s.buy(str(good.item)))
+				_do("act", "RECIPE", s.use_item(str(good.item)))
+				return true
+		return false
+	if s.Alchemy.field_open(s) and s.available_here("field"):
+		var plots: Array = s.field_plots()
+		for index: int in plots.size():
+			if not plots[index].is_empty():
+				continue
+			for herb_id: String in s.Alchemy.plantable(s):
+				if s.item_count(herb_id) > 6:
+					_do("act", "PLANT", s.plant(index, herb_id))
+					return true
+	var made := {}
+	for recipe_id: String in s.known_recipes():
+		var r: Dictionary = s.Alchemy.recipe(s, recipe_id)
+		made[str(r.get("pill", ""))] = true
+		made[str(r.get("fine", ""))] = true
+	var pills := 0
+	for item_id: String in made:
+		pills += s.item_count(item_id)
+	if pills >= 10:
+		if not s.available_here("sell"):
+			return _go("market")
+		var before := int(s.player.stones)
+		var keep: Dictionary = s.Inventory.reserved(s)
+		for item_id: String in made:
+			var count: int = s.item_count(item_id) - int(keep.get(item_id, 0))
+			if count > 0 and s.sell_price(item_id) > 0:
+				_do("act", "SELL_PILLS", s.sell(item_id, count))
+		pill_income += int(s.player.stones) - before
+		return int(s.player.stones) > before
+	for recipe_id: String in s.known_recipes():
+		var plan: Dictionary = s.Alchemy.default_plan(s, recipe_id)
+		var short := false
+		var wanted: Dictionary = s.Alchemy.cost(s, plan)
+		for herb_id: String in wanted:
+			short = short or s.item_count(herb_id) < int(wanted[herb_id])
+		if short or str(plan.guide.herb).is_empty():
+			continue
+		if not s.available_here("alchemy") or not s.Alchemy.block(s, plan).is_empty():
+			var furnace := "sect" if s.Sect.member(s) else "market"
+			if str(s.player.location) != furnace:
+				return _go(furnace)
+			continue
+		_do("act", "BREW", s.brew(plan))
+		brewed += 1
+		return true
+	return false
 
 func _retreat() -> void:
 	if not s.available_here("cultivate"):

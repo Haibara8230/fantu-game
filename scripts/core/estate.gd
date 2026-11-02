@@ -5,7 +5,8 @@ extends RefCounted
 ## stones: a 丹房 (a furnace lent free), a 器室 (forging without the smith's fee), a 灵田 (the one field a
 ## life, tended here) and a 仓库 (things kept here).
 ## The 灵眼 sets how richly a retreat in the estate goes (`eye[].rate`), and a living 道侣 adds to it
-## (`companion.rate`, 双修); the 阵旗 add to a breakthrough here and quicken the field (`flags[]`).
+## (`companion.rate`, 双修); the 阵旗 add to a breakthrough here (`flags[]`); both add to the field's
+## 灵气 (`eye[].field`, `flags[].growth`, percent).
 ## In the world the estate is spots content.gd adds at every site (`estate` on them): the dwelling
 ## and a spot for each room, each opened by its own world flag ("estate_<site>", "estate_<site>_<room>"),
 ## which sync() sets from player.estate = {"site", "eye", "flags", "rooms": [room ids], "store":
@@ -59,9 +60,9 @@ static func rate(s) -> float:
 static func breakthrough_bonus(s) -> int:
 	return int(flags_grade(s).breakthrough)
 
-## Percent of the field's days the 阵旗 take off, when the field is the estate's.
-static func growth_cut(s) -> int:
-	return int(flags_grade(s).growth) if has_room(s, "field") else 0
+## Percent the 灵眼 and 阵旗 add to the field's 灵气, when the field is the estate's (alchemy.gd).
+static func field_boost(s) -> int:
+	return int(eye(s).field) + int(flags_grade(s).growth) if has_room(s, "field") else 0
 
 # --- Acquiring ------------------------------------------------------------------------------------
 
@@ -155,6 +156,8 @@ static func upgrade(s, part: String) -> String:
 		return reason
 	var next := next_grade(s, part)
 	s.player.stones = int(s.player.stones) - upgrade_cost(s, part)
+	# What grows in the field has grown at the old 灵气 until today.
+	s.Alchemy.rebase(s)
 	s.player.estate[part] = int(state(s).get(part, 1)) + 1
 	return s.conclude(s.log_event("estate_upgraded", {"estate_name": name_of(s), "grade_name": str(next.name)}))
 
@@ -175,6 +178,8 @@ static func open_room(s, room: String) -> String:
 	if not reason.is_empty():
 		return reason
 	s.player.stones = int(s.player.stones) - int(data(s).rooms[room].cost)
+	if room == "field":
+		s.Alchemy.rebase(s)
 	s.player.estate.rooms.append(room)
 	sync(s)
 	return s.conclude(s.log_event("estate_room", {"estate_name": name_of(s), "room_name": str(data(s).rooms[room].name)}))
@@ -285,7 +290,9 @@ static func valid_data(content) -> bool:
 			return false
 	if d.eye.any(func(grade: Dictionary) -> bool: return not (grade.get("rate") is float or grade.get("rate") is int) or float(grade.rate) < 1.0):
 		return false
-	if d.flags.any(func(grade: Dictionary) -> bool: return not content._whole(grade.get("breakthrough")) or not content._whole(grade.get("growth")) or int(grade.growth) > 90):
+	if d.flags.any(func(grade: Dictionary) -> bool: return not content._whole(grade.get("breakthrough")) or not content._whole(grade.get("growth")) or int(grade.growth) > 300):
+		return false
+	if d.eye.any(func(grade: Dictionary) -> bool: return not content._whole(grade.get("field")) or int(grade.field) < 0 or int(grade.field) > 300):
 		return false
 	if not content.dao_data.paths.has(str(d.get("flag_dao", ""))):
 		return false

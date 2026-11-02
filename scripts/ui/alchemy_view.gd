@@ -263,8 +263,9 @@ static func render_field(ui) -> void:
 	center.add_child(heading)
 	_decoration(heading, "spirit_field")
 	heading.add_child(ui.label("洞府灵田 · %s" % grade.name, 26, ui.GOLD))
-	heading.add_child(ui.label("%d 块 · 生长 %d%% 时日 · 每株多收 %d" % [int(grade.plots), int(grade.growth), int(grade.bonus)], 15, ui.MUTED))
-	center.add_child(ui.paragraph("一株灵草种下，长成后可收数株。灵田不靠运气：到了日子便能收，品级越高，长得越快、收得越多。"))
+	var growing: int = session.Alchemy.planted(session)
+	heading.add_child(ui.label("%d 块 · 灵气 %d · 每株多收 %d" % [int(grade.plots), session.Alchemy.field_qi(session), int(grade.bonus)], 15, ui.MUTED))
+	center.add_child(ui.paragraph("田里的灵气由种着的几块平分：种得越少，每株长得越快（至多快到 %d 倍）。灵田不靠运气，长成便能收；品级越高灵气越足、收得越多，洞府的灵眼与阵旗也添灵气。在灵田所在之处闭关，熟了的自会收下、照样再种，出关时一并收进行囊。眼下种着 %d 块，每块分得常数的 %d%%。" % [int(session.Alchemy.data(session).field.share_most) / int(session.Alchemy.data(session).field.standard), growing, int(round(session.Alchemy.share(session, maxi(1, growing)) * 100.0))]))
 	var plots: Array = session.field_plots()
 	for index: int in plots.size():
 		_plot(ui, center, index, plots[index])
@@ -277,7 +278,7 @@ static func render_field(ui) -> void:
 	row.add_theme_constant_override("separation", 12)
 	center.add_child(row)
 	var stage: Array = next.stage
-	row.add_child(ui.label("扩建为%s：%d 块，生长 %d%% 时日，每株多收 %d。需%s，%d 灵石、%d 贡献" % [next.name, int(next.plots), int(next.growth), int(next.bonus), session.content.realm_title(int(stage[0]), int(stage[1])), int(next.cost.stones), int(next.cost.contribution)], 15, ui.INK))
+	row.add_child(ui.label("扩建为%s：%d 块，灵气 %d，每株多收 %d。需%s，%d 灵石、%d 贡献" % [next.name, int(next.plots), int(next.qi), int(next.bonus), session.content.realm_title(int(stage[0]), int(stage[1])), int(next.cost.stones), int(next.cost.contribution)], 15, ui.INK))
 	var reason: String = session.Alchemy.upgrade_block(session)
 	var go: Button = ui.button("扩建灵田", func() -> void: ui.run(session.upgrade_field), reason if not reason.is_empty() else "翻整灵田、引来灵泉")
 	go.disabled = not reason.is_empty()
@@ -301,8 +302,8 @@ static func _plot(ui, center: VBoxContainer, index: int, plot: Dictionary) -> vo
 			any = true
 			var herb: Dictionary = session.content.item(herb_id)
 			var planted := herb_id
-			var days: int = session.Alchemy.ripe_day(session, {"herb": herb_id, "day": int(session.world.day)}) - int(session.world.day)
-			row.add_child(ui.button("种%s" % herb.name, func() -> void: ui.run(func() -> String: return session.plant(at, planted)), "用一株作种，%s后收 %d 株" % [Calendar.duration_text(days), session.Alchemy.harvest_count(session, {"herb": herb_id})]))
+			var days: int = session.Alchemy.ripe_day(session, {"herb": herb_id, "day": int(session.world.day)}, 1) - int(session.world.day)
+			row.add_child(ui.button("种%s" % herb.name, func() -> void: ui.run(func() -> String: return session.plant(at, planted)), "用一株作种，%s后收 %d 株（种下后其余几块分得的灵气变少、长得慢些）" % [Calendar.duration_text(days), session.Alchemy.harvest_count(session, {"herb": herb_id})]))
 		if not any:
 			row.add_child(ui.label("行囊里没有能种的灵草。", 15, ui.MUTED))
 		return

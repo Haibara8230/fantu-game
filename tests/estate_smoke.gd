@@ -110,11 +110,16 @@ func _rooms() -> void:
 	check(not game.Alchemy.field_open(game), "no field before the 灵田")
 	game.Estate.open_room(game, "field")
 	check(game.Alchemy.field_open(game) and game.available_here("field") and game.Alchemy.plots(game).size() == int(game.content.alchemy_data.field.grades[1].plots), "a 灵田 is the field of a life, at its grade")
-	game.set_item_count("huichun_grass", 1)
-	game.plant(0, "huichun_grass")
+	game.set_item_count("huichun_grass", 3)
+	for index: int in 3:
+		game.plant(index, "huichun_grass")
 	var plain: int = game.Alchemy.ripe_day(game, game.Alchemy.plots(game)[0])
+	var qi: int = game.Alchemy.field_qi(game)
 	game.player.estate.flags = 5
-	check(game.Alchemy.ripe_day(game, game.Alchemy.plots(game)[0]) < plain, "higher 阵旗 ripen it sooner")
+	check(game.Alchemy.field_qi(game) > qi and game.Alchemy.ripe_day(game, game.Alchemy.plots(game)[0]) < plain, "higher 阵旗 add 灵气 to a full field and ripen it sooner")
+	var flagged: int = game.Alchemy.field_qi(game)
+	game.player.estate.eye = 5
+	check(game.Alchemy.field_qi(game) > flagged, "and so does a better 灵眼")
 
 func _store() -> void:
 	var game := _settled()

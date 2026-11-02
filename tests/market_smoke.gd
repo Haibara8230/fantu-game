@@ -1,9 +1,11 @@
 extends SceneTree
-## 第 5 批之一 (market.gd): goods have an origin that sets their price by how far they have come, with a
+## 第 5 批 (market.gd): goods have an origin that sets their price by how far they have come, with a
 ## place's shortage on top; selling much of them presses the price; a place pays out only so much a month;
 ## the board posts what people near the player truly lack, paid from their own purse; goods carried draw
 ## robbers; near people's own dealings move the market; buying in one city and selling in another earns
-## something that soon runs out.
+## something that soon runs out. And the batch's acceptance: a 丹修 can earn the next realm's price by
+## brewing and selling; one who brews nothing can buy every key thing; the lowest pills are still sought
+## at 金丹.
 const Session = preload("res://scripts/core/session.gd")
 const Market = preload("res://scripts/core/market.gd")
 const Lives = preload("res://scripts/core/lives.gd")
@@ -29,6 +31,9 @@ func _initialize() -> void:
 	_npc_dealings()
 	_saves()
 	_arbitrage()
+	_alchemist()
+	_bought_instead()
+	_low_pills()
 	print("MARKET: %d checks, %d failures" % [checks, failures])
 	quit(0 if failures == 0 else 1)
 
@@ -331,3 +336,100 @@ func _trip(game: Session, from: String, to: String, item_id: String) -> Dictiona
 		game.add_item(item_id, bought)
 		game.sell(item_id, bought)
 	return {"gain": gain, "outlay": cost * bought}
+
+## A 丹修 readies the next realm by brewing and selling. An inner disciple at 筑基 with a 上品 field (its
+## 1100 stones and 350 contribution paid earlier, not counted here) who knows 益寿丹: buys
+## seed herbs and 药引 once at 长青谷 (out of the stones counted), grows 慧灵果 and 长生叶 in the field,
+## which retreats at the sect tend, brews at the sect's free furnace and sells at 云溪 — and within two
+## years has earned the price of the 天材地宝 a 金丹 breakthrough wants. Before that, a 炼气 alchemist
+## brews the 筑基丹 for less than a shop asks.
+func _alchemist() -> void:
+	var game := _game(61)
+	game.player.longevity = {"test": 300}
+	game.player.realm = 1
+	game.player.stage = 1
+	game.player.rank = game.Sect.rank_index(game, "inner")
+	game.player.mind = 100000
+	game.player.field.grade = 2
+	game.Alchemy.learn(game, "yishou_dan")
+	game.player.stones = 1000
+	var start := int(game.player.stones)
+	game.player.location = "changqing_valley"
+	for herb: String in ["huiling_guo", "huiling_guo", "changsheng_ye", "changsheng_ye"]:
+		game.buy(herb)
+	for index: int in 24:
+		game.buy("qingxin_cao")
+	game.player.location = "sect"
+	game.plant(0, "huiling_guo")
+	game.plant(1, "huiling_guo")
+	game.plant(2, "changsheng_ye")
+	game.plant(3, "changsheng_ye")
+	var goal := Market.usual_price(game.content, Lives.treasure_for(game.content, 2))
+	var brews := 0
+	var guard := 0
+	while int(game.world.day) < 720 and int(game.player.stones) - start < goal and guard < 200:
+		guard += 1
+		game.player.xp = 0
+		game.player.hp = int(game.player.max_hp)
+		game.cultivate(90)
+		var plan: Dictionary = game.Alchemy.default_plan(game, "yishou_dan")
+		while game.Alchemy.block(game, plan).is_empty():
+			game.Alchemy.brew(game, plan)
+			brews += 1
+			plan = game.Alchemy.default_plan(game, "yishou_dan")
+		if game.item_count("yishou_dan") + game.item_count("yishou_dan_fine") >= 4:
+			game.travel("market")
+			game.act("sell")
+			game.travel("sect")
+	print("MARKET: 丹修 on a 上品 field earned %d by day %d in %d brews" % [int(game.player.stones) - start, int(game.world.day), brews])
+	check(int(game.player.stones) - start >= goal, "a 筑基 丹修 earns a 金丹 天材地宝's price (%d) by growing, brewing and selling within two years (%d by day %d, %d brews)" % [goal, int(game.player.stones) - start, int(game.world.day), brews])
+	var cost := 0
+	var foundation: Dictionary = game.Alchemy.recipe(game, "foundation")
+	for herb: String in foundation.standard.main:
+		cost += Market.usual_price(game.content, herb) * int(foundation.standard.main[herb])
+	for slot: Dictionary in foundation.standard.aux:
+		for herb: String in slot:
+			cost += Market.usual_price(game.content, herb) * int(slot[herb])
+	check(cost < Market.usual_price(game.content, "foundation_pill"), "a 炼气 alchemist brews the 筑基丹 for less than a shop asks (%d of %d)" % [cost, Market.usual_price(game.content, "foundation_pill")])
+
+## Every key thing the realms people reach ask can be had for stones: the 筑基丹 in shops, the 天材地宝
+## for 金丹 and 元婴 at an auction or a shop (化神's comes only by 机缘, as decided before).
+func _bought_instead() -> void:
+	var game := _game()
+	var sold := {}
+	for location_id: String in game.content.locations:
+		for good: Dictionary in game.content.locations[location_id].get("shop", []):
+			sold[str(good.item)] = true
+	for auction_id: String in game.content.auction_data.auctions:
+		for lot: Dictionary in game.content.auction_data.auctions[auction_id].pool:
+			if lot.has("item"):
+				sold[str(lot.item)] = true
+	var missing: Array[String] = []
+	for realm: int in range(0, int(Lives.rules(game.content).cap_realm)):
+		var pill := Lives.pill_for(game.content, realm)
+		if not pill.is_empty() and not sold.has(pill):
+			missing.append(pill)
+		var treasure := Lives.treasure_for(game.content, realm + 1)
+		if realm > 0 and not treasure.is_empty() and not sold.has(treasure):
+			missing.append(treasure)
+	check(missing.is_empty(), "one who brews nothing can buy every breakthrough's key thing: %s" % str(missing))
+
+## At 金丹 the lowest pills are still asked for: acquaintances' requests, and 南明's and 望海's want of
+## 疗伤丹.
+func _low_pills() -> void:
+	var game := _game()
+	game.player.realm = 2
+	var asked := {}
+	for person_id: String in game.living_people().slice(0, 60):
+		if not game.is_generated(person_id):
+			continue
+		game.mark_met(person_id)
+		for period: int in 8:
+			game.world.day = period * int(game.content.rules.requests.period_days)
+			var request: Dictionary = game.People.request_of(game, person_id)
+			if not request.is_empty():
+				asked[str(request.item)] = true
+	check(asked.has("huiqi_pill") or asked.has("liaoshang_pill"), "a 金丹 cultivator's acquaintances still ask for 回气丹 or 疗伤丹: %s" % str(asked.keys()))
+	game.world.day = 0
+	var base := int(game.content.item("liaoshang_pill").price)
+	check(_sells(game, "nanming", "liaoshang_pill") > base * 2 and _sells(game, "wanghai", "liaoshang_pill") > base, "and 南明 and 望海 pay well for 疗伤丹")
