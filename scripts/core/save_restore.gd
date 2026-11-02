@@ -90,6 +90,12 @@ static func restore(s, data: Variant) -> bool:
 	var demand: Variant = _valid_demand(content, saved_world.get("demand_supply", {}), day)
 	if events == null or people == null or caves == null or supply == null or demand == null:
 		return false
+	# What places paid out for goods this month, and the day robbers last came (optional: market.gd).
+	var purses: Variant = s.Market.valid_purses(content, saved_world.get("purses", {}), day)
+	var robbed: Variant = saved_world.get("robbed", -1)
+	var npc_supply: Variant = s.Market.valid_supply(content, saved_world.get("npc_supply", {}), day)
+	if purses == null or npc_supply == null or not _whole_signed(robbed) or int(robbed) < -1 or int(robbed) > day:
+		return false
 	# Who went into a cave along (optional: caves.gd).
 	var party: Variant = saved_world.get("party", {})
 	if not party is Dictionary or party.keys().any(func(cave_id: Variant) -> bool: return not content.cave_data.has(cave_id) or not party[cave_id] is String):
@@ -359,6 +365,9 @@ static func restore(s, data: Variant) -> bool:
 			return false
 		if saved_battle.has("robbery") and not content.mijing_data.realms.has(str(saved_battle.robbery)):
 			return false
+		# Robbers on the road (optional: market.gd).
+		if not saved_battle.get("road_robbery", false) is bool:
+			return false
 		# A 鬼市 contract's duel (guishi.gd): whom, and what it pays.
 		if saved_battle.get("context", "") == "guishi" and (not saved_battle.get("guishi") is Dictionary or not _whole_nonnegative(saved_battle.guishi.get("reward")) or not saved_battle.get("foe") is Dictionary):
 			return false
@@ -515,6 +524,9 @@ static func restore(s, data: Variant) -> bool:
 	s.world["guishi"] = guishi
 	s.world["wuxiang"] = wuxiang
 	s.world["lives"] = lives
+	s.world["purses"] = purses
+	s.world["robbed"] = int(robbed)
+	s.world["npc_supply"] = npc_supply
 	s.populate()
 	var player: Dictionary = saved_player.duplicate(true)
 	for key: String in PLAYER_COUNTS:

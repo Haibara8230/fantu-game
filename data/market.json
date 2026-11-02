@@ -1,0 +1,32 @@
+{
+  "reference": "docs/MCS_ROADMAP_20261028.md 第 5 批；觅长生的产地差价与城中求购",
+  "calibration": "产地分青云、天南、海外三区，写在灵草、材料与少数丹药的 origin 上；没有 origin 的东西哪里都一个价。各收购地离各产地几步（同区 0、邻区 1、隔区 2，望海是海货进港处，离海外只算 0 步），卖价按 sell、商店进价按 buy 逐步加价；城中缺货（地点 demand）乘在产地价上，两者合计至多 most 倍。有产地的东西与灵草一样，卖得多了会压价（world.json rules.market 的 drop、floor、recover_per_day）。各收购地每月收药材、材料与丹药的灵石有数（purse），月初补满；宝物、功法、天材地宝不在此列。告示板（notices）挂出城中近层人物真缺的东西，出价为常价的 premium 倍、不超过对方手里的灵石，期限是对方手头这件事做完；交到告示板上，钱由本人出，东西进对方行囊。随身药材、材料、丹药与天材地宝的常价合计过了本境界的 threshold，走有凶险的路（danger ≥ 1，付费的渡口传送阵与飞遁不算）时有人劫道：超出的部分每多一个 threshold 多 per 的机会，至多 most，每 every_days 至多一回；带着 ward 可以遁走（用掉一张），打输或交出货物都丢掉货值 share 的东西（最贵的先拿）。近层人物卖药草压低本区一品药草的行情（每株按 npc_flood 计）；他们手头宽裕时在家中的坊市买走本期轮换货里一件出得起的（lives.near.stock）。数值为项目适配。",
+  "origins": {"qingyun": "青云", "tiannan": "天南", "haiwai": "海外"},
+  "zones": {
+    "qingyun": {"qingyun": 0, "tiannan": 1, "haiwai": 2},
+    "tiannan": {"qingyun": 1, "tiannan": 0, "haiwai": 1}
+  },
+  "places": {
+    "wanghai": {"qingyun": 1, "tiannan": 0, "haiwai": 0}
+  },
+  "sell": [1.0, 1.25, 1.5],
+  "buy": [1.0, 1.25, 1.5],
+  "most": 2.5,
+  "purse": {
+    "categories": ["herb", "material", "pill"],
+    "places": {"market": 4000, "nanming": 8000, "beiyue": 6000, "canglan": 6000, "wanghai": 6000, "changqing_valley": 3000, "canglan_pavilion": 1500}
+  },
+  "notices": {"places": ["market", "nanming", "beiyue", "canglan", "wanghai"], "most": 6, "premium": [1.3, 1.8], "favor": 5},
+  "robbery": {
+    "thresholds": [600, 2000, 6000, 15000, 40000],
+    "categories": ["herb", "material", "pill", "treasure"],
+    "per": 0.05,
+    "most": 0.25,
+    "every_days": 30,
+    "share": 0.3,
+    "ward": "dundi_fu",
+    "event": "road_robbers",
+    "enemies": ["rogue", "wanjian_robber", "mo_xiu", "mo_xiu", "mo_xiu"]
+  },
+  "npc_flood": 0.25
+}

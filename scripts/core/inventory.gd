@@ -8,6 +8,7 @@ const Talents = preload("res://scripts/core/talents.gd")
 const Alchemy = preload("res://scripts/core/alchemy.gd")
 const Elixirs = preload("res://scripts/core/elixirs.gd")
 const Gear = preload("res://scripts/core/gear.gd")
+const Market = preload("res://scripts/core/market.gd")
 
 ## A 宝物 instance (gear.gd) counts once while carried, not while worn.
 static func item_count(s, item_id: String) -> int:
@@ -97,24 +98,29 @@ static func sell_price(s, item_id: String) -> int:
 	return _price_at(s, item_id, demand_factor(s, item_id))
 
 ## What `count` of the item fetch here together. A place short of something (its `demand`) pays the
-## premium only until the shortage is filled, one at a time; anything else sells at its one price.
+## premium only until the shortage is filled, one at a time; goods that glut the market (market.gd
+## gluts) fetch less with each one sold, as if sold one by one; anything else sells at its one price.
 static func sale_value(s, item_id: String, count: int) -> int:
 	var entry := demand_entry(s, item_id)
-	if entry.is_empty():
+	var gluts := Market.gluts(s.content, Gear.type_of(s, item_id))
+	if entry.is_empty() and not gluts:
 		return sell_price(s, item_id) * count
 	var filled := demand_filled(s, item_id)
 	var total := 0
 	for index: int in count:
-		total += _price_at(s, item_id, _demand_rate(entry, filled + float(index)))
+		total += _price_at(s, item_id, 1.0 if entry.is_empty() else _demand_rate(entry, filled + float(index)), float(index) if gluts else 0.0)
 	return total
 
-static func _price_at(s, item_id: String, factor: float) -> int:
+## One sold here at a shortage's `factor`, `more` sold just before it in the same sale.
+static func _price_at(s, item_id: String, factor: float, more: float = 0.0) -> int:
 	var item: Dictionary = s.content.item(Gear.type_of(s, item_id))
 	if not s.available_here("sell") or item.is_empty():
 		return 0
 	if not item.category in s.content.locations[s.player.location].get("buys", []):
 		return 0
-	return Talents.scaled(int(round(float(item.price) * market_factor(s, item_id) * factor)), s.talent_modifier("sell"), 1)
+	# How far it has come (market.gd), with the place's shortage on top.
+	var premium := Market.combined(s.content, Gear.type_of(s, item_id), str(s.player.location), factor)
+	return Talents.scaled(int(round(float(item.price) * market_factor(s, item_id, more) * premium)), s.talent_modifier("sell"), 1)
 
 ## 跨城需求 (docs/GAME_OUTLINE.md 19.10): a place short of something (location `demand`: the item, the
 ## premium `factor`, how many it `need`s and the `days` the shortage takes to come back) pays more for
@@ -146,20 +152,26 @@ static func _demand_rate(entry: Dictionary, filled: float) -> float:
 	return 1.0 + (float(entry.factor) - 1.0) * maxf(0.0, 1.0 - filled / float(entry.need))
 
 ## 坊市行情 (`rules.market`): what herbs fetch moves from month to month (a spread fixed by the world
-## seed, the item and the month, so a reload changes nothing), and selling much of one herb lowers its
-## price for a while (each one sold lately takes `drop` off, down to `floor`; the glut eases by
-## `recover_per_day`). Other goods keep their price.
-static func market_factor(s, item_id: String) -> float:
+## seed, the item and the month, so a reload changes nothing), and selling much of one herb — or of
+## anything with an origin (market.gd) — lowers its price for a while (each one sold lately takes `drop`
+## off, down to `floor`; the glut eases by `recover_per_day`). Other goods keep their price.
+static func market_factor(s, item_id: String, more: float = 0.0) -> float:
 	var rule: Dictionary = s.content.rules.market
-	if not str(s.content.item(item_id).get("category", "")) in rule.categories:
+	if not Market.gluts(s.content, item_id):
 		return 1.0
-	var month := int(s.world.day) / 30
-	var roll: float = s.seeded_roll(["market", item_id, month])
-	var season := 1.0 + float(rule.spread) * (roll * 2.0 - 1.0)
-	return season * maxf(float(rule.floor), 1.0 - float(rule.drop) * glut(s, item_id))
+	var season := 1.0
+	if str(s.content.item(item_id).get("category", "")) in rule.categories:
+		var month := int(s.world.day) / 30
+		var roll: float = s.seeded_roll(["market", item_id, month])
+		season = 1.0 + float(rule.spread) * (roll * 2.0 - 1.0)
+	return season * maxf(float(rule.floor), 1.0 - float(rule.drop) * (glut(s, item_id) + more))
 
-## How many of a herb still weigh on the market from recent sales.
+## How many of a herb still weigh on the market from recent sales: the player's, and near people's
+## (market.gd).
 static func glut(s, item_id: String) -> float:
+	return own_glut(s, item_id) + Market.npc_glut(s, item_id)
+
+static func own_glut(s, item_id: String) -> float:
 	var sold: Dictionary = s.world.get("market_supply", {}).get(item_id, {})
 	if sold.is_empty():
 		return 0.0
@@ -172,11 +184,11 @@ static func flood(s, item_id: String, count: int) -> void:
 		if not s.world.has("demand_supply"):
 			s.world["demand_supply"] = {}
 		s.world.demand_supply["%s:%s" % [s.player.location, entry.item]] = {"count": snappedf(minf(float(entry.need), demand_filled(s, item_id) + float(count)), 0.01), "day": int(s.world.day)}
-	if not str(s.content.item(item_id).get("category", "")) in s.content.rules.market.categories:
+	if not Market.gluts(s.content, item_id):
 		return
 	if not s.world.has("market_supply"):
 		s.world["market_supply"] = {}
-	s.world.market_supply[item_id] = {"count": snappedf(glut(s, item_id) + float(count), 0.01), "day": int(s.world.day)}
+	s.world.market_supply[item_id] = {"count": snappedf(own_glut(s, item_id) + float(count), 0.01), "day": int(s.world.day)}
 
 ## Fixed goods plus this period's rotating stock (manuals, equipment), at the prices the player pays.
 static func shop_goods(s) -> Array:
@@ -190,17 +202,29 @@ static func shop_goods(s) -> Array:
 	# favors, buy cheaper too (tianji.gd). The better price holds.
 	var share: float = minf(s.Guest.discount(s), s.Tianji.discount(s))
 	for good: Dictionary in goods:
-		good.price = maxi(1, int(round(float(Talents.scaled(int(good.price), percent, 1)) * share)))
+		# Goods from far away cost more here (market.gd).
+		var listed := int(round(float(good.price) * Market.buy_factor(s.content, str(good.item), str(s.player.location))))
+		good.price = maxi(1, int(round(float(Talents.scaled(listed, percent, 1)) * share)))
 	return goods
 
 ## A place's stock that changes every restock period: deterministic per world, place and period.
 ## Returns [{"item", "price", "key"}]; sold goods are left out until the next restock.
 static func rotating_stock(s, location_id: String) -> Array[Dictionary]:
+	var location: Dictionary = s.content.locations[location_id]
+	if not location.has("stock"):
+		return []
+	var goods: Array[Dictionary] = []
+	for good: Dictionary in stock_goods(s, location_id, int(s.world.day) / int(location.stock.restock_days)):
+		if not s.world.stock_sold.has(good.key):
+			goods.append(good)
+	return goods
+
+## Everything a place's stock held in a period, sold or not: [{"item", "price", "key"}].
+static func stock_goods(s, location_id: String, period: int) -> Array[Dictionary]:
 	var goods: Array[Dictionary] = []
 	var location: Dictionary = s.content.locations[location_id]
 	if not location.has("stock"):
 		return goods
-	var period := int(s.world.day) / int(location.stock.restock_days)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash([int(s.world.get("seed", 0)), location_id, period])
 	var index := 0
@@ -210,12 +234,20 @@ static func rotating_stock(s, location_id: String) -> Array[Dictionary]:
 			var item_id := ""
 			if line.kind == "manual":
 				item_id = "j:" + Arsenal.generate_technique(s.content, rng, tier, {"slot": line.slot} if line.has("slot") else {})
+			elif line.kind == "herb":
+				# Rare herbs where they grow (market.gd origins): one of the tier drawn, from the line's region.
+				var herbs: Array[String] = []
+				for herb_id: String in s.content.herbs_by_value():
+					if int(s.content.item(herb_id).tier) == tier and Market.origin(s.content, herb_id) == str(line.origin):
+						herbs.append(herb_id)
+				if herbs.is_empty():
+					continue
+				item_id = herbs[rng.randi_range(0, herbs.size() - 1)]
 			else:
 				item_id = Arsenal.generate_equipment(s.content, rng, tier)
 			var key := "%s:%d:%d" % [location_id, period, index]
 			index += 1
-			if not s.world.stock_sold.has(key):
-				goods.append({"item": item_id, "price": int(s.content.item(item_id).price) * 2, "key": key})
+			goods.append({"item": item_id, "price": int(s.content.item(item_id).price) * 2, "key": key})
 	return goods
 
 ## Compact loot record for the chronicle: "id:count,id:count".
@@ -255,9 +287,15 @@ static func sell(s, item_id: String, count: int = 1) -> String:
 	# Named by its type: an instance is gone once sold.
 	var item_type := Gear.type_of(s, item_id)
 	var revenue := sale_value(s, item_id, maxi(count, 0))
-	if count < 1 or not remove_item(s, item_id, count):
+	if count < 1 or item_count(s, item_id) < count:
 		return "行囊里没有那么多。"
+	# A place pays out only so much for goods a month (market.gd).
+	var short := Market.purse_block(s, item_type, revenue)
+	if not short.is_empty():
+		return short
+	remove_item(s, item_id, count)
 	s.player.stones += revenue
+	Market.pay_out(s, item_type, revenue)
 	flood(s, item_type, count)
 	s.record_deed("trade")
 	return s.conclude(s.log_event("sell_item", {"item": item_type, "count": count, "revenue": revenue}))

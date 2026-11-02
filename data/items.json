@@ -109,6 +109,7 @@
     "description": "从蒙面劫修手里夺回的货担，丹瓶一个没少，该还给钱货郎。"
   },
   "ore_qinggang": {
+    "origin": "qingyun",
     "name": "青钢锭",
     "category": "material",
     "price": 30,
@@ -116,6 +117,7 @@
     "description": "百炼青钢铸成的锭子，打兵刃、软甲的寻常好料。炼器时同一种材料用三份。"
   },
   "ore_xuantie": {
+    "origin": "tiannan",
     "name": "玄铁锭",
     "category": "material",
     "price": 90,
@@ -123,6 +125,7 @@
     "description": "玄铁沉重如山，打出的兵刃斩金断玉。炼器时同一种材料用三份。"
   },
   "ore_hantie": {
+    "origin": "haiwai",
     "name": "寒铁精",
     "category": "material",
     "price": 260,
@@ -130,6 +133,7 @@
     "description": "极北寒铁淬出的精华，触手生寒，打造法宝的胚子。炼器时同一种材料用三份。"
   },
   "wolf_fang": {
+    "origin": "qingyun",
     "name": "妖狼牙",
     "category": "material",
     "price": 8,
@@ -137,6 +141,7 @@
     "description": "妖狼的獠牙，比寻常狼牙长出一截，尖上泛着青光。坊市收购，执事堂的委托也常要。"
   },
   "shanxiao_pelt": {
+    "origin": "qingyun",
     "name": "山魈皮",
     "category": "material",
     "price": 10,
@@ -144,6 +149,7 @@
     "description": "偷药山魈的皮毛，粗硬耐磨，山民拿它缝药篓。坊市收购。"
   },
   "huoya_feather": {
+    "origin": "tiannan",
     "name": "火鸦羽",
     "category": "material",
     "price": 18,
@@ -151,6 +157,7 @@
     "description": "赤枫岭火鸦的翎羽，羽根还带着余温。天南的器铺与万宝楼都收。"
   },
   "yanjia_scale": {
+    "origin": "tiannan",
     "name": "岩甲片",
     "category": "material",
     "price": 22,
@@ -176,6 +183,7 @@
     "description": "筑基期妖兽的妖丹，温润如珠。炼化可增修为 500，丹毒也更重。"
   },
   "dihuo_jing": {
+    "origin": "tiannan",
     "name": "地火精",
     "category": "material",
     "price": 70,
@@ -183,6 +191,7 @@
     "description": "赤枫岭地底火脉凝出的火精，赤红透亮，握久了掌心发烫。天南特产。炼器时投一枚入炉，炉温陡升，打出的宝物多带一条词条。"
   },
   "silk_qing": {
+    "origin": "qingyun",
     "name": "青丝",
     "category": "material",
     "price": 30,
@@ -190,6 +199,7 @@
     "description": "灵蚕吐出的青丝，织法袍的寻常好料。炼器时同一种材料用三份。"
   },
   "silk_xuancan": {
+    "origin": "tiannan",
     "name": "玄蚕丝",
     "category": "material",
     "price": 90,
@@ -197,6 +207,7 @@
     "description": "玄蚕所吐，刀剑难断，织成的法袍能挡飞剑。炼器时同一种材料用三份。"
   },
   "silk_yunjin": {
+    "origin": "tiannan",
     "name": "云锦",
     "category": "material",
     "price": 260,
@@ -204,6 +215,7 @@
     "description": "以云气织就的锦缎，轻若无物，织出的法袍可入法宝之列。炼器时同一种材料用三份。"
   },
   "jade_qing": {
+    "origin": "qingyun",
     "name": "青玉料",
     "category": "material",
     "price": 30,
@@ -211,6 +223,7 @@
     "description": "温润的青玉，雕佩饰、玉扇的寻常好料。炼器时同一种材料用三份。"
   },
   "jade_mo": {
+    "origin": "tiannan",
     "name": "墨玉料",
     "category": "material",
     "price": 90,
@@ -218,6 +231,7 @@
     "description": "墨玉沉静，养人心神，雕成的佩饰聚灵更快。炼器时同一种材料用三份。"
   },
   "jade_han": {
+    "origin": "haiwai",
     "name": "寒玉髓",
     "category": "material",
     "price": 260,
@@ -225,6 +239,7 @@
     "description": "寒玉深处凝出的玉髓，雕成法宝佩饰的胚子。炼器时同一种材料用三份。"
   },
   "yanshou_dan": {
+    "origin": "tiannan",
     "name": "延寿丹",
     "category": "pill",
     "price": 150,
@@ -348,6 +363,7 @@
     "description": "贴在炉口，可稳住炉火。炼丹时用一张：成功率 +15%，武火失手也不会炸炉。"
   },
   "xiong_dan": {
+    "origin": "qingyun",
     "name": "熊胆",
     "category": "material",
     "price": 60,
@@ -407,8 +423,8 @@
     "rarity": 3,
     "description": "云溪首次拍卖的压轴之物，一面裂了半边的古铜镜。镜面照人时，偶尔会映出一座谁也没见过的城。"
   },
-  "hai_lingbei": {"name": "海灵贝", "category": "material", "price": 40, "rarity": 1, "description": "近海礁石下的灵贝，贝壳里凝着一汪水灵气。沧澜丹会拿它入药，南明器坊拿它淬水系灵器，望海满街都是，出了望海就贵。"},
-  "chaoxin_shi": {"name": "潮心石", "category": "material", "price": 300, "rarity": 3, "description": "在海底压了上百年的石头，一面温一面凉，贴在耳边能听见潮声。修复水系古剑少不了它。"},
+  "hai_lingbei": {"origin": "haiwai", "name": "海灵贝", "category": "material", "price": 40, "rarity": 1, "description": "近海礁石下的灵贝，贝壳里凝着一汪水灵气。沧澜丹会拿它入药，南明器坊拿它淬水系灵器，望海满街都是，出了望海就贵。"},
+  "chaoxin_shi": {"origin": "haiwai", "name": "潮心石", "category": "material", "price": 300, "rarity": 3, "description": "在海底压了上百年的石头，一面温一面凉，贴在耳边能听见潮声。修复水系古剑少不了它。"},
   "huitian_cao": {"name": "回天草", "category": "treasure", "price": 400, "rarity": 3, "description": "只长在瘴气最浓处的灵草，叶背有一圈金线。配长青丹法炼成续元丹，能替寿元将尽的人续上十年——只能续一次，也只能续十年。"},
   "zhaoshui_canpian": {"name": "《照水分光诀》残篇", "category": "quest", "price": 800, "rarity": 3, "description": "沧澜阁水剑一脉心法的上半部抄本，讲以水映金，后半部讲以金分水的地方被人撕去了。只有上半部练不成，得找人补全。"},
   "ningdan_yaolue": {"name": "《凝丹要略》", "category": "tool", "price": 900, "rarity": 3, "description": "一位金丹前辈写给后人的凝丹手记：灵液怎样收拢、几时封炉、心念怎样不散。读过之后结丹多几分把握，金丹也更凝实。", "use": [{"flag": "ningdan_known"}, {"mind": 2}]},

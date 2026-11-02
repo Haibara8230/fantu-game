@@ -393,6 +393,9 @@ static func apply(s, effects: Array) -> void:
 			# 鬼市 (guishi.gd): the shadow that followed the player out answered.
 			"guishi":
 				s.Guishi.apply(s, str(value))
+			# 劫道 (market.gd): robbers after the goods carried, answered.
+			"market":
+				s.Market.apply(s, str(value))
 			# 无相宝录 (wuxiang.gd): the well gone down, a page found or bought back, its gift, 影七's offer.
 			"wuxiang":
 				s.Wuxiang.apply(s, str(value))

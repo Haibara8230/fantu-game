@@ -262,6 +262,22 @@ static func _spot_action(ui, grid: GridContainer, action: String) -> void:
 				deliver.disabled = not reason.is_empty()
 				deliver.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 				grid.add_child(deliver)
+			# 求购告示 (market.gd): what people near the player and of this place truly lack, paid from their
+			# own purse; and what the place's guilds are short of, sold at the trading table.
+			if session.Market.notices_here(session):
+				for notice: Dictionary in session.Market.notices(session):
+					var person_id: String = notice.person
+					var wanted: String = session.content.item(str(notice.item)).name
+					var why: String = session.Market.notice_block(session, notice)
+					var about := "%s缺%s，托告示板代收。交上去钱由本人出，东西进对方行囊，正缺的很快就用上；好感 +%d。告示到%s撤下。" % [str(session.person(person_id).get("name", "")), wanted, int(session.Market.data(session).notices.favor), Calendar.short_text(int(notice.until))]
+					var answer: Button = ui.button("求购：%s求%s · 出 %d 灵石（常价 %d）" % [str(session.person(person_id).get("name", "")), wanted, int(notice.price), int(notice.usual)], func() -> void: ui.run(func() -> String: return session.answer_notice(person_id)), why if not why.is_empty() else about)
+					answer.disabled = not why.is_empty()
+					answer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+					grid.add_child(answer)
+				for entry: Dictionary in session.content.locations[session.player.location].get("demand", []):
+					var short_of: String = session.content.item(str(entry.item)).name
+					var premium: float = session.Market.combined(session.content, str(entry.item), str(session.player.location), session.Inventory.demand_factor(session, str(entry.item)))
+					_open(ui, grid, "城中缺货：%s · 收价为常价的 %d%%" % [short_of, int(round(premium * 100.0))], ui.open_trade, "%s：%s在交易处卖，卖得越多越不缺，约 %d 日缺回来。" % [entry.text, short_of, int(entry.days)])
 		"alchemy":
 			var known: int = session.known_recipes().size()
 			_open(ui, grid, "开炉炼丹", ui.open_alchemy, "已会 %d 张丹方：按丹方投入主药与药引，择火候开炉" % known if known > 0 else "还不会丹方；坊市丹铺与宗门执事堂可得")

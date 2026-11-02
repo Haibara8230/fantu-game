@@ -59,6 +59,7 @@ var league_data: Dictionary = {}
 var tianji_data: Dictionary = {}
 var mijing_data: Dictionary = {}
 var guishi_data: Dictionary = {}
+var market_data: Dictionary = {}
 var wuxiang_data: Dictionary = {}
 var opening_data: Dictionary = {}
 # 筑基, 结丹 and 结婴 as stages (founding.gd `foundation`, forming.gd `core`, nascent.gd `nascent`), and 化神 (deifying.gd `deity`).
@@ -97,6 +98,7 @@ const Elixirs = preload("res://scripts/core/elixirs.gd")
 const Rapport = preload("res://scripts/core/rapport.gd")
 const Estate = preload("res://scripts/core/estate.gd")
 const Renown = preload("res://scripts/core/renown.gd")
+const Market = preload("res://scripts/core/market.gd")
 
 func load_data() -> bool:
 	var parsed: Variant = _read_json("res://data/world.json")
@@ -134,7 +136,7 @@ func load_data() -> bool:
 	for item_id: String in items:
 		if items[item_id] is Dictionary:
 			items[item_id].id = item_id
-	for pair: Array in [["techniques", "res://data/techniques.json"], ["equipment", "res://data/equipment.json"], ["vfx_tiers", "res://data/vfx_tiers.json"], ["vfx", "res://data/vfx.json"], ["population", "res://data/population.json"], ["commissions", "res://data/commissions.json"], ["storylines", "res://data/storylines.json"], ["talents", "res://data/talents.json"], ["sect", "res://data/sect.json"], ["bonds", "res://data/bonds.json"], ["alchemy", "res://data/alchemy.json"], ["caves", "res://data/caves.json"], ["auctions", "res://data/auctions.json"], ["summit", "res://data/summit.json"], ["forge", "res://data/forge.json"], ["lore", "res://data/lore.json"], ["guests", "res://data/guests.json"], ["league", "res://data/league.json"], ["tianji", "res://data/tianji.json"], ["mijing", "res://data/mijing.json"], ["guishi", "res://data/guishi.json"], ["wuxiang", "res://data/wuxiang.json"], ["opening", "res://data/opening.json"], ["forming", "res://data/forming.json"]]:
+	for pair: Array in [["techniques", "res://data/techniques.json"], ["equipment", "res://data/equipment.json"], ["vfx_tiers", "res://data/vfx_tiers.json"], ["vfx", "res://data/vfx.json"], ["population", "res://data/population.json"], ["commissions", "res://data/commissions.json"], ["storylines", "res://data/storylines.json"], ["talents", "res://data/talents.json"], ["sect", "res://data/sect.json"], ["bonds", "res://data/bonds.json"], ["alchemy", "res://data/alchemy.json"], ["caves", "res://data/caves.json"], ["auctions", "res://data/auctions.json"], ["summit", "res://data/summit.json"], ["forge", "res://data/forge.json"], ["lore", "res://data/lore.json"], ["guests", "res://data/guests.json"], ["league", "res://data/league.json"], ["tianji", "res://data/tianji.json"], ["mijing", "res://data/mijing.json"], ["guishi", "res://data/guishi.json"], ["wuxiang", "res://data/wuxiang.json"], ["opening", "res://data/opening.json"], ["forming", "res://data/forming.json"], ["market", "res://data/market.json"]]:
 		var loaded: Variant = _read_json(pair[1])
 		if not loaded is Dictionary:
 			error_message = "配置格式错误：" + pair[1]
@@ -191,6 +193,8 @@ func load_data() -> bool:
 				opening_data = loaded
 			"forming":
 				forming_data = loaded
+			"market":
+				market_data = loaded
 	map = parsed.map
 	regions = parsed.get("regions", {})
 	locations = parsed.locations
@@ -284,6 +288,8 @@ func load_data() -> bool:
 			return false
 		items[id] = {"id": id, "name": pill.get("name"), "category": "pill", "price": pill.get("price"), "rarity": pill.get("rarity", 0), "toxin": pill.get("toxin"), "description": pill.get("description"), "use": [],
 			"elixir": {"kind": pill.get("kind"), "amount": pill.get("amount"), "min_realm": pill.get("min_realm")}}
+		if pill.has("origin"):
+			items[id].origin = pill.origin
 	for location_id: String in elixirs.shops:
 		if not locations.has(location_id) or not elixirs.shops[location_id] is Array:
 			error_message = "属性丹商店无效：" + location_id
@@ -407,6 +413,8 @@ func _validate() -> String:
 		return "洞府配置无效。"
 	if not Renown.valid_data(self):
 		return "名声配置无效。"
+	if not Market.valid_data(self):
+		return "产地与求购配置无效。"
 	# 禁忌秘术 (combat.gd).
 	for art_id: String in rules.get("duel", {}).get("secret_arts", {}):
 		var art: Variant = rules.duel.secret_arts[art_id]
@@ -1120,6 +1128,12 @@ func _validate_lives() -> String:
 	var near: Variant = data.get("near")
 	if not near is Dictionary or not items.has(str(near.get("heal_item", ""))) or not near.get("actions") is Dictionary:
 		return "人物近层行动配置无效。"
+	# What they spend off a market's stock when they have stones to spare (market.gd), by realm.
+	var stock: Variant = near.get("stock")
+	if not stock is Dictionary or not stock.get("spend") is Array or stock.spend.size() != int(cap) + 1 or stock.spend.any(func(x: Variant) -> bool: return not _whole(x) or int(x) < 1):
+		return "人物买货配置无效。"
+	if not (near.actions.get("mijing", {}).get("rare") is float or near.actions.get("mijing", {}).get("rare") is int) or float(near.actions.mijing.rare) < 0.0:
+		return "人物秘境配置无效：rare"
 	for action_id: String in ["retreat", "gather", "trade", "alchemy", "commission", "discuss", "mijing", "heal", "breakthrough"]:
 		var action: Variant = near.actions.get(action_id)
 		if not action is Dictionary or not action.get("name") is String or not action.get("months") is Array or action.months.size() != 2 or not _whole(action.months[0]) or int(action.months[0]) < 1 or int(action.months[1]) < int(action.months[0]):
@@ -2099,7 +2113,10 @@ func _validate_map() -> String:
 			if not stock is Dictionary or not _whole(stock.get("restock_days")) or int(stock.restock_days) < 1 or not stock.get("lines") is Array:
 				return "轮换货品配置错误：" + location_id
 			for line: Variant in stock.lines:
-				if not line is Dictionary or not line.get("kind") in ["manual", "equipment"] or not _whole(line.get("count")) or not line.get("tiers") is Array or line.tiers.size() != 2 or int(line.tiers[0]) < 1 or int(line.tiers[1]) > technique_data.tiers.size() or int(line.tiers[0]) > int(line.tiers[1]):
+				# A herb line (market.gd) names the region its herbs come from.
+				if line is Dictionary and line.get("kind") == "herb" and not market_data.get("origins", {}).has(line.get("origin", "")):
+					return "轮换货品条目错误：" + location_id
+				if not line is Dictionary or not line.get("kind") in ["manual", "equipment", "herb"] or not _whole(line.get("count")) or not line.get("tiers") is Array or line.tiers.size() != 2 or int(line.tiers[0]) < 1 or int(line.tiers[1]) > technique_data.tiers.size() or int(line.tiers[0]) > int(line.tiers[1]):
 					return "轮换货品条目错误：" + location_id
 		if not location.get("spots") is Array or location.spots.is_empty():
 			return "地点缺少场景：" + location_id
@@ -2663,6 +2680,8 @@ func _validate_effects(effects: Variant) -> String:
 				ok = value in ["fight", "share", "ally", "yield", "surrender", "leave", "decline", "rob_fight", "rob_pay"]
 			"guishi":
 				ok = value in ["tail_fight", "tail_pay"]
+			"market":
+				ok = value in ["rob_fight", "rob_pay", "rob_ward"]
 			"wuxiang":
 				ok = _valid_wuxiang(value, ["descend", "gamble", "save", "cure", "refuse", "ally", "sold", "blade", "finish"], ["got", "plain", "reclaim", "page"])
 			"reforge":

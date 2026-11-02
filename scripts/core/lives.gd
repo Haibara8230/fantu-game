@@ -205,8 +205,15 @@ static func lacking(content, state: Dictionary) -> String:
 static func price(content, item_id: String) -> int:
 	return int(content.items.get(item_id, {}).get("price", 0))
 
-## The outcome of the action ending at state.until, applied; the state is then as of that day.
-static func resolve(content, world_seed: int, life: Dictionary, state: Dictionary, shaped: bool) -> void:
+## What they keep in hand for what comes next: the price of the pill or 天材地宝 the next realm asks.
+static func reserve(content, state: Dictionary) -> int:
+	var pill := pill_for(content, int(state.realm))
+	return price(content, pill if not pill.is_empty() else treasure_for(content, int(state.realm) + 1))
+
+## The outcome of the action ending at state.until, applied; the state is then as of that day. What they
+## sold or bought at a market goes into `sales` (market.gd turns it into the market's own changes):
+## {"herbs": count, "day"} for herbs sold, {"stock": stones, "day"} for a thing bought off the stock.
+static func resolve(content, world_seed: int, life: Dictionary, state: Dictionary, shaped: bool, sales: Array = []) -> void:
 	var data := rules(content)
 	var actions: Dictionary = data.near.actions
 	var day := int(state.until)
@@ -232,7 +239,15 @@ static func resolve(content, world_seed: int, life: Dictionary, state: Dictionar
 					items[want] = int(items.get(want, 0)) + 1
 			else:
 				state.stones = int(state.stones) + int(state.herbs) * int(data.near.herb_price)
+				if int(state.herbs) > 0:
+					sales.append({"herbs": int(state.herbs), "day": day})
 				state.herbs = 0
+				# Lacking nothing, with stones to spare over what the next realm will ask, they buy one
+				# thing off the market's stock (`near.stock`).
+				var spend := int(data.near.stock.spend[mini(int(state.realm), data.near.stock.spend.size() - 1)])
+				if want.is_empty() and int(state.stones) >= spend + reserve(content, state):
+					state.stones = int(state.stones) - spend
+					sales.append({"stock": spend, "day": day})
 		"alchemy":
 			var pill := pill_for(content, int(state.realm))
 			if int(state.herbs) >= int(actions.alchemy.herbs) and not pill.is_empty():
@@ -260,11 +275,25 @@ static func resolve(content, world_seed: int, life: Dictionary, state: Dictionar
 					state.memory = "秘境得宝"
 				else:
 					state.herbs = int(state.herbs) + rng.randi_range(int(actions.gather.herbs[0]), int(actions.gather.herbs[1])) * 2
+			elif int(state.realm) >= 2 and roll < float(actions.mijing.death) + float(actions.mijing.hurt) + float(actions.mijing.treasure) + float(actions.mijing.rare):
+				# From 金丹 on, now and then one of the fourth-grade herbs 属性丹 call for, carried home.
+				var rare := rare_herbs(content)
+				if not rare.is_empty():
+					var herb: String = rare[rng.randi_range(0, rare.size() - 1)]
+					items[herb] = int(items.get(herb, 0)) + 1
 		"breakthrough":
 			_attempt(content, world_seed, life, state, rng, shaped)
 	state.day = day
 	state.since = day
 	state.doing = ""
+
+## The fourth-grade herbs, cheapest first.
+static func rare_herbs(content) -> Array[String]:
+	var result: Array[String] = []
+	for herb_id: String in content.herbs_by_value():
+		if int(content.items[herb_id].get("tier", 0)) >= 4:
+			result.append(herb_id)
+	return result
 
 static func _attempt(content, world_seed: int, life: Dictionary, state: Dictionary, rng: RandomNumberGenerator, shaped: bool) -> void:
 	var data := rules(content)
@@ -375,14 +404,14 @@ static func _pick(content, state: Dictionary, ready: bool, rng: RandomNumberGene
 
 ## Settles a near state through `to_day`: each action ending by then resolved and the next chosen, except
 ## at a year's start not yet decided (who is near), where it waits. Stops at death.
-static func settle(content, world_seed: int, life: Dictionary, state: Dictionary, to_day: int, decided_year: int, shaped: bool, origin: int) -> void:
+static func settle(content, world_seed: int, life: Dictionary, state: Dictionary, to_day: int, decided_year: int, shaped: bool, origin: int, sales: Array = []) -> void:
 	var end := natural_end(content, world_seed, life, int(state.realm), shaped, origin)
 	while int(state.died) < 0:
 		if not str(state.doing).is_empty():
 			if int(state.until) > to_day or int(state.until) >= end:
 				return
 			var realm := int(state.realm)
-			resolve(content, world_seed, life, state, shaped)
+			resolve(content, world_seed, life, state, shaped, sales)
 			if int(state.realm) != realm:
 				end = natural_end(content, world_seed, life, int(state.realm), shaped, origin)
 			continue
@@ -394,11 +423,11 @@ static func settle(content, world_seed: int, life: Dictionary, state: Dictionary
 
 ## Ends the action under way on `day` (a month's start), its outcome counted for the months it ran: for
 ## one who stops being near, so a projection can go on from there.
-static func cut(content, world_seed: int, life: Dictionary, state: Dictionary, day: int, shaped: bool) -> void:
+static func cut(content, world_seed: int, life: Dictionary, state: Dictionary, day: int, shaped: bool, sales: Array = []) -> void:
 	if str(state.doing).is_empty() or int(state.until) <= day:
 		return
 	state.until = maxi(day, int(state.since) + MONTH)
-	resolve(content, world_seed, life, state, shaped)
+	resolve(content, world_seed, life, state, shaped, sales)
 
 ## The day a near state ends: its recorded death, else age (or an accident) at its realm.
 static func near_death(content, world_seed: int, life: Dictionary, state: Dictionary, shaped: bool, origin: int) -> int:

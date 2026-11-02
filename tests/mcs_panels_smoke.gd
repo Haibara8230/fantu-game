@@ -1,5 +1,6 @@
 extends SceneTree
 const SaveStore = preload("res://scripts/core/save_store.gd")
+const Lives = preload("res://scripts/core/lives.gd")
 var main
 var checks := 0
 var failures := 0
@@ -83,6 +84,44 @@ func _debate() -> void:
 	s.player.affiliation = affiliation
 	s.world.day += 100
 
+## 产地与求购 (market.gd): the trading table tells what the place can still pay and where goods come
+## from; the board posts what someone near and in town lacks, fitting the window.
+func _market() -> void:
+	var session = main.session
+	session.player.location = "market"
+	session.add_item("ore_xuantie", 3)
+	main.open_trade()
+	await process_frame
+	await process_frame
+	check(words().contains("本月收药材、材料与丹药的灵石还剩"), "the trading table says what the place can still pay for goods")
+	var offer: Button = button("玄铁锭")
+	check(offer != null and offer.tooltip_text.contains("天南产"), "a good from afar says where it comes from")
+	check(main.center.get_combined_minimum_size().x <= main.window.size.x + 1, "trade content stays within window width")
+	var wanting := ""
+	for person_id: String in session.People._people_on(session, int(session.world.day)).get("market", []):
+		if session.is_generated(person_id) and session.People.npc_location(session, person_id) == "market" and session.People.bring_near(session, person_id):
+			wanting = person_id
+			break
+	check(not wanting.is_empty(), "someone lives in 云溪 to post a notice")
+	if wanting.is_empty():
+		return
+	var state: Dictionary = session.People.life_state(session, wanting)
+	state.realm = 0
+	state.xp = Lives.need_xp(session.content, 0)
+	state.items = {}
+	state.need = "foundation_pill"
+	state.stones = 2000
+	state.doing = "trade"
+	state.until = int(session.world.day) + 120
+	main.set_view("place")
+	main.select_spot("street")
+	await process_frame
+	await process_frame
+	var notice: Button = button("求购：")
+	check(notice != null and notice.text.contains("筑基丹") and notice.disabled == (session.item_count("foundation_pill") == 0), "the board posts the notice, open only with the pill in hand: %s" % (notice.text if notice != null else str(session.Market.notices(session))))
+	check(main.center.get_combined_minimum_size().x <= main.window.size.x + 1, "board content stays within window width")
+	main.close_spot()
+
 func run() -> void:
 	root.size = Vector2i(1920, 1080)
 	main = load("res://scenes/main.tscn").instantiate()
@@ -146,10 +185,12 @@ func run() -> void:
 		main.close_person()
 		break
 	await _debate()
+	await _market()
 	root.size = Vector2i(2560, 1440)
 	main.session.player.location = "market"
 	for page: String in ["dao", "arts", "methods", "bag", "alchemy", "forge", "trade"]:
 		await settled(page)
 	await _debate()
+	await _market()
 	print("MCS PANELS: %d checks, %d failures" % [checks, failures])
 	quit(1 if failures else 0)

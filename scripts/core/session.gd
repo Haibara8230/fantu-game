@@ -55,6 +55,7 @@ const Fortune = preload("res://scripts/core/fortune.gd")
 const Sect = preload("res://scripts/core/sect.gd")
 const Bonds = preload("res://scripts/core/bonds.gd")
 const Alchemy = preload("res://scripts/core/alchemy.gd")
+const Market = preload("res://scripts/core/market.gd")
 const SaveRestore = preload("res://scripts/core/save_restore.gd")
 const SaveMigration = preload("res://scripts/core/save_migration.gd")
 const SAVE_VERSION := SaveMigration.CURRENT_VERSION
@@ -146,7 +147,7 @@ func new_game(character_name: String = "无名", seed_value: int = -1, roots: Ar
 		chosen_name = "无名"
 	# talent_lives: the generated population's talents shape their lives (journeys begun before talents
 	# keep the lives they had).
-	world = {"day": 0, "flags": {}, "events": {}, "people": {}, "seed": seed_value if seed_value >= 0 else absi(int(world_rng.randi())), "stock_sold": {}, "rumors": {}, "quests_taken": {}, "storylines": {}, "letters": [], "talent_lives": true, "invites": [], "loans": [], "visit_period": 0, "caves": {}, "market_supply": {}, "demand_supply": {}, "companion": "", "party": {}, "disciples": [], "sworn": [], "grudges": [], "grudge_seeds": {}, "grudge_serial": 0, "stashes": [], "tianji": {}, "mijing": {}, "guishi": {}, "wuxiang": {}, "lives": {"origin": 0, "year": -1, "near": {}, "people": {}}}
+	world = {"day": 0, "flags": {}, "events": {}, "people": {}, "seed": seed_value if seed_value >= 0 else absi(int(world_rng.randi())), "stock_sold": {}, "rumors": {}, "quests_taken": {}, "storylines": {}, "letters": [], "talent_lives": true, "invites": [], "loans": [], "visit_period": 0, "caves": {}, "market_supply": {}, "demand_supply": {}, "companion": "", "party": {}, "disciples": [], "sworn": [], "grudges": [], "grudge_seeds": {}, "grudge_serial": 0, "stashes": [], "tianji": {}, "mijing": {}, "guishi": {}, "wuxiang": {}, "lives": {"origin": 0, "year": -1, "near": {}, "people": {}}, "purses": {}, "robbed": -1, "npc_supply": {}}
 	populate()
 	player = {
 		"name": chosen_name, "birth_day": -int(content.rules.starting_age) * Calendar.DAYS_PER_YEAR,
@@ -563,15 +564,31 @@ func act(action: String) -> String:
 			if sold.is_empty():
 				return "行囊里没有这里收购的东西。" if kept.is_empty() else "行囊里只剩委托与差事要交的%s，没有可卖的。" % "、".join(kept)
 			var revenue := 0
-			for item_id: String in sold:
-				revenue += Inventory.sale_value(self, item_id, int(sold[item_id]))
-				remove_item(item_id, int(sold[item_id]))
-				Inventory.flood(self, item_id, int(sold[item_id]))
+			# A place pays out only so much for goods a month (market.gd): what it cannot take stays.
+			var short := false
+			for item_id: String in sold.keys():
+				var count := int(sold[item_id])
+				while count > 0 and not Market.purse_block(self, item_id, Inventory.sale_value(self, item_id, count)).is_empty():
+					count -= 1
+				short = short or count < int(sold[item_id])
+				if count <= 0:
+					sold.erase(item_id)
+					continue
+				sold[item_id] = count
+				var value := Inventory.sale_value(self, item_id, count)
+				revenue += value
+				remove_item(item_id, count)
+				Market.pay_out(self, item_id, value)
+				Inventory.flood(self, item_id, count)
+			if sold.is_empty():
+				return "这里本月收药材、材料与丹药的灵石已经用尽（月初补足）。"
 			player.stones += revenue
 			record_deed("trade")
 			var text := log_event("sell_all", {"loot": loot_code(sold), "revenue": revenue})
 			if not kept.is_empty():
 				text += " 委托与差事要交的%s留着没卖。" % "、".join(kept)
+			if short:
+				text += " 这里本月收货的灵石不够，余下的没收（月初补足）。"
 			return conclude(text)
 		"breakthrough":
 			return Breakthrough.attempt(self, Breakthrough.default_plan(self))
@@ -1309,6 +1326,10 @@ func delivery_block(quest: Dictionary) -> String:
 
 func deliver_commission(key: String) -> String:
 	return Commissions.deliver(self, key)
+
+## Answers a 求购 notice on the board here (market.gd).
+func answer_notice(person_id: String) -> String:
+	return Market.answer(self, person_id)
 
 func record_kill(enemy_id: String) -> void:
 	Commissions.record_kill(self, enemy_id)

@@ -9,6 +9,7 @@
       {"id": "press", "label": "逼问同伙的藏赃之处", "effects": [{"terms_press": true}], "chronicle": "你逼问{foe}，问出他们一伙在{place_name}藏了赃物。"}
     ]
   },
+  "road_robbers": {"title": "劫道", "trigger": "manual", "text": "你背着一身货走到僻静处，{foe}从路旁闪了出来，眼睛只盯着你的行囊：“货留下，人可以走。”", "choices": [{"id": "fight", "label": "动手（打输了被抢走三成货）", "effects": [{"market": "rob_fight"}], "chronicle": "你放下货担，拔出了兵刃。"}, {"id": "ward", "label": "捏碎一张{ward}遁走", "conditions": [{"item_at_least": ["dundi_fu", 1]}], "effects": [{"market": "rob_ward"}], "chronicle": "你捏碎一张{ward}，连人带货遁入地下，从三里外钻了出来。"}, {"id": "pay", "label": "交出三成货脱身", "effects": [{"market": "rob_pay"}], "chronicle": "你解下几包货扔了过去，那人掂了掂，让开了路。"}]},
   "bounty_hunter": {
     "title": "赏格",
     "trigger": "manual",

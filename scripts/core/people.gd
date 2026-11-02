@@ -661,7 +661,10 @@ static func _settle(s, life: Dictionary, day: int) -> void:
 	var realm := int(state.realm)
 	var died := int(state.died)
 	var until := int(state.until)
-	Lives.settle(s.content, int(s.world.seed), life, state, day, int(s.world.lives.year), _shaped(s), _origin(s))
+	var sales: Array = []
+	Lives.settle(s.content, int(s.world.seed), life, state, day, int(s.world.lives.year), _shaped(s), _origin(s), sales)
+	# What they sold and bought moves the market (market.gd).
+	s.Market.npc_sales(s, life, sales)
 	if int(state.until) != until or int(state.realm) != realm or str(state.doing).is_empty():
 		s._views.erase(life.id)
 		_queue(s, life.id)
@@ -757,7 +760,9 @@ static func lives_year(s) -> Array[String]:
 	for person_id: String in before:
 		if not after.has(person_id):
 			var life := life_by_id(s, person_id)
-			Lives.cut(s.content, int(s.world.seed), life, s.world.lives.people[person_id], day, _shaped(s))
+			var sales: Array = []
+			Lives.cut(s.content, int(s.world.seed), life, s.world.lives.people[person_id], day, _shaped(s), sales)
+			s.Market.npc_sales(s, life, sales)
 			s.world.lives.people[person_id].gift = {}
 			_refresh_death(s, life)
 	for person_id: String in after:
@@ -799,6 +804,7 @@ static func lives_catch_up(s) -> Array[String]:
 		for filed: int in s._lives_due:
 			s._lives_next = mini(int(s._lives_next), filed)
 	messages.append_array(_report_gifts(s))
+	s.Market.tidy(s)
 	while true:
 		var due := next_obituary(s, day)
 		if due.is_empty() or int(due.day) > day:
@@ -871,7 +877,9 @@ static func give_to(s, person_id: String, item_id: String, count: int) -> void:
 	var day := Lives.month_start(int(s.world.day))
 	if str(state.doing) in ["trade", "gather", "alchemy", "commission", "discuss", "mijing"] and int(state.until) > day:
 		var realm := int(state.realm)
-		Lives.cut(s.content, int(s.world.seed), life_by_id(s, person_id), state, day, _shaped(s))
+		var sales: Array = []
+		Lives.cut(s.content, int(s.world.seed), life_by_id(s, person_id), state, day, _shaped(s), sales)
+		s.Market.npc_sales(s, life_by_id(s, person_id), sales)
 		_queue(s, person_id)
 		if int(state.realm) != realm or int(state.died) >= 0:
 			_refresh_death(s, life_by_id(s, person_id))

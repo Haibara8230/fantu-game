@@ -19,6 +19,10 @@ static func render(ui) -> void:
 	var shop := _column(ui, columns, location + " · 店家")
 
 	var reserved: Dictionary = session.Inventory.reserved(session)
+	# What the place can still pay out for goods this month (market.gd).
+	var purse_left: int = session.Market.purse_left(session)
+	if purse_left >= 0 and session.available_here("sell"):
+		mine.add_child(ui.label("本月收药材、材料与丹药的灵石还剩 %d" % purse_left, 14, ui.GOLD if purse_left > 0 else Color("#e39a82")))
 	var sellable := 0
 	# Refined 宝物 are offered one by one (gear.gd); 全部摆上 leaves them out.
 	for item_id: String in session.player.items.keys() + session.Gear.carried(session):
@@ -42,6 +46,10 @@ static func render(ui) -> void:
 			mine.add_child(ui.label("交付预留 · %s ×%d" % [item.name, mini(held_for_delivery, session.item_count(item_id))], 14, ui.GOLD))
 		var tip := str(item.description) + ("
 本月行情：收价为常价的 %d%%（各月有涨落，同一种卖得多了会压价，过些日子回升）" % int(round(rate * 100.0)) if not is_equal_approx(rate, 1.0) else "")
+		# Where it comes from and what that does here (market.gd).
+		var origin: String = session.Market.origin_text(session, session.Gear.type_of(session, item_id))
+		if not origin.is_empty():
+			tip += "\n" + origin
 		# A place short of it (inventory.gd demand) pays a premium until the shortage is filled.
 		var shortage: Dictionary = session.Inventory.demand_entry(session, item_id)
 		if not shortage.is_empty():
@@ -72,7 +80,8 @@ static func render(ui) -> void:
 		var bought: String = good.item
 		var item: Dictionary = session.content.item(bought)
 		var once := good.has("key")
-		var pick: Button = ui.button("%s · %d 灵石" % [item.name, int(good.price)], func() -> void: ui.stage_purchase(bought), item.description)
+		var made: String = session.Market.origin_text(session, bought, true)
+		var pick: Button = ui.button("%s · %d 灵石" % [item.name, int(good.price)], func() -> void: ui.stage_purchase(bought), str(item.description) + ("\n" + made if not made.is_empty() else ""))
 		ui.tint(pick, ui.grade_color(item))
 		_set_icon(ui, pick, item)
 		pick.disabled = once and bought in ui.trade.buy

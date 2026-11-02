@@ -2121,6 +2121,7 @@ static func _lose(s) -> String:
 		return s.Guishi.over(s, false)
 	var grudge_id := str(s.battle.get("grudge", ""))
 	var robbery := str(s.battle.get("robbery", ""))
+	var road_robbery := bool(s.battle.get("road_robbery", false))
 	var deadly := bool(s.battle.get("deadly", false))
 	var killer := str(s.battle.get("title", s.content.enemies[str(s.battle.enemy_id)].name))
 	var review := {"enemy":str(s.battle.enemy_id), "turns":int(s.battle.turn), "opening_percent":int(s.battle.get("opening_percent", 100)), "old_wound":bool(s.battle.get("old_wound", false))}
@@ -2141,6 +2142,9 @@ static func _lose(s) -> String:
 	var behind := ""
 	if not robbery.is_empty():
 		behind = s.Mijing.robbed_in_battle(s)
+	elif road_robbery:
+		# Robbers on the road (market.gd) take their share of the goods.
+		behind = s.Market.robbed(s)
 	elif not s.Mijing.inside(s).is_empty():
 		behind = s.Mijing.carried_out(s)
 	# A disciple is carried back to their sect's gate; a wanderer to the nearest inn
