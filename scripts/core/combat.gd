@@ -1432,6 +1432,8 @@ static func flee(s) -> String:
 		return s.Arena.over(s, false)
 	if s.battle.get("context", "") == "tribulation":
 		return "天劫临身，无处可逃。"
+	if s.battle.get("context", "") == "raid":
+		return "已杀上山门，退不得了。"
 	# Turning from 心魔 is evading it; from one's phantom (spells.gd), letting it be.
 	if s.battle.get("context", "") in ["demon", "phantom"]:
 		s.combat_events.append({"type": "end", "result": "flee"})
@@ -2080,7 +2082,12 @@ static func _trial_over(s, outcome: String) -> String:
 	# The 飞升天劫 (ascension.gd) ends a life or wounds it, apart from any breakthrough.
 	var ascension := str(s.battle.get("ascension", ""))
 	var kept := float(maxi(0, int(s.player.hp))) / float(maxi(1, int(s.player.max_hp)))
+	var raided := str(s.battle.get("raid", ""))
 	s.battle.clear()
+	# The mountain's array, last of a raid (standing.gd).
+	if not raided.is_empty():
+		s.player.hp = maxi(int(s.player.hp), 1)
+		return s.Standing.raid_over(s, outcome == "won")
 	# One's phantom faced (spells.gd 感应): nothing else hangs on it.
 	if context == "phantom":
 		s.player.hp = maxi(int(s.player.hp), 1)
@@ -2119,6 +2126,10 @@ static func review_advice(s) -> String:
 
 static func _lose(s) -> String:
 	s.combat_events.append({"type": "end", "result": "lose"})
+	# A raid's fight (standing.gd).
+	if s.battle.get("context", "") == "raid":
+		s.battle.clear()
+		return s.Standing.raid_over(s, false)
 	if s.battle.get("context", "") in ["demon", "tribulation", "phantom"]:
 		return _trial_over(s, "lost")
 	if s.battle.get("context", "") == "arena":
@@ -2329,6 +2340,9 @@ static func _win(s) -> String:
 	if not s.battle.get("pack", []).is_empty():
 		return _next_foe(s)
 	s.combat_events.append({"type": "end", "result": "win"})
+	if s.battle.get("context", "") == "raid":
+		s.battle.clear()
+		return s.Standing.raid_over(s, true)
 	if s.battle.get("context", "") in ["demon", "tribulation", "phantom"]:
 		return _trial_over(s, "won")
 	if s.battle.get("context", "") == "arena":

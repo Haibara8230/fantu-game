@@ -164,6 +164,37 @@ func _roam() -> void:
 	session.refresh_realm_stats()
 	main.render()
 
+## City guards and a raid's terms (batch 7, standing.gd), fitting the screen.
+func _standing() -> void:
+	var session = main.session
+	var location_was := str(session.player.location)
+	session.world.flags["tiannan_known"] = true
+	var renown_was: int = session.Renown.value(session)
+	session.Renown.change(session, -60 - renown_was)
+	session.player.location = "nanming"
+	main.selected_spot = ""
+	main.set_view("place")
+	await process_frame
+	await process_frame
+	var bribe := false
+	for node: Button in main.find_children("*", "Button", true, false):
+		bribe = bribe or node.text.begins_with("打点城卫")
+	check(bribe, "a barred city offers to pay off its guards")
+	session.player.location = "chixiao_gate"
+	main.render()
+	await process_frame
+	main.raid_preview = "chixiao"
+	main.select_spot("recruit")
+	await process_frame
+	await process_frame
+	check(words().contains("先看清得失") and button("杀上山门") != null and button("作罢") != null, "a raid shows its terms before it begins")
+	check(main.center.get_combined_minimum_size().x <= main.window.size.x + 1, "the raid's terms stay within the window")
+	main.raid_preview = ""
+	main.close_spot()
+	session.Renown.change(session, renown_was - session.Renown.value(session))
+	session.player.location = location_was
+	main.render()
+
 ## The opening's 难度 page (batch 7, welcome_screen.gd), fitting the screen.
 func _challenge_page() -> void:
 	main.welcome_choice = {}
@@ -244,6 +275,7 @@ func run() -> void:
 	await _market()
 	await _roam()
 	await _challenge_page()
+	await _standing()
 	root.size = Vector2i(2560, 1440)
 	main.session.player.location = "market"
 	for page: String in ["dao", "arts", "methods", "bag", "alchemy", "forge", "trade"]:
@@ -252,5 +284,6 @@ func run() -> void:
 	await _market()
 	await _roam()
 	await _challenge_page()
+	await _standing()
 	print("MCS PANELS: %d checks, %d failures" % [checks, failures])
 	quit(1 if failures else 0)

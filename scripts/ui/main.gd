@@ -101,6 +101,8 @@ var battle_dock
 var battle_record_open := false
 var battle_scout_open := false
 var battle_secret_open := false
+## The sect whose raid terms are shown before it begins (standing.gd), or "".
+var raid_preview := ""
 ## The 死斗 last saved before (day and foe), so the 劫前 save is written once per fight.
 var trial_saved_for := ""
 ## The life-ending choice last saved before (day and event), so the 抉择前 save is written once.

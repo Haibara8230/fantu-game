@@ -25,5 +25,8 @@
     "hunters": ["zhui_bing", "jiao_killer", "tianque_hunter", "xiao_hunter", "xiao_hunter"]
   },
   "threaten": {"step": 0.15, "least": 0.05, "most": 0.9, "favor": -40, "failed_favor": -20, "cooldown_days": 90},
-  "rob": {"favor": -200, "gone_days": 100000}
+  "rob": {"favor": -200, "gone_days": 100000},
+  "guards": {"_note": "第 7 批：名声到 below 或更坏时，cities 里的店铺、客栈、告示、拍卖都不接待，鬼市、散修盟分舵与分舵静室、自家洞府照常；打点城卫一次管 days 日，价钱按名声档（price 为各档灵石，从声名狼藉起）。", "cities": ["market", "nanming", "canglan", "beiyue", "wanghai"], "below": -50, "days": 30, "price": {"声名狼藉": 200, "恶名昭彰": 400, "人人喊打": 600}, "open_actions": ["guishi", "league", "estate"]},
+  "secrets": {"_note": "名声到 renown 起（本宗弟子到 rank 即可），各宗请教不传之秘，每宗一次，费 days 日，得一门该宗五行、tier 阶的心法或神通玉简。", "renown": 300, "rank": "true", "days": 60, "tier": 4},
+  "raid": {"_note": "名声为负时可在别宗山门挑战守山大阵：守阵弟子、执法长老（按你的境界取 guard、elder）、守山大阵（array，劫雷式）连打三场；胜了得一门该宗五行 tiers 阶的玉简与 stones 灵石（按境界），名声 renown，该宗从此敌视（不收你、山门不接待），cooldown_years 年内不能再劫这一宗；败了负伤 injury_days 日，名声 lose_renown。", "below": 0, "guard": ["yue_disciple", "chixiao_zhifa", "wuxiang_guard4", "wuxiang_guard6", "wuxiang_guard6"], "elder": ["chai_lie", "wuzong_raider", "wuzong_raider", "wuzong_raider", "wuzong_raider"], "array": "tribulation_core", "tiers": [3, 4], "stones": [600, 1200, 2400, 4800, 9600], "renown": -150, "lose_renown": -30, "injury_days": 90, "cooldown_years": 10}
 }

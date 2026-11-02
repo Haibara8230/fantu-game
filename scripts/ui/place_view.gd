@@ -62,6 +62,24 @@ static func render_scene(ui, layer: Control) -> void:
 			ui.select_spot(spot_id))
 		layer.add_child(tag)
 	PeopleView.render_drawer(ui, layer)
+	# City guards turning the ill-famed away (standing.gd): what still serves, and paying them off.
+	if session.Standing.barred(session):
+		var guards := PanelContainer.new()
+		guards.add_theme_stylebox_override("panel", ui.style(Color(0.12, 0.05, 0.04, 0.86), Color("#a8604a"), 10))
+		guards.anchor_left = 0.5
+		guards.anchor_right = 0.5
+		guards.offset_left = -260.0
+		guards.offset_right = 260.0
+		guards.offset_top = 148.0
+		guards.grow_horizontal = Control.GROW_DIRECTION_BOTH
+		layer.add_child(guards)
+		var rows := VBoxContainer.new()
+		guards.add_child(rows)
+		rows.add_child(ui.paragraph("城卫认出了你：店铺、客栈、告示与拍卖都不接待。鬼市、散修盟分舵与自家洞府照常。", Color("#f0c9b8")))
+		var reason: String = session.Standing.bribe_block(session)
+		var bribe: Button = ui.button("打点城卫 · %d 灵石（%d 日）" % [session.Standing.bribe_price(session), int(session.Standing.data(session).guards.days)], func() -> void: ui.run(session.bribe_guards), reason if not reason.is_empty() else "塞些灵石，城卫这些日子只当没看见你")
+		bribe.disabled = not reason.is_empty()
+		rows.add_child(bribe)
 	# The way out sits under the place's name, clear of the people and the records at the bottom.
 	var leave: Button = ui.button("离开 · 舆图", func() -> void: ui.set_view("map"), "到舆图上选择去处")
 	leave.anchor_left = 0.5
@@ -122,6 +140,8 @@ static func render(ui) -> void:
 				_open(ui, grid, "交易  ·  不耗时日", ui.open_trade, "买卖在一张台面上摆好，确定后才成交")
 			continue
 		_spot_action(ui, grid, action)
+	if "join_sect" in spot.actions or "sect" in spot.actions:
+		_standing(ui, center, spot)
 	for days: Variant in session.wait_options():
 		var span := int(days)
 		_timed(ui, grid, "停留  ·  " + Calendar.duration_text(span), func() -> String: return session.wait(span), "原地停留调息，气血慢慢恢复（静室的一半快）；约定临近时会提醒")
@@ -153,6 +173,46 @@ static func _breakthrough_tooltip(session) -> String:
 	if int(need.get("pills", 0)) <= 0:
 		return "需修至%s，并有 %d 修为；不靠丹药，成败看自身的把握，天材地宝与机缘可添几分" % [stage, int(need.xp)]
 	return "需修至%s，并有 %d 修为与 %d 枚%s（或天材地宝）；成败看把握" % [stage, int(need.xp), int(need.pills), session.content.item(str(need.pill)).name]
+
+## A sect's gate (standing.gd): its 不传之秘, and storming it — the terms shown before it begins.
+static func _standing(ui, center: VBoxContainer, spot: Dictionary) -> void:
+	var session = ui.session
+	var sect: String = session.Sect.here(session)
+	if sect.is_empty():
+		return
+	var name: String = session.Sect.name_of(session, sect)
+	var row := HFlowContainer.new()
+	row.add_theme_constant_override("h_separation", 10)
+	center.add_child(row)
+	var rule: Dictionary = session.Standing.data(session).secrets
+	var why: String = session.Standing.secret_block(session, sect)
+	var learn: Button = ui.button("请教%s不传之秘 · %d 日" % [name, int(rule.days)], func() -> void: ui.run(func() -> String: return session.learn_secret(sect)), why if not why.is_empty() else "得一门%s五行的%s玉简，每宗一次" % [name, str(session.content.technique_data.tiers[int(rule.tier) - 1].name)])
+	learn.disabled = not why.is_empty()
+	row.add_child(learn)
+	if not "join_sect" in spot.actions:
+		return
+	var reason: String = session.Standing.raid_block(session, sect)
+	if ui.raid_preview == sect and reason.is_empty():
+		var box := VBoxContainer.new()
+		center.add_child(box)
+		box.add_child(ui.label("劫掠%s · 先看清得失" % name, 17, Color("#e39a82")))
+		for line: String in session.Standing.raid_terms(session, sect):
+			box.add_child(ui.label(line, 15, ui.INK))
+		var choices := HBoxContainer.new()
+		choices.add_theme_constant_override("separation", 10)
+		box.add_child(choices)
+		choices.add_child(ui.button("杀上山门", func() -> void:
+			ui.raid_preview = ""
+			ui.run(func() -> String: return session.raid_sect(sect)), "三场连打，中间不得退"))
+		choices.add_child(ui.button("作罢", func() -> void:
+			ui.raid_preview = ""
+			ui.render(), "收手"))
+		return
+	var storm: Button = ui.button("挑战%s守山大阵" % name, func() -> void:
+		ui.raid_preview = sect
+		ui.render(), reason if not reason.is_empty() else "先看清劫掠的得失，再决定")
+	storm.disabled = not reason.is_empty()
+	row.add_child(storm)
 
 static func _open_spots(session, location_id: String) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []

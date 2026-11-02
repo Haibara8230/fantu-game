@@ -58,6 +58,7 @@ const Alchemy = preload("res://scripts/core/alchemy.gd")
 const Market = preload("res://scripts/core/market.gd")
 const Spells = preload("res://scripts/core/spells.gd")
 const Difficulty = preload("res://scripts/core/difficulty.gd")
+const Standing = preload("res://scripts/core/standing.gd")
 const SaveRestore = preload("res://scripts/core/save_restore.gd")
 const SaveMigration = preload("res://scripts/core/save_migration.gd")
 const SAVE_VERSION := SaveMigration.CURRENT_VERSION
@@ -149,7 +150,7 @@ func new_game(character_name: String = "无名", seed_value: int = -1, roots: Ar
 		chosen_name = "无名"
 	# talent_lives: the generated population's talents shape their lives (journeys begun before talents
 	# keep the lives they had).
-	world = {"day": 0, "flags": {}, "events": {}, "people": {}, "seed": seed_value if seed_value >= 0 else absi(int(world_rng.randi())), "stock_sold": {}, "rumors": {}, "quests_taken": {}, "storylines": {}, "letters": [], "talent_lives": true, "invites": [], "loans": [], "visit_period": 0, "caves": {}, "market_supply": {}, "demand_supply": {}, "companion": "", "party": {}, "disciples": [], "sworn": [], "grudges": [], "grudge_seeds": {}, "grudge_serial": 0, "stashes": [], "tianji": {}, "mijing": {}, "guishi": {}, "wuxiang": {}, "lives": {"origin": 0, "year": -1, "near": {}, "people": {}}, "purses": {}, "robbed": -1, "npc_supply": {}}
+	world = {"day": 0, "flags": {}, "events": {}, "people": {}, "seed": seed_value if seed_value >= 0 else absi(int(world_rng.randi())), "stock_sold": {}, "rumors": {}, "quests_taken": {}, "storylines": {}, "letters": [], "talent_lives": true, "invites": [], "loans": [], "visit_period": 0, "caves": {}, "market_supply": {}, "demand_supply": {}, "companion": "", "party": {}, "disciples": [], "sworn": [], "grudges": [], "grudge_seeds": {}, "grudge_serial": 0, "stashes": [], "tianji": {}, "mijing": {}, "guishi": {}, "wuxiang": {}, "lives": {"origin": 0, "year": -1, "near": {}, "people": {}}, "purses": {}, "robbed": -1, "npc_supply": {}, "standing": {"bribes": {}, "secrets": [], "raided": {}, "raid": {}}}
 	populate()
 	player = {
 		"name": chosen_name, "birth_day": -int(content.rules.starting_age) * Calendar.DAYS_PER_YEAR,
@@ -719,11 +720,15 @@ func choose_event(choice_id: String) -> String:
 	return message
 
 func available_here(action: String) -> bool:
-	return action in content.spot_actions(player.location, world.flags, int(player.get("rank", 0)), affiliation())
+	for spot: Dictionary in content.locations.get(str(player.location), {}).get("spots", []):
+		if action in spot.actions and spot_open(spot):
+			return true
+	return false
 
-## Whether a spot is open to the player: its flag, the sect rank and the sect it belongs to.
+## Whether a spot is open to the player: its flag, the sect rank and the sect it belongs to; and whether
+## it serves them at all (standing.gd: city guards turning the ill-famed away, a raided sect's gate).
 func spot_open(spot: Dictionary) -> bool:
-	return content.spot_open(spot, world.flags, int(player.get("rank", 0)), affiliation())
+	return content.spot_open(spot, world.flags, int(player.get("rank", 0)), affiliation()) and Standing.spot_serves(self, spot)
 
 ## The sect the player formally belongs to ("" for a wanderer, 散修); apart from the lineage studied
 ## (player.sect).
@@ -1349,6 +1354,16 @@ func face_phantom() -> String:
 
 func cast_spell(key: String) -> String:
 	return Spells.cast(self, key)
+
+## 声望余项 (standing.gd): the guards paid off, a sect's 不传之秘 learned, a sect stormed.
+func bribe_guards() -> String:
+	return Standing.bribe(self)
+
+func learn_secret(sect_id: String) -> String:
+	return Standing.learn_secret(self, sect_id)
+
+func raid_sect(sect_id: String) -> String:
+	return Standing.raid(self, sect_id)
 
 ## Answers a 求购 notice on the board here (market.gd).
 func answer_notice(person_id: String) -> String:

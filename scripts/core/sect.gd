@@ -87,6 +87,9 @@ static func next_intake_year(s, sect_id: String, day: int) -> int:
 
 ## Why the player cannot join `sect_id` here now, or "".
 static func join_block(s, sect_id: String = "") -> String:
+	# A sect raided (standing.gd) takes no one who stormed it.
+	if s.Standing.hostile(s, sect_id if not sect_id.is_empty() else here(s)):
+		return "你劫过这一宗，山门不会收你。"
 	if sect_id.is_empty():
 		sect_id = here(s)
 	var reason: String = s.blocked()

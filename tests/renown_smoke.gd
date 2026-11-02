@@ -69,6 +69,10 @@ func _tiers() -> void:
 	game.player.location = "market"
 	var price: int = int(game.shop_goods()[0].price)
 	game.Renown.change(game, -200)
+	# In the five cities the guards turn them away first (batch 7, standing.gd); paid off, the shop serves.
+	check(game.shop_goods().is_empty(), "the ill-famed are turned away from 云溪's shops")
+	game.player.stones = 5000
+	game.bribe_guards()
 	check(str(game.Renown.tier(game).name) == "恶名昭彰" and int(game.shop_goods()[0].price) > price, "the ill-famed pay more in shops")
 	var known := _game()
 	known.Renown.change(known, 200)

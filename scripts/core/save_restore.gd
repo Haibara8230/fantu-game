@@ -100,7 +100,9 @@ static func restore(s, data: Variant) -> bool:
 	var purses: Variant = s.Market.valid_purses(content, saved_world.get("purses", {}), day)
 	var robbed: Variant = saved_world.get("robbed", -1)
 	var npc_supply: Variant = s.Market.valid_supply(content, saved_world.get("npc_supply", {}), day)
-	if purses == null or npc_supply == null or not _whole_signed(robbed) or int(robbed) < -1 or int(robbed) > day:
+	# Guards paid, secrets learned, sects raided (optional: standing.gd).
+	var renown_state: Variant = s.Standing.valid_state(content, saved_world.get("standing", {}), day)
+	if renown_state == null or purses == null or npc_supply == null or not _whole_signed(robbed) or int(robbed) < -1 or int(robbed) > day:
 		return false
 	# Who went into a cave along (optional: caves.gd).
 	var party: Variant = saved_world.get("party", {})
@@ -362,7 +364,7 @@ static func restore(s, data: Variant) -> bool:
 		for skill_id: Variant in saved_battle.cooldowns:
 			if not skill_id is String or content.technique(skill_id).is_empty() or not _whole_nonnegative(saved_battle.cooldowns[skill_id]):
 				return false
-		if saved_battle.has("context") and not saved_battle.context in ["event", "spar", "tournament", "summit", "arena", "demon", "tribulation", "tianji", "mijing", "guishi", "phantom"]:
+		if saved_battle.has("context") and not saved_battle.context in ["event", "spar", "tournament", "summit", "arena", "demon", "tribulation", "tianji", "mijing", "guishi", "phantom", "raid"]:
 			return false
 		# The 金丹's opening qi held back while a quicker foe moved first (combat.gd open_hand).
 		var held_back: Variant = saved_battle.get("core_orbs", [])
@@ -535,6 +537,7 @@ static func restore(s, data: Variant) -> bool:
 	s.world["purses"] = purses
 	s.world["robbed"] = int(robbed)
 	s.world["npc_supply"] = npc_supply
+	s.world["standing"] = renown_state
 	s.populate()
 	var player: Dictionary = saved_player.duplicate(true)
 	for key: String in PLAYER_COUNTS:
