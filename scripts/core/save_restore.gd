@@ -105,6 +105,10 @@ static func restore(s, data: Variant) -> bool:
 	var npc_supply: Variant = s.Market.valid_supply(content, saved_world.get("npc_supply", {}), day)
 	# Guards paid, secrets learned, sects raided (optional: standing.gd).
 	var renown_state: Variant = s.Standing.valid_state(content, saved_world.get("standing", {}), day)
+	# Dens beaten and the day (optional: spoils.gd).
+	var lairs: Variant = s.Spoils.valid_lairs(content, saved_world.get("lairs", {}), day)
+	if lairs == null:
+		return false
 	if renown_state == null or purses == null or npc_supply == null or not _whole_signed(robbed) or int(robbed) < -1 or int(robbed) > day:
 		return false
 	# Who went into a cave along (optional: caves.gd).
@@ -545,6 +549,10 @@ static func restore(s, data: Variant) -> bool:
 	s.world["robbed"] = int(robbed)
 	s.world["npc_supply"] = npc_supply
 	s.world["standing"] = renown_state
+	if lairs.is_empty():
+		s.world.erase("lairs")
+	else:
+		s.world["lairs"] = lairs
 	s.populate()
 	var player: Dictionary = saved_player.duplicate(true)
 	for key: String in PLAYER_COUNTS:

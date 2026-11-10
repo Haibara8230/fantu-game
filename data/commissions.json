@@ -67,7 +67,7 @@
     "beast_parts": {
       "weight": 2,
       "boards": ["sect", "market"],
-      "items": ["wolf_fang", "shanxiao_pelt", "snake_gall"],
+      "items": ["wolf_fang", "shanxiao_pelt", "snake_gall", "zhu_ya", "huoyi_ke", "fu_yi"],
       "count": [2, 4],
       "days": 60,
       "reward_scale": 2.2,

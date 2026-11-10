@@ -22,6 +22,8 @@ func _initialize() -> void:
 	_retreats()
 	_hunts()
 	_pages()
+	_grounds()
+	_lairs()
 	_saves()
 	print("VIGOR: %d checks, %d failures" % [checks, failures])
 	quit(0 if failures == 0 else 1)
@@ -159,6 +161,62 @@ func _pages() -> void:
 	for id: String in ["flame_burst", "flame_veil"]:
 		game.player.learned.append(id)
 	check(Spoils.next_art(game, "flame") == "flame_method", "after the arts, the 心法")
+
+## Batch 2: each of 青云山's three grounds has foes for the early and the late sub-stages of 炼气.
+func _grounds() -> void:
+	var content = Session.new().content
+	for place: String in ["ridge", "wild", "ruin"]:
+		var early := 0
+		var late := 0
+		var human := 0
+		for entry: Dictionary in content.locations[place].hunt.table:
+			var beast: Dictionary = content.enemies[entry.enemy]
+			if int(beast.min_realm) > 0:
+				continue
+			if int(beast.get("stage", 0)) <= 1:
+				early += 1
+			else:
+				late += 1
+			if bool(beast.get("human", false)):
+				human += 1
+			check(not beast.has("world_flag") and (bool(beast.get("human", false)) or not beast.get("parts", []).is_empty()), "%s leaves parts, or is a human with pages to leave" % beast.name)
+		check(early >= 3 and late >= 3 and human >= 1, "%s has three foes or more for each half of 炼气, a human among them (%d, %d, %d)" % [place, early, late, human])
+	check(content.locations.ruin.spots.any(func(spot: Dictionary) -> bool: return "hunt" in spot.actions and not spot.has("requires_flag")), "古修洞府 can be hunted around once found")
+	for item_id: String in ["zhu_ya", "huoyi_ke", "fu_yi"]:
+		check(content.item(item_id).category == "material" and item_id in content.commission_data.templates.values().reduce(func(all: Array, template: Dictionary) -> Array: return all + template.get("items", []), []), "%s is a material the boards ask for" % content.item(item_id).name)
+
+## Batch 2: a den's holder leaves its hoard once, then the den stands empty a year.
+func _lairs() -> void:
+	var game := _game()
+	game.player.realm = 1
+	game.player.stage = 0
+	game.refresh_realm_stats()
+	game.player.location = "ridge"
+	check(Spoils.lair_wait(game, "bear_king") == 0 and Spoils.lair_block(game, "bear_king").is_empty(), "the den is held at first")
+	var stones := int(game.player.stones)
+	var text := _win(game, "bear_king")
+	var slips: Array = game.player.items.keys().filter(func(item_id: String) -> bool: return str(item_id).begins_with("j:"))
+	check(game.world.lairs.has("bear_king") and slips.size() >= 1 and int(game.player.stones) >= stones + 150 and text.contains("巢里翻出"), "the first fall leaves a 玉简 and 150 stones (%s)" % text)
+	check(slips.any(func(item_id: String) -> bool: return int(game.content.item(item_id).get("tier", 0)) == 3), "the 玉简 is of the 玄 tier")
+	check(Spoils.lair_wait(game, "bear_king") > 300 and game.start_battle("bear_king").contains("巢穴还空着") and game.battle.is_empty(), "then the den stands empty")
+	game.world.day = int(game.world.day) + 360
+	check(Spoils.lair_block(game, "bear_king").is_empty(), "a year on another holds it")
+	stones = int(game.player.stones)
+	text = _win(game, "bear_king")
+	check(text.contains("巢穴又空了下来") and not text.contains("巢里翻出") and int(game.player.stones) < stones + 150, "its later falls leave no hoard (%s)" % text)
+	var saved: Variant = JSON.parse_string(JSON.stringify(game.snapshot()))
+	var copy := Session.new()
+	check(copy.restore(saved) and copy.snapshot() == game.snapshot() and Spoils.lair_wait(copy, "bear_king") == Spoils.lair_wait(game, "bear_king"), "the dens are saved and read back the same")
+	for bad: Variant in [{"wolf": 3}, {"bear_king": -1}, {"bear_king": int(game.world.day) + 1}, {"bear_king": 1.5}, []]:
+		var broken: Dictionary = JSON.parse_string(JSON.stringify(game.snapshot()))
+		broken.world["lairs"] = bad
+		var kept := _game(5)
+		var held := kept.snapshot()
+		check(not kept.restore(broken) and kept.snapshot() == held, "a save with dens of %s is refused" % str(bad))
+	var fresh := _game()
+	var plain: Variant = JSON.parse_string(JSON.stringify(fresh.snapshot()))
+	var read := Session.new()
+	check(read.restore(plain) and not read.world.has("lairs") and read.snapshot() == fresh.snapshot(), "a journey with no den beaten reads back without the field")
 
 func _saves() -> void:
 	var game := _game()

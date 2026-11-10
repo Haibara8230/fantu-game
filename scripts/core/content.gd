@@ -551,6 +551,11 @@ func _validate() -> String:
 		# The sub-stage a foe stands at within its realm (cultivation.gd 精进), where it has one.
 		if enemy.has("stage") and (not _whole(enemy.stage) or int(enemy.stage) >= realms[int(enemy.min_realm)].stages.size()):
 			return "敌人小境界错误：" + enemy_id
+		# A den that fills again (spoils.gd): never a one-time foe.
+		if enemy.has("lair"):
+			var lair: Variant = enemy.lair
+			if not lair is Dictionary or enemy.has("world_flag") or not _whole(lair.get("days")) or int(lair.days) < 1 or not lair.get("first") is Dictionary or not _whole(lair.first.get("tier")) or int(lair.first.tier) < 1 or int(lair.first.tier) > technique_data.tiers.size() or not _whole(lair.first.get("stones", 0)):
+				return "敌人巢穴配置无效：" + enemy_id
 		if enemy.has("world_flag") and (not enemy.world_flag in world_flags or not chronicle.has(enemy.get("flag_event", ""))):
 			return "敌人引用了未知世界标记：" + enemy_id
 		if enemy.has("sect") and not sects.has(enemy.sect):

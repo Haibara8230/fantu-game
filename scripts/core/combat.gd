@@ -18,6 +18,9 @@ static func start_battle(s, enemy_id: String, opponent_sect: String = "") -> Str
 		return "%s气息凶险，需达到%s。" % [enemy.name, s.content.realm_title(int(enemy.min_realm), 0)]
 	if enemy.has("world_flag") and s.has_flag(enemy.world_flag):
 		return "%s已经伏诛，此地重归安宁。" % enemy.name
+	# A den beaten lately stands empty (spoils.gd).
+	if not s.Spoils.lair_block(s, enemy_id).is_empty():
+		return s.Spoils.lair_block(s, enemy_id)
 	return s.finish(begin_battle(s, enemy_id, "", opponent_sect))
 
 ## 历练 (docs/COMBAT_PLAN.md, part two, B1): days in the wilds, then a beast from the place's table
@@ -2451,6 +2454,9 @@ static func _win(s) -> String:
 	# 历练精进 and 功法残页 (cultivation.gd, spoils.gd): what a worthy foe leaves beyond its spoils.
 	message = _with_milestones(message, _texts(s.Cultivation.gain_vigor(s, int(enemy.min_realm), int(enemy.get("stage", -1)))))
 	message = _with_milestones(message, s.Spoils.after_win(s, enemy))
+	# A den's holder (spoils.gd), unless it came as a wave of a series.
+	if series_id.is_empty():
+		message = _with_milestones(message, s.Spoils.lair_won(s, enemy_id))
 	# Won with almost nothing left against a foe of one's own realm or above: perhaps 生死之间.
 	message = _with_milestones(message, s.Fortune.after_win(s, int(enemy.min_realm)))
 	s.npc_depart(npc)

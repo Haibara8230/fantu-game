@@ -234,6 +234,14 @@ static func _spot_action(ui, grid: GridContainer, action: String) -> void:
 			tooltip = "需达到%s。" % session.content.realm_title(int(enemy.min_realm), 0) + tooltip
 		var challenge := _enemy_action(ui, grid, ("切磋 · " if enemy_id == "disciple" else "挑战 · ") + enemy.name, enemy_id, tooltip)
 		challenge.disabled = int(session.player.realm) < int(enemy.min_realm) or (enemy.has("world_flag") and session.has_flag(enemy.world_flag))
+		# A den (spoils.gd): what its first fall leaves, or how long it stands empty.
+		if enemy.has("lair"):
+			var empty: String = session.Spoils.lair_block(session, enemy_id)
+			var hoard := "。巢穴首领：打下后巢穴空一年"
+			if not session.world.get("lairs", {}).has(enemy_id):
+				hoard = "。巢穴首领：头一回打下，另得一枚玉简与 %d 灵石" % int(enemy.lair.first.get("stones", 0))
+			challenge.disabled = challenge.disabled or not empty.is_empty()
+			challenge.tooltip_text = empty if not empty.is_empty() else tooltip + hoard
 		return
 	match action:
 		"cultivate":

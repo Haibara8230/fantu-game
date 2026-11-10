@@ -214,6 +214,30 @@
     "rarity": 0,
     "description": "妖狼的獠牙，比寻常狼牙长出一截，尖上泛着青光。坊市收购，执事堂的委托也常要。"
   },
+  "zhu_ya": {
+    "origin": "qingyun",
+    "name": "野猪獠牙",
+    "category": "material",
+    "price": 9,
+    "rarity": 0,
+    "description": "野猪妖的獠牙，粗短结实。坊市收购，也是执事堂常要的材料。"
+  },
+  "huoyi_ke": {
+    "origin": "qingyun",
+    "name": "火蚁甲壳",
+    "category": "material",
+    "price": 7,
+    "rarity": 0,
+    "description": "火蚁的赤色甲壳，摸着还有余温。坊市收购，炼制火行器物时用作辅料。"
+  },
+  "fu_yi": {
+    "origin": "qingyun",
+    "name": "阴蝠翼",
+    "category": "material",
+    "price": 8,
+    "rarity": 0,
+    "description": "阴蝠的翼膜，薄而韧，透着凉气。坊市收购。"
+  },
   "shanxiao_pelt": {
     "origin": "qingyun",
     "name": "山魈皮",

@@ -1021,7 +1021,7 @@ func _vigor() -> bool:
 
 ## The nearest known hunting ground with a beast the realm can face and has not outgrown, or "".
 func _vigor_ground() -> String:
-	for place: String in ["wild", "ridge", "chifeng", "duanjian", "duze", "jinhai", "guzhanchang", "waihai"]:
+	for place: String in ["wild", "ridge", "ruin", "chifeng", "duanjian", "duze", "jinhai", "guzhanchang", "waihai"]:
 		if not s.location_visible(place) or _sealed(place):
 			continue
 		for entry: Dictionary in s.content.locations[place].get("hunt", {}).get("table", []):

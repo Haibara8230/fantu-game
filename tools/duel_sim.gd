@@ -15,6 +15,25 @@ func _initialize() -> void:
 		_report("serpent",1,0,[],true)
 		quit(0)
 		return
+	# FANTU_SIM=field: the wild foes of 青云山's three grounds, each met at its own sub-stage and one below
+	# (docs/PLAYABILITY_PLAN_20261110.md, batch 2), and the two dens at 筑基.
+	if OS.get_environment("FANTU_SIM") == "field":
+		# FANTU_FOES=<id,id,…> narrows it to some of them.
+		var wanted: Array = Array(OS.get_environment("FANTU_FOES").split(",", false))
+		for enemy_id: String in ["wolf", "qinglin_snake", "shan_xiao", "yin_fu", "wolf_pack", "ye_zhu", "caiyao_jie", "huo_yi", "xue_zhu", "shi_kui", "songwen_mang", "ying_lang", "guzhong_jie", "canzhen_kui", "luodan_san", "chiban_bao", "daobao_san"]:
+			if not wanted.is_empty() and not enemy_id in wanted:
+				continue
+			var stage := int(Session.new().content.enemies[enemy_id].get("stage", 0))
+			for lineage: Array in [[], ["qingyun"]]:
+				if stage > 0:
+					_report(enemy_id, 0, stage - 1, lineage)
+				_report(enemy_id, 0, stage, lineage)
+		for setup: Array in [["bear_king", 1, 0, ["qingyun"]], ["bear_king", 1, 1, ["qingyun"]], ["dongfu_canhun", 1, 0, ["qingyun"]], ["dongfu_canhun", 1, 1, ["qingyun"]], ["dongfu_canhun", 1, 0, []]]:
+			if not wanted.is_empty() and not str(setup[0]) in wanted:
+				continue
+			_report(str(setup[0]), int(setup[1]), int(setup[2]), setup[3])
+		quit(0)
+		return
 	# FANTU_SIM=series runs only the series (and their bosses), for quick calibration.
 	if OS.get_environment("FANTU_SIM") == "series":
 		for setup: Array in [["bear_king", 1, 1, ["qingyun"]], ["bear_king", 1, 2, []], ["chixiao_zhifa", 2, 0, ["qingyun"]], ["chixiao_zhifa", 2, 0, []], ["chixiao_zhifa", 2, 1, ["qingyun"]], ["mo_xiu", 2, 0, ["qingyun"]]]:
