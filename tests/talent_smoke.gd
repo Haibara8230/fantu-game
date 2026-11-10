@@ -141,9 +141,9 @@ func _rolls() -> void:
 
 func _modifiers() -> void:
 	var plain := _game()
-	check(plain.player.talents.is_empty() and plain.player.flaws.is_empty() and plain.cultivation_rate() == 60, "a character made without talents follows the plain rules")
+	check(plain.player.talents.is_empty() and plain.player.flaws.is_empty() and plain.cultivation_rate() == 48, "a character made without talents follows the plain rules")
 	var keen := _game(_born(["zhuanzhu"]))
-	check(keen.cultivation_rate() == 69, "专注 cultivates faster")
+	check(keen.cultivation_rate() == 55, "专注 cultivates faster")
 	var long_lived := _game(_born(["changshou", "tiruo"]))
 	check(long_lived.lifespan() == 132 and long_lived.player.max_hp == 76 and long_lived.player.hp == 76, "长寿相 adds years; 体弱多病 takes health")
 	var rich := _game(_born(["fujia"]))
@@ -187,7 +187,7 @@ func _modifiers() -> void:
 	check(int(seeker.player.insight) == 13, "聪慧 draws more insight from a spar")
 	var gifted := _game()
 	var text := gifted.gain_talent("qianbei_yize")
-	check(gifted.has_talent("qianbei_yize") and text.contains("前辈遗泽") and gifted.cultivation_rate() == 74, "fortune can bestow a talent later")
+	check(gifted.has_talent("qianbei_yize") and text.contains("前辈遗泽") and gifted.cultivation_rate() == 60, "fortune can bestow a talent later")
 	check(gifted.gain_talent("qianbei_yize").is_empty(), "the same talent is not given twice")
 	var frail := _game(_born(["tijian"]))
 	check(frail.gain_talent("tiruo").is_empty() and not frail.has_talent("tiruo"), "nor one that clashes with what one has")
@@ -385,7 +385,7 @@ func _grades_and_demons() -> void:
 	plain.fortune = {"demon": 0.99}
 	plain.act("breakthrough")
 	_lay(plain, 125)
-	check(fine.cultivation_rate() == 66 and plain.cultivation_rate() == 60, "a better foundation cultivates faster")
+	check(fine.cultivation_rate() == 53 and plain.cultivation_rate() == 48, "a better foundation cultivates faster")
 	var treasured := _ripe({}, 0)
 	treasured.set_item_count("jiuqu_lingshen", 1)
 	treasured.fortune = {"demon": 0.99}

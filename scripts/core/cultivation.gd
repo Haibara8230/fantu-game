@@ -177,9 +177,13 @@ static func plan_retreat(s, days: int, tired: int, start_day: int = -1) -> Dicti
 	var xp := start
 	var stop := _retreat_stop(s)
 	var elapsed := 0
+	# 精进 (below): each day of it left yields more, and is spent by the day.
+	var vigor := vigor_days(s)
+	var keen := 100 + int(s.content.rules.get("vigor", {}).get("percent", 0))
 	while elapsed < days:
 		var today := injured_rate if (int(s.world.day) if start_day < 0 else start_day) + elapsed < injured_until else rate
-		var total := carry + today * efficiency(s, tired)
+		var total := carry + today * efficiency(s, tired) * (keen if vigor > 0 else 100) / 100
+		vigor = maxi(0, vigor - 1)
 		carry = total % CARRY_UNIT
 		xp += total / CARRY_UNIT
 		tired = mini(cap, tired + 1)
@@ -187,7 +191,40 @@ static func plan_retreat(s, days: int, tired: int, start_day: int = -1) -> Dicti
 		if stop >= 0 and xp >= stop:
 			xp = stop
 			break
-	return {"days": elapsed, "xp": xp - start, "carry": carry, "fatigue": tired}
+	return {"days": elapsed, "xp": xp - start, "carry": carry, "fatigue": tired, "vigor": vigor, "vigor_spent": vigor_days(s) - vigor}
+
+## 历练精进 (docs/PLAYABILITY_PLAN_20261110.md, batch 1; rules.vigor {"days", "percent", "most", "gap"}):
+## winning against a foe not beneath the player leaves `days` of 精进 (player.vigor_days, at most `most`),
+## and each retreat day spends one of them for `percent` more xp. A foe `gap` sub-stages or more below
+## the player leaves none: the realm has outgrown it.
+static func vigor_days(s) -> int:
+	return int(s.player.get("vigor_days", 0))
+
+## How a foe stands to the player, in sub-stages (above 0: stronger). An enemy without a `stage` of its
+## own counts as the player's equal within its realm.
+static func foe_gap(s, foe_realm: int, foe_stage: int = -1) -> int:
+	var per := 4
+	if foe_stage < 0:
+		foe_stage = int(s.player.stage) if foe_realm == int(s.player.realm) else (0 if foe_realm > int(s.player.realm) else per - 1)
+	return (foe_realm * per + foe_stage) - (int(s.player.realm) * per + int(s.player.stage))
+
+## Whether the realm has outgrown a foe: nothing more to learn from beating it.
+static func outgrown(s, foe_realm: int, foe_stage: int = -1) -> bool:
+	var rule: Dictionary = s.content.rules.get("vigor", {})
+	return not rule.is_empty() and foe_gap(s, foe_realm, foe_stage) <= -int(rule.gap)
+
+## A win's 精进: the text to add to the outcome ("" where the rule is absent).
+static func gain_vigor(s, foe_realm: int, foe_stage: int = -1) -> String:
+	var rule: Dictionary = s.content.rules.get("vigor", {})
+	if rule.is_empty():
+		return ""
+	if outgrown(s, foe_realm, foe_stage):
+		return s.log_event("vigor_none", {})
+	var before := vigor_days(s)
+	s.player["vigor_days"] = mini(int(rule.most), before + int(rule.days))
+	if int(s.player.vigor_days) == before:
+		return s.log_event("vigor_full", {"days": before})
+	return s.log_event("vigor_gain", {"days": int(s.player.vigor_days) - before, "total": int(s.player.vigor_days), "percent": int(rule.percent)})
 
 ## Where a retreat must stop: the next threshold, or the one after if the insight already suffices;
 ## past the last threshold, the most the realm holds.

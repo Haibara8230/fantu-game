@@ -548,6 +548,9 @@ func _validate() -> String:
 		var enemy: Dictionary = enemies[enemy_id]
 		if not _whole(enemy.get("min_realm")) or int(enemy.min_realm) >= realms.size():
 			return "敌人境界要求错误：" + enemy_id
+		# The sub-stage a foe stands at within its realm (cultivation.gd 精进), where it has one.
+		if enemy.has("stage") and (not _whole(enemy.stage) or int(enemy.stage) >= realms[int(enemy.min_realm)].stages.size()):
+			return "敌人小境界错误：" + enemy_id
 		if enemy.has("world_flag") and (not enemy.world_flag in world_flags or not chronicle.has(enemy.get("flag_event", ""))):
 			return "敌人引用了未知世界标记：" + enemy_id
 		if enemy.has("sect") and not sects.has(enemy.sect):
@@ -570,6 +573,20 @@ func _validate() -> String:
 		var moves_problem := _validate_moves(enemy)
 		if not moves_problem.is_empty():
 			return "敌人招式配置无效：%s（%s）" % [enemy_id, moves_problem]
+	# 历练精进 and 功法残页 (cultivation.gd, spoils.gd): optional, whole when present.
+	if rules.has("vigor"):
+		var vigor: Variant = rules.vigor
+		if not vigor is Dictionary:
+			return "精进规则无效。"
+		for key: String in ["days", "percent", "most", "gap"]:
+			if not _whole(vigor.get(key)) or int(vigor[key]) < 1:
+				return "精进规则无效：" + key
+		if int(vigor.most) < int(vigor.days):
+			return "精进上限不能低于一场所得。"
+	if rules.has("fragments"):
+		var pages: Variant = rules.fragments
+		if not pages is Dictionary or not _whole(pages.get("need")) or int(pages.need) < 1 or not (pages.get("chance") is float or pages.get("chance") is int) or float(pages.chance) <= 0.0 or float(pages.chance) > 1.0 or not pages.get("prefix") is String or str(pages.prefix).is_empty():
+			return "残页规则无效。"
 	var chance: Variant = rules.get("encounter_chance")
 	if not chance is Array or chance.size() != DANGER_LEVELS:
 		return "遭遇几率需要按危险度给出 %d 档。" % DANGER_LEVELS

@@ -1,0 +1,179 @@
+extends SceneTree
+## 可玩性第 1 批 (docs/PLAYABILITY_PLAN_20261110.md): 历练精进 — a win against a foe not beneath the
+## player stores retreat days that yield more, an outgrown foe stores none — the hunt's choice of beasts
+## by sub-stage, and 功法残页 from human foes that join into a 玉简 of their school; saved, and absent
+## from journeys before it.
+const Session = preload("res://scripts/core/session.gd")
+const Cultivation = preload("res://scripts/core/cultivation.gd")
+const Spoils = preload("res://scripts/core/spoils.gd")
+var checks := 0
+var failures := 0
+
+func check(condition: bool, message: String) -> void:
+	checks += 1
+	if not condition:
+		failures += 1
+		printerr("FAIL: " + message)
+
+func _initialize() -> void:
+	create_timer(120.0).timeout.connect(func() -> void: printerr("TIMEOUT: test did not finish (likely a script error)"); quit(1))
+	_rule()
+	_wins()
+	_retreats()
+	_hunts()
+	_pages()
+	_saves()
+	print("VIGOR: %d checks, %d failures" % [checks, failures])
+	quit(0 if failures == 0 else 1)
+
+func _game(seed_value: int = 23) -> Session:
+	var game := Session.new()
+	game.encounters_enabled = false
+	game.new_game("精进", seed_value, ["metal", "wood", "fire"], "plain", {})
+	return game
+
+## Sets the player at a sub-stage of 炼气 with the mind it asks.
+func _at(game: Session, stage: int) -> void:
+	game.player.stage = stage
+	game.player.xp = int(game.content.realm(0).stages[stage].xp)
+	game.player.mind = int(game.content.realm(0).stages[stage].mind)
+	game.refresh_realm_stats()
+	game.player.hp = game.player.max_hp
+
+## Fights `enemy_id` as an encounter and wins; returns what the win told.
+func _win(game: Session, enemy_id: String) -> String:
+	game.player.hp = game.player.max_hp
+	game.Combat.begin_battle(game, enemy_id, "event")
+	var text := ""
+	for attempt: int in 6:
+		if game.battle.is_empty():
+			break
+		game.battle.hp = 0
+		for skill_id: String in game.player.arts:
+			if game.battle.is_empty():
+				break
+			text = game.use_skill(skill_id)
+		if not game.battle.is_empty():
+			text = game.plain_turn()
+	if not game.pending_event.is_empty():
+		game.pending_event = {}
+	return text
+
+func _rule() -> void:
+	var game := _game()
+	var rule: Dictionary = game.content.rules.vigor
+	check(game.content.error_message.is_empty(), "the data loads: " + game.content.error_message)
+	check(int(game.content.rules.cultivate_xp) == 48 and game.cultivation_rate() == 48, "the plain rate is 48 a month")
+	check(int(rule.days) == 30 and int(rule.percent) == 60 and int(rule.most) == 360 and int(rule.gap) == 2, "a win is 30 days at +60%, 360 at most, two sub-stages the gap")
+	check(Cultivation.vigor_days(game) == 0, "a journey starts with none")
+	check(Cultivation.foe_gap(game, 0, 0) == 0 and Cultivation.foe_gap(game, 0, 2) == 2 and Cultivation.foe_gap(game, 1, 0) == 4, "a foe is measured in sub-stages from the player")
+	check(Cultivation.foe_gap(game, 0) == 0 and Cultivation.foe_gap(game, 1) == 4, "one without a sub-stage counts as an equal within the realm")
+	_at(game, 3)
+	check(Cultivation.outgrown(game, 0, 0) and Cultivation.outgrown(game, 0, 1) and not Cultivation.outgrown(game, 0, 2) and not Cultivation.outgrown(game, 0), "at 圆满 the first two sub-stages are outgrown")
+
+func _wins() -> void:
+	var game := _game()
+	var text := _win(game, "wolf")
+	check(Cultivation.vigor_days(game) == 30 and text.contains("精进 30 日"), "a win against an equal leaves 30 days (%s)" % text)
+	check(game.item_count("wolf_fang") >= 0 and game.content.enemies.wolf.has("parts"), "the wolf has its fang to leave")
+	_win(game, "wolf")
+	check(Cultivation.vigor_days(game) == 60, "a second win adds to it")
+	game.player.vigor_days = 350
+	text = _win(game, "wolf")
+	check(Cultivation.vigor_days(game) == 360 and text.contains("精进 10 日"), "never above the most")
+	text = _win(game, "wolf")
+	check(Cultivation.vigor_days(game) == 360 and text.contains("精进已积满"), "full, a win says so")
+	var grown := _game()
+	_at(grown, 2)
+	text = _win(grown, "wolf")
+	check(Cultivation.vigor_days(grown) == 0 and text.contains("已无所得"), "a foe two sub-stages below leaves none, and the win says so")
+	text = _win(grown, "wolf_pack")
+	check(Cultivation.vigor_days(grown) == 30, "one a sub-stage below still does")
+	# A spar counts the same (the person's own realm and sub-stage).
+	var sparring := _game()
+	check(Cultivation.gain_vigor(sparring, 0, 0).contains("精进 30 日") and Cultivation.gain_vigor(sparring, 1).contains("精进 30 日"), "an equal or a higher realm gives it")
+
+func _retreats() -> void:
+	var plain := _game()
+	plain.player.location = "sect"
+	plain.player.affiliation = "qingyun"
+	var base: Dictionary = plain.retreat_preview(60)
+	check(int(base.xp) == 96 and int(base.vigor) == 0 and int(base.vigor_spent) == 0, "two plain months bring 96")
+	var keen := _game()
+	keen.player.location = "sect"
+	keen.player.affiliation = "qingyun"
+	keen.player.vigor_days = 30
+	var plan: Dictionary = keen.retreat_preview(60)
+	# 30 days at 48 × 1.6 = 76 a month and 30 at 48: 76.8 + 48 = 124 (the remainder carried).
+	check(int(plan.xp) == 124 and int(plan.vigor) == 0 and int(plan.vigor_spent) == 30, "a month of 精进 in two brings 124 (%d)" % int(plan.xp))
+	check(Cultivation.vigor_days(keen) == 30, "a preview spends nothing")
+	keen.player.vigor_days = 90
+	var text := keen.cultivate(60)
+	check(int(keen.player.xp) == 153 and Cultivation.vigor_days(keen) == 30 and text.contains("精进还剩 30 日"), "the retreat spends a day of it for each day (%d, %s)" % [int(keen.player.xp), text])
+
+func _hunts() -> void:
+	var game := _game()
+	game.player.location = "wild"
+	var met := {}
+	for round: int in 40:
+		game.player.hp = game.player.max_hp
+		game.act("hunt")
+		if not game.battle.is_empty():
+			met[str(game.battle.enemy_id)] = true
+			game.battle.clear()
+		game.pending_event = {}
+	check(not met.is_empty() and not met.has("ying_lang") and not met.has("chiban_bao") and not met.has("chilian_snake"), "a beginner's hunt meets nothing two sub-stages above (%s)" % str(met.keys()))
+	var late := _game()
+	_at(late, 3)
+	late.player.location = "wild"
+	var counts := {}
+	for round: int in 120:
+		late.player.hp = late.player.max_hp
+		late.act("hunt")
+		if not late.battle.is_empty():
+			counts[str(late.battle.enemy_id)] = int(counts.get(str(late.battle.enemy_id), 0)) + 1
+			late.battle.clear()
+		late.pending_event = {}
+	var worthy := int(counts.get("ying_lang", 0)) + int(counts.get("chiban_bao", 0))
+	var lesser := int(counts.get("wolf", 0)) + int(counts.get("wolf_pack", 0)) + int(counts.get("qinglin_snake", 0))
+	check(worthy > lesser and lesser > 0, "at 圆满 the hunt meets mostly what is still worth it, and the rest now and then (%s)" % str(counts))
+	for enemy_id: String in ["ying_lang", "chiban_bao"]:
+		var beast: Dictionary = game.content.enemies[enemy_id]
+		check(not beast.has("world_flag") and beast.has("stage") and not beast.get("parts", []).is_empty(), "%s can be met again and again, and leaves parts" % beast.name)
+
+func _pages() -> void:
+	var game := _game()
+	var rogue: Dictionary = game.content.enemies.rogue
+	check(Spoils.school(game.content, rogue) == "flame" and Spoils.school(game.content, game.content.enemies.wolf).is_empty(), "a fire 劫修 fights by 叠焰; a beast by no school")
+	check(game.content.combat_flow_data.flows.schools.keys().all(func(flow: String) -> bool: return game.content.items.has(Spoils.page(game, flow))), "every school has its page")
+	check(game.content.item("canye_flame").category == "treasure", "pages are not swept up when selling everything")
+	var wins := 0
+	while game.item_count("j:flame_kindle") == 0 and wins < 60:
+		_win(game, "rogue")
+		wins += 1
+	check(game.item_count("j:flame_kindle") == 1 and game.item_count("canye_flame") < 5 and wins >= 5, "five pages join into the school's first 玉简 (%d wins)" % wins)
+	check(game.journal_lines().any(func(line: String) -> bool: return line.contains("残页凑齐")), "and the chronicle tells it")
+	check(Spoils.next_art(game, "flame") == "flame_feed", "the next five make up the next art")
+	game.player.learned.append("flame_feed")
+	check(Spoils.next_art(game, "flame") == "flame_burst", "one already learned is passed over")
+	for id: String in ["flame_burst", "flame_veil"]:
+		game.player.learned.append(id)
+	check(Spoils.next_art(game, "flame") == "flame_method", "after the arts, the 心法")
+
+func _saves() -> void:
+	var game := _game()
+	game.player.vigor_days = 120
+	game.add_item("canye_frost", 3)
+	var saved: Variant = JSON.parse_string(JSON.stringify(game.snapshot()))
+	var copy := Session.new()
+	check(copy.restore(saved) and Cultivation.vigor_days(copy) == 120 and copy.item_count("canye_frost") == 3 and copy.snapshot() == game.snapshot(), "精进 and pages are saved and read back the same")
+	var old: Dictionary = JSON.parse_string(JSON.stringify(game.snapshot()))
+	old.player.erase("vigor_days")
+	var from_before := Session.new()
+	check(from_before.restore(old) and Cultivation.vigor_days(from_before) == 0, "a journey from before it starts with none")
+	for bad: Variant in [-1, 361, 1.5, "30"]:
+		var broken: Dictionary = JSON.parse_string(JSON.stringify(game.snapshot()))
+		broken.player.vigor_days = bad
+		var kept := _game(5)
+		var before := kept.snapshot()
+		check(not kept.restore(broken) and kept.snapshot() == before, "a save with 精进 of %s is refused and changes nothing" % str(bad))

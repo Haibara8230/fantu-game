@@ -60,6 +60,7 @@ const Spells = preload("res://scripts/core/spells.gd")
 const Difficulty = preload("res://scripts/core/difficulty.gd")
 const Standing = preload("res://scripts/core/standing.gd")
 const Courtship = preload("res://scripts/core/courtship.gd")
+const Spoils = preload("res://scripts/core/spoils.gd")
 const SaveRestore = preload("res://scripts/core/save_restore.gd")
 const SaveMigration = preload("res://scripts/core/save_migration.gd")
 const SAVE_VERSION := SaveMigration.CURRENT_VERSION
@@ -158,7 +159,7 @@ func new_game(character_name: String = "无名", seed_value: int = -1, roots: Ar
 		# 难度 (difficulty.gd), fixed for the journey.
 		"difficulty": challenge if Difficulty.valid_id(content, challenge) else Difficulty.default_id(content),
 		"realm": 0, "stage": 0, "xp": 0, "hp": 0, "qi": 0, "cultivation_carry": 0, "warned_for": -1, "wake": [], "leases": {}, "arena_best": {}, "series_last": {}, "trials": {}, "guests": [], "betrayed": [], "sect_day": 0, "league": {}, "tianji": {}, "roots": roots.duplicate(),
-		"fatigue": 0, "fatigue_day": 0, "insight": 0, "mind": 0,
+		"fatigue": 0, "fatigue_day": 0, "insight": 0, "mind": 0, "vigor_days": 0,
 		"stones": int(content.rules.starting_stones), "items": {},
 		"journey": {}, "cooldowns": {},
 		"location": "sect", "sect": "wanderer", "affiliation": "qingyun",
@@ -640,11 +641,14 @@ func cultivate(days: int) -> String:
 		return conclude("", passed)
 	var done := Cultivation.plan_retreat(self, int(passed.elapsed), tired, start)
 	player.cultivation_carry = int(done.carry)
+	player["vigor_days"] = int(done.vigor)
 	player.fatigue = int(done.fatigue)
 	player.fatigue_day = int(world.day)
 	player.qi = player.max_qi
 	record_deed("retreat_days", int(passed.elapsed))
 	var text := log_event("cultivate", {"days": passed.elapsed, "xp": int(done.xp)})
+	if int(done.vigor_spent) > 0:
+		text += " " + log_event("vigor_spent", {"days": int(done.vigor_spent), "left": int(done.vigor)})
 	var paid := Cultivation.pay_rent(self, int(passed.elapsed))
 	if paid > 0:
 		text += " " + log_event("rent", {"stones": paid})

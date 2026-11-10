@@ -181,7 +181,7 @@ func _bonuses() -> void:
 	var ring := Arsenal.equipment_id("ring", 2, "none", ["calm"], 0)
 	calm.add_item(ring, 1)
 	calm.equip_item(ring)
-	check(calm.cultivation_rate() > 60, "a ring of calm speeds cultivation (%d)" % calm.cultivation_rate())
+	check(calm.cultivation_rate() > 48, "a ring of calm speeds cultivation (%d)" % calm.cultivation_rate())
 	_mastery()
 
 ## 驾驭度 (docs/WORLD_EXPANSION.md 2.3): a piece above its wielder's realm gives half its stats and one

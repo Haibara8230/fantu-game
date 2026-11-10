@@ -121,6 +121,9 @@ static func _cultivation(ui, parent: VBoxContainer) -> void:
 	_row(ui, parent, "修炼速度", "×%.2f · 每月闭关约 %d 修为" % [session.cultivation_speed(), session.cultivation_rate()], "灵根、心法与宝物、根基、宗门身份共同决定")
 	if session.xp_limit() >= 0:
 		_row(ui, parent, "历练", "%d / %d" % [int(p.insight), session.insight_needed()], "斗法、切磋、委托、奇遇积累历练，攒满可冲开下一个瓶颈")
+		var vigor: Dictionary = session.content.rules.get("vigor", {})
+		if not vigor.is_empty():
+			_row(ui, parent, "精进", "%d / %d 日" % [session.Cultivation.vigor_days(session), int(vigor.most)], "胜过不弱于自己的对手，每场得 %d 日；精进在身时闭关修为 +%d%%，闭关一日耗一日" % [int(vigor.days), int(vigor.percent)])
 	if session.at_bottleneck():
 		_row(ui, parent, "瓶颈", "修为卡在瓶颈，闭关难进", "需外出历练，或服一枚破障丹", BAD)
 	var grade: Dictionary = session.foundation_grade()

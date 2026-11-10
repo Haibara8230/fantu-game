@@ -33,7 +33,7 @@ func _initialize() -> void:
 	check(game.player.realm == 0, "breakthrough requirements enforced")
 	for i: int in range(6):
 		game.act("cultivate")
-	check(game.player.xp == 360 and game.world.day == 180 and game.cultivation_rate() == 60, "cultivation progression at the base rate")
+	check(game.player.xp == 288 and game.world.day == 180 and game.cultivation_rate() == 48, "cultivation progression at the base rate")
 	game.travel("wild")
 	game.start_battle("serpent")
 	check(game.battle.is_empty(), "boss gated by realm")

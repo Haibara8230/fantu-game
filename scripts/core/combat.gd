@@ -3,6 +3,8 @@ const QiRelations = preload("res://scripts/core/qi_relations.gd")
 const DustFlow = preload("res://scripts/core/dust_flow.gd")
 const Flows = preload("res://scripts/core/flows.gd")
 ## Turn-based duel rules. Operates on a Session; only the combat random stream is used here.
+# How much more readily a hunt meets a beast still worth the fight than one the realm has outgrown.
+const WORTHY_WEIGHT := 3
 
 static func start_battle(s, enemy_id: String, opponent_sect: String = "") -> String:
 	if not s.blocked().is_empty() or not s.content.enemies.has(enemy_id):
@@ -23,21 +25,30 @@ static func start_battle(s, enemy_id: String, opponent_sect: String = "") -> Str
 ## rest after). Drawn on the world stream, so the same world meets the same beasts.
 static func hunt(s) -> String:
 	var hunting: Dictionary = s.content.locations[str(s.player.location)].get("hunt", {})
-	var open: Array = hunting.get("table", []).filter(func(entry: Dictionary) -> bool: return int(s.content.enemies[entry.enemy].min_realm) <= int(s.player.realm))
+	# Beasts the realm can face, none more than a sub-stage above the player. Those still worth the fight
+	# (cultivation.gd 精进) are met three times as readily as the ones the realm has outgrown, which stay
+	# in the table: a commission or a story may still ask for them.
+	var open: Array = hunting.get("table", []).filter(func(entry: Dictionary) -> bool:
+		var beast: Dictionary = s.content.enemies[entry.enemy]
+		return int(beast.min_realm) <= int(s.player.realm) and s.Cultivation.foe_gap(s, int(beast.min_realm), int(beast.get("stage", -1))) <= 1)
 	if open.is_empty():
 		return "此地没有你应付得来的妖兽。"
+	var weights: Array[int] = []
+	for entry: Dictionary in open:
+		var beast: Dictionary = s.content.enemies[entry.enemy]
+		weights.append(int(entry.weight) * (1 if s.Cultivation.outgrown(s, int(beast.min_realm), int(beast.get("stage", -1))) else WORTHY_WEIGHT))
 	var passed: Dictionary = s.advance_days(int(hunting.days))
 	if not s.ended.is_empty() or not s.pending_event.is_empty():
 		return s.conclude("", passed)
 	var total := 0
-	for entry: Dictionary in open:
-		total += int(entry.weight)
+	for weight: int in weights:
+		total += weight
 	var roll: int = s.world_rng.randi_range(1, total)
 	var pick: String = open[0].enemy
-	for entry: Dictionary in open:
-		roll -= int(entry.weight)
+	for index: int in open.size():
+		roll -= weights[index]
 		if roll <= 0:
-			pick = str(entry.enemy)
+			pick = str(open[index].enemy)
 			break
 	s.record_deed("hunt")
 	var text: String = s.log_event("hunt_start", {"days": passed.elapsed, "location": s.player.location, "enemy": pick})
@@ -2272,10 +2283,18 @@ static func _spar_over(s, won: bool) -> String:
 	message = _with_milestones(message, s.gain_insight("spar"))
 	message = _with_milestones(message, s.gain_xp(xp))
 	if won:
+		message = _with_milestones(message, _texts(s.Cultivation.gain_vigor(s, int(s.person(npc).get("realm", 0)), int(s.person(npc).get("stage", -1)))))
 		message = _with_milestones(message, s.Fortune.after_win(s, int(s.person(npc).get("realm", 0))))
 	if not invite.is_empty():
 		message = _with_milestones(message, s.Bonds.spar_kept(s, invite, npc, won))
 	return s.conclude(message, s.advance_days(s.content.action_days("road_recovery")))
+
+## A text as a list of milestones: empty when there is none.
+static func _texts(text: String) -> Array[String]:
+	var texts: Array[String] = []
+	if not text.is_empty():
+		texts.append(text)
+	return texts
 
 static func _with_milestones(message: String, milestones: Array[String]) -> String:
 	return message if milestones.is_empty() else message + " " + " ".join(milestones)
@@ -2429,6 +2448,9 @@ static func _win(s) -> String:
 		message += " " + s.log_event("loot", {"loot": loot + ":1"})
 	message = _with_milestones(message, s.gain_insight("battle_win"))
 	message = _with_milestones(message, s.gain_xp(int(enemy.reward_xp) + pack_xp))
+	# 历练精进 and 功法残页 (cultivation.gd, spoils.gd): what a worthy foe leaves beyond its spoils.
+	message = _with_milestones(message, _texts(s.Cultivation.gain_vigor(s, int(enemy.min_realm), int(enemy.get("stage", -1)))))
+	message = _with_milestones(message, s.Spoils.after_win(s, enemy))
 	# Won with almost nothing left against a foe of one's own realm or above: perhaps 生死之间.
 	message = _with_milestones(message, s.Fortune.after_win(s, int(enemy.min_realm)))
 	s.npc_depart(npc)

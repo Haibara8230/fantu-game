@@ -34,6 +34,9 @@ const STEP_CAP := 20000
 # action it ended in — {"count", "days", "usec"} — overall and per realm; the longest run of one label;
 # fights won against foes the realm has outgrown; and the slowest steps.
 var last_label := ""
+var seeking_vigor := false
+# Wins that left no 精进: the foe was two sub-stages or more beneath the player.
+var worthless := 0
 var actions := {}
 var by_realm := {}
 var streak_label := ""
@@ -123,7 +126,7 @@ func _initialize() -> void:
 	_say("END", "%s · %s · 灵石 %d · 现实约 %d 分钟、%d 次点击、%d 场斗法 · 结局 %s" % [s.time_name(), s.realm_name(), int(s.player.stones), seconds / 60, clicks, duels, str(s.ended.get("kind", "无"))])
 	for key: String in marks:
 		print("MARK %s: %s" % [key, marks[key]])
-	print("PLAYTEST_RESULT ", JSON.stringify({"seed":seed_value,"opening":opening,"strategy":strategy,"route":route,"day":int(s.world.day),"realm":int(s.player.realm),"stones":int(s.player.stones),"estimated_minutes":float(seconds)/60.0,"clicks":clicks,"duels":duels,"steps":guard,"guard_exhausted":guard>=STEP_CAP,"wall_seconds":float(Time.get_ticks_usec()-started_usec)/1000000.0,"actions":actions,"by_realm":by_realm,"longest_streak":longest,"outgrown_fights":outgrown,"decision_checks":checks,"slowest_steps":slowest,"milestone_days":milestone_days,"losses":losses,"breakthrough_failures":breakthrough_failures,"early_serpent":s.Storylines.deed_count(s,"win:serpent")>0,"aftermath":s.story_state("valley_aftermath"),"recovery":s.story_state("valley_recovery"),"flags":REPORTED.filter(func(flag: String) -> bool: return s.has_flag(flag)),"mirror":str(s.Storylines.current_step(s, "mirror").get("id", s.story_state("mirror"))),"dao":s.Dao.state(s).xp,"alchemy":{"brews":brewed,"pill_income":pill_income,"recipes":s.known_recipes()}}))
+	print("PLAYTEST_RESULT ", JSON.stringify({"seed":seed_value,"opening":opening,"strategy":strategy,"route":route,"day":int(s.world.day),"realm":int(s.player.realm),"stones":int(s.player.stones),"estimated_minutes":float(seconds)/60.0,"clicks":clicks,"duels":duels,"steps":guard,"guard_exhausted":guard>=STEP_CAP,"wall_seconds":float(Time.get_ticks_usec()-started_usec)/1000000.0,"actions":actions,"by_realm":by_realm,"longest_streak":longest,"outgrown_fights":outgrown,"worthless_wins":worthless,"vigor_left":s.Cultivation.vigor_days(s),"decision_checks":checks,"slowest_steps":slowest,"milestone_days":milestone_days,"losses":losses,"breakthrough_failures":breakthrough_failures,"early_serpent":s.Storylines.deed_count(s,"win:serpent")>0,"aftermath":s.story_state("valley_aftermath"),"recovery":s.story_state("valley_recovery"),"flags":REPORTED.filter(func(flag: String) -> bool: return s.has_flag(flag)),"mirror":str(s.Storylines.current_step(s, "mirror").get("id", s.story_state("mirror"))),"dao":s.Dao.state(s).xp,"alchemy":{"brews":brewed,"pill_income":pill_income,"recipes":s.known_recipes()}}))
 	quit(0)
 
 # --- Reporting ------------------------------------------------------------------------------------
@@ -171,6 +174,8 @@ func _measure(realm: int, days: int, usec: int, mark: int) -> void:
 		longest[last_label] = streak
 	var count := mini(int(s.chronicle.added) - mark, s.chronicle.entries.size())
 	for entry: Dictionary in s.chronicle.entries.slice(-count) if count > 0 else []:
+		if str(entry.id) == "vigor_none":
+			worthless += 1
 		if str(entry.id) == "battle_victory":
 			var enemy: Dictionary = s.content.enemies.get(str(entry.get("args", {}).get("enemy", "")), {})
 			if not enemy.is_empty() and int(enemy.min_realm) < realm:
@@ -337,6 +342,8 @@ func _step() -> void:
 	# Cultivation first, as the game means it: out of the room (commissions, hunting, gathering) only
 	# when the retreat has grown stale or the xp waits at the stage's cap.
 	if s.retreat_efficiency() >= 70 and s.mind_percent() >= 60 and not s.at_xp_cap():
+		if _check("vigor", _vigor):
+			return
 		_retreat()
 		return
 	if _tianji():
@@ -986,6 +993,43 @@ func _retreat() -> void:
 	# A room paid by the month: out to earn when the purse covers less than a month.
 	_charge("retreat")
 	_say("RETREAT", s.cultivate(s.retreat_most()))
+
+## 历练精进 (cultivation.gd): with under a month of it left, out to hunt foes still worth the fight until
+## half the most is stored, then back to the room to spend it.
+func _vigor() -> bool:
+	var rule: Dictionary = s.content.rules.get("vigor", {})
+	if rule.is_empty():
+		return false
+	var have: int = s.Cultivation.vigor_days(s)
+	if have < int(rule.days):
+		seeking_vigor = true
+	if have >= int(rule.most) / 2:
+		seeking_vigor = false
+	if not seeking_vigor:
+		return false
+	var ground := _vigor_ground()
+	if ground.is_empty():
+		seeking_vigor = false
+		return false
+	if str(s.player.location) != ground:
+		return _go(ground)
+	if int(s.player.hp) * 2 < int(s.player.max_hp):
+		_rest()
+	else:
+		_do("act", "HUNT", s.act("hunt"))
+	return true
+
+## The nearest known hunting ground with a beast the realm can face and has not outgrown, or "".
+func _vigor_ground() -> String:
+	for place: String in ["wild", "ridge", "chifeng", "duanjian", "duze", "jinhai", "guzhanchang", "waihai"]:
+		if not s.location_visible(place) or _sealed(place):
+			continue
+		for entry: Dictionary in s.content.locations[place].get("hunt", {}).get("table", []):
+			var beast: Dictionary = s.content.enemies[entry.enemy]
+			var stage := int(beast.get("stage", -1))
+			if int(beast.min_realm) <= int(s.player.realm) and s.Cultivation.foe_gap(s, int(beast.min_realm), stage) <= 1 and not s.Cultivation.outgrown(s, int(beast.min_realm), stage):
+				return place
+	return ""
 
 func _bottleneck() -> bool:
 	if not s.at_bottleneck():

@@ -112,6 +112,7 @@ static func roam(s) -> String:
 		return s.conclude("", passed)
 	var done: Dictionary = s.Cultivation.plan_retreat(s, int(passed.elapsed), tired, start)
 	s.player.cultivation_carry = int(done.carry)
+	s.player["vigor_days"] = int(done.vigor)
 	s.player.fatigue = int(done.fatigue)
 	s.player.fatigue_day = int(s.world.day)
 	var texts: Array[String] = []

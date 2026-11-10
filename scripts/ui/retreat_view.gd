@@ -382,6 +382,12 @@ static func preview_text(session, days: int) -> String:
 			break
 	var plan: Dictionary = session.retreat_preview(stop)
 	var lines: Array[String] = ["修为约 +%d" % int(plan.xp)]
+	# 历练精进 (cultivation.gd): what of it this retreat spends, or that there is none to spend.
+	var vigor: Dictionary = session.content.rules.get("vigor", {})
+	if int(plan.get("vigor_spent", 0)) > 0:
+		lines.append("精进 %d 日：这些日子修为 +%d%%（出关还剩 %d 日）" % [int(plan.vigor_spent), int(vigor.percent), int(plan.vigor)])
+	elif not vigor.is_empty():
+		lines.append("没有精进：胜过不弱于自己的对手，每胜一场此后 %d 日闭关修为 +%d%%" % [int(vigor.days), int(vigor.percent)])
 	var rent: int = session.Cultivation.rent(session, int(plan.days))
 	if rent > 0:
 		lines.append("房钱 %d 灵石" % rent)

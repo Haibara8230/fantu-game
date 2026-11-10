@@ -100,7 +100,7 @@ func _promotion() -> void:
 	var text := game.promote()
 	check(game.sect_rank().name == "外门精英" and text.contains("外门精英") and text.contains("腰牌"), "and given there, with words from the steward")
 	check(game.chronicle.entries.any(func(entry: Dictionary) -> bool: return entry.id == "rank_up" and entry.major), "a promotion is a great event of the life")
-	check(game.cultivation_rate() == 63, "an elite disciple's retreats go a little faster")
+	check(game.cultivation_rate() == 50, "an elite disciple's retreats go a little faster")
 	check(game.promotion_block().contains("筑基初期"), "the inner sect asks for foundation")
 	game.player.merit = 400
 	game.player.realm = 1

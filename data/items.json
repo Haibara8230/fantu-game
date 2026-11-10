@@ -164,6 +164,48 @@
     "rarity": 3,
     "description": "极北寒铁淬出的精华，触手生寒，打造法宝的胚子。炼器时同一种材料用三份。"
   },
+  "canye_sword_qi": {
+    "name": "剑气残页",
+    "category": "treasure",
+    "price": 12,
+    "rarity": 1,
+    "description": "从对手身上搜出的半页功法，记着剑气一路的运气法门，缺头少尾。同一路的残页集齐五张，便能拼出一枚完整的玉简。"
+  },
+  "canye_flame": {
+    "name": "叠焰残页",
+    "category": "treasure",
+    "price": 12,
+    "rarity": 1,
+    "description": "从对手身上搜出的半页功法，记着叠焰一路的运气法门，缺头少尾。同一路的残页集齐五张，便能拼出一枚完整的玉简。"
+  },
+  "canye_frost": {
+    "name": "寒霜残页",
+    "category": "treasure",
+    "price": 12,
+    "rarity": 1,
+    "description": "从对手身上搜出的半页功法，记着寒霜一路的运气法门，缺头少尾。同一路的残页集齐五张，便能拼出一枚完整的玉简。"
+  },
+  "canye_poison": {
+    "name": "毒缠残页",
+    "category": "treasure",
+    "price": 12,
+    "rarity": 1,
+    "description": "从对手身上搜出的半页功法，记着毒缠一路的运气法门，缺头少尾。同一路的残页集齐五张，便能拼出一枚完整的玉简。"
+  },
+  "canye_mind": {
+    "name": "神识残页",
+    "category": "treasure",
+    "price": 12,
+    "rarity": 1,
+    "description": "从对手身上搜出的半页功法，记着神识一路的运气法门，缺头少尾。同一路的残页集齐五张，便能拼出一枚完整的玉简。"
+  },
+  "canye_sea": {
+    "name": "气海残页",
+    "category": "treasure",
+    "price": 12,
+    "rarity": 1,
+    "description": "从对手身上搜出的半页功法，记着气海一路的运气法门，缺头少尾。同一路的残页集齐五张，便能拼出一枚完整的玉简。"
+  },
   "wolf_fang": {
     "origin": "qingyun",
     "name": "妖狼牙",
