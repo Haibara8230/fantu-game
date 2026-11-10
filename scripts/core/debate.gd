@@ -373,6 +373,26 @@ static func lecture(s, teach: bool) -> String:
 		texts.append(s.log_event("lecture_listen", {"dao_name": s.content.dao_data.paths[path], "amount": amount}))
 	return s.conclude(" ".join(texts.filter(func(text: String) -> bool: return not text.is_empty())), passed)
 
+## The lectures of the months a retreat at the sect's gate ran through (batch 3): heard without leaving
+## the room, a month's insight each by rank, none for a month already heard. Returns the lines.
+static func retreat_lectures(s, start_day: int, end_day: int) -> Array[String]:
+	var texts: Array[String] = []
+	if end_day <= start_day or not s.Sect.member(s) or str(s.Sect.own(s).place) != str(s.player.location):
+		return texts
+	var last := int(s.Dao.state(s).get("lecture", -1))
+	var heard := last / Calendar.DAYS_PER_MONTH if last >= 0 else -1
+	var first := maxi(start_day / Calendar.DAYS_PER_MONTH, heard + 1)
+	var months := (end_day - 1) / Calendar.DAYS_PER_MONTH - first + 1
+	if months <= 0:
+		return texts
+	var rule: Dictionary = s.content.dao_data.lecture
+	var path := lecture_path(s)
+	var amount := months * int(rule.listen[clampi(int(s.player.get("rank", 0)), 0, rule.listen.size() - 1)])
+	s.Dao.gain(s, path, amount, true, "宗门讲法")
+	s.Dao.ensure(s).lecture = end_day - 1
+	texts.append(s.log_event("lecture_retreat", {"dao_name": s.content.dao_data.paths[path], "amount": amount, "months": months}))
+	return texts
+
 # --- Data -------------------------------------------------------------------------------------------
 
 static func valid_data(content) -> bool:

@@ -403,8 +403,8 @@ func _rest() -> void:
 	var broke := not s.available_here("rest") and s.available_here("inn_rest") and int(s.player.stones) < int(s.content.rules.inn_price)
 	if (s.available_here("rest") or s.available_here("inn_rest")) and not broke:
 		_do("act", "REST", s.act("rest" if s.available_here("rest") else "inn_rest"))
-	elif float(s.content.rules.get("field_rest", 0.0)) > 0.0:
-		_do("act", "WAIT", s.wait(10))
+	elif s.recover_days() > 0:
+		_do("act", "WAIT", s.recover())
 	else:
 		_go(_home())
 
@@ -823,7 +823,8 @@ func _tianji() -> bool:
 ## the plain way — a click a card.
 func _debate() -> bool:
 	# 宗门讲法: given when the 道 allows, else heard, once a month at the gate.
-	for teach: bool in [true, false]:
+	# Heard without a step while retreating at the gate (batch 3); only giving it takes a visit.
+	for teach: bool in [true]:
 		if s.Debate.lecture_block(s, teach).is_empty():
 			_do("talk", "LECTURE", s.Debate.lecture(s, teach))
 			return true
@@ -863,7 +864,9 @@ func _reflect() -> bool:
 	var month := int(s.content.dao_data.reflection.xp_per_day) * 30
 	var chosen := ""
 	var main: String = s.Loadout.main_path(s)
-	if int(pending.get(main, 0)) >= month and s.Dao.stage_of(s, main) < 5:
+	# Retreats take the waiting insight up on the way (batch 3): a month set aside for it only when half a
+	# year's worth has piled up.
+	if int(pending.get(main, 0)) >= month * 6 and s.Dao.stage_of(s, main) < 5:
 		chosen = main
 	else:
 		var going: Dictionary = s.Dao.next_lost(s)

@@ -843,6 +843,9 @@
           {
             "any": [
               {
+                "flag": "rushi_auction"
+              },
+              {
                 "flag": "rushi_qianlong"
               },
               {

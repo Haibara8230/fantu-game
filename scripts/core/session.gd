@@ -667,6 +667,10 @@ func cultivate(days: int) -> String:
 	if thoughts > 0:
 		Dao.gain(self, Loadout.main_path(self), thoughts, true, "闭关")
 		milestones.append(log_event("retreat_thoughts", {"technique": str(player.methods[0]), "dao_name": content.dao_data.paths[Loadout.main_path(self)], "amount": thoughts}))
+	# The gate's lectures of these months are heard without leaving the room, and waiting insight —
+	# these included — is taken up as the retreat goes (debate.gd, dao.gd; batch 3).
+	milestones.append_array(Debate.retreat_lectures(self, start, int(world.day)))
+	milestones.append_array(Dao.absorb(self, Dao.retreat_take(self, int(passed.elapsed))))
 	if not milestones.is_empty():
 		text += " " + " ".join(milestones)
 	if passed.interrupted and passed.by == "wake":
@@ -1193,9 +1197,50 @@ func cap_text() -> String:
 func retreat_efficiency() -> int:
 	return Cultivation.efficiency(self, retreat_fatigue())
 
-## What a retreat of `days` would bring if nothing interrupts it: {"days", "xp", "carry", "fatigue"}.
+## What a retreat of `days` would bring if nothing interrupts it: {"days", "xp", "carry", "fatigue",
+## "vigor", "vigor_spent", "absorbed"} — the last an estimate of the waiting insight it takes up, its own
+## 主修 感悟 counted (the gate's lectures not).
 func retreat_preview(days: int) -> Dictionary:
-	return Cultivation.plan_retreat(self, days, retreat_fatigue())
+	var plan: Dictionary = Cultivation.plan_retreat(self, days, retreat_fatigue())
+	var own := Loadout.main_thoughts(self) * int(plan.days) / Calendar.DAYS_PER_MONTH
+	plan["absorbed"] = mini(Dao.absorbable(self) + own, int(plan.days) * int(content.dao_data.reflection.get("retreat_xp", 0)))
+	return plan
+
+## Days of sitting still (调息, `rules.field_rest`) that bring the health back whole; 0 when it is whole
+## or sitting still heals nothing.
+func recover_days() -> int:
+	var pace := float(content.rules.get("field_rest", 0.0))
+	var missing := int(player.max_hp) - int(player.hp)
+	if missing <= 0 or pace <= 0.0:
+		return 0
+	return maxi(1, ceili(float(missing) * float(content.rules.rest_full_days) / (float(player.max_hp) * pace)))
+
+## Sits still until the health is whole (batch 3): one step in place of several short stays.
+func recover() -> String:
+	var days := recover_days()
+	if days <= 0:
+		return "气血无亏，不必调息。"
+	return wait(mini(days, MAX_SPAN_DAYS))
+
+## The next occasion the player knows of that has not begun: {"event", "from", "title", "location"}, or {}.
+func next_occasion() -> Dictionary:
+	for entry: Dictionary in upcoming():
+		if int(entry.from) > int(world.day):
+			return entry
+	return {}
+
+## Stays here until the next known occasion begins (batch 3): one step in place of many short stays.
+func wait_until() -> String:
+	var occasion := next_occasion()
+	if occasion.is_empty():
+		return "近期没有约定可等。"
+	var days := int(occasion.from) - int(world.day)
+	if days > MAX_SPAN_DAYS:
+		return "那一天还太远。"
+	var text := wait(days)
+	if int(world.day) >= int(occasion.from) and ended.is_empty():
+		text = log_event("wait_until", {"duration": Calendar.duration_text(days), "location": player.location, "event": str(occasion.event)}) + " " + text
+	return text
 
 # --- Inventory (inventory.gd) ---------------------------------------------------------------
 

@@ -81,7 +81,7 @@ func _debate() -> void:
 	s.player.location = str(s.Sect.info(s, "qingyun").place)
 	s.Renown.change(s, 200)
 	await settled("dao")
-	check(words().contains("最近一笔感悟") and button("听讲") != null and not button("听讲").disabled and button("拜访") != null, "the 悟道 page tells of the insight that goes first, the lecture and the elder")
+	check(words().contains("待吸收感悟") and words().contains("闭关时顺带消化") and button("听讲") != null and not button("听讲").disabled and button("拜访") != null, "the 悟道 page tells of the insight waiting, the lecture and the elder")
 	s.player.affiliation = affiliation
 	s.world.day += 100
 

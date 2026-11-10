@@ -147,7 +147,11 @@ func _main() -> void:
 	game.retreat_limits = false
 	var said: String = game.cultivate(60)
 	# At the layer the retreat ends on (it practised the 主修 a layer up here).
-	check(game.Dao.pending_of(game, "wood") - before == game.Loadout.main_thoughts(game) * 2, "two months' retreat gathers two months' 感悟, waiting: " + said)
+	# 可玩性第 3 批: gathered, and taken up as the retreat goes (ten a day) — none of it left waiting.
+	var gathered: Array = game.chronicle.entries.filter(func(entry: Dictionary) -> bool: return str(entry.id) == "retreat_thoughts")
+	var taken: Array = game.chronicle.entries.filter(func(entry: Dictionary) -> bool: return str(entry.id) == "dao_absorb" and str(entry.args.dao_name) == str(game.content.dao_data.paths.wood))
+	check(gathered.size() == 1 and int(gathered[0].args.amount) == game.Loadout.main_thoughts(game) * 2, "two months' retreat gathers two months' 感悟: " + said)
+	check(taken.size() == 1 and int(taken[0].args.amount) == before + game.Loadout.main_thoughts(game) * 2 and game.Dao.pending_of(game, "wood") == 0, "and takes it up on the way: " + said)
 	check(game.chronicle.entries.any(func(entry: Dictionary) -> bool: return str(entry.id) == "retreat_thoughts"), "the 感悟 is written down")
 
 ## 质变层 (arsenal.gd marks): named mechanisms at the tier's layers, in the duel and out of it.

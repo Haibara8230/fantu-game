@@ -1217,7 +1217,7 @@
   },
   "rushi_banquet": {
     "title": "陆府夜宴",
-    "window": {"from": [1, 3, 16], "to": [999, 12, 30]},
+    "window": {"from": [1, 1, 9], "to": [999, 12, 30]},
     "trigger": "location",
     "location": "market",
     "priority": 3,

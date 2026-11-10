@@ -142,6 +142,13 @@ static func render(ui) -> void:
 		_spot_action(ui, grid, action)
 	if "join_sect" in spot.actions or "sect" in spot.actions:
 		_standing(ui, center, spot)
+	# One step until the health is whole (session.gd recover).
+	if session.recover_days() > 0:
+		_timed(ui, grid, "调息至气血恢复  ·  " + Calendar.duration_text(session.recover_days()), func() -> String: return session.recover(), "原地调息到气血尽复（静室的一半快）；约定临近时会提醒")
+	# One step to the next known occasion (session.gd wait_until).
+	var occasion: Dictionary = session.next_occasion()
+	if not occasion.is_empty() and int(occasion.from) - int(session.world.day) <= session.MAX_SPAN_DAYS:
+		_timed(ui, grid, "等到「%s」  ·  %s" % [str(occasion.title), Calendar.duration_text(int(occasion.from) - int(session.world.day))], func() -> String: return session.wait_until(), "原地停留到这件事开始（在%s）；途中调息，气血慢慢恢复" % str(session.content.locations.get(str(occasion.location), {}).get("name", "别处")))
 	for days: Variant in session.wait_options():
 		var span := int(days)
 		_timed(ui, grid, "停留  ·  " + Calendar.duration_text(span), func() -> String: return session.wait(span), "原地停留调息，气血慢慢恢复（静室的一半快）；约定临近时会提醒")

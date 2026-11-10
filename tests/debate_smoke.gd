@@ -175,21 +175,22 @@ func _saves() -> void:
 	var older := Session.new()
 	check(older.restore(old) and Debate.inspiration(older) == 20, "a save from before 灵感 starts at 20")
 
-## 思绪: each lot lasts three years from the month it came in, is told once when it goes, never stops a
-## retreat, and the first to go is absorbed first.
+## 思绪: insight waits for good (可玩性第 3 批; it used to go after three years), a lot a path and source,
+## and a retreat takes it up as it goes.
 func _thoughts() -> void:
 	var game := _game()
 	game.wait(10)
 	game.Dao.gain(game, "wood", 500, true, "斗法")
 	game.Dao.gain(game, "wood", 300, true, "斗法")
 	var lots: Array = game.Dao.state(game).thoughts
-	check(lots.size() == 1 and int(lots[0].amount) == 800 and int(lots[0].until) == 30 + 1080 and str(lots[0].from) == "斗法", "insight of one source in a month is one lot, lasting three years: %s" % str(lots))
+	check(lots.size() == 1 and int(lots[0].amount) == 800 and int(lots[0].until) == -1 and str(lots[0].from) == "斗法", "insight of one source is one lot, and never goes: %s" % str(lots))
 	game.wait(400)
 	game.Dao.gain(game, "wood", 200, true, "论道")
-	check(game.Dao.pending_of(game, "wood") == 1000 and int(game.Dao.next_lost(game).amount) == 800, "the lot that goes first is told")
+	game.Dao.gain(game, "wood", 100, true, "斗法")
+	check(game.Dao.pending_of(game, "wood") == 1100 and game.Dao.state(game).thoughts.size() == 2 and game.Dao.next_lost(game).is_empty() and game.Dao.lost_within(game, 3600) == 0, "more of a source joins its lot however long after; none is about to go")
 	game.player.stones = 5000
 	game.Dao.reflect(game, "wood", 10)
-	check(game.Dao.pending_of(game, "wood") == 700 and int(game.Dao.state(game).thoughts[0].amount) == 500, "reflecting takes from the first to go: %s" % str(game.Dao.state(game).thoughts))
+	check(game.Dao.pending_of(game, "wood") == 800 and int(game.Dao.state(game).thoughts[0].amount) == 600, "reflecting takes from the earliest lot: %s" % str(game.Dao.state(game).thoughts))
 	var long := _game()
 	var short := _game()
 	for g: Session in [long, short]:
@@ -198,10 +199,17 @@ func _thoughts() -> void:
 	long.cultivate(1200)
 	for step: int in 40:
 		short.wait(30)
-	check(long.Dao.pending(long).is_empty() and long.Dao.state(long).thoughts == short.Dao.state(short).thoughts, "three years on they are gone, however the days were passed")
-	var told: Array = long.chronicle.entries.filter(func(entry: Dictionary) -> bool: return str(entry.id) == "thoughts_lost")
-	check(told.size() == 1 and int(told[0].args.amount) == 500, "told once, a line a path")
-	check(int(long.world.day) == 1200, "and the retreat went on to its end")
+	check(short.Dao.pending_of(short, "fire") == 500 and short.chronicle.entries.all(func(entry: Dictionary) -> bool: return str(entry.id) != "thoughts_lost"), "three years of waiting on, nothing has gone")
+	var taken: Array = long.chronicle.entries.filter(func(entry: Dictionary) -> bool: return str(entry.id) == "dao_absorb" and str(entry.args.dao_name) == str(long.content.dao_data.paths.fire))
+	check(long.Dao.pending_of(long, "fire") == 0 and taken.size() == 1 and int(taken[0].args.amount) == 500 and int(long.Dao.state(long).xp.get("fire", 0)) == int(short.Dao.state(short).xp.get("fire", 0)) + 500, "a retreat takes the waiting insight up as it goes")
+	check(int(long.world.day) == 1200 and int(long.player.xp) > 0, "at no cost to the retreat, which went on to its end")
+	# A retreat takes up so much a day and no more; the rest waits for the next, or for a month set aside.
+	var heavy := _game()
+	heavy.Dao.gain(heavy, "wood", 5000, true, "论道")
+	var preview: Dictionary = heavy.retreat_preview(30)
+	heavy.cultivate(30)
+	var own: int = heavy.Loadout.main_thoughts(heavy)
+	check(int(preview.absorbed) == 300 and heavy.Dao.pending_of(heavy, "wood") + heavy.Dao.pending_of(heavy, heavy.Loadout.main_path(heavy)) * (0 if heavy.Loadout.main_path(heavy) == "wood" else 1) == 5000 + own - 300, "ten a day: a month takes up 300, as the scroll foretold (%d left)" % heavy.Dao.pending_of(heavy, "wood"))
 	var old: Dictionary = JSON.parse_string(JSON.stringify(game.snapshot()))
 	old.player.dao.erase("thoughts")
 	old.player.dao.pending = {"wood": 900, "fire": 0}
@@ -232,12 +240,27 @@ func _lectures() -> void:
 	game.Debate.lecture(game, false)
 	check(int(game.world.day) == day + 1 and game.Dao.pending_of(game, "sword") == 200, "a day's lecture, insight by rank")
 	check(not game.Debate.lecture_block(game, false).is_empty(), "once a month")
+	# 可玩性第 3 批: a retreat at the gate hears the lectures of its months without a step — none again
+	# for the month already heard, none away from the gate, none for a wanderer.
+	var before := game.Dao.pending_of(game, "sword") + int(game.Dao.state(game).xp.get("sword", 0))
+	var from := int(game.world.day)
+	game.cultivate(90)
+	var months := (int(game.world.day) - 1) / 30 - from / 30
+	var heard: Array = game.chronicle.entries.filter(func(entry: Dictionary) -> bool: return str(entry.id) == "lecture_retreat")
+	check(months >= 2 and heard.size() == 1 and int(heard[0].args.months) == months and int(heard[0].args.amount) == 200 * months, "a retreat at the gate hears the months' lectures, the one already heard left out (%d months)" % months)
+	check(game.Dao.pending_of(game, "sword") + int(game.Dao.state(game).xp.get("sword", 0)) >= before + 200 * months, "their insight is kept or taken up")
+	check(not game.Debate.lecture_block(game, false).is_empty(), "and the month the retreat ended in counts as heard")
+	var gate := str(game.player.location)
+	game.player.location = "town"
+	check(game.Debate.retreat_lectures(game, int(game.world.day), int(game.world.day) + 90).is_empty(), "none is heard in a retreat away from the gate")
+	game.player.location = gate
 	game.wait(30)
 	check(not game.Debate.lecture_block(game, true).is_empty(), "to give it, the sword must be 小成")
 	game.Dao.ensure(game).xp.sword = 8000
 	var contribution := int(game.player.get("contribution", 0))
+	var waiting: int = game.Dao.pending_of(game, "sword")
 	game.Debate.lecture(game, true)
-	check(int(game.player.contribution) == contribution + 30 and game.Dao.pending_of(game, "sword") == 350, "giving it brings contribution and a little insight")
+	check(int(game.player.contribution) == contribution + 30 and game.Dao.pending_of(game, "sword") == waiting + 150, "giving it brings contribution and a little insight")
 
 ## 拜访长老: the well-known, at a sect's gate, once a year.
 func _elders() -> void:

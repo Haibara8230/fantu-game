@@ -11,6 +11,11 @@ static func render(ui) -> void:
 	ui.center.add_child(ui.label("悟 道  ·  余 %d 点" % dao.points(s), 26, ui.GOLD))
 	ui.center.add_child(ui.paragraph("学习、功法突破积累道境；斗法与论道所得感悟需闭关吸收。境界成长、论道积累及各道融会贯通提供悟道点。"))
 	ui.center.add_child(ui.label("灵感 %d / %d · 随时日增长，悟性越高越快；与相熟的人论道时一局用尽，满 %d 起才能论道" % [s.Debate.inspiration(s), int(s.content.dao_data.inspiration.most), int(s.content.dao_data.inspiration.least)], 16, ui.INK))
+	var waiting := 0
+	for amount: Variant in dao.pending(s).values():
+		waiting += int(amount)
+	if dao.lasting(s.content) and waiting > 0:
+		ui.center.add_child(ui.label("待吸收感悟 %d 点 · 不会散去，闭关时顺带消化（每日至多 %d 点），也可专门闭关感悟" % [waiting, int(s.content.dao_data.reflection.get("retreat_xp", 0))], 16, Color("#e3c08a")))
 	var lost: Dictionary = dao.next_lost(s)
 	if not lost.is_empty():
 		ui.center.add_child(ui.label("最近一笔感悟 · %s道 %d 点（%s），%s散去" % [s.content.dao_data.paths[str(lost.path)], int(lost.amount), str(lost.from), Calendar.short_text(int(lost.until))], 16, Color("#e3c08a")))

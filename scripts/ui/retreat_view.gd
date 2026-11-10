@@ -388,6 +388,9 @@ static func preview_text(session, days: int) -> String:
 		lines.append("精进 %d 日：这些日子修为 +%d%%（出关还剩 %d 日）" % [int(plan.vigor_spent), int(vigor.percent), int(plan.vigor)])
 	elif not vigor.is_empty():
 		lines.append("没有精进：胜过不弱于自己的对手，每胜一场此后 %d 日闭关修为 +%d%%" % [int(vigor.days), int(vigor.percent)])
+	# Waiting insight taken up on the way (dao.gd absorb_plan), and the gate's lectures of these months.
+	if int(plan.get("absorbed", 0)) > 0:
+		lines.append("顺带消化感悟约 %d 点（每日至多 %d 点，不占修炼）" % [int(plan.absorbed), int(session.content.dao_data.reflection.get("retreat_xp", 0))])
 	var rent: int = session.Cultivation.rent(session, int(plan.days))
 	if rent > 0:
 		lines.append("房钱 %d 灵石" % rent)
@@ -395,6 +398,8 @@ static func preview_text(session, days: int) -> String:
 		lines.append("第 %d 日%s开始，届时出关" % [stop, woken])
 	if int(plan.days) < stop:
 		lines.append("约第 %d 日修为%s而出关" % [int(plan.days), "臻于此境之极" if int(session.player.xp) + int(plan.xp) >= session.xp_cap() and session.xp_cap() >= 0 else "触及瓶颈"])
+	if session.Sect.member(session) and str(session.Sect.own(session).place) == str(session.player.location):
+		lines.append("闭关期间的宗门讲法照常听，感悟按月积下")
 	var lost: int = session.Dao.lost_within(session, int(plan.days))
 	if lost > 0:
 		lines.append("期间有 %d 点感悟未及吸收而散去" % lost)

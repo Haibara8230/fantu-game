@@ -99,7 +99,8 @@ static func gain(s, path: String, amount: int, pending: bool = false, from: Stri
 static func think(s, path: String, amount: int, from: String) -> void:
 	var day := int(s.world.day)
 	var month := day if posmod(day, 30) == 0 else day - posmod(day, 30) + 30
-	var until := month + int(s.content.dao_data.thoughts.years) * 360
+	# Lasting 思绪 (`thoughts.lasting`, docs/PLAYABILITY_PLAN_20261110.md batch 3) never go.
+	var until := -1 if lasting(s.content) else month + int(s.content.dao_data.thoughts.years) * 360
 	var lots: Array = ensure(s).thoughts
 	for lot: Dictionary in lots:
 		if str(lot.path) == path and str(lot.from) == from and int(lot.until) == until:
@@ -108,6 +109,10 @@ static func think(s, path: String, amount: int, from: String) -> void:
 	lots.append({"path": path, "amount": mini(LIMIT, amount), "from": from.left(24), "until": until})
 	if lots.size() > int(s.content.dao_data.thoughts.most):
 		lots.remove_at(_earliest(lots, ""))
+
+## Whether insight waits for good: no lot goes, whatever day it carries.
+static func lasting(content) -> bool:
+	return bool(content.dao_data.get("thoughts", {}).get("lasting", false))
 
 ## The index of the lot of `path` ("" any) that goes first, -1 when none.
 static func _earliest(lots: Array, path: String) -> int:
@@ -136,11 +141,13 @@ static func pending_of(s, path: String) -> int:
 static func next_lost(s) -> Dictionary:
 	var lots: Array = state(s).get("thoughts", [])
 	var index := _earliest(lots, "")
-	return lots[index] if index >= 0 and int(lots[index].until) >= 0 else {}
+	return lots[index] if index >= 0 and int(lots[index].until) >= 0 and not lasting(s.content) else {}
 
 ## How much insight goes within `days` from today.
 static func lost_within(s, days: int) -> int:
 	var total := 0
+	if lasting(s.content):
+		return total
 	for lot: Dictionary in state(s).get("thoughts", []):
 		if int(lot.until) >= 0 and int(lot.until) <= int(s.world.day) + days:
 			total += int(lot.amount)
@@ -149,7 +156,7 @@ static func lost_within(s, days: int) -> int:
 ## Lots whose day has come are gone; told once, a line a path. Nothing is interrupted.
 static func expire(s) -> Array[String]:
 	var texts: Array[String] = []
-	if s.player.is_empty() or not s.player.has("dao"):
+	if s.player.is_empty() or not s.player.has("dao") or lasting(s.content):
 		return texts
 	var day := int(s.world.day)
 	var lost := {}
@@ -164,6 +171,58 @@ static func expire(s) -> Array[String]:
 	s.player.dao.thoughts = kept
 	for path: String in lost:
 		texts.append(s.log_event("thoughts_lost", {"dao_name": s.content.dao_data.paths[path], "amount": int(lost[path])}))
+	return texts
+
+# --- Absorbed in a retreat (batch 3) -----------------------------------------------------------------
+
+## A retreat takes up waiting insight as it goes: `reflection.retreat_xp` for each day spent, of what
+## waits when it ends (its own 主修 感悟 and the gate's lectures included), at no cost to the cultivation.
+static func retreat_take(s, days: int) -> int:
+	return mini(absorbable(s), days * int(s.content.dao_data.reflection.get("retreat_xp", 0)))
+
+## How much waiting insight a retreat could take up: every lot of a 道 short of its last stage.
+static func absorbable(s) -> int:
+	if not s.player.has("dao"):
+		return 0
+	var total := 0
+	var room := {}
+	for lot: Dictionary in state(s).get("thoughts", []):
+		var path := str(lot.path)
+		if stage_of(s, path) >= 5:
+			continue
+		if not room.has(path):
+			room[path] = LIMIT - int(state(s).xp.get(path, 0))
+		var taken := mini(int(lot.amount), int(room[path]))
+		room[path] = int(room[path]) - taken
+		total += taken
+	return total
+
+## Takes up `amount` of the waiting insight, the lots that go first first. Returns the chronicle lines,
+## a line a path.
+static func absorb(s, amount: int) -> Array[String]:
+	var texts: Array[String] = []
+	var gained := {}
+	var lots: Array = ensure(s).thoughts
+	var order: Array = range(lots.size())
+	order.sort_custom(func(a: int, b: int) -> bool: return _ends(lots[a]) < _ends(lots[b]) or (_ends(lots[a]) == _ends(lots[b]) and a < b))
+	var left := amount
+	for index: int in order:
+		if left <= 0:
+			break
+		var lot: Dictionary = lots[index]
+		var path := str(lot.path)
+		if stage_of(s, path) >= 5:
+			continue
+		var taken := mini(mini(left, int(lot.amount)), LIMIT - int(state(s).xp.get(path, 0)) - int(gained.get(path, 0)))
+		if taken <= 0:
+			continue
+		lot.amount = int(lot.amount) - taken
+		gained[path] = int(gained.get(path, 0)) + taken
+		left -= taken
+	ensure(s).thoughts = lots.filter(func(lot: Dictionary) -> bool: return int(lot.amount) > 0)
+	for path: String in gained:
+		gain(s, path, int(gained[path]))
+		texts.append(s.log_event("dao_absorb", {"dao_name": s.content.dao_data.paths[path], "amount": int(gained[path])}))
 	return texts
 
 static func after_learning(s, art: Dictionary, layer: bool = false) -> void:
@@ -289,6 +348,8 @@ static func valid_data(content) -> bool:
 	for key: String in ["xp_per_day"]:
 		if not data.reflection.has(key):
 			return false
+	if not data.thoughts.get("lasting", false) is bool:
+		return false
 	for key: String in ["days", "point_every", "favor", "cooldown"]:
 		if not _whole(data.debate.get(key), LIMIT) or int(data.debate[key]) <= 0:
 			return false

@@ -90,14 +90,29 @@ func _opening() -> Session:
 		game.wait(1)
 	check(game.pending_event.get("id", "") == "rushi_auction" and game.has_flag("mirror_seen") and game.world.people.wen_zhaoheng.met, "the first auction: the broken mirror shows a city, the old cultivator watches")
 	game.choose_event("watch")
+	# 可玩性第 3 批: the banquet follows the auction at once; 潜龙会 is an appointment of its own in the
+	# third month, reached in one step by waiting for it.
 	while game.pending_event.is_empty() and int(game.world.day) < 90:
 		game.wait(1)
-	check(game.pending_event.get("id", "") == "qianlong_entry" and game.world.people.wenren_zhao.met, "三月初 潜龙会 opens; 闻人照 is there")
-	game.choose_event("watch")
-	while game.pending_event.is_empty() and int(game.world.day) < 120:
-		game.wait(1)
-	check(game.pending_event.get("id", "") == "rushi_banquet", "the 陆府 banquet follows")
+	check(game.pending_event.get("id", "") == "rushi_banquet" and int(game.world.day) < 20, "the 陆府 banquet follows the auction, with no wait for the third month (day %d)" % int(game.world.day))
 	game.choose_event("ye")
+	check(game.world.people.wenren_zhao.met, "闻人照 is met at the banquet")
+	var side := Session.new()
+	side.encounters_enabled = false
+	check(side.restore(JSON.parse_string(JSON.stringify(game.snapshot()))), "the journey reads back")
+	var occasion: Dictionary = side.next_occasion()
+	var told := side.wait_until()
+	check(str(occasion.get("event", "")) == "qianlong_entry" and int(side.world.day) == int(occasion.from) and told.contains("等到") and side.pending_event.get("id", "") == "qianlong_entry", "waiting for the next occasion brings 潜龙会 in one step (%s)" % told)
+	# 调息至气血恢复: one step in place of several short stays.
+	side.pending_event = {}
+	side.player.hp = 1
+	var need: int = side.recover_days()
+	var at := int(side.world.day)
+	side.recover()
+	check(need > 10 and int(side.world.day) == at + need and int(side.player.hp) == int(side.player.max_hp) and side.recover_days() == 0 and side.recover().contains("不必"), "sitting still until whole takes the days it needs, once (%d)" % need)
+	var idle := Session.new()
+	idle.new_game("无约", 3, ["metal"], "plain", {})
+	check(idle.next_occasion().is_empty() == idle.wait_until().contains("没有约定"), "with nothing known ahead there is nothing to wait for")
 	check(game.story_state("rushi") == "done" and game.has_flag("rushi_done") and game.has_flag("heard_qingyun_recruit"), "the banquet ends the opening, with 青云's recruiting known")
 	check(game.story_at("mirror", "tianhe"), "and the old city's first clue: the 天河 crossing on a full moon")
 	game.travel("ferry")

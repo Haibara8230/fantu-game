@@ -5,8 +5,8 @@
   "stages": [{"name": "初窥门径", "xp": 1000}, {"name": "略有小成", "xp": 8000}, {"name": "融会贯通", "xp": 30000}, {"name": "道之真境", "xp": 70000}, {"name": "大道已成", "xp": 150000}],
   "paths": {"metal": "金", "wood": "木", "water": "水", "fire": "火", "earth": "土", "qi": "气", "body": "体", "sword": "剑", "spirit": "神", "array": "阵", "alchemy": "丹", "craft": "器"},
   "learning": {"xp_per_tier": 288, "layer_xp": 144, "required_stage_by_tier": [0, 0, 1, 2, 3]},
-  "reflection": {"days": 30, "xp_per_day": 30, "battle_insight": 144},
-  "thoughts": {"years": 3, "most": 600},
+  "reflection": {"days": 30, "xp_per_day": 30, "retreat_xp": 10, "battle_insight": 144},
+  "thoughts": {"years": 3, "most": 600, "lasting": true},
   "lecture": {"days": 1, "listen": [200, 300, 450, 650, 900], "teach_stage": 2, "teach_contribution": 15, "teach_thoughts": 150},
   "inspiration": {"start": 20, "most": 100, "per_month": 6, "least": 20, "full": 80, "most_scale": 1.25},
   "debate": {
