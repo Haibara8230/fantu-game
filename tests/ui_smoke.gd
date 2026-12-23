@@ -196,6 +196,9 @@ func _watch_walk() -> Dictionary:
 ## A button in the window, or on the place's scene (the people drawer, the way out).
 func _button(text_part: String) -> Button:
 	for button: Button in main.center.find_children("*", "Button", true, false) + main.scene_layer.find_children("*", "Button", true, false):
+		# The faces in the people drawer go by who they are.
+		if button.has_meta("person") and " · " in text_part and button.tooltip_text.begins_with(text_part + "\n"):
+			return button
 		if (text_part.begins_with("[") and button.name == "ArtSlot" + text_part.get_slice("]", 0).trim_prefix("[")) or button.text.contains("回合结束" if text_part == "结束回合" else text_part):
 			return button
 	return null
@@ -360,7 +363,9 @@ func _run() -> void:
 	check(main.journal_text.text == "\n".join(main.session.journal_lines().slice(-2)) and main.journal_text.text.contains("【1年1月"), "the latest records show at the corner")
 	var hud := _texts(main.hud_status, "Label")
 	check(hud.contains("青禾") and hud.contains("气血") and hud.contains("修为  0 / 2000"), "the HUD shows who you are and how you stand")
-	check(_button("闭关修炼") != null and _button("突破境界") != null and _button("停留  ·  1 日") != null, "the chamber offers retreat, breakthrough and waiting")
+	check(_button("闭关修炼") != null and _button("突破境界") == null and _button("停留  ·  1 日") != null, "the chamber offers retreat and waiting; no barrier yet, no breakthrough")
+	# Joining the sect opened its page (unlocks.gd): the card that says so is put away.
+	main.GainsCard.close(main)
 	main.hud_icons.status.pressed.emit()
 	check(main.current_screen() == "panel" and not main.hud_left.visible and main.tab_row.visible, "人物 opens the character panel over the world")
 	var status := _screen("Label")

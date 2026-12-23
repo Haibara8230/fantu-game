@@ -155,6 +155,7 @@ func _run() -> void:
 	await _shot("02f_sect_wanderer")
 	main.set_guide_enabled(true)
 	main.run(main.session.join_sect)
+	main.GainsCard.close(main)
 	await _shot("02_story")
 	main.close_story()
 	await _shot("03_sect_with_card")

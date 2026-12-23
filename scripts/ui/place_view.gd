@@ -180,6 +180,8 @@ static func render(ui) -> void:
 	center.add_child(grid)
 	var trading := false
 	for action: String in spot.actions:
+		if not session.Unlocks.is_open(session, "act:" + action):
+			continue
 		if action in ["shop", "sell"]:
 			if not trading:
 				trading = true
@@ -270,7 +272,7 @@ static func _standing(ui, center: VBoxContainer, spot: Dictionary) -> void:
 static func _open_spots(session, location_id: String) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	for spot: Dictionary in session.content.locations[location_id].spots:
-		if session.spot_open(spot):
+		if session.spot_open(spot) and session.Unlocks.spot_open(session, location_id, str(spot.id)):
 			result.append(spot)
 	if result.is_empty():
 		result.append({"id": "", "name": "此地", "description": "", "actions": []})

@@ -23,8 +23,8 @@ static func render(ui) -> void:
 	ui.forge_plan = plan
 	# Materials.
 	center.add_child(ui.label("材料", 17, ui.MUTED))
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 8)
+	var row := HFlowContainer.new()
+	row.add_theme_constant_override("h_separation", 8)
 	center.add_child(row)
 	for material_id: String in held:
 		var item: Dictionary = session.content.item(material_id)
@@ -35,8 +35,8 @@ static func render(ui) -> void:
 		row.add_child(pick)
 	# Bases.
 	center.add_child(ui.label("打成", 17, ui.MUTED))
-	var shapes := HBoxContainer.new()
-	shapes.add_theme_constant_override("separation", 8)
+	var shapes := HFlowContainer.new()
+	shapes.add_theme_constant_override("h_separation", 8)
 	center.add_child(shapes)
 	var slots: Dictionary = session.content.equipment_data.slots
 	for base_id: String in bases:
@@ -47,8 +47,8 @@ static func render(ui) -> void:
 		shapes.add_child(pick)
 	# Element.
 	center.add_child(ui.label("属性", 17, ui.MUTED))
-	var natures := HBoxContainer.new()
-	natures.add_theme_constant_override("separation", 8)
+	var natures := HFlowContainer.new()
+	natures.add_theme_constant_override("h_separation", 8)
 	center.add_child(natures)
 	var elements: Dictionary = session.content.technique_data.elements
 	for element: String in ["none"] + elements.keys():

@@ -30,6 +30,7 @@ const RetreatView = preload("res://scripts/ui/retreat_view.gd")
 const RoamView = preload("res://scripts/ui/roam_view.gd")
 const ConfessView = preload("res://scripts/ui/confess_view.gd")
 const TradeView = preload("res://scripts/ui/trade_view.gd")
+const RoomView = preload("res://scripts/ui/room_view.gd")
 const PlaceView = preload("res://scripts/ui/place_view.gd")
 const ExpeditionView = preload("res://scripts/ui/expedition_view.gd")
 const YearsScroll = preload("res://scripts/ui/years_scroll.gd")
@@ -122,6 +123,8 @@ var ceremony: Dictionary = {}
 var breakthrough_plan: Dictionary = {}
 var profile_open := false
 var drawer_open := true
+# Whether 闭关 shows how its rate is made up (retreat_view.gd).
+var retreat_reckoning := false
 var people_filter := "all"
 var tracked_goal := ""
 var arts_filter := "all"
@@ -229,6 +232,7 @@ var tip_page: Dictionary = {}
 # The card on screen, if any, so it can be turned into a bubble beside its button (guide.gd).
 var tip_card: Control = null
 # The 获得 card on screen (gains_card.gd) and the gains it lists.
+var gains_news: Array = []
 var gains: Array[Dictionary] = []
 var gains_card: Control = null
 var guide_toggle: CheckBox
@@ -475,7 +479,7 @@ func _arrange(screen: String) -> void:
 	Hud.set_shown(self, world, screen == "map")
 	world_map.visible = screen == "map"
 	# In a telling the people stand in it, behind the words.
-	scene_layer.visible = screen in ["place", "trip"] or (screen == "full" and session.ended.is_empty() and ceremony.is_empty() and (not story.is_empty() or not session.pending_event.is_empty()))
+	scene_layer.visible = screen in ["place", "trip", "retreat", "alchemy", "forge"] or (screen == "full" and session.ended.is_empty() and ceremony.is_empty() and (not story.is_empty() or not session.pending_event.is_empty()))
 	if not screen in ["place", "trip"]:
 		_sketch_backdrop(false)
 	var dueling: bool = screen == "full" and not session.battle.is_empty() and ceremony.is_empty() and story.is_empty() and session.pending_event.is_empty() and session.ended.is_empty()
@@ -559,7 +563,14 @@ func _arrange(screen: String) -> void:
 					window.offset_top = -20.0 - height
 				else:
 					_place_window(0.0, 1.0, 14.0, -60.0, 14.0)
-		"retreat", "trade", "alchemy", "field", "forge", "tianji", "guishi", "estate":
+		"retreat", "alchemy", "forge":
+			# Done in a room: its picture is the screen, the scroll keeps to the right (room_view.gd).
+			backdrop.texture = RoomView.picture(self, screen)
+			backdrop.visible = backdrop.texture != null
+			shade.color.a = 0.18
+			_place_window(0.36, 1.0, 22.0, -26.0)
+			window.offset_right = -20.0
+		"trade", "field", "tianji", "guishi", "estate":
 			# Smaller scrolls over the place, which darkens behind them.
 			shade.color.a = 0.6
 			_place_window(0.0, 1.0, 40.0, -64.0, 96.0)
@@ -574,6 +585,9 @@ func _arrange(screen: String) -> void:
 			var view_id: String = pair[0]
 			# 神游 (roam_view.gd) is there from 化神 on.
 			if view_id == "roam" and int(session.player.realm) < session.content.realms.size() - 1:
+				continue
+			# Pages come as the way opens them (unlocks.gd); one already open stays while it is read.
+			if view_id != view and not session.Unlocks.is_open(session, "tab:" + view_id):
 				continue
 			var tab: Button = button(pair[1], func() -> void: set_view(view_id))
 			tab.disabled = view_id == view
@@ -643,6 +657,8 @@ func render() -> void:
 		PlaceView.render_scene(self, scene_layer)
 	elif screen == "trip":
 		ExpeditionView.render(self, scene_layer)
+	elif screen in RoomView.SCREENS:
+		RoomView.render(self, scene_layer, screen)
 	if not session.Expedition.active(session):
 		trip_shown = ""
 	if session.battle.is_empty():
@@ -1605,13 +1621,14 @@ func run(callback: Callable, announce: bool = true) -> void:
 		return
 	var before := _cue_state()
 	var held := GainsCard.snapshot(session)
+	var opened: Array[String] = session.Unlocks.opened(session)
 	var mark: int = session.chronicle.added
 	var message: String = callback.call()
 	_stage_story(mark)
 	_cue_changes(before)
 	notice(message + (" 自动存档失败：" + autosave_error if not autosave_error.is_empty() else ""))
 	if announce:
-		GainsCard.show(self, GainsCard.gains(session, held))
+		GainsCard.show(self, GainsCard.gains(session, held), session.Unlocks.news(session, opened) if session.battle.is_empty() else [])
 
 ## Picks out of an action's new chronicle entries what the centre panel should stage: an illustrated
 ## moment that needed no choice (the serpent breaking out), a storyline's words or a 传音 (told in a

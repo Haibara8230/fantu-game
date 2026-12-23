@@ -4,6 +4,7 @@ extends RefCounted
 ## gained slips by in the notice line. It closes on 收下 or a click outside; gains that come while it is
 ## open join it. Presentation only: it compares what the player held before an action with after.
 const ArtLibrary = preload("res://scripts/ui/art_library.gd")
+const UiSkin = preload("res://scripts/ui/ui_skin.gd")
 const SIDE := 64.0
 const COLUMNS := 6
 ## The picture of the 灵石 entry (assets/art/icons/items/spirit_stones.svg).
@@ -58,9 +59,10 @@ static func gains(session, before: Dictionary) -> Array[Dictionary]:
 	return result
 
 ## Shows `entries` in the card, opening it or adding to the one on screen.
-static func show(ui, entries: Array[Dictionary]) -> void:
-	if entries.is_empty():
+static func show(ui, entries: Array[Dictionary], news: Array = []) -> void:
+	if entries.is_empty() and news.is_empty():
 		return
+	ui.gains_news.append_array(news)
 	for entry: Dictionary in entries:
 		_merge(ui.gains, entry)
 	if ui.gains_card != null and is_instance_valid(ui.gains_card):
@@ -70,6 +72,7 @@ static func show(ui, entries: Array[Dictionary]) -> void:
 
 static func close(ui) -> void:
 	ui.gains.clear()
+	ui.gains_news.clear()
 	if ui.gains_card != null and is_instance_valid(ui.gains_card):
 		ui.gains_card.queue_free()
 	ui.gains_card = null
@@ -102,17 +105,30 @@ static func _build(ui) -> Control:
 	var body := VBoxContainer.new()
 	body.add_theme_constant_override("separation", 16)
 	card.add_child(body)
-	var title: Label = ui.label("获  得", 30, ui.GOLD)
+	var title: Label = ui.label("获  得" if not ui.gains.is_empty() else "新  识", 30, ui.GOLD)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	body.add_child(title)
 	var grid := GridContainer.new()
-	grid.columns = mini(COLUMNS, ui.gains.size())
+	grid.columns = clampi(ui.gains.size(), 1, COLUMNS)
 	grid.add_theme_constant_override("h_separation", 18)
 	grid.add_theme_constant_override("v_separation", 14)
 	body.add_child(grid)
 	for entry: Dictionary in ui.gains:
 		grid.add_child(_cell(ui, entry))
-	var take: Button = ui.button("收下", func() -> void: close(ui), "Esc 或点击空白处也可收起")
+	# What opened with it (unlocks.gd): a line each under the things.
+	for piece: Dictionary in ui.gains_news:
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 14)
+		body.add_child(row)
+		var name: Label = ui.label(str(piece.title), 20, ui.GOLD)
+		name.add_theme_font_override("font", UiSkin.title_font())
+		name.custom_minimum_size.x = 118
+		name.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		row.add_child(name)
+		var words: Label = ui.paragraph(str(piece.text), ui.INK)
+		words.custom_minimum_size.x = 430
+		row.add_child(words)
+	var take: Button = ui.button("收下" if not ui.gains.is_empty() else "知道了", func() -> void: close(ui), "Esc 或点击空白处也可收起")
 	take.custom_minimum_size.x = 160
 	take.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	body.add_child(take)

@@ -12,8 +12,7 @@ const DEADLINE_GOALS := ["serpent", "auction", "tournament", "sealed"]
 
 static func render_retreat(ui) -> void:
 	var session = ui.session
-	var columns := _columns(ui)
-	var right: VBoxContainer = columns.get_child(1)
+	var right := _column(ui)
 	if not ui.retreat_playback.is_empty():
 		_playback(ui, right)
 		return
@@ -28,13 +27,24 @@ static func render_retreat(ui) -> void:
 		right.add_child(ui.paragraph("%s：修炼收益 ×%.1f，每月房钱 %d 灵石；手头灵石够住 %s。" % [room.name, float(room.rate), int(room.rent), Calendar.duration_text(mini(session.Cultivation.paid_days(session), 36000))], ui.INK))
 	elif not room.is_empty() and not is_equal_approx(float(room.rate), 1.0):
 		right.add_child(ui.paragraph("%s：修炼收益 ×%.1f，不收房钱。" % [room.name, float(room.rate)], ui.INK))
-	right.add_child(ui.label("每月修为  %d" % int(round(session.cultivation_rate() * mind_percent / 100.0 * efficiency / 100.0)), 26, ui.GOLD))
+	var rate := HBoxContainer.new()
+	rate.add_theme_constant_override("separation", 16)
+	right.add_child(rate)
+	rate.add_child(ui.label("每月修为  %d" % int(round(session.cultivation_rate() * mind_percent / 100.0 * efficiency / 100.0)), 28, ui.GOLD))
+	# How the rate is made up is there for the asking; what lowers it is said by itself.
+	var reckon: Button = ui.button("收起算法" if ui.retreat_reckoning else "怎么算的", func() -> void:
+		ui.retreat_reckoning = not ui.retreat_reckoning
+		ui.render(), "灵根、主修与宝物、心神、心境各占多少")
+	reckon.add_theme_font_size_override("font_size", 14)
+	reckon.custom_minimum_size.y = 32
+	rate.add_child(reckon)
 	if session.Loadout.main_thoughts(session) > 0:
 		right.add_child(ui.label("每月感悟  %s道 %d（主修%s，出关后须感悟吸收）" % [session.content.dao_data.paths[session.Loadout.main_path(session)], session.Loadout.main_thoughts(session), session.Loadout.main_method(session).name], 15, ui.INK))
 	var grade: Dictionary = session.content.root_grade(session.player.get("roots", []))
 	var sources := GridContainer.new()
 	sources.columns = 2
 	sources.add_theme_constant_override("h_separation", 24)
+	sources.visible = ui.retreat_reckoning or efficiency < 100 or mind_percent < 100
 	right.add_child(sources)
 	sources.add_child(ui.label("灵根 · %s  ×%.2f" % [session.root_title(), float(grade.speed)], 15))
 	sources.add_child(ui.label("主修与宝物  +%d%%" % int(round(float(session.bonuses().cultivation) * 100.0)), 15))
@@ -63,11 +73,19 @@ static func render_retreat(ui) -> void:
 	slider.max_value = most
 	slider.step = 1
 	slider.value = clampi(ui.retreat_days / step, 1, most)
-	slider.custom_minimum_size.x = 320
 	slider.editable = most > 1
-	right.add_child(slider)
-	var length: Label = ui.label("", 18)
-	right.add_child(length)
+	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var span := HBoxContainer.new()
+	span.add_theme_constant_override("separation", 14)
+	right.add_child(span)
+	span.add_child(slider)
+	var length: Label = ui.label("", 20, ui.GOLD)
+	length.custom_minimum_size.x = 84
+	span.add_child(length)
+	var presets := HBoxContainer.new()
+	presets.add_theme_constant_override("separation", 6)
+	span.add_child(presets)
 	# How the door is kept: stronger alone, or a little slower with people let in.
 	var doors := HBoxContainer.new()
 	doors.add_theme_constant_override("separation", 8)
@@ -89,7 +107,9 @@ static func render_retreat(ui) -> void:
 	var preview: Label = ui.paragraph("", ui.INK)
 	right.add_child(preview)
 	var start: Button = ui.button("开始闭关", func() -> void: ui.start_retreat(ui.retreat_days), "只在勾选的约定到期或寿元告急时提前出关" if bool(session.Seclusion.door(session.content, ui.retreat_door).wakes) else "只在寿元告急时提前出关")
-	start.custom_minimum_size.x = 200
+	start.custom_minimum_size = Vector2(240, 54)
+	start.add_theme_font_size_override("font_size", 22)
+	ui.tint(start, ui.GOLD)
 	right.add_child(start)
 	var refresh := func(value: float) -> void:
 		ui.retreat_days = mini(int(value) * step, cap)
@@ -97,9 +117,6 @@ static func render_retreat(ui) -> void:
 		preview.text = preview_text(session, ui.retreat_days, ui.retreat_door)
 	slider.value_changed.connect(refresh)
 	refresh.call(slider.value)
-	var presets := HBoxContainer.new()
-	presets.add_theme_constant_override("separation", 8)
-	right.add_child(presets)
 	for units: int in [1, 3, 12]:
 		var days := mini(cap, units * step)
 		var pick: Button = ui.button(Calendar.duration_text(days), func() -> void: slider.value = clampi(units, 1, most), "选择时间并更新出关预览")
@@ -111,8 +128,7 @@ static func render_retreat(ui) -> void:
 ## days here, and the scroll plays the study back (main.gd start_insight).
 static func render_insight(ui) -> void:
 	var session = ui.session
-	var columns := _columns(ui)
-	var right: VBoxContainer = columns.get_child(1)
+	var right := _column(ui)
 	if not ui.retreat_playback.is_empty():
 		_playback(ui, right)
 		return
@@ -189,8 +205,7 @@ static func _insight_row(ui, parent: VBoxContainer, picture: Texture2D, text: St
 
 static func render_breakthrough(ui) -> void:
 	var session = ui.session
-	var columns := _columns(ui)
-	var right: VBoxContainer = columns.get_child(1)
+	var right := _column(ui)
 	var need: Dictionary = session.next_breakthrough()
 	if need.is_empty():
 		right.add_child(ui.paragraph("后续境界尚未开放。", ui.INK))
@@ -429,19 +444,17 @@ static func _mood(efficiency: int) -> String:
 	return "平和" if efficiency >= 100 else ("浮躁" if efficiency >= 75 else "倦怠")
 
 ## The scroll's two columns: the deadlines coming up on the left, the tab's own content on the right.
-static func _columns(ui) -> HBoxContainer:
+## The page itself: what is done here comes first, the dates to keep in mind under it.
+static func _column(ui) -> VBoxContainer:
 	var session = ui.session
-	var columns := HBoxContainer.new()
-	columns.add_theme_constant_override("separation", 28)
-	ui.center.add_child(columns)
-	var left := VBoxContainer.new()
-	left.custom_minimum_size.x = 300
-	left.add_theme_constant_override("separation", 6)
-	columns.add_child(left)
 	var right := VBoxContainer.new()
 	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	right.add_theme_constant_override("separation", 10)
-	columns.add_child(right)
+	ui.center.add_child(right)
+	ui.center.add_child(HSeparator.new())
+	var left := VBoxContainer.new()
+	left.add_theme_constant_override("separation", 6)
+	ui.center.add_child(left)
 	left.add_child(ui.label("近 期 大 事", 18, ui.GOLD))
 	var any := false
 	for goal: Dictionary in Goals.current(session):
@@ -483,7 +496,7 @@ static func _columns(ui) -> HBoxContainer:
 		left.add_child(ui.paragraph("勾选的约定到期时提前出关；其余消息不打断闭关，出关后在「任务 · 消息」查看。", ui.MUTED))
 	left.add_child(ui.paragraph("远期约定可在「任务 · 约定」查看。", ui.MUTED))
 	left.add_child(ui.label("寿元尽于历元 %d 年" % Calendar.year(session.lifespan_end_day()), 14, ui.MUTED))
-	return columns
+	return right
 
 ## A retreat being played back: the days and the xp going by.
 static func _playback(ui, parent: VBoxContainer) -> void:

@@ -213,6 +213,9 @@ static func placeholder_portrait(person_id: String, path: String) -> bool:
 ## A person cut out of their portrait's ground, to stand in a scene (tools/art/cut_portraits.py), or null.
 static func standing(person_id: String) -> Texture2D:
 	var path := ROOT + "standing/%s.png" % person_id
+	if not ResourceLoader.exists(path):
+		# Their portrait may go by a name of its own (portrait_art).
+		path = ROOT + "standing/%s.png" % preferred_portrait_path(person_id).get_file().get_basename()
 	return texture(path) if ResourceLoader.exists(path) else null
 
 static func portrait_path(person_id: String) -> String:
@@ -356,7 +359,14 @@ static func pick_portrait(person_id: String, person: Dictionary, world_seed: int
 	var role: String = str(person.get("kind", "")) + "_"
 	var preferred := candidates.filter(func(path: String) -> bool: return path.get_file().begins_with(role))
 	var choices: Array = preferred if not preferred.is_empty() else candidates
-	return choices[absi(hash([world_seed, person_id])) % choices.size()]
+	# A face lent to one of the story's own people is nobody else's: the next one is taken.
+	var taken: Array = _config().get("portrait_taken", [])
+	var at := absi(hash([world_seed, person_id])) % choices.size()
+	for step: int in choices.size():
+		var found: String = choices[(at + step) % choices.size()]
+		if not found.get_file().get_basename() in taken:
+			return found
+	return choices[at]
 
 ## Pool images for several people at once (tools and tests).
 static func assign_pool(people: Dictionary, world_seed: int, index: Dictionary) -> Dictionary:

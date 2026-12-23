@@ -69,7 +69,7 @@ static func render_drawer(ui, layer: Control) -> void:
 	var drawer := PanelContainer.new()
 	drawer.name = "PeopleDrawer"
 	drawer.add_theme_stylebox_override("panel", ui.style(Color(0.04, 0.09, 0.1, 0.88), Color("#41615e"), 10))
-	drawer.anchor_top = 0.52
+	drawer.anchor_top = 0.325
 	drawer.anchor_bottom = 1.0
 	drawer.offset_right = 300.0
 	# Room below for the latest records.
@@ -95,6 +95,7 @@ static func render_drawer(ui, layer: Control) -> void:
 		ui.people_filter = filter_ids[index]
 		ui.show_everyone_here = true
 		ui.render())
+	filters.visible = here.size() > PEOPLE_SHOWN_HERE or ui.people_filter != "all"
 	column.add_child(filters)
 	here = filtered_here(ui, here)
 	if here.is_empty():
@@ -107,9 +108,19 @@ static func render_drawer(ui, layer: Control) -> void:
 	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	list.add_theme_constant_override("separation", 4)
 	scroll.add_child(list)
+	# The people the story knows come as faces, three in a row; everyone else as a line under them.
+	var faces := GridContainer.new()
+	faces.name = "Faces"
+	faces.columns = 3
+	faces.add_theme_constant_override("h_separation", 6)
+	faces.add_theme_constant_override("v_separation", 6)
+	list.add_child(faces)
 	var shown := 0
 	for person_id: String in here:
 		var generated: bool = session.is_generated(person_id)
+		if not generated:
+			faces.add_child(_face(ui, person_id))
+			continue
 		if generated and not ui.show_everyone_here and shown >= PEOPLE_SHOWN_HERE:
 			continue
 		if generated:
@@ -119,7 +130,7 @@ static func render_drawer(ui, layer: Control) -> void:
 		var mark := "⚔ " if hostile else ("❗ " if beckons(ui, person_id) else "")
 		var chip: Button = ui.button(mark + person.name + " · " + person.title, func() -> void: ui.open_person(person_id), "%s · 好感 %s" % [person.realm_text, session.content.favor_stage(session.favor(person_id))])
 		chip.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		chip.custom_minimum_size.y = 36
+		chip.custom_minimum_size.y = 34
 		chip.add_theme_font_size_override("font_size", 14)
 		if hostile:
 			chip.add_theme_color_override("font_color", Color("#e39a82"))
@@ -130,6 +141,43 @@ static func render_drawer(ui, layer: Control) -> void:
 		list.add_child(ui.button("更多 · %d 人" % hidden, func() -> void:
 			ui.show_everyone_here = true
 			ui.render(), "显示此地的所有人"))
+
+## One face in the drawer: the portrait to press, a mark for an errand or an enemy, the name under it.
+static func _face(ui, person_id: String) -> Control:
+	var session = ui.session
+	var person: Dictionary = session.person(person_id)
+	var hostile: bool = person.attitude == "hostile"
+	var cell := VBoxContainer.new()
+	cell.add_theme_constant_override("separation", 1)
+	var face := Button.new()
+	face.set_meta("person", person_id)
+	face.custom_minimum_size = Vector2(80, 92)
+	face.clip_contents = true
+	face.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	face.tooltip_text = "%s · %s\n%s · 好感 %s" % [person.name, person.title, person.realm_text, session.content.favor_stage(session.favor(person_id))]
+	var chosen: bool = person_id == ui.selected_npc
+	for state: String in ["normal", "hover", "pressed", "focus"]:
+		var edge: Color = Color("#c9785f") if hostile else (ui.GOLD if chosen or state == "hover" else Color("#5d7a6f"))
+		var box: StyleBoxFlat = ui.style(Color("#152a30"), edge, 3)
+		box.set_border_width_all(2)
+		face.add_theme_stylebox_override(state, box)
+	var picture := _portrait(ui, person_id, person, Vector2(76, 88))
+	picture.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 2)
+	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	face.add_child(picture)
+	face.pressed.connect(func() -> void: ui.audio.cue("click"))
+	face.pressed.connect(func() -> void: ui.open_person(person_id))
+	cell.add_child(face)
+	var mark := "⚔" if hostile else ("❗" if beckons(ui, person_id) else "")
+	if not mark.is_empty():
+		var sign: Label = ui.label(mark, 18, Color("#e39a82") if hostile else ui.GOLD)
+		sign.position = Vector2(3, 1)
+		sign.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		face.add_child(sign)
+	var name: Label = ui.label(str(person.name), 14, Color("#e39a82") if hostile else ui.INK)
+	name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	cell.add_child(name)
+	return cell
 
 ## Filter using discovered interactions; missing delivery items do not hide the quest giver.
 static func filtered_here(ui, people: Array[String]) -> Array[String]:
@@ -203,10 +251,24 @@ static func render_person(ui, person_id: String) -> void:
 	var middle := VBoxContainer.new()
 	middle.add_theme_constant_override("separation", 4)
 	stage.add_child(middle)
-	var frame := PanelContainer.new()
-	frame.add_theme_stylebox_override("panel", ui.style(Color("#152a30"), Color("#e39a82") if person.attitude == "hostile" else ui.GOLD, 4))
-	frame.add_child(_portrait(ui, person_id, person, Vector2(208, 260)))
-	middle.add_child(frame)
+	# Those with a figure of their own stand there; the rest look out of a frame. A picture the player put
+	# in for them comes before both.
+	var own := _local_portrait(ui, person_id)
+	var standing := ArtLibrary.standing(person_id) if own.is_empty() or ArtLibrary.placeholder_portrait(person_id, own) else null
+	if standing != null:
+		var figure := TextureRect.new()
+		figure.texture = standing
+		figure.custom_minimum_size = Vector2(300, 330)
+		figure.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		figure.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		figure.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		middle.add_child(figure)
+	else:
+		var frame := PanelContainer.new()
+		frame.add_theme_stylebox_override("panel", ui.style(Color("#152a30"), Color("#e39a82") if person.attitude == "hostile" else ui.GOLD, 4))
+		frame.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		frame.add_child(_portrait(ui, person_id, person, Vector2(208, 260)))
+		middle.add_child(frame)
 	var name_label: Label = ui.label(person.name, 22, ui.GOLD)
 	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	middle.add_child(name_label)

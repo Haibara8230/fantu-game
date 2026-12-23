@@ -62,6 +62,8 @@ var mijing_data: Dictionary = {}
 var expedition_data: Dictionary = {}
 # How the door is kept in a retreat, and who comes to it (seclusion.gd).
 var seclusion_data: Dictionary = {}
+# Pages, spots and actions kept out of sight until the way opens them (unlocks.gd).
+var unlocks: Dictionary = {}
 # The dream before the journey (prologue.gd).
 var prologue_data: Dictionary = {}
 var guishi_data: Dictionary = {}
@@ -94,6 +96,7 @@ const Combat = preload("res://scripts/core/combat.gd")
 const Dao = preload("res://scripts/core/dao.gd")
 const Expedition = preload("res://scripts/core/expedition.gd")
 const Seclusion = preload("res://scripts/core/seclusion.gd")
+const Unlocks = preload("res://scripts/core/unlocks.gd")
 const Prologue = preload("res://scripts/core/prologue.gd")
 const Debate = preload("res://scripts/core/debate.gd")
 const Prebattle = preload("res://scripts/core/prebattle.gd")
@@ -161,7 +164,7 @@ func load_data() -> bool:
 	for item_id: String in items:
 		if items[item_id] is Dictionary:
 			items[item_id].id = item_id
-	for pair: Array in [["techniques", "res://data/techniques.json"], ["equipment", "res://data/equipment.json"], ["vfx_tiers", "res://data/vfx_tiers.json"], ["vfx", "res://data/vfx.json"], ["population", "res://data/population.json"], ["commissions", "res://data/commissions.json"], ["storylines", "res://data/storylines.json"], ["talents", "res://data/talents.json"], ["sect", "res://data/sect.json"], ["bonds", "res://data/bonds.json"], ["alchemy", "res://data/alchemy.json"], ["caves", "res://data/caves.json"], ["auctions", "res://data/auctions.json"], ["summit", "res://data/summit.json"], ["forge", "res://data/forge.json"], ["lore", "res://data/lore.json"], ["guests", "res://data/guests.json"], ["league", "res://data/league.json"], ["tianji", "res://data/tianji.json"], ["mijing", "res://data/mijing.json"], ["expeditions", "res://data/expeditions.json"], ["seclusion", "res://data/seclusion.json"], ["prologue", "res://data/prologue.json"], ["guishi", "res://data/guishi.json"], ["wuxiang", "res://data/wuxiang.json"], ["opening", "res://data/opening.json"], ["forming", "res://data/forming.json"], ["market", "res://data/market.json"]]:
+	for pair: Array in [["techniques", "res://data/techniques.json"], ["equipment", "res://data/equipment.json"], ["vfx_tiers", "res://data/vfx_tiers.json"], ["vfx", "res://data/vfx.json"], ["population", "res://data/population.json"], ["commissions", "res://data/commissions.json"], ["storylines", "res://data/storylines.json"], ["talents", "res://data/talents.json"], ["sect", "res://data/sect.json"], ["bonds", "res://data/bonds.json"], ["alchemy", "res://data/alchemy.json"], ["caves", "res://data/caves.json"], ["auctions", "res://data/auctions.json"], ["summit", "res://data/summit.json"], ["forge", "res://data/forge.json"], ["lore", "res://data/lore.json"], ["guests", "res://data/guests.json"], ["league", "res://data/league.json"], ["tianji", "res://data/tianji.json"], ["mijing", "res://data/mijing.json"], ["expeditions", "res://data/expeditions.json"], ["seclusion", "res://data/seclusion.json"], ["unlocks", "res://data/unlocks.json"], ["prologue", "res://data/prologue.json"], ["guishi", "res://data/guishi.json"], ["wuxiang", "res://data/wuxiang.json"], ["opening", "res://data/opening.json"], ["forming", "res://data/forming.json"], ["market", "res://data/market.json"]]:
 		var loaded: Variant = _read_json(pair[1])
 		if not loaded is Dictionary:
 			error_message = "配置格式错误：" + pair[1]
@@ -214,6 +217,8 @@ func load_data() -> bool:
 				expedition_data = loaded
 			"seclusion":
 				seclusion_data = loaded
+			"unlocks":
+				unlocks = loaded
 			"prologue":
 				prologue_data = loaded
 			"guishi":
@@ -747,6 +752,8 @@ func _validate() -> String:
 	if problem.is_empty():
 		var doors: String = Seclusion.problem(self)
 		problem = "" if doors.is_empty() else "闭关配置无效：" + doors
+	if problem.is_empty():
+		problem = Unlocks.problem(self, unlocks)
 	if problem.is_empty():
 		var dream: String = Prologue.problem(self)
 		problem = "" if dream.is_empty() else "序章配置无效：" + dream

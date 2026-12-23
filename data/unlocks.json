@@ -1,0 +1,281 @@
+{
+ "_note": "随修行放出的页签（tab:）、场所按钮（act:）与场所（spot:地点.场所）。没有写在这里的一直都在。held 有其物即开，或 conditions 全部成立；text 是放出时说的一句，空着就不说。规则见 unlocks.gd；只管显示，存档不记。",
+ "doors": {
+  "tab:sect": {
+   "title": "宗门",
+   "text": "人物卷轴里多了「宗门」一页：身份、月俸、晋升与兑换都在那里。",
+   "conditions": [
+    {
+     "any": [
+      {
+       "not": {
+        "affiliation": ""
+       }
+      },
+      {
+       "flag": "league_member"
+      },
+      {
+       "realm_at_least": 1
+      }
+     ]
+    }
+   ]
+  },
+  "tab:methods": {
+   "title": "功法",
+   "text": "人物卷轴里多了「功法」一页：心法在那里主修与参悟。",
+   "held": "method",
+   "conditions": [
+    {
+     "realm_at_least": 1
+    }
+   ]
+  },
+  "tab:dao": {
+   "title": "悟道",
+   "text": "修到炼气中期，做过的事渐渐有了心得。人物卷轴里多了「悟道」一页。",
+   "conditions": [
+    {
+     "stage_at_least": [
+      0,
+      1
+     ]
+    }
+   ]
+  },
+  "tab:quests": {
+   "title": "委托",
+   "text": "任务卷轴里多了「委托」一页：接下的差事与期限都记在那里。",
+   "held": "quest",
+   "conditions": [
+    {
+     "stage_at_least": [
+      0,
+      1
+     ]
+    }
+   ]
+  },
+  "tab:letters": {
+   "title": "传音",
+   "text": "任务卷轴里多了「传音」一页：换过传音符的人会给你来信。",
+   "held": "talisman",
+   "conditions": [
+    {
+     "stage_at_least": [
+      0,
+      1
+     ]
+    }
+   ]
+  },
+  "tab:breakthrough": {
+   "title": "突破",
+   "text": "眼前有一道关要过。闭关卷轴里多了「突破」一页，先看看把握有几成。",
+   "held": "gate",
+   "conditions": [
+    {
+     "stage_at_least": [
+      0,
+      3
+     ]
+    }
+   ]
+  },
+  "act:breakthrough": {
+   "title": "突破境界",
+   "text": "",
+   "held": "gate",
+   "conditions": [
+    {
+     "stage_at_least": [
+      0,
+      3
+     ]
+    }
+   ]
+  },
+  "act:alchemy": {
+   "title": "炼丹",
+   "text": "手里有了灵草或丹方：有丹炉的地方可以开炉了。",
+   "held": "brew",
+   "conditions": [
+    {
+     "stage_at_least": [
+      0,
+      1
+     ]
+    }
+   ]
+  },
+  "act:forge": {
+   "title": "炼器",
+   "text": "攒下的材料可以拿去长街的器铺，三份同种的打一件宝物。",
+   "held": "ore",
+   "conditions": [
+    {
+     "stage_at_least": [
+      0,
+      2
+     ]
+    }
+   ]
+  },
+  "act:lease": {
+   "title": "长租的竹舍",
+   "text": "",
+   "conditions": [
+    {
+     "stage_at_least": [
+      0,
+      1
+     ]
+    }
+   ]
+  },
+  "spot:market.lamp": {
+   "title": "青灯茶舍",
+   "text": "云溪长街拐角那盏青灯，你从前没有留意过。没有宗门的人，都在那里喝茶。",
+   "conditions": [
+    {
+     "flag": "rushi_done"
+    },
+    {
+     "any": [
+      {
+       "all": [
+        {
+         "affiliation": ""
+        },
+        {
+         "year_at_least": 1
+        }
+       ]
+      },
+      {
+       "stage_at_least": [
+        0,
+        2
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "spot:market.xiao_house": {
+   "title": "萧家丹坊",
+   "text": "云溪长街东头那座三层丹坊，如今你知道是谁家的了。",
+   "conditions": [
+    {
+     "any": [
+      {
+       "met": "xiao_lingyun"
+      },
+      {
+       "stage_at_least": [
+        0,
+        1
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "spot:market.ghost": {
+   "title": "废码头",
+   "text": "茶客压低声音告诉你：云溪城西的废码头，每月十五子时有灯。",
+   "conditions": [
+    {
+     "stage_at_least": [
+      0,
+      2
+     ]
+    }
+   ]
+  },
+  "spot:market.tianji_board": {
+   "title": "天机榜亭",
+   "text": "炼气圆满，云溪街心那座榜亭上的名字，忽然离你近了。",
+   "conditions": [
+    {
+     "stage_at_least": [
+      0,
+      3
+     ]
+    }
+   ]
+  },
+  "spot:town.palisade": {
+   "title": "镇口木栅",
+   "text": "青石镇口的商队开始向你打招呼：他们在雇修士护送。",
+   "conditions": [
+    {
+     "stage_at_least": [
+      0,
+      1
+     ]
+    }
+   ]
+  },
+  "spot:sect.cliff": {
+   "title": "试剑崖",
+   "text": "筑基弟子可以登后山的试剑崖了。",
+   "conditions": [
+    {
+     "realm_at_least": 1
+    }
+   ]
+  },
+  "spot:ridge.bear_den": {
+   "title": "熊王岭",
+   "text": "松风岭尽头那道乱石岭，如今你敢往上走几步了。",
+   "conditions": [
+    {
+     "stage_at_least": [
+      0,
+      3
+     ]
+    }
+   ]
+  },
+  "spot:ridge.baicao_gate": {
+   "title": "百草门旧观",
+   "text": "",
+   "conditions": [
+    {
+     "flag": "rushi_done"
+    },
+    {
+     "any": [
+      {
+       "affiliation": ""
+      },
+      {
+       "realm_at_least": 1
+      }
+     ]
+    }
+   ]
+  },
+  "spot:ferry.feiyu_gate": {
+   "title": "飞鱼帮渡船行",
+   "text": "",
+   "conditions": [
+    {
+     "flag": "rushi_done"
+    },
+    {
+     "any": [
+      {
+       "affiliation": ""
+      },
+      {
+       "realm_at_least": 1
+      }
+     ]
+    }
+   ]
+  }
+ }
+}
