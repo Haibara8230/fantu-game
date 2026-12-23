@@ -303,7 +303,7 @@ func _run() -> void:
 	s.player.location = "sect"
 	main.set_view("place")
 	# The places as they move (scenery.gd), each in a month of its own.
-	for pair: Array in [["town", 3], ["ferry", 7], ["market", 12], ["sect", 5], ["ridge", 10], ["wild", 9], ["ruin", 6]]:
+	for pair: Array in [["town", 3], ["ferry", 7], ["market", 12], ["sect", 5], ["ridge", 10], ["wild", 9], ["ruin", 6], ["nanming", 6], ["chifeng", 6], ["changqing_valley", 6], ["canglan_pavilion", 6], ["xuanyue_gate", 6], ["chixiao_gate", 6], ["beiyue", 6], ["canglan", 6], ["wanghai", 6]]:
 		s.player.location = pair[0]
 		var day: int = int(s.world.day)
 		s.world.day = main.Calendar.to_day(1, pair[1], 10)
