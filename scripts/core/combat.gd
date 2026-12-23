@@ -1044,11 +1044,20 @@ static func ground(s, element: String, foe_side: bool) -> float:
 	var share := 1.0 + float(field(s).get("mods", {}).get(element, 0.0))
 	var home := str(s.content.locations.get(str(s.battle.get("place", "")), {}).get("home", ""))
 	if not home.is_empty() and s.battle.get("cave", "") == "":
-		if foe_side and _foe_is_person(s) and str(s.battle.get("opponent_sect", "")) == home:
+		if foe_side and _foe_is_person(s) and foe_sect(s) == home:
 			share += HOME_EDGE
 		elif not foe_side and str(s.player.get("sect", "")) == home:
 			share += HOME_EDGE
 	return share
+
+## The sect the opponent truly belongs to ("wanderer" for none), or "" where nobody can tell. battle.opponent_sect
+## only settles whose arts and colours they use: a robber who picked up 玄岳's fists is no disciple of 玄岳.
+static func foe_sect(s) -> String:
+	if s.battle.has("foe"):
+		return str(s.battle.foe.get("sect", ""))
+	if bool(s.content.enemies[str(s.battle.enemy_id)].get("member", false)):
+		return str(s.battle.get("opponent_sect", ""))
+	return ""
 
 static func _foe_is_person(s) -> bool:
 	return s.battle.has("foe") or bool(s.content.enemies[str(s.battle.enemy_id)].get("human", false))
@@ -1067,7 +1076,7 @@ static func ground_text(s) -> String:
 	if not home.is_empty() and s.battle.get("cave", "") == "":
 		if str(s.player.get("sect", "")) == home:
 			parts.append("本门地界：你出手 +%d%%" % int(HOME_EDGE * 100.0))
-		elif _foe_is_person(s) and str(s.battle.get("opponent_sect", "")) == home:
+		elif _foe_is_person(s) and foe_sect(s) == home:
 			parts.append("%s地界：对手出手 +%d%%" % [s.content.sects[home].name, int(HOME_EDGE * 100.0)])
 	return " · ".join(parts)
 

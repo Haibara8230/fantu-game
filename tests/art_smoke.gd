@@ -151,7 +151,7 @@ func _scenery(main) -> void:
 	for picture: String in plans:
 		if picture == "_note":
 			continue
-		check(ResourceLoader.exists("res://assets/art/locations/%s.png" % picture) or ResourceLoader.exists("res://assets/art/scenes/%s.png" % picture), picture + " is a picture there is")
+		check(ResourceLoader.exists("res://assets/art/locations/%s.png" % picture) or ResourceLoader.exists("res://assets/art/scenes/%s.png" % picture) or ResourceLoader.exists("res://assets/art/battle/%s.png" % picture), picture + " is a picture there is")
 		for kind: String in plans[picture]:
 			check(kind in main.scenery.KINDS or kind == "indoors", "%s: %s can be drawn" % [picture, kind])
 			if lengths.has(kind):
@@ -208,6 +208,14 @@ func _painted_actors() -> void:
 		check(stage.background.resource_path == "res://assets/art/battle/%s.png" % place, place + " selects its dedicated battle background")
 		stage.queue_free()
 		await process_frame
+	# Only a true disciple is called one: a robber's borrowed fists do not put a sect to the name.
+	var kept: Dictionary = game.battle
+	for case: Array in [["disciple", "qingyun"], ["zhui_bing", ""], ["xin_mo", ""], ["yue_disciple", "xuanyue"]]:
+		game.battle = {"enemy_id": case[0], "opponent_sect": "qingyun" if case[1] == "qingyun" else "xuanyue"}
+		check(game.Combat.foe_sect(game) == case[1], "%s belongs to '%s'" % case)
+	game.battle = {"enemy_id": "cultivator", "opponent_sect": "qingyun", "foe": {"sect": "wanderer"}}
+	check(game.Combat.foe_sect(game) == "wanderer", "a wanderer in 青云's colours is still a wanderer")
+	game.battle = kept
 	# A fellow disciple wears the sect's colours, the same all through one duel.
 	var kin: Dictionary = game.snapshot()
 	var drawn := []

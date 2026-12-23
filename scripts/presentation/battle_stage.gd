@@ -10,6 +10,7 @@ const UiSkin = preload("res://scripts/ui/ui_skin.gd")
 const Actor = preload("res://scripts/presentation/actor.gd")
 const Effect = preload("res://scripts/presentation/effect.gd")
 const SpriteFx = preload("res://scripts/presentation/sprite_fx.gd")
+const Scenery = preload("res://scripts/ui/scenery.gd")
 const Storm = preload("res://scripts/presentation/storm.gd")
 # The most the screen moves at full trauma, in pixels, and how fast trauma fades per second.
 const SHAKE_PIXELS := 18.0
@@ -37,6 +38,9 @@ var enemy
 # The rest of a pack, standing behind the lead.
 var others: Array = []
 var background: Texture2D
+# The background as a picture behind all the stage draws, and what moves in it (scenery.gd).
+var ground := TextureRect.new()
+var scenery := Scenery.new()
 var enemy_names := {}
 var enemy_max_hps := {}
 var enemy_id := ""
@@ -99,6 +103,18 @@ var effect_font := SystemFont.new()
 func configure(snapshot: Dictionary, enemy_definition: Dictionary) -> void:
 	art = JSON.parse_string(FileAccess.get_file_as_string("res://data/art.json"))
 	background = load(art_path(background_candidates(art, snapshot.battle)))
+	ground.texture = background
+	if ground.get_parent() == null:
+		ground.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		ground.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		ground.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		ground.show_behind_parent = true
+		add_child(ground)
+		scenery.backdrop = ground
+		scenery.stretched = true
+		scenery.show_behind_parent = true
+		add_child(scenery)
+	scenery.follow(art.get("scenery", {}), int(snapshot.world.day))
 	var definitions: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/world.json"))
 	skills = definitions.skills
 	enemy_names = {}
@@ -114,7 +130,11 @@ func configure(snapshot: Dictionary, enemy_definition: Dictionary) -> void:
 	# In the dream before the journey nobody belongs to anything.
 	var dreamt: bool = str(snapshot.battle.get("context", "")) == "dream"
 	hero_name = snapshot.player.name + ("" if dreamt else " · " + str(sects[hero_sect].name))
-	enemy_name = enemy_definition.name + (" · " + str(sects[enemy_sect].name) if enemy_definition.get("human", false) and not dreamt else "")
+	enemy_name = enemy_definition.name
+	# Whose disciple it is, where that is known and the name does not say so already (玄岳弟子).
+	var belongs := str(sects.get(str(enemy_definition.get("belongs", "")), {}).get("name", ""))
+	if not belongs.is_empty() and not dreamt and not enemy_name.contains(belongs.left(2)):
+		enemy_name += " · " + belongs
 	# A named foe (an avenger, an outlaw) goes by their own name.
 	if snapshot.battle.has("title"):
 		enemy_name = "%s · %s" % [snapshot.battle.title, enemy_definition.name]
@@ -331,7 +351,6 @@ func _draw_daze(center: Vector2) -> void:
 func _draw() -> void:
 	if background == null:
 		return
-	draw_texture_rect(background, Rect2(Vector2.ZERO, size), false)
 	if tint_alpha > 0:
 		draw_rect(Rect2(Vector2.ZERO, size), Color(tint_color, tint_alpha))
 	if backdrop_alpha > 0:

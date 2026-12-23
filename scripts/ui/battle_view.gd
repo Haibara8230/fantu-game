@@ -19,10 +19,12 @@ static func render(ui) -> void:
 	if b.has("foe"):
 		enemy.name = b.foe.name
 		enemy.hp = b.foe.hp
+	enemy.belongs = session.Combat.foe_sect(session)
 	var battle_stage = BattleStage.new()
 	ui.battle_stage = battle_stage
 	battle_stage.custom_minimum_size.y = 520 if selector else ui.get_viewport_rect().size.y
 	battle_stage.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	battle_stage.scenery.enabled = ui.scenery_enabled
 	battle_stage.configure(session.snapshot(), enemy)
 	center.add_child(battle_stage)
 	battle_stage.sound.connect(ui.audio.cue)

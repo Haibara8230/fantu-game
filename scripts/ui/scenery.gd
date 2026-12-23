@@ -13,6 +13,8 @@ const SEASONS := {
 	11: ["#ffffff", 120, "snow"], 12: ["#ffffff", 230, "snow"],
 }
 var backdrop: TextureRect
+## Whether the picture is stretched to the layer (the duel stage) and does not merely cover it.
+var stretched := false
 var enabled := true
 var month := 1
 var time := 0.0
@@ -82,7 +84,7 @@ func _draw() -> void:
 	# The picture covers the screen, its middle in the middle.
 	var picture := backdrop.texture.get_size()
 	var scale_ := maxf(size.x / picture.x, size.y / picture.y)
-	_frame = Rect2((size - picture * scale_) * 0.5, picture * scale_)
+	_frame = Rect2(Vector2.ZERO, size) if stretched else Rect2((size - picture * scale_) * 0.5, picture * scale_)
 	for bank: Array in _plan.get("mist", []):
 		_mist(bank)
 	for sheet: Array in _plan.get("water", []):
