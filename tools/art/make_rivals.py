@@ -128,6 +128,7 @@ RIVALS = {
     "chixia_robber": ("rogue", reds_to(158, .62, .86), lambda b, c, x, y: head_cloth(b, rgb("#4d7a63"), rgb("#365848"))),
     "caiyao_jie": ("cultivator_wanderer_male", robe_to(88, .42, 1.05), lambda b, c, x, y: straw_hat(b, rgb("#d2ad66"), rgb("#a37f45"), rgb("#ecd196"))),
     "pei_sanhui": ("cultivator_wanderer_male", robe_to(24, .34, .82), lambda b, c, x, y: (old_hair(c, x, y), head_cloth(b, rgb("#4a3a34"), rgb("#33282a")), moustache(b))),
+    "hengdeng_han": ("rogue", reds_to(38, .74, .92), lambda b, c, x, y: head_cloth(b, rgb("#b9a27a"), rgb("#8d7754"))),
     "daobao_san": ("ruin_rogue", treasure, lambda b, c, x, y: (head_cloth(b, rgb("#4a4560"), rgb("#332f45")), face_cloth(b, rgb("#4a4560"), rgb("#332f45")))),
     "huiyi_ren": ("cultivator_xuanyue_male", grey_man, lambda b, c, x, y: veil_hat(b))}
 

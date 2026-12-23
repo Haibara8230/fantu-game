@@ -17,6 +17,7 @@ func _initialize() -> void:
 	# A script error aborts this function before quit(); the watchdog turns that hang into a failure.
 	create_timer(240.0).timeout.connect(func() -> void: printerr("TIMEOUT: test did not finish (likely a script error)"); quit(1))
 	_content()
+	_bench()
 	var game := _opening()
 	_sect_storylines(game)
 	_saves(game)
@@ -69,6 +70,33 @@ func _content() -> void:
 	check(not broken.content._validate().is_empty(), "a 传音 step without words is rejected")
 	var plain := _game("plain")
 	check(plain.story_state("rushi").is_empty() and plain.has_flag("rushi_done") and plain.guide_step().is_empty() and plain.available_here("study"), "a plain journey has no storyline and the sect's halls are open")
+
+## 凳钱: on the way from 青石镇 to 云溪 somebody sits across the landing at 白鹭渡. It stops the journey
+## there, once; fighting is the player's first duel, and the way goes on after any answer.
+func _bench() -> void:
+	for answer: String in ["fight", "sit", "pay"]:
+		var game := _game()
+		game.choose_event("pay" if answer == "sit" else "help")
+		game.choose_event(game.Paths.options(game)[0])
+		game.encounters_enabled = true
+		game.travel("market")
+		check(game.pending_event.get("id", "") == "rushi_bench" and game.player.location == "ferry" and not game.player.journey.is_empty(), "someone sits across the landing (%s)" % game.pending_event.get("id", ""))
+		var stones := int(game.player.stones)
+		game.choose_event(answer)
+		check(game.battle.is_empty() == (answer != "fight") and int(game.player.stones) == stones - (5 if answer == "pay" else 0), "%s does what it says" % answer)
+		if answer == "fight":
+			check(str(game.battle.enemy_id) == "hengdeng_han", "the first duel comes on the first road")
+			var turns := 0
+			while not game.battle.is_empty() and turns < 20:
+				turns += 1
+				game.player.hp = game.player.max_hp
+				game.battle.hp = 1
+				game.plain_turn()
+			if not game.pending_event.is_empty():
+				game.choose_event("release")
+		check(Session.new().restore(JSON.parse_string(JSON.stringify(game.snapshot()))), "the halted journey can be saved")
+		game.continue_journey()
+		check(game.player.location == "market" and game.pending_event.get("id", "") == "rushi_gate", "and the way goes on to 云溪 (%s, %s)" % [game.player.location, game.pending_event.get("id", "")])
 
 ## The 入世 opening, step by step (docs/GAME_OUTLINE.md 4): a wanderer at the 青石镇 inn, 云溪 and its
 ## gathering, the first auction, 潜龙会 and the banquet; then the old city's first clue and 青云.

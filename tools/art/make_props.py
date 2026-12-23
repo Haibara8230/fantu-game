@@ -431,6 +431,19 @@ def letter_given(s):
     s.group([curve([(920, 596), (928, 650), (946, 664), (982, 664), (1000, 650), (1008, 596)])], rgb("#d8dccf"), marks=[([[(916, 616), (1012, 616), (1012, 626), (916, 626)]], rgb("#4f7fa0"))]); s.group([oval(964, 597, 44, 11)], rgb("#9a7448"), w=6, dark=0)
     lamp(s, 350, 640, .8)
 
+def rushi_bench(s):
+    # A bench set square across the landing, a cracked bowl on it and the toll on a rag.
+    for i in range(5): s.group([[(120 + i * 30, 1000 - i * 52), (1400 - i * 30, 1000 - i * 52), (1386 - i * 30, 952 - i * 52), (134 + i * 30, 952 - i * 52)]], (WOOD, rgb("#8c6040"))[i % 2], w=6, drop=6)
+    for x in (260, 1240): s.group([tube([(x, 860), (x, 420)], [20, 18])], WOOD_D); s.group([tube([(x - 26, 640), (x + 26, 628)], [12, 12])], rgb("#d3bd8d"), w=5, drop=5)
+    for a, b in ((470, 430), (1030, 1070)): s.group([tube([(a + 22, 700), (b + 30, 868)], [17, 15])], WOOD_D)
+    s.group([[(380, 650), (1120, 650), (1150, 700), (350, 700)]], WOOD_L, marks=[([[(420, 668), (900, 668), (900, 674), (420, 674)]], WOOD)])
+    s.group([[(350, 700), (1150, 700), (1150, 728), (350, 728)]], WOOD)
+    for a, b in ((470, 430), (1030, 1070)): s.group([tube([(a, 726), (b, 920)], [20, 18])], WOOD)
+    s.group([curve([(820, 588), (832, 640), (858, 664), (930, 664), (956, 640), (968, 588)])], rgb("#cfd3c4"), marks=[([[(816, 604), (972, 604), (972, 614), (816, 614)]], rgb("#5b7f95"))])
+    s.group([oval(894, 589, 74, 16)], rgb("#8d9185"), w=6, dark=0); s.line([(872, 604), (884, 628), (876, 650)], 6)
+    for p in ((880, 586), (908, 590)): s.group([oval(*p, 14, 7)], rgb("#a9dbe6"), w=4, dark=0)
+    s.group([tube([(590, 660), (590, 300)], [11, 9])], WOOD_D); s.group([[(598, 306), (780, 322), (772, 470), (690, 452), (598, 478)]], rgb("#e6d6b2")); words(s, "过河五块", 688, 345, 31, rgb("#40342e"), 1.0)
+
 def beasts():
     """The wolf from the rain is the painted one with half an ear gone; the boar in the field is its own first pose."""
     w = Image.open("assets/art/beasts_atlas_v1.png").convert("RGBA").crop((81, 15, 756, 458)); w.save(OUT + "road_wolf.png", optimize=True); gone = Image.new("L", w.size, 255); d = ImageDraw.Draw(gone)

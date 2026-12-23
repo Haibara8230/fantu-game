@@ -665,7 +665,8 @@ static func check_location(s, passing: bool = false) -> Array[String]:
 	var used_groups := {}
 	for event_id: String in s.content.location_events(s.player.location):
 		var definition: Dictionary = s.content.events[event_id]
-		if passing and definition.has("choices"):
+		# One that stands in the way ("halts") stops them, as what is met on the road does.
+		if passing and definition.has("choices") and not (bool(definition.get("halts", false)) and s.encounters_enabled):
 			continue
 		var group: String = definition.get("group", "")
 		if not group.is_empty() and used_groups.has(group):

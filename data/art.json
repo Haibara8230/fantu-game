@@ -1804,6 +1804,7 @@
     "shouguan_kui": {"texture": "res://assets/art/rival_atlas_v2.png", "columns": 3, "rows": 2, "frames": {"idle": 0, "prepare": 1, "attack": 2, "cast": 3, "hit": 4, "guard": 5}, "faces_right": false, "height_ratio": 0.9, "preferred": "res://assets/art/battle/shouguan_kui.png", "preferred_layout": {"columns": 2, "rows": 2, "frames": {"idle": 0, "prepare": 0, "attack": 1, "cast": 1, "hit": 2, "guard": 3}}},
     "dongfu_canhun": {"texture": "res://assets/art/rival_atlas_v2.png", "columns": 3, "rows": 2, "frames": {"idle": 0, "prepare": 1, "attack": 2, "cast": 3, "hit": 4, "guard": 5}, "faces_right": false, "height_ratio": 0.92, "preferred": "res://assets/art/battle/dongfu_canhun.png", "preferred_layout": {"columns": 2, "rows": 2, "frames": {"idle": 0, "prepare": 0, "attack": 1, "cast": 1, "hit": 2, "guard": 3}}},
     "caiyao_jie": {"texture": "res://assets/art/rival_atlas_v2.png", "columns": 3, "rows": 2, "frames": {"idle": 0, "prepare": 1, "attack": 2, "cast": 3, "hit": 4, "guard": 5}, "faces_right": true, "height_ratio": 0.85, "preferred": "res://assets/art/actors/caiyao_jie.png"},
+    "hengdeng_han": {"texture": "res://assets/art/rival_atlas_v2.png", "columns": 3, "rows": 2, "frames": {"idle": 0, "prepare": 1, "attack": 2, "cast": 3, "hit": 4, "guard": 5}, "faces_right": true, "height_ratio": 0.85, "preferred": "res://assets/art/actors/hengdeng_han.png"},
     "pei_sanhui": {"texture": "res://assets/art/rival_atlas_v2.png", "columns": 3, "rows": 2, "frames": {"idle": 0, "prepare": 1, "attack": 2, "cast": 3, "hit": 4, "guard": 5}, "faces_right": true, "height_ratio": 0.85, "preferred": "res://assets/art/actors/pei_sanhui.png"},
     "luodan_san": {"texture": "res://assets/art/rival_atlas_v2.png", "columns": 3, "rows": 2, "frames": {"idle": 0, "prepare": 1, "attack": 2, "cast": 3, "hit": 4, "guard": 5}, "faces_right": true, "height_ratio": 0.85, "preferred": "res://assets/art/actors/cultivator_wanderer_male.png"},
     "guzhong_jie": {"texture": "res://assets/art/rival_atlas_v2.png", "columns": 3, "rows": 2, "frames": {"idle": 0, "prepare": 1, "attack": 2, "cast": 3, "hit": 4, "guard": 5}, "faces_right": true, "height_ratio": 0.85, "preferred": "res://assets/art/actors/guzhong_jie.png"},
@@ -1853,6 +1854,7 @@
   },
   "event_props": {
     "_note": "没有插画的小事：景物（tools/art/make_props.py 画出）立在一处平地上，height 是它占画面的高；ground 是斗法场地名，带斜线的是 assets/art 下的场景",
+    "rushi_bench": {"texture": "res://assets/art/props/rushi_bench.png", "ground": "ferry", "height": 0.5},
     "storm_shrine": {"texture": "res://assets/art/props/storm_shrine.png", "ground": "ridge", "tint": "#7f8fa6", "height": 0.78},
     "baicao_choice": {"texture": "res://assets/art/props/baicao_choice.png", "ground": "ridge", "height": 0.62},
     "letter_given": {"texture": "res://assets/art/props/letter_given.png", "ground": "scenes/town_teahouse", "height": 0.46},
@@ -1912,6 +1914,7 @@
     "res://assets/art/actors/guzhong_jie.png": [0.205, 0.92],
     "res://assets/art/actors/chixia_robber.png": [0.205, 0.92],
     "res://assets/art/actors/caiyao_jie.png": [0.211, 0.92],
+    "res://assets/art/actors/hengdeng_han.png": [0.205, 0.92],
     "res://assets/art/actors/pei_sanhui.png": [0.211, 0.92],
     "res://assets/art/actors/daobao_san.png": [0.178, 0.92],
     "res://assets/art/actors/huiyi_ren.png": [0.197, 0.92],
