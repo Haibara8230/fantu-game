@@ -314,6 +314,13 @@ func _trips() -> void:
 		takings.append(worth / 6)
 		print("trips at %d: worth %d, beaten %d of 6, %d days, %.1f fights each" % [stage, worth / 6, lost, days / 6, fights / 6.0])
 		check(lost <= 2, "a careful walker mostly comes home (%d of 6 beaten at %d)" % [lost, stage])
+	# However much is left to see, a careful walker who has been out very long turns back.
+	var late := _game(3, 107)
+	Expedition.begin(late, "valley")
+	_quiet(late)
+	Expedition.trip(late).days = 400
+	Expedition.plain_step(late)
+	check(not Expedition.active(late), "out long enough, home it is")
 	check(takings[3] > takings[0], "and the stronger, the more they bring (%s)" % str(takings))
 
 ## The walk on screen: the way in at 谷口, a node turned to and walked to, foes and their odds, the pack,

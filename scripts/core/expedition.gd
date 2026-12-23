@@ -665,7 +665,8 @@ static func settle(s) -> void:
 # --- A plain policy (tools, tests) ----------------------------------------------------------------
 
 ## One decision of a careful walker: takes what lies here, mends when hurt, goes on toward what it can
-## beat, and walks out when hurt, laden or done.
+## beat, and walks out when hurt, laden or done — or out long enough: a walking foe that bars now one path, now
+## the other would keep it turning back and forth for ever.
 static func plain_step(s) -> String:
 	if not foe_here(s).is_empty():
 		return fight(s)
@@ -677,7 +678,7 @@ static func plain_step(s) -> String:
 		return take_all(s)
 	if int(s.player.hp) * 10 < int(s.player.max_hp) * 7 and spring_block(s).is_empty():
 		return bathe(s)
-	if int(s.player.hp) * 2 < int(s.player.max_hp) or room(s) <= 1:
+	if int(s.player.hp) * 2 < int(s.player.max_hp) or room(s) <= 1 or int(trip(s).days) > valley(s, str(trip(s).id)).nodes.size() * 2:
 		return leave(s)
 	var next := _toward(s)
 	return step(s, next) if not next.is_empty() else leave(s)
