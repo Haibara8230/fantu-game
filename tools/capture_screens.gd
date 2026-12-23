@@ -200,6 +200,15 @@ func _run() -> void:
 	await _shot("10_goals")
 	main.set_view("messages")
 	await _shot("11_messages")
+	s.Storylines.start(s, "shen_order")
+	s.Storylines.start(s, "mirror")
+	s.Storylines.update(s)
+	s.Storylines.send_letter(s, "lu_chengzhou", {"kind": "bond:congrats"})
+	for offer: Dictionary in s.commission_offers("sect").slice(0, 2):
+		s.accept_commission(str(offer.key))
+	for tab: String in ["stories", "quests", "letters", "upcoming"]:
+		main.set_view(tab)
+		await _shot("11_%s" % tab)
 	# An appointment ahead to mark on the retreat scroll: the autumn auction at 云溪.
 	s.set_wake("yunxi_autumn", true)
 	main.set_view("retreat")

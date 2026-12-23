@@ -212,17 +212,34 @@ static func render_breakthrough(ui) -> void:
 		return
 	var realm := int(session.player.realm)
 	var last_stage: int = session.content.realm(realm).stages.size() - 1
-	right.add_child(ui.label("突破至%s" % session.content.realm(realm + 1).name, 26, ui.GOLD))
+	# The title and the one button first, then what is asked, the measure of it and what may be added;
+	# how the stage is played and what failing costs are read below.
+	var head := HBoxContainer.new()
+	right.add_child(head)
+	var title: Label = ui.label("突破至%s" % session.content.realm(realm + 1).name, 30, ui.GOLD)
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	head.add_child(title)
+	var asked := HBoxContainer.new()
+	asked.add_theme_constant_override("separation", 22)
+	right.add_child(asked)
 	var ready_stage := int(session.player.stage) >= last_stage
 	var ready_xp := int(session.player.xp) >= int(need.xp)
 	for line: Array in [[ready_stage, "修至%s" % session.content.realm_title(realm, last_stage)], [ready_xp, "修为  %d / %d" % [int(session.player.xp), int(need.xp)]]]:
-		right.add_child(ui.label(("✓  " if line[0] else "·  ") + str(line[1]), 17, ui.INK if line[0] else ui.MUTED))
+		asked.add_child(ui.label(("✓  " if line[0] else "·  ") + str(line[1]), 17, ui.INK if line[0] else ui.MUTED))
 	var plan := plan_of(ui)
+	var block: String = session.breakthrough_block(plan)
+	if not block.is_empty():
+		right.add_child(ui.paragraph("还不能突破：" + block, Color("#e3c08a")))
+	var measure := PanelContainer.new()
+	measure.add_theme_stylebox_override("panel", _well())
+	right.add_child(measure)
+	var gauge := VBoxContainer.new()
+	gauge.add_theme_constant_override("separation", 8)
+	measure.add_child(gauge)
 	_plan_controls(ui, right, plan)
+	var how := VBoxContainer.new()
+	how.add_theme_constant_override("separation", 10)
 	var chances: Dictionary = session.breakthrough_odds(plan)
-	var parts: Array[String] = []
-	for part: Array in chances.parts:
-		parts.append("%s %+d" % [part[0], int(part[1])])
 	# 结丹 is a stage (forming.gd): the odds become its 道基, the pearls condensed grade the core.
 	# 结婴 likewise (nascent.gd): the odds become its 意志.
 	var forming: bool = session.Forming.applies(int(session.player.realm) + 1)
@@ -233,30 +250,40 @@ static func render_breakthrough(ui) -> void:
 	var deifying: bool = session.Deifying.applies(int(session.player.realm) + 1)
 	if deifying:
 		var opening: int = session.Deifying.opening(session, int(chances.total), str(plan.get("dao", "")), str(plan.get("treasure", "")), chances.steps.size())
-		right.add_child(ui.label("开局仙性  %d" % opening, 22, ui.GOLD))
+		gauge.add_child(ui.label("开局仙性  %d" % opening, 22, ui.GOLD))
 	elif founding:
-		right.add_child(ui.label("真元  %d" % int(chances.total) if not chances.certain else "真元  %d（残魂灌顶，不会耗尽）" % int(chances.total), 22, ui.GOLD))
+		gauge.add_child(ui.label("真元  %d" % int(chances.total) if not chances.certain else "真元  %d（残魂灌顶，不会耗尽）" % int(chances.total), 22, ui.GOLD))
 	elif forming:
-		right.add_child(ui.label("道基  %d" % int(chances.total) if not chances.certain else "道基  %d（残魂灌顶，不会崩散）" % int(chances.total), 22, ui.GOLD))
+		gauge.add_child(ui.label("道基  %d" % int(chances.total) if not chances.certain else "道基  %d（残魂灌顶，不会崩散）" % int(chances.total), 22, ui.GOLD))
 	elif nascent:
-		right.add_child(ui.label("意志  %d" % int(chances.total) if not chances.certain else "意志  %d（残魂灌顶，不会溃散）" % int(chances.total), 22, ui.GOLD))
+		gauge.add_child(ui.label("意志  %d" % int(chances.total) if not chances.certain else "意志  %d（残魂灌顶，不会溃散）" % int(chances.total), 22, ui.GOLD))
 	else:
-		right.add_child(ui.label("成功率  %d%%" % int(chances.total) if not chances.certain else "成功率  十成（残魂灌顶）", 22, ui.GOLD))
-	right.add_child(ui.paragraph("　".join(parts)))
+		gauge.add_child(ui.label("成功率  %d%%" % int(chances.total) if not chances.certain else "成功率  十成（残魂灌顶）", 22, ui.GOLD))
+	_measure_bar(gauge, float(chances.total) / 100.0)
+	var parts := HFlowContainer.new()
+	parts.add_theme_constant_override("h_separation", 8)
+	parts.add_theme_constant_override("v_separation", 6)
+	gauge.add_child(parts)
+	for part: Array in chances.parts:
+		var gain := int(part[1]) >= 0
+		var chip := PanelContainer.new()
+		chip.add_theme_stylebox_override("panel", _chip(gain))
+		chip.add_child(ui.label("%s %+d" % [part[0], int(part[1])], 15, Color("#d8efe0") if gain else Color("#f3b9a8")))
+		parts.add_child(chip)
 	if forming:
 		var d: Dictionary = session.Forming.data(session)
 		var known: Array = session.Forming.known_arts(session).map(func(art_id: String) -> String: return str(d.arts[art_id].name))
-		right.add_child(ui.paragraph("闭关期满后亲手结丹：共 %d 回合，按灵根吸纳灵气，第 %d 回合起三颗同属灵气凝一颗灵珠。灵珠的数目定金丹品级，五行配比定金丹属性（纯属性、双属性、混元），各有斗法开场之利。道基即上面的把握：灵压、散气与相克的灵珠会消磨它，耗尽则失败。可运转的秘术：%s%s。" % [int(d.rounds), int(d.condense_from), "、".join(known), "" if session.has_flag("ningdan_known") else "（懂得凝丹之法另有大周天吐纳、抱元守一）"], ui.INK))
+		how.add_child(ui.paragraph("闭关期满后亲手结丹：共 %d 回合，按灵根吸纳灵气，第 %d 回合起三颗同属灵气凝一颗灵珠。灵珠的数目定金丹品级，五行配比定金丹属性（纯属性、双属性、混元），各有斗法开场之利。道基即上面的把握：灵压、散气与相克的灵珠会消磨它，耗尽则失败。可运转的秘术：%s%s。" % [int(d.rounds), int(d.condense_from), "、".join(known), "" if session.has_flag("ningdan_known") else "（懂得凝丹之法另有大周天吐纳、抱元守一）"], ui.INK))
 	if founding:
 		var fd: Dictionary = session.Founding.data(session)
 		var lines: Array[String] = []
 		for index: int in fd.grades.size():
 			lines.append("%d 为%s" % [int(fd.grades[index]), session.content.rules.breakthrough.grades[index].name])
-		right.add_child(ui.paragraph("闭关期满后亲手筑基：共 %d 回合，按灵根吸纳灵气，用凝液、化气、压缩灵液把灵气压成灵液。九回合后灵液满 %d 即成，凝得越多根基越好：%s；无瑕要靠天材地宝或机缘再提。真元即上面的把握：灵压、散气与几门耗力的秘术会消磨它，耗尽则失败。" % [int(fd.rounds), int(fd.goal), "，".join(lines)], ui.INK))
+		how.add_child(ui.paragraph("闭关期满后亲手筑基：共 %d 回合，按灵根吸纳灵气，用凝液、化气、压缩灵液把灵气压成灵液。九回合后灵液满 %d 即成，凝得越多根基越好：%s；无瑕要靠天材地宝或机缘再提。真元即上面的把握：灵压、散气与几门耗力的秘术会消磨它，耗尽则失败。" % [int(fd.rounds), int(fd.goal), "，".join(lines)], ui.INK))
 	if deifying:
 		var dd: Dictionary = session.Deifying.data(session)
 		var arts: Array = session.Deifying.known_arts(session).map(func(art_id: String) -> String: return str(dd.arts[art_id].name))
-		right.add_child(ui.paragraph("闭关期满后亲手化神：每回合按灵根吸纳灵气，运转诸法推高仙性；每回合末凡性上涨（%s）。仙性先满 %d 即化神，凡性先满则失败。上面的把握每 %d 点折一点开局仙性，合道之道越深、天材地宝与机缘越多，开局仙性越高。淬体、塑魂会多涨凡性，化神后每点淬体气血上限 +%d、每点塑魂神识 +%d。可运转的法：%s。" % ["、".join(dd.strain.map(func(value: Variant) -> String: return str(int(value)))) + "……", int(dd.goal), int(dd.odds_per), int(dd.rewards.temper_hp), int(dd.rewards.soul_sense), "、".join(arts)], ui.INK))
+		how.add_child(ui.paragraph("闭关期满后亲手化神：每回合按灵根吸纳灵气，运转诸法推高仙性；每回合末凡性上涨（%s）。仙性先满 %d 即化神，凡性先满则失败。上面的把握每 %d 点折一点开局仙性，合道之道越深、天材地宝与机缘越多，开局仙性越高。淬体、塑魂会多涨凡性，化神后每点淬体气血上限 +%d、每点塑魂神识 +%d。可运转的法：%s。" % ["、".join(dd.strain.map(func(value: Variant) -> String: return str(int(value)))) + "……", int(dd.goal), int(dd.odds_per), int(dd.rewards.temper_hp), int(dd.rewards.soul_sense), "、".join(arts)], ui.INK))
 	if nascent:
 		var nd: Dictionary = session.Nascent.data(session)
 		var arts: Array = session.Nascent.known_arts(session).map(func(art_id: String) -> String: return str(nd.arts[art_id].name))
@@ -265,7 +292,7 @@ static func render_breakthrough(ui) -> void:
 		for art_id: String in nd.arts:
 			if not art_id in session.Nascent.known_arts(session):
 				missing.append("%s（%s）" % [nd.arts[art_id].name, session.Nascent._lore_name(session, str(nd.arts[art_id].requires))])
-		right.add_child(ui.paragraph("闭关期满后亲手结婴：共 %d 回合。先碎丹，%s丹坚 %d，碎后化回 %d 颗灵气；再应对心魔诸念，心境 %d、元婴需 %d，魔势 %d，每应对一念 -%d，降到零即刻成婴。经脉可存 %d 颗灵气。意志即上面的把握，耗尽则失败，成婴时剩下几成定元婴品质。可运转的秘术：%s%s。" % [int(nd.rounds), str(session.core_grade().get("name", "金丹")), session.Nascent.core_strength(session), int(nd.release.base) + grade / int(nd.release.per_grades), int(session.player.get("mind", 0)), session.Breakthrough.demon_mind(session), session.Nascent.demon_of(session, str(plan.get("treasure", ""))), int(nd.demon.answer), int(nd.cap_by_core[grade]), "、".join(arts), "（另有" + "、".join(missing) + "）" if not missing.is_empty() else ""], ui.INK))
+		how.add_child(ui.paragraph("闭关期满后亲手结婴：共 %d 回合。先碎丹，%s丹坚 %d，碎后化回 %d 颗灵气；再应对心魔诸念，心境 %d、元婴需 %d，魔势 %d，每应对一念 -%d，降到零即刻成婴。经脉可存 %d 颗灵气。意志即上面的把握，耗尽则失败，成婴时剩下几成定元婴品质。可运转的秘术：%s%s。" % [int(nd.rounds), str(session.core_grade().get("name", "金丹")), session.Nascent.core_strength(session), int(nd.release.base) + grade / int(nd.release.per_grades), int(session.player.get("mind", 0)), session.Breakthrough.demon_mind(session), session.Nascent.demon_of(session, str(plan.get("treasure", ""))), int(nd.demon.answer), int(nd.cap_by_core[grade]), "、".join(arts), "（另有" + "、".join(missing) + "）" if not missing.is_empty() else ""], ui.INK))
 	if not chances.steps.is_empty():
 		right.add_child(ui.paragraph(("金丹可望再提品级：" if forming else ("元婴可望再提一档：" if nascent else ("开局仙性每样再 +%d：" % session.Deifying.STEP if deifying else "根基可望更上一层："))) + "、".join(chances.steps), ui.INK))
 	# From the 金丹 on, Heaven's lightning tests the breakthrough (combat.gd 天劫).
@@ -276,12 +303,57 @@ static func render_breakthrough(ui) -> void:
 	if bool(chances.demon):
 		right.add_child(ui.paragraph("心境 %d，%s需 %d：心境不足，突破关头可能心魔丛生（约 %d%%），可与它斗法、以心境硬压或避而不战。请人护法可保无虞。" % [int(session.player.mind), session.content.realm(int(session.player.realm) + 1).name, session.Breakthrough.demon_mind(session), int(round(session.Breakthrough.demon_chance(session) * 100.0))], Color("#e3c08a")))
 	var failure: Dictionary = session.content.rules.breakthrough.failure
-	right.add_child(ui.paragraph("闭关 %s。若失败：这次投入的丹药、天材地宝与机缘随之散尽，修为只退回 %d，内伤 %d 日（其间闭关收益减半），但性命无碍，且下次把握更大。" % [ui.duration("breakthrough"), int(need.xp) * int(failure.xp_percent) / 100, int(failure.injury_days)]))
-	var block: String = session.breakthrough_block(plan)
+	right.add_child(ui.paragraph("闭关 %s。若失败：所投之物尽散，修为退回 %d，内伤 %d 日（闭关收益减半）；性命无碍，下次把握更大。" % [ui.duration("breakthrough"), int(need.xp) * int(failure.xp_percent) / 100, int(failure.injury_days)]))
+	if how.get_child_count() > 0:
+		right.add_child(HSeparator.new())
+		right.add_child(ui.label("期满之后", 18, ui.GOLD))
+		right.add_child(how)
+	else:
+		how.free()
 	var go: Button = ui.button("开始突破", ui.start_breakthrough, block if not block.is_empty() else "成败只在此一举")
-	go.custom_minimum_size.x = 200
+	go.custom_minimum_size.x = 170
 	go.disabled = not block.is_empty() or not ui.settled()
-	right.add_child(go)
+	head.add_child(go)
+
+## The dark well the measure of the attempt stands in, and the small plaque of one part of it.
+static func _well() -> StyleBoxFlat:
+	var box := StyleBoxFlat.new()
+	box.bg_color = Color(0.03, 0.09, 0.1, 0.62)
+	box.border_color = Color("#8a7340")
+	box.set_border_width_all(1)
+	box.set_corner_radius_all(4)
+	box.set_content_margin_all(14)
+	return box
+
+static func _chip(gain: bool) -> StyleBoxFlat:
+	var box := StyleBoxFlat.new()
+	box.bg_color = Color("#1f4a45") if gain else Color("#4a2620")
+	box.set_corner_radius_all(9)
+	box.content_margin_left = 10
+	box.content_margin_right = 10
+	box.content_margin_top = 3
+	box.content_margin_bottom = 4
+	return box
+
+## A vessel filled as far as the attempt is sure, notched at every tenth.
+static func _measure_bar(parent: Control, share: float) -> void:
+	var bar := Control.new()
+	bar.name = "Measure"
+	bar.custom_minimum_size = Vector2(0, 20)
+	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var filled := clampf(share, 0.0, 1.0)
+	var color := Color("#c4563f").lerp(Color("#e0b04a"), minf(1.0, filled * 2.0)) if filled < 0.5 else Color("#e0b04a").lerp(Color("#62c4a4"), (filled - 0.5) * 2.0)
+	bar.draw.connect(func() -> void:
+		var whole := Rect2(Vector2.ZERO, bar.size)
+		bar.draw_rect(whole, Color("#0c1d20"))
+		var liquid := Rect2(Vector2(2, 2), Vector2((bar.size.x - 4.0) * filled, bar.size.y - 4.0))
+		bar.draw_rect(liquid, color.darkened(0.22))
+		bar.draw_rect(Rect2(liquid.position, Vector2(liquid.size.x, liquid.size.y * 0.45)), color.lightened(0.12))
+		for notch: int in range(1, 10):
+			var x := bar.size.x * notch / 10.0
+			bar.draw_line(Vector2(x, 0 if notch == 5 else bar.size.y * 0.55), Vector2(x, bar.size.y), Color(0.95, 0.88, 0.7, 0.35), 1.0)
+		bar.draw_rect(whole, Color("#b8924a"), false, 1.5))
+	parent.add_child(bar)
 
 ## The plan on the scroll, kept by the interface and checked against what is in hand.
 static func plan_of(ui) -> Dictionary:
@@ -316,6 +388,7 @@ static func _plan_controls(ui, parent: VBoxContainer, plan: Dictionary) -> void:
 	var pills := HBoxContainer.new()
 	pills.add_theme_constant_override("separation", 10)
 	parent.add_child(pills)
+	pills.add_child(_picture(ArtLibrary.item_icon(session.content, session.content.item(pill_id)), 40))
 	var most := mini(session.pill_count(pill_id), session.content.rules.breakthrough.pill_bonus.size())
 	var fewer: Button = ui.button("－", func() -> void: ui.breakthrough_plan.pills = int(plan.pills) - 1; ui.render(), "少服一枚")
 	fewer.disabled = int(plan.pills) <= 0
@@ -359,10 +432,30 @@ static func _treasure_controls(ui, parent: VBoxContainer, plan: Dictionary) -> v
 		var gift: Dictionary = stage.data(session).get("treasures", {}).get(item_id, {}) if stage != null else {}
 		var measure := "成功率" if stage == null else ("把握" if stage == session.Deifying else str(stage.MEASURE))
 		var step := "，根基更稳" if stage == null or stage == session.Founding else ("，金丹再提一品" if stage == session.Forming else ("，元婴再提一档" if stage == session.Nascent else "，开局仙性再 +%d" % session.Deifying.STEP))
-		use.text = "服下%s（%s +%d%s%s）" % [item.name, measure, int(item.breakthrough.bonus), step if int(item.breakthrough.get("grade", 0)) > 0 else "", "；" + str(gift.text) if not gift.is_empty() else ""]
+		use.text = "服下%s（%s +%d%s）" % [item.name, measure, int(item.breakthrough.bonus), step if int(item.breakthrough.get("grade", 0)) > 0 else ""]
 		use.button_pressed = plan.treasure == item_id
 		use.toggled.connect(func(on: bool) -> void: ui.breakthrough_plan.treasure = item_id if on else ""; ui.render())
-		parent.add_child(use)
+		use.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 10)
+		row.add_child(_picture(ArtLibrary.item_icon(session.content, item), 40))
+		var told := VBoxContainer.new()
+		told.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		told.add_theme_constant_override("separation", 2)
+		told.add_child(use)
+		if not gift.is_empty():
+			told.add_child(ui.paragraph(str(gift.text)))
+		row.add_child(told)
+		parent.add_child(row)
+
+static func _picture(texture: Texture2D, side: float) -> TextureRect:
+	var icon := TextureRect.new()
+	icon.texture = texture
+	icon.custom_minimum_size = Vector2(side, side)
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	return icon
 
 static func _guard_controls(ui, parent: VBoxContainer, plan: Dictionary) -> void:
 	var session = ui.session

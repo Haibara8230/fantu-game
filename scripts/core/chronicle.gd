@@ -193,7 +193,9 @@ static func letter_text(args: Dictionary, content) -> String:
 	var kind := str(args.get("kind", ""))
 	# Letters friends write on their own, in the words of their temper (data/bonds.json).
 	if kind.begins_with("bond:"):
-		var words: Variant = content.bonds_data.get("letters", {}).get(kind.trim_prefix("bond:"), {}).get(str(person.get("personality", "")))
+		# The people of the story have tempers of their own, not all with words here: they write kindly.
+		var letters: Dictionary = content.bonds_data.get("letters", {}).get(kind.trim_prefix("bond:"), {})
+		var words: Variant = letters.get(str(person.get("personality", "")), letters.get("温和"))
 		if not words is String:
 			return "（失传的记载）"
 		var values: Dictionary = args.duplicate()

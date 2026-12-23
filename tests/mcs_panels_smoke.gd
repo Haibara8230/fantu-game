@@ -296,6 +296,9 @@ func run() -> void:
 	check(main.tracked_goal == "story:mirror" and str(load("res://scripts/ui/goals.gd").displayed(main)[0].id) == "story:mirror", "a tracked goal comes first")
 	main.map_to("ferry")
 	check(main.view == "map" and main.map_target == "ferry" and button("启程前往白鹭渡") != null, "the way opens the map with the place chosen")
+	for kind: String in main.session.content.bonds_data.letters:
+		var words_of: String = preload("res://scripts/core/chronicle.gd").letter_text({"npc": "lu_chengzhou", "kind": "bond:" + kind, "item": "huiqi_pill", "place": "ridge", "amount": 1, "repay": 2, "count": 1, "realm_name": "筑基"}, main.session.content)
+		check(not words_of.contains("失传") and not words_of.contains("{"), "%s has words for the people of the story: %s" % [kind, words_of])
 	check(main.world_map.goals_at.get("ferry", []).has("镜中旧城") and main.world_map.first_goal == "ferry" and words().contains("此地目标 · 镜中旧城"), "the map marks where goals lie, the first apart")
 	main.tracked_goal = ""
 	main.session.player.location = "town"
