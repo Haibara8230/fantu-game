@@ -312,6 +312,9 @@ func _build_theme() -> void:
 	game_theme.set_stylebox("normal", "LineEdit", style(Color("#14282c"), Color("#41615e"), 10))
 	game_theme.set_stylebox("focus", "LineEdit", style(Color("#14282c"), GOLD, 10))
 	game_theme.set_stylebox("panel", "PopupMenu", style(Color("#152a30"), GOLD, 10))
+	# A box to tick: a gilt frame, a seal's red under the tick. The engine's own is dark on dark here.
+	for state: Array in [["unchecked", "box_empty", false], ["checked", "box_ticked", false], ["unchecked_disabled", "box_empty", true], ["checked_disabled", "box_ticked", true]]:
+		game_theme.set_icon(state[0], "CheckBox", ArtLibrary.tick_box(state[1], state[2]))
 	theme = game_theme
 
 # --- Widgets used by every view ---------------------------------------------------------------
@@ -608,10 +611,12 @@ func _arrange(screen: String) -> void:
 			window.offset_right = -20.0
 		"trade", "field", "tianji", "guishi", "estate":
 			# Smaller scrolls over the place, which darkens behind them.
+			_ground_here()
 			shade.color.a = 0.6
 			_place_window(0.0, 1.0, 40.0, -64.0, 96.0)
 		_:
 			# The panel and the task scroll lie over the world, which darkens behind them.
+			_ground_here()
 			shade.color.a = 0.72
 			_place_window(0.0, 1.0, 22.0, -60.0, 40.0)
 	scenery.enabled = scenery_enabled
@@ -634,6 +639,13 @@ func _arrange(screen: String) -> void:
 		spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		tab_row.add_child(spacer)
 		tab_row.add_child(button("关闭 Esc", close_overlay, "回到" + ("舆图" if world_view == "map" else "此地")))
+
+## The place the player is in, behind a scroll — also when it was opened from the map, whose own picture is put
+## away while a scroll is read.
+func _ground_here() -> void:
+	backdrop.texture = ArtLibrary.texture(ArtLibrary.fullscreen_location_path(str(session.player.location)))
+	backdrop.visible = true
+	_sketch_backdrop(backdrop.texture == null)
 
 ## The illustration of the event or story moment on screen, or "".
 func _telling_art() -> String:

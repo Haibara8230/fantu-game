@@ -166,7 +166,7 @@ static func render_insight(ui) -> void:
 			arts.append(str(session.content.technique(skill_id).name))
 		right.add_child(ui.label("本门传承", 20, ui.GOLD))
 		var reason: String = session.Loadout.lineage_block(session, home)
-		_insight_row(ui, right, null, "%s\n%s" % [sect.name, "、".join(arts)], ui.INK, "研习传承 · %d 日" % int(session.content.rules.lineage.study_days), reason, "换上%s三门神通" % "、".join(arts),
+		_insight_row(ui, right, ArtLibrary.technique_icon(session.content.technique(str(sect.skills[0]))), "%s\n%s" % [sect.name, "、".join(arts)], ui.INK, "研习传承 · %d 日" % int(session.content.rules.lineage.study_days), reason, "换上%s三门神通" % "、".join(arts),
 			func() -> void: ui.start_insight(func() -> String: return session.choose_sect(home), str(sect.name)))
 	right.add_child(ui.label("参悟功法", 20, ui.GOLD))
 	# Everything in use a layer on in one sitting, rather than one art at a time.
@@ -175,7 +175,7 @@ static func render_insight(ui) -> void:
 		var names: Array[String] = []
 		for technique_id: String in turn.ids:
 			names.append(str(session.content.technique(technique_id).name))
-		_insight_row(ui, right, null, "依次参悟\n在用的 %d 门各进一层" % turn.ids.size(), ui.GOLD, "参悟 · %s%s" % [Calendar.duration_text(int(turn.days)), " · %d 灵石" % int(turn.stones) if int(turn.stones) > 0 else ""], "", "%s：一门接一门，中途有事便停在那里" % "、".join(names),
+		_insight_row(ui, right, ArtLibrary.ui_icon("round"), "依次参悟\n在用的 %d 门各进一层" % turn.ids.size(), ui.GOLD, "参悟 · %s%s" % [Calendar.duration_text(int(turn.days)), " · %d 灵石" % int(turn.stones) if int(turn.stones) > 0 else ""], "", "%s：一门接一门，中途有事便停在那里" % "、".join(names),
 			func() -> void: ui.start_insight(session.comprehend_round, "诸般功法"))
 	for technique_id: String in session.player.learned:
 		var held: Dictionary = session.held_technique(technique_id)
@@ -400,11 +400,11 @@ static func _plan_controls(ui, parent: VBoxContainer, plan: Dictionary) -> void:
 	parent.add_child(pills)
 	pills.add_child(_picture(ArtLibrary.item_icon(session.content, session.content.item(pill_id)), 40))
 	var most := mini(session.pill_count(pill_id), session.content.rules.breakthrough.pill_bonus.size())
-	var fewer: Button = ui.button("－", func() -> void: ui.breakthrough_plan.pills = int(plan.pills) - 1; ui.render(), "少服一枚")
+	var fewer: Button = ui.button("−", func() -> void: ui.breakthrough_plan.pills = int(plan.pills) - 1; ui.render(), "少服一枚")
 	fewer.disabled = int(plan.pills) <= 0
 	pills.add_child(fewer)
 	pills.add_child(ui.label("服%s %d 枚（行囊 %d，至多 %d）" % [session.content.item(pill_id).name, int(plan.pills), session.pill_count(pill_id), session.content.rules.breakthrough.pill_bonus.size()], 17))
-	var more: Button = ui.button("＋", func() -> void: ui.breakthrough_plan.pills = int(plan.pills) + 1; ui.render(), "多服一枚，一枚比一枚见效少")
+	var more: Button = ui.button("+", func() -> void: ui.breakthrough_plan.pills = int(plan.pills) + 1; ui.render(), "多服一枚，一枚比一枚见效少")
 	more.disabled = int(plan.pills) >= most
 	pills.add_child(more)
 	_treasure_controls(ui, parent, plan)

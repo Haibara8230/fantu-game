@@ -45,6 +45,23 @@ static func texture(path: String) -> Texture2D:
 static func ui_icon(name: String) -> Texture2D:
 	return texture(ROOT + "ui/%s.svg" % name)
 
+## The box of a CheckBox, 22 pixels across however large it is drawn; paler while it cannot be ticked.
+static func tick_box(name: String, disabled: bool) -> Texture2D:
+	var drawn := ui_icon(name)
+	if drawn == null:
+		return null
+	var image := drawn.get_image()
+	if disabled:
+		image.convert(Image.FORMAT_RGBA8)
+		for y: int in image.get_height():
+			for x: int in image.get_width():
+				var color := image.get_pixel(x, y)
+				var grey := color.get_luminance()
+				image.set_pixel(x, y, Color(grey, grey, grey, color.a * 0.6))
+	var box := ImageTexture.create_from_image(image)
+	box.set_size_override(Vector2i(22, 22))
+	return box
+
 ## A small picture for a control: the art at `name`, shown `side` pixels square, smoothed as it shrinks.
 static func icon_rect(name: String, side: float) -> TextureRect:
 	var rect := TextureRect.new()

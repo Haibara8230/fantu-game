@@ -189,6 +189,14 @@ func _guided() -> void:
 	main.set_view("stories")
 	check(_texts(main.center, "Label").contains("入世 · 陆承舟") and _texts(main.center, "Label").contains("云溪"), "剧情 lists the opening with its step")
 	main.close_overlay()
+	# A scroll opened from the map lies over the place, not over nothing.
+	main.set_view("map")
+	main.set_view("status")
+	check(main.backdrop.visible and (main.backdrop.texture != null or main.backdrop_sketch.visible) and not main.world_map.visible, "a page opened from the map has the place behind it")
+	main.close_overlay()
+	check(main.current_screen() == "map", "and closing it goes back to the map")
+	main.set_view("place")
+	check(main.theme.get_icon("checked", "CheckBox").get_width() == 22, "a box to tick is drawn for this game")
 
 ## Waits out a journey played on the map: whether the traveller's mark showed, and how many dates passed.
 func _watch_walk() -> Dictionary:
@@ -919,9 +927,9 @@ func _run() -> void:
 	main.session.set_item_count("foundation_pill", 2)
 	main.render()
 	var odds_one: String = _texts(main.center, "Label")
-	_button("＋").pressed.emit()
+	_button("+").pressed.emit()
 	check(_texts(main.center, "Label").contains("服筑基丹 2 枚") and _texts(main.center, "Label").contains("筑基丹 ×2 +40") and _texts(main.center, "Label") != odds_one, "a second pill raises the odds by less than the first")
-	_button("－").pressed.emit()
+	_button("−").pressed.emit()
 	# 筑基 (founding.gd, founding_view.gd): the odds become the 真元 of a stage that presses qi into 灵液.
 	main.session.fortune = {"demon": 0.99}
 	_button("开始突破").pressed.emit()
