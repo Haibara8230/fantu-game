@@ -166,18 +166,70 @@ static func comprehend(s, technique_id: String) -> String:
 	var reason := comprehend_block(s, technique_id)
 	if not reason.is_empty():
 		return reason
+	var passed := _study(s, technique_id)
+	if not s.ended.is_empty():
+		return s.conclude("", passed)
+	return s.conclude(s.log_event("comprehend", {"technique": technique_id, "layer": layer_of(s, technique_id), "days": passed.elapsed}, _crowned(s, technique_id)), passed)
+
+## The days, the stones and the rent of one layer, and the layer reached; what the days brought.
+static func _study(s, technique_id: String) -> Dictionary:
 	var cost := comprehend_cost(s, technique_id)
 	s.player.stones = int(s.player.stones) - int(cost.stones)
 	var passed: Dictionary = s.advance_days(int(cost.days))
 	Cultivation.pay_rent(s, int(passed.elapsed))
-	if not s.ended.is_empty():
-		return s.conclude("", passed)
+	if s.ended.is_empty():
+		var entry: Dictionary = _entry(s, technique_id)
+		entry.layer = int(entry.layer) + 1
+		entry.practice = 0
+		s.refresh_realm_stats()
+	return passed
+
+## A technique of the 玄阶 or better brought to its last layer is worth remembering.
+static func _crowned(s, technique_id: String) -> bool:
 	var t: Dictionary = s.content.technique(technique_id)
-	var entry: Dictionary = _entry(s, technique_id)
-	entry.layer = int(entry.layer) + 1
-	entry.practice = 0
-	s.refresh_realm_stats()
-	return s.conclude(s.log_event("comprehend", {"technique": technique_id, "layer": int(entry.layer), "days": passed.elapsed}, int(entry.layer) >= int(t.layers) and int(t.tier) >= 3), passed)
+	return layer_of(s, technique_id) >= int(t.layers) and int(t.tier) >= 3
+
+## 依次参悟: what is in use (神通 first, then 心法), each one layer on, one after another while the purse
+## lasts: {"ids", "days", "stones"} (the stones with the room's rent).
+static func round_plan(s) -> Dictionary:
+	var plan := {"ids": [], "days": 0, "stones": 0}
+	var purse := int(s.player.stones)
+	var layers_cost := 0
+	for technique_id: Variant in s.player.get("arts", []) + s.player.get("methods", []):
+		if not comprehend_block(s, str(technique_id)).is_empty():
+			continue
+		var cost := comprehend_cost(s, str(technique_id))
+		var days := int(plan.days) + int(cost.days)
+		var total := layers_cost + int(cost.stones) + Cultivation.rent(s, days)
+		if total > purse:
+			continue
+		layers_cost += int(cost.stones)
+		plan.ids.append(str(technique_id))
+		plan.days = days
+		plan.stones = total
+	return plan
+
+## Studies the round. Anything that asks for the player ends it at the layer reached.
+static func comprehend_round(s) -> String:
+	var plan := round_plan(s)
+	if plan.ids.is_empty():
+		return "在用的功法眼下都无可参悟。"
+	var spent := {"elapsed": 0, "interrupted": false, "by": "", "messages": []}
+	var done: Array[String] = []
+	var crowned := false
+	for technique_id: String in plan.ids:
+		if not comprehend_block(s, technique_id).is_empty():
+			continue
+		var passed := _study(s, technique_id)
+		spent.elapsed = int(spent.elapsed) + int(passed.elapsed)
+		spent.messages.append_array(passed.messages)
+		if not s.ended.is_empty():
+			return s.conclude("", spent)
+		done.append("%s:%d" % [technique_id, layer_of(s, technique_id)])
+		crowned = crowned or _crowned(s, technique_id)
+		if not s.blocked().is_empty():
+			break
+	return s.conclude(s.log_event("comprehend_round", {"studied": ",".join(done), "days": spent.elapsed}, crowned), spent)
 
 ## "第 3 / 5 层" with what the next layer still needs, for the 功法 page.
 static func progress_text(s, technique_id: String) -> String:

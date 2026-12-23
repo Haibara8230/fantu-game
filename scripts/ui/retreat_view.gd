@@ -167,6 +167,14 @@ static func render_insight(ui) -> void:
 		_insight_row(ui, right, null, "%s\n%s" % [sect.name, "、".join(arts)], ui.INK, "研习传承 · %d 日" % int(session.content.rules.lineage.study_days), reason, "换上%s三门神通" % "、".join(arts),
 			func() -> void: ui.start_insight(func() -> String: return session.choose_sect(home), str(sect.name)))
 	right.add_child(ui.label("参悟功法", 20, ui.GOLD))
+	# Everything in use a layer on in one sitting, rather than one art at a time.
+	var turn: Dictionary = session.Layers.round_plan(session)
+	if turn.ids.size() > 1:
+		var names: Array[String] = []
+		for technique_id: String in turn.ids:
+			names.append(str(session.content.technique(technique_id).name))
+		_insight_row(ui, right, null, "依次参悟\n在用的 %d 门各进一层" % turn.ids.size(), ui.GOLD, "参悟 · %s%s" % [Calendar.duration_text(int(turn.days)), " · %d 灵石" % int(turn.stones) if int(turn.stones) > 0 else ""], "", "%s：一门接一门，中途有事便停在那里" % "、".join(names),
+			func() -> void: ui.start_insight(session.comprehend_round, "诸般功法"))
 	for technique_id: String in session.player.learned:
 		var held: Dictionary = session.held_technique(technique_id)
 		if held.is_empty():

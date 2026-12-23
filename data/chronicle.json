@@ -291,6 +291,7 @@
   "loot": "缴获{loot_text}。",
   "learn": "参悟 {duration}，习得{technique_name}。",
   "layer_up": "{technique_name}修至第 {layer} 层。",
+  "comprehend_round": "把在用的功法依次参悟了一遍，历时 {duration}：{studied_text}。",
   "comprehend": "参悟{technique_name} {duration}，修至第 {layer} 层。",
   "refine": "祭炼{item_name} {duration}，驾驭升至 {share}%。",
   "spar_win": "你在切磋中胜过{npc_name}，修为 +{xp}，彼此更添几分敬意。",

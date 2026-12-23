@@ -100,6 +100,8 @@ func format(entry: Dictionary, content) -> String:
 		for room: Dictionary in cave.rooms:
 			if room.id == str(values.get("room", "")):
 				values["room_name"] = room.name
+	if values.has("studied"):
+		values["studied_text"] = studied_text(str(values.studied), content)
 	if values.has("loot"):
 		values["loot_text"] = loot_text(str(values.loot), content)
 	if values.has("grade"):
@@ -140,6 +142,15 @@ func format(entry: Dictionary, content) -> String:
 			window = preload("res://scripts/core/events.gd").next_window(definition, int(entry.day))
 		values["chenxia_date"] = Calendar.date_text(int(window.from)) if not window.is_empty() else "尚待观测"
 	return template.format(values)
+
+## "technique:layer,technique:layer" as "御剑诀至第 4 层、聚气至第 3 层".
+static func studied_text(code: String, content) -> String:
+	var parts: Array[String] = []
+	for piece: String in code.split(",", false):
+		var pair := piece.rsplit(":", true, 1)
+		var t: Dictionary = content.technique(pair[0])
+		parts.append("%s至第 %d 层" % [str(t.get("name", pair[0])), int(pair[1]) if pair.size() > 1 else 1])
+	return "、".join(parts)
 
 ## "id:count,id:count" as "回春草×2、赤炎花"; unknown ids keep their id so old records still read.
 ## Generated ids contain colons themselves ("j:t:…", "e:…"), so the count is after the last colon.

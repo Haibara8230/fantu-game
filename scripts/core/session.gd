@@ -1405,6 +1405,9 @@ func comprehend_block(technique_id: String) -> String:
 func comprehend(technique_id: String) -> String:
 	return Layers.comprehend(self, technique_id)
 
+func comprehend_round() -> String:
+	return Layers.comprehend_round(self)
+
 ## A 宝物 as the player holds it: plain by type, or an instance with its 祭炼 (gear.gd).
 func gear_item(item_id: String) -> Dictionary:
 	return Gear.item(self, item_id)

@@ -209,6 +209,23 @@ func _comprehend() -> void:
 	var text := game.comprehend("wood")
 	check(Layers.layer_of(game, "wood") == 2 and int(game.world.day) == day + int(cost.days) - 2 and text.contains("第 2 层"), "参悟 spends the missing days and reaches the next layer")
 	check(int(game.held_technique("wood").heal) > before and int(game.player.layers.wood.practice) == 0, "the art is stronger and the practice begins anew")
+	# 依次参悟: everything in use a layer on, told as one, for the same days as one by one.
+	var turn := _game()
+	turn.player.stipend_day = int(turn.world.day) + 100000
+	var single := _game()
+	single.player.stipend_day = turn.player.stipend_day
+	var plan: Dictionary = Layers.round_plan(turn)
+	var ways: Array = turn.player.arts + turn.player.methods
+	check(plan.ids == ways and ways.size() > 1, "the round takes in every art and method in use (%s)" % [plan.ids])
+	var began := int(turn.world.day)
+	var lines: int = turn.chronicle.entries.size()
+	var told: String = turn.comprehend_round()
+	for technique_id: String in ways:
+		single.comprehend(technique_id)
+	check(int(turn.world.day) == began + int(plan.days) and int(single.world.day) == int(turn.world.day) and ways.all(func(id: String) -> bool: return Layers.layer_of(turn, id) == 2 and Layers.layer_of(single, id) == 2), "a round is the same days and layers as one by one")
+	check(turn.chronicle.entries.slice(lines).filter(func(entry: Dictionary) -> bool: return str(entry.id) == "comprehend_round").size() == 1 and told.contains("至第 2 层") and told.contains(str(turn.content.technique(str(ways[0])).name)), "and is told in one line (%s)" % told)
+	turn.player.location = "wild"
+	check(Layers.round_plan(turn).ids.is_empty() and turn.comprehend_round().contains("无可参悟"), "not in the open")
 	check(game.comprehend("t:bolt:fire:1::0").contains("尚未习得"), "only what is learned is studied")
 	# 玄阶 layers ask stones.
 	var rich := _game()
