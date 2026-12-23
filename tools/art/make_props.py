@@ -372,16 +372,6 @@ def truth_choice(s):
     for i in range(3): s.group([[(800 + i * 15, 584 + i * 2), (812 + i * 15, 586 + i * 2), (816 + i * 15, 632 + i * 2), (802 + i * 15, 630 + i * 2)]], rgb("#c9b98e"), w=5, drop=3)
     for i in range(4): s.group([[(1080, 640 - i * 24), (1230, 636 - i * 24), (1236, 658 - i * 24), (1076, 662 - i * 24)]], (rgb("#38506b"), rgb("#7a4a40"), rgb("#4d6b58"), rgb("#38506b"))[i], w=6, drop=6)
 
-def tianhe_reflection(s):
-    moon = rgb("#cfe4f0"); s.glow(770, 300, 330, moon, 110); s.group([curve([(130, 210), (420, 150), (770, 130), (1120, 150), (1410, 210), (1300, 640), (1060, 860), (770, 920), (480, 860), (240, 640)])], rgb("#3d5f86"), w=0, dark=0, light=0)
-    r = random.Random(9); wall = rgb("#6f93b5"); lit = rgb("#ffd98c")
-    for i, (x, w, d) in enumerate(((250, 120, 210), (400, 150, 330), (570, 130, 280), (980, 140, 300), (1140, 150, 360), (1300, 100, 220))):
-        s.group([[(x - w / 2, 210), (x + w / 2, 210), (x + w / 2, 210 + d), (x - w / 2, 210 + d)]], wall, w=6, drop=10); s.group([[(x - w * .7, 210 + d), (x + w * .7, 210 + d), (x + w * .4, 262 + d), (x - w * .4, 262 + d)]], rgb("#4a6a90"), w=6, drop=6)
-        for k in range(6): s.group([[(q := x + r.uniform(-w * .34, w * .24), y := 240 + r.uniform(0, d - 60)), (q + 14, y), (q + 14, y + 20), (q, y + 20)]], lit, w=0, dark=0, light=0)
-    s.group([[(720, 210), (836, 210), (826, 600), (730, 600)]], wall, w=6, drop=10); s.group([[(680, 600), (876, 600), (826, 650), (730, 650)], [(726, 650), (830, 650), (778, 760)]], rgb("#4a6a90"), w=6, drop=8); s.group([oval(778, 430, 26, 40)], lit, w=5, drop=6)
-    s.group([[(180, 190), (1360, 190), (1360, 232), (180, 232)]], rgb("#86a8c4"), w=6, drop=8)
-    for y, w in ((330, 360), (460, 520), (590, 420), (720, 480), (820, 260)): s.line([(770 - w + r.uniform(-90, 90), y), (770, y - 8), (770 + w * .7, y + 4)], 10, rgb("#a9cbe0"))
-
 def storm_shrine(s):
     pale = rgb("#dff1ff"); s.glow(770, 560, 420, rgb("#9fd0ff"), 130)
     # The bolt drawn down through the hole in the roof.
@@ -561,7 +551,7 @@ def beasts():
     y.crop(y.getchannel("A").point(lambda v: 255 if v > 30 else 0).getbbox()).save(OUT + "road_field.png", optimize=True)
 
 ALL = {k: v for k, v in list(globals().items()) if k.startswith(("stay_", "road_", "rushi_", "slope_", "river_")) and callable(v)}
-ALL.update({f.__name__: f for f in (demon_scout, pursued_traveller, herb_shortage, qingdeng_choice, truth_choice, tianhe_reflection, storm_shrine, baicao_choice, letter_given)})
+ALL.update({f.__name__: f for f in (demon_scout, pursued_traveller, herb_shortage, qingdeng_choice, truth_choice, storm_shrine, baicao_choice, letter_given)})
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     beasts()
@@ -570,5 +560,5 @@ if __name__ == "__main__":
         im = s.im.resize((768, 512), Image.LANCZOS)
         # Mist and light fade out before the edge of the picture.
         edge = Image.new("L", im.size, 0); ImageDraw.Draw(edge).rectangle([60, 60, 707, 451], fill=255)
-        if name in ("road_voice", "road_bag", "tianhe_reflection"): im.putalpha(ImageChops.multiply(im.getchannel("A"), edge.filter(ImageFilter.GaussianBlur(26))))
+        if name in ("road_voice", "road_bag"): im.putalpha(ImageChops.multiply(im.getchannel("A"), edge.filter(ImageFilter.GaussianBlur(26))))
         im = im.crop(im.getchannel("A").point(lambda v: 255 if v > 3 else 0).getbbox()); im.save(OUT + name + ".png", optimize=True); print(name, im.size)

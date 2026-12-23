@@ -1421,45 +1421,7 @@
       }
     ]
   },
-  "tianhe_reflection": {
-    "title": "天河渡口",
-    "trigger": "location",
-    "location": "ferry",
-    "priority": 3,
-    "conditions": [
-      {
-        "story_at": [
-          "mirror",
-          "tianhe"
-        ]
-      },
-      {
-        "month_day": [
-          15,
-          15
-        ]
-      }
-    ],
-    "effects": [
-      {
-        "flag": "tianhe_seen"
-      },
-      {
-        "relation": [
-          "boatman",
-          5
-        ]
-      }
-    ],
-    "text": "月上中天，渡口的水面平得像一面镜子。你低头看水——水里映出来的不是月亮，是一座城：高墙、长桥、河上的灯，和残镜里一模一样。城的倒影只停了几息便散了。对岸的柳树下，那位老修士收起空鱼篓，朝你点了点头，转身走进夜色里。",
-    "choices": [
-      {
-        "id": "look",
-        "label": "记下城的样子",
-        "chronicle": "你把水中那座城的样子默记在心：三重城墙，城门上有一个圆形的徽记。"
-      }
-    ]
-  },
+  "tianhe_reflection": {"title": "天河渡口", "trigger": "location", "location": "ferry", "priority": 3, "major": true, "conditions": [{"story_at": ["mirror", "tianhe"]}, {"month_day": [15, 15]}], "scene": [{"who": "", "text": "十五，月上中天。渡口没有风，水面平得像一面镜子。"}, {"who": "boatman", "mood": "think", "text": "“今晚不渡人。每月到了这一夜，连鱼都不往这边游。”"}, {"who": "", "text": "你低头看水。水里有月亮。月亮底下，还有别的。"}, {"who": "", "text": "岸上的镇子早熄了灯，水里却是亮的：高墙，长桥，一盏一盏的灯，和残镜里照出来的那座城一模一样。"}, {"who": "me", "text": "“老人家，你看见了没有？”"}, {"who": "boatman", "mood": "startle", "text": "“看见什么？”"}, {"who": "", "text": "桥上有一个人。隔得太远，看不清脸。那人停了下来，像是也在低头看水。"}], "text": "城影散得很慢，灯一盏一盏地灭，桥上那盏灭得最晚。\n\n对岸的柳树下，一个钓鱼的老人收起空鱼篓，朝你点了点头，转身走进夜色里。", "choices": [{"id": "look", "label": "记下城的样子。", "effects": [{"flag": "tianhe_seen"}, {"relation": ["boatman", 5]}, {"mind": 1}], "chronicle": "三重城墙，城门上一枚圆形的徽记。你蹲在石阶上拿手指蘸水画，画完这一笔，前一笔已经干了。画到第三遍，才算记住。"}, {"id": "touch", "label": "伸手去碰水里的灯。", "effects": [{"flag": "tianhe_seen"}, {"relation": ["boatman", 5]}, {"mind": 1}], "chronicle": "水是凉的。灯碎成一片，过了很久才拢回来，拢回来的只有月亮。"}, {"id": "call", "label": "冲着水里喊了一声。", "effects": [{"flag": "tianhe_seen"}, {"relation": ["boatman", 5]}, {"mind": 1}], "chronicle": "没有人答应，倒把老艄公吓了一跳。可你后来总觉得，桥上那个人，抬了一下头。"}]},
   "qianlong_y1_over": {
     "title": "潜龙会落幕",
     "trigger": "date",

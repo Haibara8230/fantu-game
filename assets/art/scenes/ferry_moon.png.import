@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://byv4odpojypjh"
-path="res://.godot/imported/tianhe_reflection.png-86918d7c172d1dcd41b1001a304d9c9e.ctex"
+uid="uid://dikx0gyf2ewsf"
+path="res://.godot/imported/ferry_moon.png-14fc1519563285a79e49ab980d9864a5.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/props/tianhe_reflection.png"
-dest_files=["res://.godot/imported/tianhe_reflection.png-86918d7c172d1dcd41b1001a304d9c9e.ctex"]
+source_file="res://assets/art/scenes/ferry_moon.png"
+dest_files=["res://.godot/imported/ferry_moon.png-14fc1519563285a79e49ab980d9864a5.ctex"]
 
 [params]
 

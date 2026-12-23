@@ -137,6 +137,7 @@
     "wanjian": "ruin"
   },
   "event_art": {
+    "tianhe_reflection": "res://assets/art/scenes/ferry_moon.png",
     "yunxi_autumn": "res://assets/art/events/yunxi_auction.png",
     "rushi_auction": "res://assets/art/events/auction_mirror_anomaly.png",
     "night_market": "res://assets/art/events/yunxi_night_market.png",
@@ -1747,8 +1748,7 @@
     "slope_leased_return": {"texture": "res://assets/art/props/slope_leased_return.png", "ground": "wild", "height": 0.48},
     "river_steps": {"texture": "res://assets/art/props/river_steps.png", "ground": "wild", "tint": "#c6d6dc", "floats": true, "height": 0.27},
     "qingdeng_choice": {"texture": "res://assets/art/props/qingdeng_choice.png", "ground": "scenes/town_teahouse", "horizon": 0.66, "tint": "#9a9cb4", "height": 0.48},
-    "truth_choice": {"texture": "res://assets/art/props/truth_choice.png", "ground": "scenes/beiyue_old_archive", "horizon": 0.66, "height": 0.48},
-    "tianhe_reflection": {"texture": "res://assets/art/props/tianhe_reflection.png", "ground": "ferry", "tint": "#5f76a8", "floats": true, "horizon": 0.56, "height": 0.46}
+    "truth_choice": {"texture": "res://assets/art/props/truth_choice.png", "ground": "scenes/beiyue_old_archive", "horizon": 0.66, "height": 0.48}
   },
   "shop_keepers": {"market": "shen_mo"},
   "_sect_robes": "五宗弟子的袍色：立绘上的蓝色镶边换成的颜色（色相 0-360、浓淡与明暗的倍数），assets/shaders/robe.gdshader 用。",
