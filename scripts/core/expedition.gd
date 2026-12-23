@@ -100,7 +100,9 @@ static func _grow(s, id: String) -> void:
 	var before := valley(s, id)
 	var den_day := int(before.get("den_day", -1))
 	var grown := {"season": season(s), "nodes": {}, "done": [], "beaten": [], "known": [], "den_day": den_day, "best": int(before.get("best", 0))}
-	var meetings: Array = info.meetings.keys()
+	if not before.get("met", {}).is_empty():
+		grown["met"] = before.met
+	var meetings := _to_meet(info, before.get("met", {}))
 	for place: Dictionary in info.nodes:
 		var kind := str(place.get("kind", ""))
 		if kind.is_empty():
@@ -130,6 +132,16 @@ static func _grow(s, id: String) -> void:
 	if not s.world.has("expeditions"):
 		s.world["expeditions"] = {}
 	s.world.expeditions[id] = grown
+
+## Who and what may still be met: not what was answered already (but `again` comes back, a trader), nor what
+## follows on another meeting (`after`: its id, the answers it follows) before that was answered so.
+static func _to_meet(info: Dictionary, met: Dictionary) -> Array:
+	return info.meetings.keys().filter(func(meeting_id: String) -> bool:
+		var one: Dictionary = info.meetings[meeting_id]
+		if met.has(meeting_id) and not bool(one.get("again", false)):
+			return false
+		var after: Dictionary = one.get("after", {})
+		return after.is_empty() or after.keys().any(func(first: String) -> bool: return str(met.get(first, "")) in after[first]))
 
 ## Lays a find of the data at a node: named amounts, 残页 of a school, a drawn 玉简, stones.
 static func _lay(s, held: Dictionary, find: Dictionary) -> void:
@@ -546,6 +558,12 @@ static func _answer(s, choice: Dictionary) -> String:
 	var walk := trip(s)
 	var at := str(walk.at)
 	_mark_done(s, at)
+	# Remembered over the seasons, for what comes of it (`_to_meet`).
+	if not bool(choice.get("open", false)):
+		var place := valley(s, str(walk.id))
+		if not place.has("met"):
+			place["met"] = {}
+		place.met[str(node(s, at).meeting)] = str(choice.id)
 	for item_id: String in choice.get("needs", {}):
 		var from_pack := mini(int(choice.needs[item_id]), int(walk.haul.get(item_id, 0)))
 		if from_pack > 0:
@@ -752,6 +770,16 @@ static func valid_valleys(s, saved: Variant) -> Variant:
 				return null
 			nodes[name] = {"kind": str(place.kind), "foe": str(place.foe), "things": things, "stones": int(place.stones), "meeting": str(place.meeting)}
 		result[id] = {"season": int(one.season), "nodes": nodes, "done": one.done.duplicate(), "beaten": one.beaten.duplicate(), "known": one.known.duplicate(), "den_day": int(one.den_day), "best": int(one.best)}
+		# Optional: whom and what one met here, and how it was answered.
+		var met: Variant = one.get("met", {})
+		if not met is Dictionary or met.keys().any(func(key: Variant) -> bool: return not key is String or not met[key] is String):
+			return null
+		var kept := {}
+		for meeting_id: String in met:
+			if info.meetings.has(meeting_id):
+				kept[meeting_id] = met[meeting_id]
+		if not kept.is_empty():
+			result[id]["met"] = kept
 	return result
 
 ## world.trip from a save beside its (already checked) valleys, normalized; {} for none, null when malformed.
@@ -828,6 +856,9 @@ static func problem(content) -> String:
 			var met: Dictionary = info.meetings[meeting_id]
 			if not met.get("title") is String or not met.get("text") is String or not met.get("choices") is Array or not met.choices.any(func(choice: Dictionary) -> bool: return not choice.has("needs") and not choice.has("foe")):
 				return "%s 的偶遇 %s" % [id, meeting_id]
+			for first: String in met.get("after", {}):
+				if not info.meetings.has(first) or not met.after[first] is Array or met.after[first].is_empty() or met.after[first].any(func(answer: Variant) -> bool: return not info.meetings[first].choices.any(func(choice: Dictionary) -> bool: return choice.id == answer and not choice.has("open"))):
+					return "%s 的偶遇 %s 接在 %s 之后" % [id, meeting_id, first]
 			for choice: Dictionary in met.choices:
 				if not choice.get("id") is String or not choice.get("label") is String or not choice.get("said") is String or not _whole(choice.get("days", 0)) or not _whole(choice.get("xp", 0)):
 					return "%s 的偶遇 %s" % [id, meeting_id]

@@ -20,6 +20,7 @@ func _initialize() -> void:
 	_foes()
 	_pack()
 	_meetings()
+	_remembered()
 	_patrol()
 	_saves()
 	_trips()
@@ -182,6 +183,39 @@ func _pack() -> void:
 	var hp := int(game.player.hp)
 	game.use_item("liaoshang_pill")
 	check(int(game.player.hp) > hp, "pills can be taken on the way")
+
+## Met once and remembered: what is new comes first, what follows on an answer comes only after it, a trader
+## comes back; all of it kept in a save, and a save without it reads as nobody met.
+func _remembered() -> void:
+	var game := _bare()
+	var info: Dictionary = game.content.expedition_data.valley
+	var fresh: Array = Expedition._to_meet(info, {})
+	check("hurt_picker" in fresh and "trader" in fresh and not "picker_paid" in fresh, "nothing follows on what has not happened")
+	_put(game, "terrace", {"kind": "meeting", "meeting": "hurt_picker"})
+	Expedition.step(game, "terrace")
+	_quiet(game)
+	game.add_item("liaoshang_pill", 1)
+	Expedition.choose(game, "pill")
+	_quiet(game)
+	check(game.world.expeditions.valley.get("met", {}) == {"hurt_picker": "pill"}, "the picker and the pill are remembered")
+	var later: Array = Expedition._to_meet(info, game.world.expeditions.valley.met)
+	check("picker_paid" in later and not "picker_walks" in later and not "picker_gone" in later and not "hurt_picker" in later, "what comes next follows the answer given")
+	check("trader" in Expedition._to_meet(info, {"trader": "pass"}), "a trader comes again")
+	var copy := Session.new()
+	check(copy.restore(JSON.parse_string(JSON.stringify(game.snapshot()))) and copy.world.expeditions.valley.met == {"hurt_picker": "pill"}, "a save keeps it")
+	Expedition._grow(game, "valley")
+	check(game.world.expeditions.valley.get("met", {}) == {"hurt_picker": "pill"}, "a new season does not forget")
+	var old: Dictionary = JSON.parse_string(JSON.stringify(game.snapshot()))
+	old.world.expeditions.valley.erase("met")
+	check(copy.restore(old) and not copy.world.expeditions.valley.has("met"), "an older save has met nobody")
+	old.world.expeditions.valley["met"] = {"hurt_picker": 3}
+	check(not Session.new().restore(old), "a broken one is refused")
+	var shy := _bare()
+	_put(shy, "terrace", {"kind": "meeting", "meeting": "old_garden"})
+	Expedition.step(shy, "terrace")
+	_quiet(shy)
+	Expedition.choose(shy, "leave")
+	check(Expedition.meeting(shy).is_empty() and not shy.world.expeditions.valley.has("met"), "what was left alone may be met again")
 
 func _meetings() -> void:
 	var info: Dictionary = Expedition.definition(_game(), "valley")

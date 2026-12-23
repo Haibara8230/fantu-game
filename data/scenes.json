@@ -1794,18 +1794,18 @@
      "text": "一个人在林子里练剑。剑是断的，只剩半截。他衣襟上的血已经干了。"
     },
     {
-     "who": "wounded",
+     "name": "断剑的人", "figure": "wounded",
      "mood": "angry", "text": "“……看够了？”", "conditions": [{"not": {"flag": "helped_wanderer"}}]
     },
-    {"who": "wounded", "mood": "startle", "text": "“……是你。”", "conditions": [{"flag": "helped_wanderer"}]},
+    {"name": "断剑的人", "figure": "wounded", "mood": "startle", "text": "“……是你。”", "conditions": [{"flag": "helped_wanderer"}]},
     {"who": "me", "text": "“伤好了？”", "conditions": [{"flag": "helped_wanderer"}]},
-    {"who": "wounded", "text": "“好了。剑没有。”", "conditions": [{"flag": "helped_wanderer"}]},
+    {"name": "断剑的人", "figure": "wounded", "text": "“好了。剑没有。”", "conditions": [{"flag": "helped_wanderer"}]},
     {
      "who": "me",
      "text": "“剑断了，怎么练？”"
     },
     {
-     "who": "wounded",
+     "name": "断剑的人", "figure": "wounded",
      "text": "“练断的。”"
     }
    ],

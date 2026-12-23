@@ -85,6 +85,8 @@ func format(entry: Dictionary, content) -> String:
 		if values.has(key):
 			var t: Dictionary = content.technique(str(values[key]))
 			values[key + "_name"] = t.name if not t.is_empty() else str(values[key])
+			# One manual is copied at several tiers under one name: where it is come by, the tier is told.
+			values[key + "_copy"] = "%s《%s》" % [t.tier_name, t.name] if not t.is_empty() else str(values[key])
 	if values.has("npc"):
 		var someone: Dictionary = content.person_named(str(values.npc))
 		values["npc_name"] = someone.name if not someone.is_empty() else str(values.npc)
@@ -93,6 +95,8 @@ func format(entry: Dictionary, content) -> String:
 	if values.has("item"):
 		var named: Dictionary = content.item(str(values.item))
 		values["item_name"] = named.name if not named.is_empty() else str(values.item)
+		if str(named.get("category", "")) == "manual" and named.has("teaches"):
+			values["item_name"] = str(content.technique(str(named.teaches)).tier_name) + str(named.name)
 	if values.has("lore"):
 		values["lore_text"] = "（失传的记载）"
 		for lore: Dictionary in content.lore_data.get("rumors", []):

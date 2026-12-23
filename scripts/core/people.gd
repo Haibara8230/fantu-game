@@ -137,6 +137,11 @@ static func person(s, person_id: String) -> Dictionary:
 ## later life: the opening `window` no longer holds, and only a phase's own `present_if` does.
 static func view_on(s, person_id: String, day: int) -> Dictionary:
 	var someone: Dictionary = s.content.people[person_id]
+	# Somebody who has not given a name yet goes by what can be seen of them.
+	if someone.has("unnamed") and not Events.all_met(s, someone.unnamed.until):
+		someone = someone.duplicate()
+		someone.name = str(someone.unnamed.name)
+		someone.title = str(someone.unnamed.get("title", someone.get("title", "")))
 	if not someone.has("phases"):
 		return someone
 	# The phases reached build on one another in order: a later one changes only what it names.

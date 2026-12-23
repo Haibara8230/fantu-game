@@ -3012,7 +3012,7 @@ func events_by_priority() -> Array[String]:
 # --- People ------------------------------------------------------------------------
 
 # What a phase of someone's life (年表, people.gd) may change.
-const PHASE_KEYS := ["standing", "realm_text", "title", "description", "home", "spot", "schedule", "talk", "affiliation", "present_if", "attitude", "personality", "interactions"]
+const PHASE_KEYS := ["name", "standing", "realm_text", "title", "description", "home", "spot", "schedule", "talk", "affiliation", "present_if", "attitude", "personality", "interactions"]
 
 func _valid_standing(standing: Variant) -> bool:
 	return standing is Array and standing.size() == 2 and _whole(standing[0]) and int(standing[0]) < realms.size() and _whole(standing[1])
@@ -3102,6 +3102,13 @@ func _validate_person(person: Variant) -> String:
 				return "贺信无效：%s" % kind
 	if person.has("standing") and not _valid_standing(person.standing):
 		return "修为无效"
+	# What they go by until they give their name (people.gd view_on).
+	if person.has("unnamed"):
+		if not person.unnamed is Dictionary or not person.unnamed.get("name") is String or person.unnamed.name.is_empty() or not person.unnamed.get("title", "") is String:
+			return "未报姓名时的称呼无效"
+		var known := _validate_conditions(person.unnamed.get("until"))
+		if not known.is_empty():
+			return "未报姓名时的称呼：" + known
 	# 年表: later lives of the same person, each from a year on (people.gd view).
 	var last_year := 0
 	for phase: Variant in person.get("phases", []):
@@ -3126,7 +3133,7 @@ func _validate_person(person: Variant) -> String:
 				return "年表中的常驻场景未知"
 		if phase.has("standing") and not _valid_standing(phase.standing):
 			return "年表中的修为无效"
-		for key: String in ["realm_text", "title", "description", "affiliation", "personality"]:
+		for key: String in ["name", "realm_text", "title", "description", "affiliation", "personality"]:
 			if phase.has(key) and (not phase[key] is String or phase[key].is_empty()):
 				return "年表中的%s无效" % key
 		if phase.has("talk") and (not phase.talk is Array or phase.talk.any(func(line: Variant) -> bool: return not line is String)):

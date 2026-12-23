@@ -115,7 +115,10 @@ func _geography() -> void:
 ## The 同辈 on the calendar: 柳寒舟 settles in 北岳, 陆承舟 founds at eighteen, a choice changes a title.
 func _phases() -> void:
 	var game := _game()
-	check(game.person("wounded").title == "受伤的散修", "历元元年 柳寒舟 is a wounded wanderer")
+	check(game.person("wounded").name == "受伤的散修", "历元元年 柳寒舟 is a wounded wanderer without a name")
+	game.world.flags["liu_s1"] = true
+	check(game.person("wounded").name == "柳寒舟", "until he tells it")
+	game.world.flags.erase("liu_s1")
 	game.world.flags["tiannan_known"] = true
 	_at(game, 3)
 	check(game.person("wounded").title == "北岳的散修剑客" and game.npc_location("wounded") == "beiyue", "from 历元三年 he lives in 北岳 (%s)" % game.npc_location("wounded"))

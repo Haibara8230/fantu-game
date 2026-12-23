@@ -347,6 +347,7 @@ func _scroll() -> void:
 	# 沉霞古境 with a friend along (batch 5): the scroll says who and what they bring.
 	var game = main.session
 	game.world.flags["chenxia_open"] = true
+	game.world.flags["liu_s1"] = true
 	game.player.realm = 2
 	game.refresh_realm_stats()
 	game.player.location = "wild"
