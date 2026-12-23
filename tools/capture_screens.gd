@@ -196,7 +196,7 @@ func _run() -> void:
 	await _shot("02a3_rushi_inn_choice")
 	main.choose("help")
 	main.set_guide_enabled(false)
-	for told: Array in [["rushi_inn", 3, "town"], ["ye_dry", 2, "market"], ["liu_snow", 3, "ridge"], ["wr_maps", 4, "ferry"], ["eve_ground", 1, "ferry"], ["rushi_bench", 5, "ferry"], ["rushi_bench", 9, "ferry"], ["eve_pei", 2, "ridge"], ["eve_night", 1, "town"], ["crest_ferry", 1, "ferry"], ["crest_teahouse", 5, "town"], ["crest_street", 5, "market"], ["pines_wounded", 4, "ridge"], ["ruin_brother", 4, "ruin"], ["ask_shen_foundation", 4, "market"], ["ask_gu_foundation", 8, "sect"], ["tianhe_reflection", 6, "ferry"], ["xiao_street", 4, "market"], ["order_first", 1, "market"], ["valley_thanks", 3, "market"], ["league_lamp", 4, "market"], ["qingdeng_choice", 5, "market"], ["river_mark", 5, "ferry"], ["river_mark", 7, "ferry", "_bed"]]:
+	for told: Array in [["rushi_inn", 3, "town"], ["ye_dry", 2, "market"], ["liu_snow", 3, "ridge"], ["wr_maps", 4, "ferry"], ["eve_ground", 1, "ferry"], ["rushi_bench", 5, "ferry"], ["rushi_bench", 9, "ferry"], ["eve_pei", 2, "ridge"], ["eve_night", 1, "town"], ["crest_ferry", 1, "ferry"], ["crest_teahouse", 5, "town"], ["crest_street", 5, "market"], ["pines_wounded", 4, "ridge"], ["ruin_brother", 4, "ruin"], ["ask_shen_foundation", 4, "market"], ["ask_gu_foundation", 8, "sect"], ["tianhe_reflection", 6, "ferry"], ["xiao_street", 4, "market"], ["order_first", 1, "market"], ["valley_thanks", 3, "market"], ["league_lamp", 4, "market"], ["qingdeng_choice", 5, "market"], ["river_mark", 5, "ferry"], ["river_mark", 7, "ferry", "_bed"], ["qianlong_entry", 1, "market"], ["qianlong_entry", 9, "market", "_choice"], ["xiao_after1", 1, "market"], ["xiao_after1", 9, "market", "_choice"], ["baicao_choice", 4, "ridge"], ["baicao_choice", 9, "ridge", "_choice"]]:
 		main.session.pending_event = {"id": told[0], "day": int(main.session.world.day)}
 		main.session.world.flags["lamp_nobody"] = true
 		main.render()
@@ -454,6 +454,14 @@ func _run() -> void:
 	await create_timer(1.3).timeout
 	await _shot("18e2_peril")
 	s.player.hp = healthy
+	# 萧凌云 on 潜龙台, letting three arts pass.
+	var fought: Dictionary = s.battle.duplicate(true)
+	s.battle.clear()
+	s.Rival.begin_qianlong(s, 3)
+	main.set_view("place")
+	await create_timer(1.3).timeout
+	await _shot("18e3_yields")
+	s.battle = fought
 	s.battle.staggered = true
 	s.battle.intent = [{"kind": "staggered", "name": "失衡，出不了手"}]
 	main.set_view("place")

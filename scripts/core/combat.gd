@@ -632,6 +632,14 @@ static func use_skill(s, skill_id: String, payment: Variant = null) -> String:
 		s.battle.payment_memory = {}
 	s.battle.payment_memory[skill_id] = spent.duplicate()
 	s.combat_events.append({"type": "spend", "actor": "player", "orbs": spent.duplicate()})
+	if int(s.battle.get("yields", 0)) > 0:
+		s.battle.yields = int(s.battle.yields) - 1
+		if int(s.battle.yields) == 0:
+			s.battle.erase("yields")
+			s.battle.intent = [{"kind": "gather", "name": "让招已尽"}]
+			s.log_event("xiao_yielded", {})
+		else:
+			s.battle.intent = [{"kind": "gather", "name": "负手而立 · 还让 %d 招" % int(s.battle.yields)}]
 	# 质变 · 回气 (arsenal.gd marks): the turn's first such cast gives back one orb of its element.
 	if t.has("first_refund") and int(s.battle.get("refund_turn", -1)) != int(s.battle.turn):
 		s.battle.refund_turn = int(s.battle.turn)
@@ -1660,6 +1668,10 @@ static func _foe_prepare(s) -> void:
 	if not released.is_empty():
 		s.combat_events.append({"type": "discard", "actor": "enemy", "orbs": released})
 	s.battle.foe_orbs = orbs
+	# A foe who lets the player's first arts pass (rival.gd): it stands and gathers until they are spent.
+	if int(s.battle.get("yields", 0)) > 0:
+		s.battle.intent = [{"kind": "gather", "name": "负手而立 · 还让 %d 招" % int(s.battle.yields)}]
+		return
 	var left := orbs.duplicate()
 	var simulated: Dictionary = s.battle.duplicate(true)
 	simulated.foe_orbs = left

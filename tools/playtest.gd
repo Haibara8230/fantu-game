@@ -65,7 +65,7 @@ var barred := {}
 # Where each storyline finding lies: flag -> [cave, room] (a room's own finding or its guardian's flag).
 var findings := {}
 # The occasions a player plans a life around and ticks before a long retreat (the rest are left to chance).
-const APPOINTMENTS := ["tiannan_contest_", "five_sects_entry", "jianya_open", "chenxia_gathering", "wenren_sail_day", "ye_deadline", "chixia_season", "wanjian_season"]
+const APPOINTMENTS := ["qianlong_entry", "tiannan_contest_", "five_sects_entry", "jianya_open", "chenxia_gathering", "wenren_sail_day", "ye_deadline", "chixia_season", "wanjian_season"]
 # The world flags worth reporting at the end of a long life (batches 4–6).
 const REPORTED := ["guest_chixiao", "guest_changqing", "guest_canglan", "guest_xuanyue", "ye_cure", "ye_forbidden", "ye_letgo", "ye_late", "wenren_found_alive", "wenren_found_dead", "zhaochuan_seen", "guzhan_cleared", "pillar_cleared", "shouchuan_joined", "shouchuan_refused", "shouchuan_pact", "wen_testimony", "wen_diary", "zhaochuan_entered", "rift_seen", "truth_public", "truth_kept", "path_reopen", "path_replace", "path_self", "wuzong_champion", "tiannan_champion"]
 

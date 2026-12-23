@@ -1280,7 +1280,7 @@
     ]
   },
   "qianlong_entry": {
-    "title": "潜龙会",
+    "scene": [{"who": "", "text": "斗法台四周围满了人。卖糖糕的把担子挑到最前头，说坐他旁边看得最清楚，一块糕看一轮。"}, {"who": "wenren_zhao", "mood": "laugh", "text": "“押注了，押注了！押中的，送古海图一张！”"}, {"who": "", "text": "台上一个背着断剑的散修连胜两场，一言不发。有人说他叫柳寒舟。", "conditions": [{"not": {"year_at_least": 4}}]}, {"who": "lu_chengzhou", "mood": "shy", "text": "“我押你。……就押一块，你别有负担。”", "conditions": [{"flag": "rushi_banquet"}]}, {"who": "xiao_lingyun", "text": "“来了？”他只看了你一眼，“我在第三轮等你。”", "conditions": [{"story_at": ["xiao_rival", "qianlong"]}, {"not": {"flag": "xiao_loss1"}}]}, {"who": "xiao_lingyun", "mood": "think", "text": "“又是你。”这一回，他多看了你一眼。", "conditions": [{"story_at": ["xiao_rival", "qianlong"]}, {"flag": "xiao_loss1"}]}], "title": "潜龙会",
     "trigger": "location",
     "location": "market",
     "priority": 4,
@@ -1305,7 +1305,7 @@
         "meet": "wenren_zhao"
       }
     ],
-    "text": "斗法台四周围满了人，五年一届的潜龙会开锣了：四十岁以下的炼气修士都可报名，三轮斗法，点到为止。台下有个揣着一摞古地图的年轻人挨个拉人押注，自称闻人照；台上有个背着断剑的散修连胜两场，一言不发——有人说他叫柳寒舟。",
+    "text": "执事敲了一下锣：“四十岁以下，炼气修士，三轮斗法，点到为止。还有谁？”",
     "choices": [
       {
         "id": "enter",
@@ -2079,12 +2079,12 @@
   "wenren_sail_day": {"title": "同船之约", "trigger": "location", "location": "wanghai", "priority": 7, "window": {"from": [130, 1, 1], "to": [130, 5, 30]}, "remind": {"chronicle": "开春了：答应过闻人照，要去望海港口同船出海。", "conditions": [{"flag": "wenren_together"}]}, "conditions": [{"flag": "wenren_together"}], "chronicle": "开春了。望海港口泊着闻人照的船，帆已经升了一半。"},
   "ye_deadline": {"title": "叶知微的期限", "trigger": "location", "location": "canglan", "priority": 7, "window": {"from": [71, 10, 1], "to": [71, 12, 30]}, "remind": {"chronicle": "年底前要回沧澜城丹会，同叶知微定下她师父的事。", "conditions": [{"flag": "ye_crisis"}, {"not": {"any": [{"flag": "ye_cure"}, {"flag": "ye_forbidden"}, {"flag": "ye_letgo"}, {"flag": "ye_ignore"}]}}]}, "conditions": [{"flag": "ye_crisis"}, {"not": {"any": [{"flag": "ye_cure"}, {"flag": "ye_forbidden"}, {"flag": "ye_letgo"}, {"flag": "ye_ignore"}]}}], "chronicle": "叶知微在丹会门口等你。年底就是期限了，她没说话，只是把药箱的带子攥得很紧。"},
   "baicao_choice": {
-    "title": "七人门",
+    "scene": [{"who": "", "text": "偏殿里挤着六个人，谁也没有说话。药炉上的水开了，没有人去揭盖。"}, {"name": "大弟子", "text": "“投青云吧，师父。好歹有口饭吃。”"}, {"name": "二弟子", "text": "“匾是头一代门主亲手刻的。谁要摘，先把我摘了。”"}, {"who": "", "text": "最小的那个躲在门后头，悄悄问你：云溪坊市的铺子，招不招伙计。"}, {"who": "song_weng", "mood": "sigh", "text": "“都别争了。”他咳了好一阵，“我活了快两百年，临了，连句准话都给不了他们。”"}, {"who": "song_weng", "text": "“你是外人。外人看得清楚。”", "conditions": [{"not": {"affiliation": "baicao"}}]}, {"who": "song_weng", "text": "“你进门最晚，反倒看得最清楚。”", "conditions": [{"affiliation": "baicao"}]}], "title": "七人门",
     "trigger": "manual",
     "conditions": [
       {"story_at": ["baicao_seven", "decide"]}
     ],
-    "text": "松翁靠在榻上，一字一顿：“百草门传到我手里，是第八代。往后是接下去、托给青云，还是就此散了——你替我拿个主意。”",
+    "text": "松翁一字一顿：“百草门传到我手里，是第八代。往后是接下去，托给青云，还是就此散了——你替我拿个主意。”",
     "choices": [
       {
         "id": "take",
@@ -2140,12 +2140,13 @@
     ]
   },
   "xiao_after1": {
-    "title": "萧家麒麟子 · 潜龙台",
+    "art": "res://assets/art/events/qianlong_arena.png", "scene": [{"who": "", "text": "你的手停在他喉前三寸。台上台下，一点声音都没有。"}, {"who": "xiao_lingyun", "mood": "down", "text": "“……我不该让你的。”", "conditions": [{"not": {"flag": "xiao_again"}}]}, {"who": "xiao_lingyun", "mood": "down", "text": "“这一回，我没有让。”", "conditions": [{"flag": "xiao_again"}]}, {"who": "", "text": "台下轰的一声炸开了。萧家的几位长辈沉着脸起身离席，没有一个人往台上看。"}, {"who": "lu_chengzhou", "mood": "glad", "text": "“赢了！赢了！你们看见没有！”", "conditions": [{"flag": "rushi_banquet"}]}, {"who": "", "text": "萧凌云的手指还在抖。家传的玉尺从他手里滑下来，落在台上，响了一声。"}], "title": "萧家麒麟子 · 潜龙台",
     "trigger": "manual",
-    "text": "第三轮的对手是萧凌云。开擂前他当着满场的人笑你：“小门小户出来的人，也配上潜龙台？我让你三招。”——三招过后，他再没笑过。最后一合，你的手停在他喉前三寸，他按在家传玉尺上的手指还在发抖。台下先是一静，随即哗然，萧家的几位长辈沉着脸起身离席。",
+    "text": "他站在那儿，等你开口。满场的人也在等。",
     "choices": [
       {"id": "press", "label": "当着满场的人，等他亲口认输", "effects": [], "chronicle": "萧凌云咬着牙说了“我输了”三个字，声音不大，满场都听见了。他下台时没有回头。"},
-      {"id": "spare", "label": "收手，拱手道一声承让", "effects": [{"flag": "xiao_spare1"}], "chronicle": "你收了手，拱手道一声承让。萧凌云愣了一愣，一言不发地下了台；走到台边，他回头看了你一眼。"}
+      {"id": "spare", "label": "收手，拱手道一声承让", "effects": [{"flag": "xiao_spare1"}], "chronicle": "你收了手，拱手道一声承让。萧凌云愣了一愣，一言不发地下了台；走到台边，他回头看了你一眼。"},
+      {"id": "ruler", "label": "捡起他落在台上的玉尺，递还给他", "effects": [{"flag": "xiao_spare1"}, {"relation": ["xiao_lingyun", 3]}], "chronicle": "他接过去，拿袖子擦了擦尺上的灰，没有道谢。走到台边又停下，背对着你说：“是我爷爷的。”"}
     ]
   },
   "xiao_poison": {

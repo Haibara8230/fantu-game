@@ -73,7 +73,7 @@
     "story": "xiao_rival",
     "prodigy": "xiao_lingyun",
     "sect": "chixiao",
-    "qianlong": {"until": 15, "level": [0, 3], "power": 1.0, "xp": 150, "note": "潜龙会上，胜萧家麒麟子萧凌云。"},
+    "qianlong": {"yields": 3, "yields_asked": 5, "until": 15, "level": [0, 3], "power": 1.35, "health": 1.1, "xp": 150, "note": "潜龙会上，胜萧家麒麟子萧凌云。"},
     "dabi": {"until": 69, "contest": "tiannan", "scroll": "zhuji", "event": "xiao_poison", "rigged": 0.05, "poison_percent": 60, "note": "天南大比决赛，胜萧凌云，取其筑基卷之位。"}
   }
 }

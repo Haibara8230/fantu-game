@@ -1690,7 +1690,7 @@ func _validate_rival() -> String:
 		if not bout is Dictionary or not bout_id in steps or not _whole(bout.get("until")) or not bout.get("note") is String:
 			return "宿敌交锋无效：" + bout_id
 	var first: Dictionary = rival.qianlong
-	if not first.get("level") is Array or first.level.size() != 2 or not _whole(first.level[0]) or not _whole(first.level[1]) or not (first.get("power") is float or first.get("power") is int) or not _whole(first.get("xp")):
+	if not first.get("level") is Array or first.level.size() != 2 or not _whole(first.level[0]) or not _whole(first.level[1]) or not (first.get("power") is float or first.get("power") is int) or not _whole(first.get("xp")) or not (first.get("health") is float or first.get("health") is int) or not _whole(first.get("yields")) or not _whole(first.get("yields_asked")) or int(first.yields_asked) > 9:
 		return "宿敌交锋无效：qianlong"
 	var second: Dictionary = rival.dabi
 	if not summit_data.has(second.get("contest", "")) or not tianji_data.scrolls.has(second.get("scroll", "")) or not events.has(second.get("event", "")) or events[second.event].get("trigger") != "manual" or not (second.get("rigged") is float or second.get("rigged") is int) or not _whole(second.get("poison_percent")) or int(second.poison_percent) > 100:

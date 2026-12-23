@@ -212,7 +212,35 @@ func _qianlong() -> void:
 	lost.Storylines.update(lost)
 	lost.begin_tournament(1)
 	lost.Combat._lose(lost)
-	check(lost.has_flag("xiao_loss1") and not lost.has_flag("xiao_win1"), "out in the first round: 萧凌云 takes 潜龙会")
+	check(not lost.has_flag("xiao_loss1") and not lost.has_flag("xiao_bout1") and lost.Rival.qianlong_due(lost), "out in the first round: 萧凌云 takes 潜龙会, and nothing is settled")
+	lost.pending_event = {}
+	lost.world.flags["xiao_five"] = true
+	lost.begin_tournament(3)
+	check(int(lost.battle.yields) == 5 and str(lost.battle.intent[0].kind) == "gather", "he keeps his word: five arts pass")
+	var copy := Session.new()
+	check(copy.restore(JSON.parse_string(JSON.stringify(lost.snapshot()))) and int(copy.battle.yields) == 5, "kept in a save")
+	var health := int(lost.player.hp)
+	var turns := 0
+	while int(lost.battle.get("yields", 0)) > 0 and turns < 9:
+		turns += 1
+		lost.battle.hp = int(lost.battle.foe.hp)
+		lost.battle.orbs = ["metal", "metal", "wood", "wood", "water", "water", "fire", "fire", "earth", "earth"]
+		lost.plain_turn()
+		if int(lost.battle.get("yields", 0)) > 0:
+			check(int(lost.player.hp) == health, "and does not strike while they last")
+	check(turns >= 1 and turns < 9 and not lost.battle.is_empty() and str(lost.battle.intent[0].kind) != "gather", "after them he fights in earnest (%d turns, %s)" % [turns, lost.battle.get("intent", [])])
+	lost.Combat._lose(lost)
+	check(lost.has_flag("xiao_loss1") and not lost.has_flag("xiao_bout1") and lost.Rival.qianlong_due(lost), "lost to him: it counts, and the next 潜龙会 is another chance")
+	lost.begin_tournament(3)
+	check(not lost.battle.has("yields"), "he lets nothing pass the second time")
+	lost.Combat._win(lost)
+	check(lost.has_flag("xiao_win1") and not lost.has_flag("xiao_loss1") and lost.has_flag("xiao_again") and lost.pending_event.get("id", "") == "xiao_after1", "won back: the loss is wiped out")
+	var last := _game()
+	_year(last, 11)
+	last.Storylines.update(last)
+	last.begin_tournament(1)
+	last.Combat._lose(last)
+	check(last.has_flag("xiao_loss1") and last.has_flag("xiao_bout1"), "his last 潜龙会: a loss anywhere is his day")
 	var late := _game()
 	_year(late, 16)
 	late.Storylines.update(late)

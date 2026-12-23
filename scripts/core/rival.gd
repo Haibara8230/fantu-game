@@ -16,6 +16,8 @@ extends RefCounted
 const Calendar = preload("res://scripts/core/calendar.gd")
 const Storylines = preload("res://scripts/core/storylines.gd")
 const BOUTS := 3
+# 潜龙会 is held every five years (events.json qianlong_entry).
+const QIANLONG_YEARS := 5
 
 static func rules(s) -> Dictionary:
 	return s.content.tianji_data.rival
@@ -71,23 +73,41 @@ static func begin_qianlong(s, round: int) -> void:
 	var bout: Dictionary = rules(s).qianlong
 	var foe: Dictionary = s.Summit.foe(s, "萧家嫡子 · 萧凌云", str(rules(s).sect), "male", int(bout.level[0]), int(bout.level[1]), float(bout.power), int(bout.xp))
 	foe["npc"] = str(rules(s).person)
+	foe["hp"] = int(round(float(foe.hp) * float(bout.health)))
 	s.battle = {"enemy_id": "cultivator", "hp": int(foe.hp), "turn": 1, "cooldowns": {}, "opponent_sect": str(rules(s).sect), "status": {}, "context": "tournament", "round": round, "npc": str(rules(s).person), "rival": true, "foe": foe, "place": s.Combat._battle_place(s)}
+	# The first time he keeps his word and lets the player's first arts pass (combat.gd _foe_prepare): three,
+	# or the five that were asked for in the street.
+	var asked: bool = s.has_flag("xiao_five")
+	if not s.has_flag("xiao_loss1"):
+		s.battle["yields"] = int(bout.yields_asked if asked else bout.yields)
 	s.combat_events.clear()
 	s.Combat.open_hand(s)
-	s.log_event("xiao_qianlong_start", {}, true)
+	s.log_event("xiao_rematch" if s.has_flag("xiao_loss1") else ("xiao_yields_asked" if asked else "xiao_yields"), {}, true)
 
-## A round of 潜龙会 ends while the bout is due: a loss anywhere is his day; the last round won is the
-## player's (and asks how to end it, events.json xiao_after1). Returns the chronicle text or "".
+## A round of 潜龙会 ends while the bout is due. Out before the last round, the day is his and nothing is
+## settled; lost to him, it counts (xiao_loss1), and either way the next 潜龙会 is another chance while he is
+## still of 炼气 — a win then wipes the loss out. The last round won is the player's (and asks how to end it,
+## events.json xiao_after1). Returns the chronicle text or "".
 static func tournament_over(s, won: bool, against_him: bool) -> String:
 	if not qianlong_due(s) or (won and not against_him):
 		return ""
-	_flag(s, "xiao_bout1")
 	if not won:
-		_flag(s, "xiao_loss1")
-		return s.log_event("xiao_qianlong_loss", {}, true)
+		var again: bool = Calendar.year(int(s.world.day)) + QIANLONG_YEARS < int(rules(s).qianlong.until)
+		if against_him or not again:
+			_flag(s, "xiao_loss1")
+		if not again:
+			_flag(s, "xiao_bout1")
+		var told: String = s.log_event("xiao_qianlong_beaten" if against_him else "xiao_qianlong_loss", {}, true)
+		return told + " " + s.log_event("xiao_qianlong_again", {}) if again else told
+	_flag(s, "xiao_bout1")
 	_flag(s, "xiao_win1")
+	var back := ""
+	if s.has_flag("xiao_loss1"):
+		s.world.flags.erase("xiao_loss1")
+		_flag(s, "xiao_again")
+		back = s.log_event("xiao_qianlong_revenge", {}) + " "
 	s.pending_event = {"id": "xiao_after1", "day": int(s.world.day)}
-	return s.log_event("xiao_qianlong_win", {}, true) + " " + s.Tianji.note(s, str(rules(s).qianlong.note))
+	return back + s.log_event("xiao_qianlong_win", {}, true) + " " + s.Tianji.note(s, str(rules(s).qianlong.note))
 
 # --- 天南大比 -----------------------------------------------------------------------------------------
 

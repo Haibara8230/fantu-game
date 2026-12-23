@@ -399,6 +399,9 @@ static func restore(s, data: Variant) -> bool:
 			return false
 		if saved_battle.has("robbery") and not content.mijing_data.realms.has(str(saved_battle.robbery)):
 			return false
+		# The arts a rival still lets pass (optional: rival.gd).
+		if not _whole_nonnegative(saved_battle.get("yields", 0)) or int(saved_battle.get("yields", 0)) > 9:
+			return false
 		# Robbers on the road (optional: market.gd).
 		if not saved_battle.get("road_robbery", false) is bool:
 			return false
@@ -472,7 +475,7 @@ static func restore(s, data: Variant) -> bool:
 			var last: Variant = saved_battle.get(last_key, "")
 			if not last is String or (not last.is_empty() and content.element_info(last).is_empty()):
 				return false
-		for count_key: String in ["shield", "foe_shield", "pills", "talismans", "released", "target", "sword_streak", "soul_turn", "dispel", "opening_percent", "guarded_turns", "next_draw"]:
+		for count_key: String in ["shield", "foe_shield", "pills", "talismans", "released", "target", "sword_streak", "soul_turn", "dispel", "opening_percent", "guarded_turns", "next_draw", "yields"]:
 			if not _whole_nonnegative(saved_battle.get(count_key, 0)):
 				return false
 		if int(saved_battle.get("opening_percent", 100)) > 100:
@@ -710,7 +713,7 @@ static func restore(s, data: Variant) -> bool:
 		if battle.has("chain"):
 			battle.last = str(battle.get("last", battle.chain))
 			battle.erase("chain")
-		for count_key: String in ["shield", "foe_shield", "pills", "talismans", "released", "target", "sword_streak", "soul_turn", "dispel", "opening_percent", "guarded_turns", "next_draw"]:
+		for count_key: String in ["shield", "foe_shield", "pills", "talismans", "released", "target", "sword_streak", "soul_turn", "dispel", "opening_percent", "guarded_turns", "next_draw", "yields"]:
 			if battle.has(count_key):
 				battle[count_key] = int(battle[count_key])
 		# JSON brings every number back as a float; the whole ones are whole again.
