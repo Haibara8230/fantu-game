@@ -137,6 +137,11 @@
     "wanjian": "ruin"
   },
   "event_art": {
+    "azhi_token": "res://assets/art/scenes/ruin_stone_room.png",
+    "slope_caravan": "res://assets/art/scenes/ridge_pines.png",
+    "slope_common_return": "res://assets/art/scenes/wild_slope.png",
+    "slope_leased_return": "res://assets/art/scenes/wild_slope.png",
+    "spring_omen": "res://assets/art/scenes/wild_spring.png",
     "tianhe_reflection": "res://assets/art/scenes/ferry_moon.png",
     "yunxi_autumn": "res://assets/art/events/yunxi_auction.png",
     "rushi_auction": "res://assets/art/events/yunxi_auction.png",
@@ -1780,6 +1785,7 @@
     "herb_shortage": {"texture": "res://assets/art/props/herb_shortage.png", "ground": "scenes/market_pharmacy", "horizon": 0.66, "height": 0.46},
     "slope_caravan": {"texture": "res://assets/art/props/slope_caravan.png", "ground": "ridge", "height": 0.48},
     "slope_common_return": {"texture": "res://assets/art/props/slope_common_return.png", "ground": "wild", "height": 0.44},
+    "azhi_token": {"texture": "res://assets/art/props/azhi_token.png", "ground": "scenes/ruin_stone_room", "horizon": 0.66, "height": 0.4},
     "slope_leased_return": {"texture": "res://assets/art/props/slope_leased_return.png", "ground": "wild", "height": 0.48},
     "river_steps": {"texture": "res://assets/art/props/river_steps.png", "ground": "wild", "tint": "#c6d6dc", "floats": true, "height": 0.27},
     "qingdeng_choice": {"texture": "res://assets/art/props/qingdeng_choice.png", "ground": "scenes/town_teahouse", "horizon": 0.66, "tint": "#9a9cb4", "height": 0.48},

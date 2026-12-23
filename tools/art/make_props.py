@@ -237,6 +237,25 @@ def basket(s, x, y, k, tilt=0):
     ring = [f(math.cos(i * math.tau / 14) * 104, -212 + math.sin(i * math.tau / 14) * 30) for i in range(14)]
     s.group([curve(ring)], rgb("#e0bc78")); s.group([curve([f(math.cos(i * math.tau / 14) * 82, -212 + math.sin(i * math.tau / 14) * 18) for i in range(14)])], rgb("#4f3c2a"), w=5, dark=0, light=0)
 
+def lettering(s, x, y, text, size, colour):
+    """Characters in the game's own hand, one under another."""
+    f = ImageFont.truetype(FONT + sorted(q for q in os.listdir(FONT) if q.lower().endswith((".ttf", ".otf")))[0], size)
+    im = Image.new("L", s.im.size, 0); d = ImageDraw.Draw(im)
+    for i, c in enumerate(text): d.text((x, y + (i - (len(text) - 1) / 2) * size * 1.02), c, 255, f, "mm")
+    s.im.paste(Image.new("RGBA", s.im.size, tuple(colour) + (255,)), (0, 0), im)
+
+def azhi_token(s):
+    """Her father's basket: its foot patched with rope, the bamboo tag with her name, half a notebook."""
+    basket(s, 640, 930, 2.75)
+    for i, (x, y) in enumerate(((512, 840), (560, 868), (608, 846), (656, 874), (704, 850))): s.group([tube([(x - 34, y - 26), (x + 34, y + 26)], [10, 9])], rgb("#d8c69a"), w=5, drop=5); s.group([tube([(x + 32, y - 28), (x - 32, y + 28)], [10, 9])], rgb("#c6b283"), w=5, drop=5)
+    s.line([(500, 902), (430, 918), (404, 950)], 10, rgb("#c6b283"))
+    s.line([(806, 372), (850, 420), (846, 470)], 9, rgb("#8a4a3c"), taper=False)
+    s.group([[(780, 466), (916, 458), (924, 760), (786, 770)]], rgb("#d3c07a"), drop=20, marks=[([[(776, 600), (930, 592), (930, 602), (776, 610)]], rgb("#b3a05e"))])
+    s.group([oval(848, 494, 11, 11)], INK, w=0, dark=0, light=0); lettering(s, 852, 632, "阿芷", 104, rgb("#4a3423"))
+    s.group([[(980, 900), (1230, 868), (1330, 926), (1070, 966)]], rgb("#4f6b74"), drop=12); s.group([[(990, 884), (1226, 854), (1318, 908), (1072, 944)]], rgb("#e9dfc4"), w=7, drop=8)
+    for i in range(5): s.line([(1040 + i * 44, 888 - i * 6), (1106 + i * 44, 926 - i * 6)], 5, rgb("#8b7f6c"), taper=False)
+    s.group([curve([(1222, 856), (1262, 846), (1330, 894), (1318, 908)], False) + [(1222, 856)]], rgb("#f6efda"), w=5, drop=4)
+
 def rushi_inn(s):
     table(s, 330, 1230, 640, 950, rgb("#3f6f72"))
     s.group([[(690, 612), (870, 612), (900, 654), (664, 654)]], rgb("#8a3c45"), w=7, drop=8)
@@ -322,7 +341,7 @@ def slope_caravan(s):
     ox(s, 240, 930)
     for i, (x, y, c) in enumerate(((1040, 640, "#a5764a"), (1190, 640, "#8f6440"), (1110, 530, "#b98a58"))): s.group([[(x, y), (x + 140, y - 6), (x + 140, y + 104), (x, y + 110)]], rgb(c), marks=[([[(x + 56, y - 10), (x + 82, y - 10), (x + 82, y + 114), (x + 56, y + 114)]], rgb("#5a3a28"))])
     s.group([tube([(1010, 740), (720, 700)], [15, 13])], WOOD_L); s.group([[(980, 740), (1390, 732), (1376, 806), (1000, 814)]], WOOD); wheel(s, 1190, 836, 116)
-    s.group([tube([(1360, 740), (1364, 180)], [12, 9])], WOOD_D); s.group([curve([(1356, 200), (1240, 190), (1130, 230), (1030, 210), (1050, 300), (1030, 400), (1130, 420), (1240, 384), (1356, 400)])], rgb("#c08a3c"), drop=26, marks=[([oval(1200, 304, 62, 60)], rgb("#f0dcae")), ([[(1172, 276), (1228, 276), (1228, 288), (1206, 288), (1206, 322), (1230, 322), (1230, 334), (1170, 334), (1170, 322), (1194, 322), (1194, 288), (1172, 288)]], INK)])
+    s.group([tube([(1360, 740), (1364, 180)], [12, 9])], WOOD_D); s.group([curve([(1356, 200), (1240, 190), (1130, 230), (1030, 210), (1050, 300), (1030, 400), (1130, 420), (1240, 384), (1356, 400)])], rgb("#c08a3c"), drop=26, marks=[([oval(1200, 304, 62, 60)], rgb("#f0dcae"))]); lettering(s, 1200, 304, "宝", 92, INK)
 
 def slope_common_return(s):
     for i in range(13): tuft(s, 130 + i * 106, 900 + (i % 3) * 14, 190 + (i % 4) * 30, i, (rgb("#7d9a4e"), rgb("#93ab5a"), rgb("#6d8d4c"))[i % 3], 6)
@@ -551,7 +570,7 @@ def beasts():
     y.crop(y.getchannel("A").point(lambda v: 255 if v > 30 else 0).getbbox()).save(OUT + "road_field.png", optimize=True)
 
 ALL = {k: v for k, v in list(globals().items()) if k.startswith(("stay_", "road_", "rushi_", "slope_", "river_")) and callable(v)}
-ALL.update({f.__name__: f for f in (demon_scout, pursued_traveller, herb_shortage, qingdeng_choice, truth_choice, storm_shrine, baicao_choice, letter_given)})
+ALL.update({f.__name__: f for f in (demon_scout, pursued_traveller, herb_shortage, qingdeng_choice, truth_choice, storm_shrine, baicao_choice, letter_given, azhi_token)})
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     beasts()

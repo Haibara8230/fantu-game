@@ -411,6 +411,8 @@ func _azhi() -> void:
 	check(_option(game, "azhi", "token").get("available", false), "she can be given the token")
 	game.interact("azhi", "token")
 	check(game.item_count("azhi_token") == 0 and game.has_flag("azhi_mourned") and game.item_count("ningqi_pill") == pills + 2 and game.favor("azhi") >= 65, "returning it settles her grief and earns her trust")
+	check(game.pending_event.get("id", "") == "azhi_tag", "and she reads the back of the tag")
+	game.choose_event("last")
 	check(_option(game, "azhi", "token").get("reason", "") == "此事已了。", "the token is returned only once")
 	var herbs: int = game.item_count("huichun_grass")
 	game.world.flags.serpent_slain = true
