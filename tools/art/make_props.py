@@ -382,6 +382,55 @@ def tianhe_reflection(s):
     s.group([[(180, 190), (1360, 190), (1360, 232), (180, 232)]], rgb("#86a8c4"), w=6, drop=8)
     for y, w in ((330, 360), (460, 520), (590, 420), (720, 480), (820, 260)): s.line([(770 - w + r.uniform(-90, 90), y), (770, y - 8), (770 + w * .7, y + 4)], 10, rgb("#a9cbe0"))
 
+def storm_shrine(s):
+    pale = rgb("#dff1ff"); s.glow(770, 560, 420, rgb("#9fd0ff"), 130)
+    # The bolt drawn down through the hole in the roof.
+    bolt = [(900, 0), (812, 170), (866, 186), (760, 372), (806, 384), (744, 560), (772, 390), (724, 376), (810, 200), (756, 184), (850, 0)]
+    s.group([bolt], pale, w=6, dark=0, light=0, drop=0)
+    s.group([[(400, 520), (1140, 520), (1130, 930), (410, 930)]], rgb("#8d8271"), drop=40, marks=[([[(400, 860), (1140, 850), (1140, 930), (400, 930)]], rgb("#6f7a5c")), ([[(470, 560), (520, 566), (506, 640), (462, 628)]], rgb("#6e6456"))])
+    for x in (430, 600, 940, 1106): s.group([tube([(x, 500), (x, 936)], [21, 23])], rgb("#7c3f36"), marks=[([[(x - 26, 700 + (x % 7) * 9), (x + 6, 706 + (x % 7) * 9), (x - 2, 760 + (x % 7) * 9), (x - 26, 750 + (x % 7) * 9)]], rgb("#a9927a"))])
+    # The door stands open on the light inside.
+    s.group([[(640, 600), (900, 600), (900, 930), (640, 930)]], pale, w=9, dark=0, light=0); s.glow(770, 760, 200, pale, 160)
+    s.group([curve([(706, 930), (712, 790), (742, 744), (742, 700), (770, 676), (798, 700), (798, 744), (832, 790), (838, 930)])], rgb("#3d4a5c"), drop=10); s.group([tube([(820, 800), (872, 730), (886, 650)], [17, 13, 9])], rgb("#3d4a5c"), w=7); s.group([[(876, 660), (884, 540), (896, 540), (900, 660)]], rgb("#eef7ff"), w=5, dark=0)
+    s.group([[(560, 590), (640, 610), (640, 936), (566, 960)]], rgb("#7a5538"), marks=[([[(566, 700), (640, 706), (640, 714), (566, 710)]], WOOD_D)])
+    s.group([[(690, 534), (850, 534), (846, 592), (694, 592)]], WOOD_D); words(s, "雷", 770, 563, 46, rgb("#d9b96a"))
+    # The roof, broken open to the right of the ridge.
+    tile = rgb("#56636b")
+    s.group([[(270, 520), (420, 404), (560, 330), (700, 316), (716, 352), (690, 392), (724, 440), (700, 520), (600, 528), (420, 536)]], tile, drop=36); s.group([[(850, 520), (836, 452), (870, 420), (850, 372), (890, 322), (1000, 334), (1130, 408), (1276, 520), (1120, 536)]], tile, drop=36)
+    for x0, y0, x1, y1 in ((420, 412, 372, 528), (490, 372, 450, 530), (560, 340, 530, 526), (630, 328, 612, 522), (930, 334, 934, 526), (1000, 340, 1020, 528), (1070, 376, 1106, 530), (1140, 420, 1190, 526)): s.line([(x0, y0), (x1, y1)], 9, rgb("#3c474e"), taper=False)
+    s.group([curve([(238, 500), (284, 526), (430, 540), (424, 556), (270, 548)])], rgb("#46525a")); s.group([curve([(1306, 500), (1262, 526), (1116, 540), (1122, 556), (1276, 548)])], rgb("#46525a"))
+    for x, y, a in ((676, 356, 60), (708, 470, 80), (868, 396, -70), (858, 500, -40)): s.group([[(x, y), (x + a, y + 26), (x + a - 8, y + 42), (x - 6, y + 18)]], WOOD_D, w=6, drop=5)
+    for i, (x, y) in enumerate(((330, 950), (480, 964), (980, 962), (1200, 948), (1080, 970))): stone(s, x, y - 14, 40 + i * 5, 22, i)
+    for i, x in enumerate((250, 540, 1040, 1290)): tuft(s, x, 966, 74, i + 2, rgb("#5f7f5a"))
+    r = random.Random(4)
+    for _ in range(46): x, y = r.uniform(180, 1360), r.uniform(20, 880); s.line([(x, y), (x - 16, y + 54)], 4, rgb("#b9cfdf"))
+
+def baicao_choice(s):
+    # The board over the old hall taken down, and a hoe for each who is left: the old man's own the most worn.
+    s.group([tube([(230, 130), (1320, 130)], [19, 19])], WOOD_D)
+    for x in (440, 1100): s.line([(x, 136), (x - 4, 206)], 9, rgb("#8a6d3c"), taper=False)
+    s.group([[(350, 200), (1190, 200), (1210, 410), (330, 410)]], rgb("#4b3a34"), drop=26, marks=[([[(362, 214), (1178, 214), (1192, 226), (350, 226)]], GOLD), ([[(340, 386), (1200, 386), (1206, 400), (334, 400)]], GOLD)])
+    for c, x in zip("百草门", (520, 770, 1020)): words(s, c, x, 306, 150, rgb("#d9b96a"))
+    s.line([(352, 330), (430, 344), (470, 330), (520, 352)], 6, rgb("#2d211f"))
+    s.group([tube([(260, 620), (1290, 620)], [17, 17])], WOOD_D)
+    for x in (290, 1260): s.group([tube([(x, 90), (x, 950)], [21, 21])], WOOD_D)
+    for i in range(7):
+        x = 380 + i * 128; old = i == 0; top = 470 if old else 520 + (i % 3) * 14; wood = rgb("#6d4a30") if old else (WOOD_L, WOOD)[i % 2]
+        s.group([tube([(x + 22, top), (x, 720), (x - 18, 948)], [11, 10, 10])], wood, w=7)
+        iron = rgb("#8d8a83") if old else rgb("#a9b4ba")
+        s.group([curve([(x + 8, top + 6), (x + 44, top - 14), (x + 84, top + 10), (x + (86 if old else 104), top + (44 if old else 62)), (x + 62, top + 36), (x + 34, top + 22)])], iron, drop=8)
+        s.line([(x + 2, 640), (x + 18, 648), (x + 6, 656)], 8, (RED, rgb("#5f86a8"), rgb("#d9b96a"), rgb("#7fa06a"), rgb("#b88ab0"), rgb("#c98a5c"), rgb("#6aa6a0"))[i], taper=False)
+    basket(s, 1050, 950, .8); s.group([curve([(560, 950), (546, 890), (660, 890), (646, 950)])], rgb("#d8dccf")); s.group([oval(603, 890, 57, 15)], rgb("#6b4a35"), w=6, dark=0)
+    for i, x in enumerate((594, 616)): s.line([(x, 868), (x + 10, 840), (x - 4, 812), (x + 8, 784)], 7, rgb("#eef2ea"))
+    for i, x in enumerate((330, 760, 880, 1220)): herb(s, x, 956, .6, i + 2, (GRASS, rgb("#8fae5a"))[i % 2], (None, rgb("#e07a5a"))[i % 2])
+
+def letter_given(s):
+    table(s, 280, 1080, 660, 950, rgb("#7a3b3f"))
+    s.group([[(600, 632), (640, 480), (850, 500), (828, 650)]], rgb("#ead9b0"), marks=[([[(668, 622), (692, 506), (752, 512), (732, 628)]], rgb("#f6ecd0"))]); t = Sheet(); words(t, "何三更亲启", 710, 520, 24, rgb("#40342e"), 1.0); s.im.alpha_composite(t.im.rotate(-8, center=(710, 566), resample=Image.BICUBIC)); s.group([oval(806, 520, 18, 18)], rgb("#b03a2e"), w=5, drop=4)
+    # A cup gone cold beside it; the block and the fan are in his own hands.
+    s.group([curve([(920, 596), (928, 650), (946, 664), (982, 664), (1000, 650), (1008, 596)])], rgb("#d8dccf"), marks=[([[(916, 616), (1012, 616), (1012, 626), (916, 626)]], rgb("#4f7fa0"))]); s.group([oval(964, 597, 44, 11)], rgb("#9a7448"), w=6, dark=0)
+    lamp(s, 350, 640, .8)
+
 def beasts():
     """The wolf from the rain is the painted one with half an ear gone; the boar in the field is its own first pose."""
     w = Image.open("assets/art/beasts_atlas_v1.png").convert("RGBA").crop((81, 15, 756, 458)); w.save(OUT + "road_wolf.png", optimize=True); gone = Image.new("L", w.size, 255); d = ImageDraw.Draw(gone)
@@ -392,7 +441,7 @@ def beasts():
     y.crop(y.getchannel("A").point(lambda v: 255 if v > 30 else 0).getbbox()).save(OUT + "road_field.png", optimize=True)
 
 ALL = {k: v for k, v in list(globals().items()) if k.startswith(("road_", "rushi_", "slope_", "river_")) and callable(v)}
-ALL.update({f.__name__: f for f in (demon_scout, pursued_traveller, herb_shortage, qingdeng_choice, truth_choice, tianhe_reflection)})
+ALL.update({f.__name__: f for f in (demon_scout, pursued_traveller, herb_shortage, qingdeng_choice, truth_choice, tianhe_reflection, storm_shrine, baicao_choice, letter_given)})
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     beasts()

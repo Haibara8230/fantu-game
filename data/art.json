@@ -1853,6 +1853,9 @@
   },
   "event_props": {
     "_note": "没有插画的小事：景物（tools/art/make_props.py 画出）立在一处平地上，height 是它占画面的高；ground 是斗法场地名，带斜线的是 assets/art 下的场景",
+    "storm_shrine": {"texture": "res://assets/art/props/storm_shrine.png", "ground": "ridge", "tint": "#7f8fa6", "height": 0.78},
+    "baicao_choice": {"texture": "res://assets/art/props/baicao_choice.png", "ground": "ridge", "height": 0.62},
+    "letter_given": {"texture": "res://assets/art/props/letter_given.png", "ground": "scenes/town_teahouse", "height": 0.46},
     "road_ox": {"texture": "res://assets/art/props/road_ox.png", "ground": "road", "height": 0.42},
     "road_ox_again": {"texture": "res://assets/art/props/road_ox_again.png", "ground": "road", "height": 0.44},
     "road_rain": {"texture": "res://assets/art/props/road_torn_ear.png", "ground": "ridge", "tint": "#a9b7bd", "height": 0.42},
