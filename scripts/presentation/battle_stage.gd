@@ -6,6 +6,7 @@ extends Control
 ## on a heavy hit), and a health bar that leaves a pale chip behind before it catches up. Textured
 ## particles (sprite_fx.gd) are layered over the vector effects; sounds vary by element and weight.
 const ArtLibrary = preload("res://scripts/ui/art_library.gd")
+const UiSkin = preload("res://scripts/ui/ui_skin.gd")
 const Actor = preload("res://scripts/presentation/actor.gd")
 const Effect = preload("res://scripts/presentation/effect.gd")
 const SpriteFx = preload("res://scripts/presentation/sprite_fx.gd")
@@ -121,7 +122,7 @@ func configure(snapshot: Dictionary, enemy_definition: Dictionary) -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(world)
 	hero = Actor.new()
-	hero.configure(art.actors.hero, true)
+	hero.configure(ArtLibrary.with_figure(art.actors.hero), true)
 	world.add_child(hero)
 	enemy = Actor.new()
 	enemy_art = _enemy_art(enemy_id, snapshot.battle)
@@ -292,14 +293,20 @@ func _draw_health(origin: Vector2, width: float, title: String, hp: int, maximum
 	var emblem := ArtLibrary.ui_icon("orbs/" + (enemy_element if foe else hero_element))
 	if emblem != null:
 		draw_texture_rect(emblem, Rect2(origin + Vector2(width - 46 if foe else 14, 13), Vector2(32, 32)), false)
-	var name_at := origin + Vector2(76 if not foe else 38, 22)
-	var name_width := 230.0
-	draw_string(effect_font, name_at, title, HORIZONTAL_ALIGNMENT_LEFT, name_width, 15, Color("#efe1b6"))
+	var name_at := origin + Vector2(76 if not foe else 134, 22)
+	var name_width := 200.0
+	_draw_plate(name_at, title, name_width, 16, Color("#fff0c8"))
 	var qi_text := "%d/%d" % [enemy_qi if foe else hero_qi, qi_cap]
-	draw_string(effect_font, origin + Vector2(298 if not foe else 270, 22), qi_text, HORIZONTAL_ALIGNMENT_LEFT, 70, 15, Color("#dbd7a6"))
+	_draw_plate(origin + Vector2(306 if not foe else 40, 22), "灵气 " + qi_text, 90.0, 14, Color("#f2edc4"))
 	var hp_text := "%d/%d" % [hp, maximum]
 	var text_width := effect_font.get_string_size(hp_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
 	draw_string(effect_font, Vector2(bar.get_center().x - text_width * 0.5, bar.position.y + 12), hp_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("#fff0cc"))
+
+## A nameplate's words, outlined so that they read over any sky.
+func _draw_plate(at: Vector2, words: String, width: float, font_size: int, color: Color) -> void:
+	var face := UiSkin.title_font()
+	draw_string_outline(face, at, words, HORIZONTAL_ALIGNMENT_LEFT, width, font_size, 5, Color(0.05, 0.1, 0.09, 0.85))
+	draw_string(face, at, words, HORIZONTAL_ALIGNMENT_LEFT, width, font_size, color)
 
 ## A beat of the duel: `kind` for the duel's own watchers, and a sound — `voice` when it has its own
 ## (an element's release or impact), else the beat's.

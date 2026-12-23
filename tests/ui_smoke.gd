@@ -359,6 +359,8 @@ func _run() -> void:
 	check(status.contains("攻击加成") and status.contains("减伤") and status.contains("丹毒") and status.contains("资质") and status.contains("兵刃") and main.center.find_children("*", "TextureRect", true, false).size() > 0, "the character page shows the figure, the attributes in groups and the loadout")
 	main.hud_icons.status.pressed.emit()
 	check(main.view == "place" and main.hud_left.visible, "the same button closes the panel")
+	check(main.place_popup_open() and not main.goal_label.visible, "the goals fold away under an open scroll")
+	main.close_spot()
 	check(main.goal_label.visible and main.goal_label.text.begins_with("目标 · " + str(Goals.current(main.session)[0].title)) and main.goal_label.text.contains("除去妖蟒"), "the HUD names the first goal")
 	main.hud_icons.goals.pressed.emit()
 	var goals_text := _screen("Label")
@@ -372,6 +374,7 @@ func _run() -> void:
 	check(not main.goal_label.visible, "the HUD's goal can be switched off")
 	main.Settings.set_goals(main, true)
 	_goals()
+	_tag("静室").pressed.emit()
 	# The retreat scroll: the monthly rate and where it comes from, the deadlines, a length to pick.
 	_button("闭关修炼").pressed.emit()
 	var scroll := _screen("Label")

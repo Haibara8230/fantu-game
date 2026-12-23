@@ -9,6 +9,7 @@ signal location_selected(location_id: String)
 const SECONDS_PER_DAY := 0.09
 const LEG_SECONDS := Vector2(0.35, 1.2)
 const ArtLibrary = preload("res://scripts/ui/art_library.gd")
+const UiSkin = preload("res://scripts/ui/ui_skin.gd")
 const INK := Color("#e3e8dc")
 const GOLD := Color("#d5b777")
 const MUTED := Color("#97aaa4")
@@ -31,7 +32,7 @@ var background: Texture2D
 # The region shown, and the one whose background is loaded.
 var region := ""
 var _background_region := ""
-var font := SystemFont.new()
+var font: Font = UiSkin.title_font()
 # The traveller's point while a journey is played back (null when standing at `current`).
 var traveller: Variant = null
 # The figure: the hero's idle frame ({} without the art, then a seal is drawn), which way it faces
@@ -45,7 +46,6 @@ var flying := false
 func _ready() -> void:
 	# The vector markers shrink smoothly (they are imported larger than drawn).
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	font.font_names = PackedStringArray(["Microsoft YaHei", "Noto Sans CJK SC", "SimHei"])
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	resized.connect(queue_redraw)
 	figure = ArtLibrary.actor_frame("hero", "idle")

@@ -182,6 +182,16 @@ func _painted_actors() -> void:
 	for place: String in ArtLibrary._config().place_battle_art:
 		var battle := {"place": place, "context": ""}
 		check(Stage.art_path(Stage.background_candidates(ArtLibrary._config(), battle)) == ArtLibrary._config().place_battle_art[place], place + " borrows its lent battle background")
+	# The health frame leaves its trough open: the bar is drawn under it and would never be seen.
+	var health: Image = load("res://assets/art/ui/battle/health_frame.svg").get_image()
+	if health.is_compressed():
+		health.decompress()
+	for across: float in [0.2, 0.5, 0.85]:
+		check(health.get_pixel(int(health.get_width() * across), int(health.get_height() * 36.0 / 64.0)).a < 0.05, "the health frame's trough is open at %.2f" % across)
+	# Every human atlas says where its figure stands, so that opponents are as tall as the hero.
+	for atlas: String in DirAccess.get_files_at("res://assets/art/actors"):
+		if atlas.ends_with(".png") and atlas != "hero_meditate.png":
+			check(ArtLibrary._config().figures.has("res://assets/art/actors/" + atlas), atlas + " has its figure's bounds")
 	for enemy_id: String in ["huo_xi", "bear_king", "wolf_pack", "shan_xiao", "huo_ya", "qinglin_snake", "chilian_snake", "yanjia_xi", "chixiao_zhifa", "tribulation_core", "tribulation_nascent", "tribulation_deity"]:
 		var definition: Dictionary = ArtLibrary._config().actors[enemy_id]
 		var snapshot: Dictionary = game.snapshot()

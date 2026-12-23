@@ -229,7 +229,16 @@ static func selected_actor(definition: Dictionary, path: String) -> Dictionary:
 				selected.erase(key)
 			else:
 				selected[key] = value
-	return selected
+	return with_figure(selected)
+
+## The definition with where its atlas's figure stands (data/art.json `figures`, by texture), if known.
+static func with_figure(definition: Dictionary) -> Dictionary:
+	var figure: Array = _config().get("figures", {}).get(str(definition.get("texture", "")), [])
+	if figure.is_empty():
+		return definition
+	var placed := definition.duplicate(true)
+	placed.figure = figure
+	return placed
 
 static func actor_definition(actor_id: String) -> Dictionary:
 	var definition: Dictionary = _config().get("actors", {}).get(actor_id, {})

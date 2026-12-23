@@ -67,6 +67,7 @@ static func render_drawer(ui, layer: Control) -> void:
 		layer.add_child(tab)
 		return
 	var drawer := PanelContainer.new()
+	drawer.name = "PeopleDrawer"
 	drawer.add_theme_stylebox_override("panel", ui.style(Color(0.04, 0.09, 0.1, 0.88), Color("#41615e"), 10))
 	drawer.anchor_top = 0.52
 	drawer.anchor_bottom = 1.0

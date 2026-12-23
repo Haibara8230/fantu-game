@@ -9,6 +9,7 @@ const Landscape = preload("res://scripts/ui/landscape.gd")
 const PeopleView = preload("res://scripts/ui/people_view.gd")
 const CaveView = preload("res://scripts/ui/cave_view.gd")
 const ArtLibrary = preload("res://scripts/ui/art_library.gd")
+const UiSkin = preload("res://scripts/ui/ui_skin.gd")
 const PAPER := Color("#e9dfc4")
 const INK_DARK := Color("#2c261c")
 
@@ -16,7 +17,10 @@ const INK_DARK := Color("#2c261c")
 static func render_scene(ui, layer: Control) -> void:
 	var session = ui.session
 	var location: Dictionary = session.content.locations[session.player.location]
+	# An open scroll covers the scene: its name, tags and way out would only show through the paper.
+	var covered: bool = ui.place_popup_open()
 	var title := PanelContainer.new()
+	title.visible = not covered
 	title.add_theme_stylebox_override("panel", ui.style(Color(0.04, 0.09, 0.1, 0.78), Color("#5d7a6f"), 10))
 	title.anchor_left = 0.5
 	title.anchor_right = 0.5
@@ -41,6 +45,7 @@ static func render_scene(ui, layer: Control) -> void:
 		var tag := Button.new()
 		tag.text = "\n".join(str(spot.name).split(""))
 		tag.tooltip_text = spot.name
+		tag.set_meta("spot_tag", spot_id)
 		tag.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		var chosen: bool = spot_id == ui.selected_spot and ui.selected_npc.is_empty()
 		var paper: StyleBox = _paper_tag(ui, chosen)
@@ -49,7 +54,9 @@ static func render_scene(ui, layer: Control) -> void:
 		tag.add_theme_color_override("font_color", INK_DARK)
 		tag.add_theme_color_override("font_hover_color", Color("#000000"))
 		tag.add_theme_color_override("font_pressed_color", INK_DARK)
-		tag.add_theme_font_size_override("font_size", 19)
+		tag.add_theme_font_size_override("font_size", 20)
+		tag.add_theme_font_override("font", UiSkin.title_font())
+		tag.visible = not covered
 		# Each tag hangs on its own building (`tag` in the data); spots without one line up mid-screen.
 		var at: Array = spot.get("tag", [0.3 + index * 0.09, 0.45])
 		tag.anchor_left = float(at[0])
@@ -62,6 +69,7 @@ static func render_scene(ui, layer: Control) -> void:
 			ui.select_spot(spot_id))
 		layer.add_child(tag)
 	PeopleView.render_drawer(ui, layer)
+	_clear_tags.call_deferred(layer, ui.journal_text)
 	# City guards turning the ill-famed away (standing.gd): what still serves, and paying them off.
 	if session.Standing.barred(session):
 		var guards := PanelContainer.new()
@@ -87,7 +95,35 @@ static func render_scene(ui, layer: Control) -> void:
 	leave.offset_top = 100.0
 	leave.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	leave.disabled = not ui.settled()
+	leave.visible = not covered
 	layer.add_child(leave)
+
+## Tags that hang under the open people drawer step out to its right edge, and those under the latest
+## records up above them, one beside the other when two would land on the same spot; folding the drawer
+## hangs them back on their buildings.
+static func _clear_tags(layer: Control, records: Control) -> void:
+	if not is_instance_valid(layer) or not layer.is_inside_tree():
+		return
+	var drawer: Control = layer.find_child("PeopleDrawer", false, false)
+	var taken := drawer.get_rect() if drawer != null else Rect2()
+	var written := records.get_rect() if is_instance_valid(records) else Rect2()
+	var tags := layer.get_children().filter(func(node: Node) -> bool: return node.has_meta("spot_tag") and node.visible)
+	var placed: Array[Rect2] = []
+	for tag: Control in tags:
+		if not tag.get_rect().intersects(taken) and not tag.get_rect().intersects(written):
+			placed.append(tag.get_rect())
+	for tag: Control in tags:
+		var at := tag.get_rect()
+		if not at.intersects(taken) and not at.intersects(written):
+			continue
+		if at.intersects(written):
+			at.position.y = written.position.y - at.size.y - 6.0
+		if at.intersects(taken):
+			at.position.x = taken.end.x + 10.0
+		while placed.any(func(other: Rect2) -> bool: return other.intersects(at)):
+			at.position.x += 12.0
+		tag.position = at.position
+		placed.append(at)
 
 ## The window: the person the player faces, or the spot they turned to with its actions.
 static func render(ui) -> void:

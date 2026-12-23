@@ -305,6 +305,8 @@ func label(text_value: String, font_size: int = 17, color: Color = INK) -> Label
 	result.text = text_value
 	result.add_theme_font_size_override("font_size", font_size)
 	result.add_theme_color_override("font_color", color)
+	if font_size >= UiSkin.TITLE_SIZE:
+		result.add_theme_font_override("font", UiSkin.title_font())
 	return result
 
 func paragraph(text_value: String, color: Color = MUTED) -> Label:
@@ -459,7 +461,7 @@ func _arrange(screen: String) -> void:
 		_sketch_backdrop(false)
 	var dueling: bool = screen == "full" and not session.battle.is_empty() and ceremony.is_empty() and story.is_empty() and session.pending_event.is_empty() and session.ended.is_empty()
 	window.add_theme_stylebox_override("panel", StyleBoxEmpty.new() if dueling else window_style)
-	Hud.place_notice(self, dueling)
+	Hud.place_notice(self, screen == "full", 150.0 if dueling else 12.0)
 	Hud.screen_changed(self, "%s:%s:%s" % [screen, str(dueling), str(not session.pending_event.is_empty())])
 	match screen:
 		"place":
@@ -471,7 +473,8 @@ func _arrange(screen: String) -> void:
 			# The scene stays whole; a spot or a person opens as a scroll in the middle over a dimmed scene.
 			if place_popup_open():
 				shade.color.a = 0.45
-				_place_window(0.26, 0.975, 110.0, -70.0)
+				# Under the date at the top right, which gives up its goals for the while (hud.gd).
+				_place_window(0.26, 0.985, 92.0 if session.player.journey.is_empty() else 128.0, -70.0)
 			else:
 				shade.color.a = 0.1
 				window.visible = false
@@ -516,10 +519,14 @@ func _arrange(screen: String) -> void:
 				if ceremony.is_empty() and session.ended.is_empty():
 					var choices: int = session.pending_definition().get("choices", []).size() if not session.pending_event.is_empty() else 1
 					var height := clampf(170.0 + ceilf(float(text.length()) / 48.0) * 28.0 + choices * 64.0, 330.0, size.y - 120.0)
-					_place_window(0.15, 0.85, -height / 2.0, height / 2.0)
-					window.anchor_top = 0.5
-					window.anchor_bottom = 0.5
-					shade.color.a = 0.4
+					# No illustration of its own: it is told over the place it happens in, never over black.
+					backdrop.texture = ArtLibrary.texture(ArtLibrary.fullscreen_location_path(str(session.player.location)))
+					backdrop.visible = true
+					_sketch_backdrop(backdrop.texture == null)
+					shade.color.a = 0.25
+					_place_window(0.1, 0.9, 0.0, -20.0)
+					window.anchor_top = 1.0
+					window.offset_top = -20.0 - height
 				else:
 					_place_window(0.0, 1.0, 14.0, -60.0, 14.0)
 		"retreat", "trade", "alchemy", "field", "forge", "tianji", "guishi", "estate":
@@ -1923,5 +1930,6 @@ func _fit_story_scroll() -> void:
 	if current_screen() != "full" or not ceremony.is_empty() or not session.ended.is_empty() or not session.battle.is_empty() or not session.auction.is_empty() or session.stage() != null or not _telling_art().is_empty():
 		return
 	var height := clampf(center.get_combined_minimum_size().y + window_style.get_minimum_size().y + 12.0, 260.0, size.y - 100.0)
-	window.offset_top = -height / 2.0
-	window.offset_bottom = height / 2.0
+	# It stands on the bottom edge (_arrange) and grows upward to what it holds.
+	window.offset_top = -20.0 - height
+	window.offset_bottom = -20.0

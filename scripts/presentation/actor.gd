@@ -4,6 +4,8 @@ var sprite := Sprite2D.new()
 var definition: Dictionary = {}
 var visual_height: float = 250.0
 var base_scale: float = 1.0
+# How far the middle of the cell is above the feet, on screen.
+var ground: float = 125.0
 var phase: float = 0.0
 var facing: float = 1.0
 var idle_enabled := true
@@ -29,11 +31,16 @@ func configure(art: Dictionary, faces_right: bool) -> void:
 	add_child(sprite)
 	set_pose("idle")
 
+## Atlases leave different room round the figure. `figure` (data/art.json `figures`) is where the idle
+## pose's head and feet are in its cell; it is scaled so that the figure itself is `height` tall with its
+## feet on the ground. Without it the whole cell is taken as the figure.
 func set_height(height: float) -> void:
 	visual_height = height
 	var cell_height := float(sprite.texture.get_height()) / int(definition.rows)
-	base_scale = height / cell_height
-	sprite.position.y = -height * 0.5
+	var figure: Array = definition.get("figure", [0.0, 1.0])
+	base_scale = height / (cell_height * (float(figure[1]) - float(figure[0])))
+	ground = (float(figure[1]) - 0.5) * cell_height * base_scale
+	sprite.position.y = -ground
 	sprite.scale = Vector2.ONE * base_scale
 
 func set_pose(pose_name: String) -> void:
@@ -91,4 +98,4 @@ func _process(delta: float) -> void:
 	phase += delta
 	var breathing := Vector2(1.0 + sin(phase * 1.8) * 0.004, 1.0 + sin(phase * 1.8) * 0.006) if idle_enabled else Vector2.ONE
 	sprite.scale = base_scale * breathing * squash_scale
-	sprite.position.y = -visual_height * 0.5 * squash_scale.y
+	sprite.position.y = -ground * squash_scale.y

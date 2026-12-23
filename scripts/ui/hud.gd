@@ -169,7 +169,8 @@ static func render(ui) -> void:
 	ui.hud_icons.goals.text = "任务" if unread == 0 else "任务 · 传音 %d" % unread
 	ui.place_label.text = session.content.locations[p.location].name
 	var goals: Array[Dictionary] = []
-	if ui.goals_enabled:
+	# A spot's or a person's scroll opens right under the date: the goals fold away until it closes.
+	if ui.goals_enabled and not (ui.current_screen() == "place" and ui.place_popup_open()):
 		goals = Goals.displayed(ui)
 	ui.goal_label.visible = not goals.is_empty()
 	ui.goal_label.get_parent().visible = not goals.is_empty()
@@ -186,6 +187,9 @@ static func render(ui) -> void:
 		go_on.disabled = not ui.settled()
 		ui.journey_box.add_child(go_on)
 		ui.journey_button = go_on
+	# Back to no size of its own, so that it is again only as large as what it now holds.
+	ui.hud_right.offset_left = ui.hud_right.offset_right
+	ui.hud_right.offset_bottom = ui.hud_right.offset_top
 	ui.journal_text.offset_top = ui.journal_text.offset_bottom - RECORD_HEIGHT
 	ui.journal_text.text = "\n".join(session.journal_lines().slice(-LOG_LINES))
 
@@ -213,16 +217,17 @@ static func seal_style() -> StyleBox:
 	box.texture = art
 	return box
 
-## Puts the notice along the bottom, or near the top during a duel, whose dock owns the bottom.
-static func place_notice(ui, top: bool) -> void:
+## Puts the notice along the bottom, or near the top (`down` from the edge) while a duel's dock or an
+## event's scroll owns the bottom.
+static func place_notice(ui, top: bool, down: float = 150.0) -> void:
 	var label: Label = ui.status_label
 	label.anchor_left = 0.25 if top else 0.34
 	label.anchor_right = 0.75 if top else 0.985
 	label.anchor_top = 0.0 if top else 1.0
 	label.anchor_bottom = 0.0 if top else 1.0
 	# In a duel it sits under the stage's corner panels (intent, shields), not across them.
-	label.offset_top = 150.0 if top else -8.0 - NOTICE_HEIGHT
-	label.offset_bottom = 150.0 + NOTICE_HEIGHT if top else -8.0
+	label.offset_top = down if top else -8.0 - NOTICE_HEIGHT
+	label.offset_bottom = down + NOTICE_HEIGHT if top else -8.0
 	# A longer notice grows away from the edge it sits on.
 	label.grow_vertical = Control.GROW_DIRECTION_END if top else Control.GROW_DIRECTION_BEGIN
 
@@ -245,7 +250,9 @@ static func notice(ui, message: String) -> void:
 	else:
 		label.offset_bottom = label.offset_top + NOTICE_HEIGHT
 	label.text = message
-	label.visible = not message.is_empty()
+	# At a place the latest records already stand at the bottom left: the same words are not said twice.
+	var recorded: bool = ui.current_screen() == "place" and "\n".join(ui.session.journal_lines().slice(-LOG_LINES)).contains(message)
+	label.visible = not message.is_empty() and not recorded
 	label.modulate.a = 1.0
 	if ui.notice_tween != null and ui.notice_tween.is_valid():
 		ui.notice_tween.kill()

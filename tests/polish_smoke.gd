@@ -196,6 +196,7 @@ func layouts() -> void:
 		main.render()
 		await process_frame
 		check(main.window.size.y < main.size.y * 0.7 and main.get_global_rect().encloses(main.window.get_global_rect()), "short dialogue has a compact visible scroll at %s" % dimensions)
+		check(main.backdrop.visible and main.backdrop.texture != null, "a moment without an illustration is told over its place, not over black")
 		check(main.EventView.speaker(main) == "xu_qinghe", "the story retains the actual speaker")
 		main.story = {}
 	main.people_filter = "story"

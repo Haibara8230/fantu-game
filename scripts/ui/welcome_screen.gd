@@ -2,6 +2,7 @@ extends RefCounted
 ## The title screen over the interface: a new journey chosen page by page after 觅长生 (opening.gd) —
 ## difficulty, spirit roots, then one entry on each page of talents — with the name and an overview at
 ## the end; or continuing a saved one.
+const ArtLibrary = preload("res://scripts/ui/art_library.gd")
 const Talents = preload("res://scripts/core/talents.gd")
 const TalentCards = preload("res://scripts/ui/talent_cards.gd")
 const Opening = preload("res://scripts/core/opening.gd")
@@ -25,12 +26,21 @@ static func build(ui) -> void:
 	welcome_layer.color = Color(0.025, 0.045, 0.055, 0.97)
 	welcome_layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	ui.add_child(welcome_layer)
+	# The title stands before the mountains, darkened so that the scroll stays the brightest thing.
+	var scenery := TextureRect.new()
+	scenery.texture = ArtLibrary.texture(ArtLibrary.fullscreen_location_path("sect"))
+	scenery.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	scenery.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	scenery.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	scenery.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	scenery.modulate = Color(0.62, 0.68, 0.7)
+	welcome_layer.add_child(scenery)
 	# The skip box lives on the overview page; none until it is drawn.
 	ui.skip_intro = null
 	var scroll := ScrollContainer.new()
 	scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	scroll.offset_top = 32
-	scroll.offset_bottom = -32
+	scroll.offset_top = 14
+	scroll.offset_bottom = -14
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	welcome_layer.add_child(scroll)
 	var centered := CenterContainer.new()
@@ -43,8 +53,13 @@ static func build(ui) -> void:
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 14)
 	panel.add_child(box)
-	box.add_child(ui.label("凡 途", 48, ui.GOLD))
-	box.add_child(ui.label("一介凡身，问道长生。", 22))
+	var heading := HBoxContainer.new()
+	heading.add_theme_constant_override("separation", 22)
+	box.add_child(heading)
+	heading.add_child(ui.label("凡 途", 48, ui.GOLD))
+	var motto: Label = ui.label("一介凡身，问道长生。", 22)
+	motto.size_flags_vertical = Control.SIZE_SHRINK_END
+	heading.add_child(motto)
 	var name_input := LineEdit.new()
 	ui.name_input = name_input
 	name_input.placeholder_text = "道号（最多 16 字）"
@@ -71,7 +86,7 @@ static func build(ui) -> void:
 	box.add_child(continue_button)
 	if ui.started:
 		box.add_child(ui.button("返回当前旅程", ui.close_welcome))
-	box.add_child(ui.paragraph("开发版 · Windows 单机 · 本地存档\n二维手绘角色 · 施法演出 · 命中与受击反馈"))
+	box.add_child(ui.paragraph("开发版 · Windows 单机 · 本地存档"))
 	name_input.grab_focus()
 
 ## The pages in order: difficulty, roots, the talent pages, the overview.

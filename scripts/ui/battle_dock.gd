@@ -1,6 +1,7 @@
 extends Control
 ## Presentation only. Reservations never change the authoritative hand or random stream.
 const Art = preload("res://scripts/ui/art_library.gd")
+const UiSkin = preload("res://scripts/ui/ui_skin.gd")
 const Settings = preload("res://scripts/ui/settings.gd")
 const QiMotion = preload("res://scripts/presentation/qi_motion.gd")
 const ELEMENTS := ["metal", "water", "wood", "fire", "earth"]
@@ -30,11 +31,10 @@ var selected := ""
 var busy := false
 var pulse := 0.0
 var motion: Dictionary = {}
-var inscription := SystemFont.new()
+var inscription: Font = UiSkin.title_font()
 
 func configure(owner_ui) -> void:
 	ui = owner_ui
-	inscription.font_names = PackedStringArray(["KaiTi", "STKaiti", "Microsoft YaHei"])
 	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/battle_presentation.json"))
 	motion = parsed if parsed is Dictionary else {}
 	held = ui.session.battle.get("orbs", []).duplicate()
@@ -147,10 +147,16 @@ func _build() -> void:
 	weapon.tooltip_text = session.Combat.release_block(session) if weapon.disabled else "祭出 · %s（D），约 %d 点伤害，余 %d 次" % [release.name, int(release.damage), int(release.left)]
 	var weapon_key: Label = ui.label("D", 13, ui.GOLD)
 	weapon.add_child(weapon_key)
-	cancel = _button("取消", Vector2(571, 33), Vector2(83, 37), ui.cancel_battle_selection, "取消配气（Esc），不消耗灵气")
-	cancel.rotation = -0.28
-	confirm = _button("确定", Vector2(668, 6), Vector2(83, 37), ui.confirm_battle_selection, "确认当前配气（空格）")
-	confirm.rotation = 0.28
+	cancel = _button("取消", Vector2(561, 28), Vector2(83, 37), ui.cancel_battle_selection, "取消配气（Esc），不消耗灵气")
+	cancel.rotation = -0.5
+	confirm = _button("确定", Vector2(684, -14), Vector2(83, 37), ui.confirm_battle_selection, "确认当前配气（空格）")
+	confirm.rotation = 0.42
+	# They lie along the ring's blue and orange bands, in the title hand with a dark edge to read there.
+	for ring: Button in [cancel, confirm]:
+		ring.add_theme_font_override("font", UiSkin.title_font())
+		ring.add_theme_font_size_override("font_size", 18)
+		ring.add_theme_color_override("font_outline_color", Color("#1a2622"))
+		ring.add_theme_constant_override("outline_size", 7)
 	for element: String in ELEMENTS:
 		var pool := _button("", POOL[element] - Vector2(22, 24), Vector2(44, 53), func() -> void: ui.battle_orb(element), "")
 		pool.name = "QiPool_" + element
