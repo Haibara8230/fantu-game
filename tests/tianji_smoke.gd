@@ -235,6 +235,16 @@ func _qianlong() -> void:
 	check(not lost.battle.has("yields"), "he lets nothing pass the second time")
 	lost.Combat._win(lost)
 	check(lost.has_flag("xiao_win1") and not lost.has_flag("xiao_loss1") and lost.has_flag("xiao_again") and lost.pending_event.get("id", "") == "xiao_after1", "won back: the loss is wiped out")
+	# The draw before him: a stage under the player's first, then the player's own.
+	var drawn := _game()
+	_year(drawn, 6)
+	_grow(drawn, 0, 2)
+	drawn.player.location = "market"
+	for round: int in [1, 2]:
+		drawn.battle = {}
+		drawn.begin_tournament(round)
+		var foe: String = str(drawn.battle.get("npc", ""))
+		check(foe.is_empty() or int(drawn.person(foe).stage) == round, "round %d draws somebody fit for it (%s)" % [round, foe])
 	var last := _game()
 	_year(last, 11)
 	last.Storylines.update(last)

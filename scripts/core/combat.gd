@@ -139,16 +139,21 @@ static func begin_tournament(s, round: int) -> void:
 		s.Rival.begin_qianlong(s, round)
 		return
 	var disciples: Array = s.present_npcs().filter(func(person_id: String) -> bool: return s.is_generated(person_id) and int(s.person(person_id).realm) == 0)
+	# The draw seeds them by strength: a stage under the player's, then the player's own, then one above.
+	var level := clampi(int(s.player.stage) + round - 2, 0, 3)
 	disciples.sort_custom(func(a: String, b: String) -> bool:
-		var ra := int(s.person(a).realm) * 10 + int(s.person(a).stage)
-		var rb := int(s.person(b).realm) * 10 + int(s.person(b).stage)
+		var ra := absi(int(s.person(a).stage) - level) * 2 + int(int(s.person(a).stage) > level)
+		var rb := absi(int(s.person(b).stage) - level) * 2 + int(int(s.person(b).stage) > level)
 		return ra < rb or (ra == rb and a < b))
 	if disciples.is_empty():
 		begin_battle(s, "cultivator", "event")
 		s.battle.context = "tournament"
 		s.battle.round = round
 		return
-	var opponent: String = disciples[clampi(round - 1 + disciples.size() / 3 * (round - 1), 0, disciples.size() - 1)]
+	# Another face each round and each year, among those as fit for it.
+	var nearest := int(s.person(disciples[0]).stage)
+	var fit: Array = disciples.filter(func(person_id: String) -> bool: return int(s.person(person_id).stage) == nearest)
+	var opponent: String = fit[(s.Calendar.year(int(s.world.day)) + round) % fit.size()]
 	begin_spar(s, opponent)
 	s.battle.context = "tournament"
 	s.battle.round = round
@@ -2399,8 +2404,8 @@ static func _tournament_over(s, won: bool) -> String:
 	var message: String = _with_milestones(s.log_event("tournament_round", {"round": round, "npc": npc}), s.gain_insight("spar"))
 	message += " " + s.Sect.gain(s, int(s.content.sect_data.awards.get("tournament_round", 0)), "潜龙会胜了一轮")
 	if round < 3:
-		s.player.hp = mini(int(s.player.max_hp), int(s.player.hp) + int(s.player.max_hp) * 3 / 10)
-		s.player.qi = mini(int(s.player.max_qi), int(s.player.qi) + int(s.player.max_qi) * 3 / 10)
+		s.player.hp = mini(int(s.player.max_hp), int(s.player.hp) + int(s.player.max_hp) / 2)
+		s.player.qi = mini(int(s.player.max_qi), int(s.player.qi) + int(s.player.max_qi) / 2)
 		s.begin_tournament(round + 1)
 		s.changed.emit()
 		return message + " 下一轮开始。"
