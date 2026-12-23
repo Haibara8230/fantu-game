@@ -139,6 +139,15 @@ func _run() -> void:
 	await main.skill("wood")
 	await main.confirm_battle_selection()
 	check(cue_sequence[0] == "heal", "healing has its own visual event")
+	# In peril the edges redden, the more the nearer the end; well or fallen, they do not.
+	var duel_stage = main.battle_stage
+	var health: int = duel_stage.hero_hp
+	var told := []
+	for share: float in [1.0, 0.25, 0.05, 0.0]:
+		duel_stage.hero_hp = int(ceil(duel_stage.hero_max_hp * share))
+		told.append(duel_stage.peril())
+	duel_stage.hero_hp = health
+	check(told[0] == 0.0 and told[1] > 0.0 and told[2] > told[1] and told[3] == 0.0, "low health shows, and more as it falls (%s)" % str(told))
 	_watch_stage("art_guard")
 	await main.battle_action("end_turn")
 	check(not "guard" in cue_sequence, "normal turn end has no independent guard event")

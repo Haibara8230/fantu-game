@@ -416,6 +416,12 @@ func _run() -> void:
 	s.battle.shield = 20
 	main.set_view("place")
 	await _shot("18e_preparing")
+	var healthy: int = s.player.hp
+	s.player.hp = 14
+	main.set_view("place")
+	await create_timer(1.3).timeout
+	await _shot("18e2_peril")
+	s.player.hp = healthy
 	s.battle.staggered = true
 	s.battle.intent = [{"kind": "staggered", "name": "失衡，出不了手"}]
 	main.set_view("place")

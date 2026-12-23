@@ -18,6 +18,9 @@ const TRAUMA_DECAY := 1.8
 # Hit-stop bounds in seconds, and the share of a target's health that makes a hit heavy.
 const HIT_STOP := Vector2(0.04, 0.18)
 const HEAVY_SHARE := 0.15
+# Below this share of health the player is in peril: the screen's edges redden with the heartbeat.
+const PERIL_SHARE := 0.3
+static var _peril_edge: GradientTexture2D
 # Sounds by the visual of an art: which element's release and impact it plays.
 const SOUND_ELEMENTS := {"sword": "sword", "sword_rain": "sword", "sword_arc": "sword", "flame_bolt": "fire", "fire": "fire", "fire_burst": "fire", "vine": "wood", "leaf_blade": "wood", "water": "water", "ice_lance": "ice", "earth": "earth", "rock_spire": "earth", "spear": "sword", "hammer": "earth", "whip": "wood", "enemy": "beast"}
 signal cue(kind: String)
@@ -291,9 +294,40 @@ func _freeze(seconds: float) -> void:
 func _exit_tree() -> void:
 	Engine.time_scale = 1.0
 
+## How near to falling the player is: 0 above PERIL_SHARE of their health, 1 at the last of it.
+func peril() -> float:
+	if hero_hp <= 0 or hero_max_hp <= 0 or float(hero_hp) / hero_max_hp >= PERIL_SHARE:
+		return 0.0
+	return 0.45 + 0.55 * (1.0 - float(hero_hp) / hero_max_hp / PERIL_SHARE)
+
+## Two beats and a rest, faster the nearer the end; held still where movement is turned off.
+func heartbeat() -> float:
+	if not motion_enabled:
+		return 0.6
+	var beat := fmod(phase * (0.85 + 0.45 * peril()), 1.0)
+	return maxf(exp(-beat * 9.0), 0.75 * exp(-absf(beat - 0.26) * 14.0))
+
+## Dark red that comes in from the four edges, over a clear middle.
+static func _edge() -> GradientTexture2D:
+	if _peril_edge == null:
+		var shades := Gradient.new()
+		shades.offsets = PackedFloat32Array([0.0, 0.58, 0.84, 1.0])
+		shades.colors = PackedColorArray([Color(0.55, 0.05, 0.04, 0.0), Color(0.55, 0.05, 0.04, 0.0), Color(0.52, 0.04, 0.03, 0.46), Color(0.34, 0.02, 0.02, 0.78)])
+		_peril_edge = GradientTexture2D.new()
+		_peril_edge.gradient = shades
+		_peril_edge.fill = GradientTexture2D.FILL_RADIAL
+		_peril_edge.fill_from = Vector2(0.5, 0.5)
+		_peril_edge.fill_to = Vector2(1.08, 0.86)
+		_peril_edge.width = 256
+		_peril_edge.height = 144
+	return _peril_edge
+
 ## The impact frame over everything: the screen darkened for an instant, and lines bursting from where
 ## a heavy blow landed.
 func _draw_overlay() -> void:
+	var danger := peril()
+	if danger > 0.0:
+		overlay.draw_texture_rect(_edge(), Rect2(Vector2.ZERO, size), false, Color(1, 1, 1, danger * (0.55 + 0.45 * heartbeat())))
 	for entry: Array in [[hero, hero_shield], [enemy, enemy_shield]]:
 		if int(entry[1]) > 0 and is_instance_valid(entry[0]) and entry[0].modulate.a > 0.5:
 			_draw_dome(entry[0], int(entry[1]))
@@ -394,7 +428,8 @@ func _draw_health(origin: Vector2, width: float, title: String, hp: int, maximum
 	var fill := Rect2(bar.position, Vector2(bar.size.x * fraction, 15))
 	if foe:
 		fill.position.x += bar.size.x * (1.0 - fraction)
-	draw_rect(fill, color)
+	var beat := heartbeat() if not foe and peril() > 0.0 else 0.0
+	draw_rect(fill, color.lerp(Color("#ff7a52"), beat * 0.8))
 	var frame := ArtLibrary.ui_icon("battle/health_frame")
 	if frame != null:
 		if foe:
@@ -416,7 +451,7 @@ func _draw_health(origin: Vector2, width: float, title: String, hp: int, maximum
 	_draw_plate(origin + Vector2(306 if not foe else 40, 22), "灵气 " + qi_text, 90.0, 14, Color("#f2edc4"))
 	var hp_text := "%d/%d" % [hp, maximum]
 	var text_width := effect_font.get_string_size(hp_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
-	draw_string(effect_font, Vector2(bar.get_center().x - text_width * 0.5, bar.position.y + 12), hp_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("#fff0cc"))
+	draw_string(effect_font, Vector2(bar.get_center().x - text_width * 0.5, bar.position.y + 12), hp_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("#fff0cc") if foe or peril() <= 0.0 else Color("#ffb59a"))
 
 ## 破绽: beads under the opponent's health, filling from the right; all lit, it loses its footing.
 func _draw_poise(right: Vector2) -> void:
