@@ -369,6 +369,16 @@ func _run() -> void:
 	await _shot("15d_map_gate")
 	main.set_map_region("tiannan")
 	await _shot("15e_map_tiannan")
+	# Every place found, on both pages.
+	var flags_known: Dictionary = main.session.world.flags.duplicate()
+	for location: Dictionary in main.session.content.locations.values():
+		if location.has("hidden_until"):
+			main.session.world.flags[str(location.hidden_until)] = true
+	await _shot("15f_map_tiannan_all")
+	main.set_map_region("qingyun")
+	main.select_map_target("ruin")
+	await _shot("15g_map_all")
+	main.session.world.flags = flags_known
 	main.session.world.flags.erase("tiannan_known")
 	main.session.player.realm = 0
 	main.session.refresh_realm_stats()

@@ -265,7 +265,7 @@ func _tiannan_screens() -> void:
 	main.session.world.flags.tiannan_known = true
 	main.session.player.stones = 100
 	main.set_view("map")
-	var tabs: Array = main.center.find_children("*", "Button", true, false).map(func(button: Button) -> String: return button.text)
+	var tabs: Array = main.scene_layer.find_children("*", "Button", true, false).map(func(button: Button) -> String: return button.text)
 	check(tabs.has("青云山周边（此处）") and tabs.has("天南"), "two regions known, two map pages (%s)" % [tabs])
 	check(main.world_map.region == "qingyun" and not "nanming" in main.world_map.visible_ids(), "the map opens on the player's own region")
 	main.set_map_region("tiannan")

@@ -520,7 +520,7 @@ func _arrange(screen: String) -> void:
 	Hud.set_shown(self, world, screen == "map")
 	world_map.visible = screen == "map"
 	# In a telling the people stand in it, behind the words.
-	scene_layer.visible = screen in ["place", "trip", "retreat", "alchemy", "forge"] or (screen == "full" and session.ended.is_empty() and ceremony.is_empty() and (not story.is_empty() or not session.pending_event.is_empty()))
+	scene_layer.visible = screen in ["place", "map", "trip", "retreat", "alchemy", "forge"] or (screen == "full" and session.ended.is_empty() and ceremony.is_empty() and (not story.is_empty() or not session.pending_event.is_empty()))
 	if not screen in ["place", "trip"]:
 		_sketch_backdrop(false)
 	var dueling: bool = screen == "full" and not session.battle.is_empty() and ceremony.is_empty() and story.is_empty() and session.pending_event.is_empty() and session.ended.is_empty()
@@ -554,13 +554,15 @@ func _arrange(screen: String) -> void:
 				shade.color.a = 0.1
 				window.visible = false
 		"map":
-			# The map is the screen; the route window sits under the top-right corner, where the region
-			# has no places.
+			# The map is the screen; the route window sits where the region shown has no places.
 			backdrop.visible = false
 			shade.color.a = 0.0
 			window.add_theme_stylebox_override("panel", style(Color(0.04, 0.09, 0.1, 0.94), Color("#41615e"), 14))
-			_place_window(0.68, 0.985, 198.0, 402.0)
+			var room: Rect2 = MapView.panel_rect(self)
+			_place_window(0.0, 0.0, room.position.y, room.end.y)
 			window.anchor_bottom = 0.0
+			window.offset_left = room.position.x
+			window.offset_right = room.end.x
 		"full":
 			backdrop.visible = false
 			shade.color.a = 0.0

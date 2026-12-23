@@ -236,6 +236,11 @@ func _on_preview(a: String, b: String) -> bool:
 	return false
 
 func _draw_routes() -> void:
+	var taken: Array[Rect2] = []
+	for location_id: String in visible_ids():
+		taken.append(place_rect(location_id))
+	# How many roads have left the region from a place so far: the next one turns aside from them.
+	var exits := {}
 	for route: Dictionary in content.routes:
 		var a: String = route.between[0]
 		var b: String = route.between[1]
@@ -246,25 +251,54 @@ func _draw_routes() -> void:
 		if not inside_a and not inside_b:
 			continue
 		if inside_a != inside_b:
-			_draw_exit(route, a if inside_a else b, b if inside_a else a)
+			var leaves := a if inside_a else b
+			_draw_exit(route, leaves, b if inside_a else a, int(exits.get(leaves, 0)))
+			exits[leaves] = int(exits.get(leaves, 0)) + 1
 			continue
 		var from := node_position(a)
 		var to := node_position(b)
 		var highlighted := _on_preview(a, b)
 		var color := GOLD if highlighted else Color(0.72, 0.8, 0.76, 0.45)
 		draw_dashed_line(from, to, color, 3.0 if highlighted else 2.0, 9.0)
-		var middle := (from + to) * 0.5
 		var label := "%d 日" % int(route.days)
 		# A plate holds the days, large enough to read over the painting, and the danger marks under them.
 		var width := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x
 		var plate_width := maxf(width, 8.0 * int(route.danger)) + 12.0
-		_draw_plate(Rect2(middle + Vector2(-plate_width * 0.5, -24), Vector2(plate_width, 24 + (10 if int(route.danger) > 0 else 0))), highlighted)
+		var plate := Rect2(Vector2(-plate_width * 0.5, -24), Vector2(plate_width, 24 + (10 if int(route.danger) > 0 else 0)))
+		var middle := _clear_point(from, to, plate, taken)
+		plate.position += middle
+		taken.append(plate)
+		_draw_plate(plate, highlighted)
 		draw_string(font, middle + Vector2(-width * 0.5, -6), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, GOLD if highlighted else INK)
 		for mark: int in range(int(route.danger)):
 			draw_circle(middle + Vector2(-(int(route.danger) - 1) * 4.0 + mark * 8.0, 4.0), 3.0, DANGER)
 
+## A place's marker with its name under it, on the screen.
+func place_rect(location_id: String) -> Rect2:
+	var center := node_position(location_id)
+	var half := maxf(NODE_RADIUS * 1.6, font.get_string_size(str(content.locations[location_id].name), HORIZONTAL_ALIGNMENT_LEFT, -1, 19).x * 0.5 + 8.0)
+	return Rect2(center - Vector2(half, NODE_RADIUS * 1.6), Vector2(half * 2.0, NODE_RADIUS * 3.2 + 29.0))
+
+## Where on a road its days are written: the middle, or as near to it as keeps `plate` off the names and
+## the other roads' days.
+func _clear_point(from: Vector2, to: Vector2, plate: Rect2, taken: Array[Rect2]) -> Vector2:
+	var best := (from + to) * 0.5
+	var least := INF
+	for share: float in [0.5, 0.44, 0.56, 0.38, 0.62, 0.32, 0.68, 0.26, 0.74]:
+		var at := from.lerp(to, share)
+		var here := Rect2(plate.position + at, plate.size)
+		var over := 0.0
+		for other: Rect2 in taken:
+			over += here.intersection(other).get_area()
+		if over < least:
+			best = at
+			least = over
+		if over <= 0.0:
+			break
+	return best
+
 ## A road out of the region, at the place it leaves from: an arrow off the map and where it goes.
-func _draw_exit(route: Dictionary, here: String, there: String) -> void:
+func _draw_exit(route: Dictionary, here: String, there: String, before: int = 0) -> void:
 	var at := node_position(here)
 	var highlighted := _on_preview(here, there)
 	var color := GOLD if highlighted else Color(0.72, 0.8, 0.76, 0.75)
@@ -272,6 +306,7 @@ func _draw_exit(route: Dictionary, here: String, there: String) -> void:
 	var away := (at - map_rect().get_center()).normalized()
 	if away.is_zero_approx():
 		away = Vector2.RIGHT
+	away = away.rotated(0.62 * before)
 	var tip := at + away * NODE_RADIUS * 3.4
 	draw_dashed_line(at, tip, color, 3.0 if highlighted else 2.0, 6.0)
 	var side := away.orthogonal()
@@ -279,13 +314,15 @@ func _draw_exit(route: Dictionary, here: String, there: String) -> void:
 	# Kept short over the painted map; the days and the fee are in the route's window once a place is picked.
 	var words := "%s往%s" % [str(route.get("by", "")), content.regions.get(content.region_of(there), {}).get("name", content.locations[there].name)]
 	# Words run on from the arrow, or end at it when they would leave the screen on that side.
-	var width := font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
+	var width := font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
 	var left := tip.x + 10.0 if away.x >= 0.0 else tip.x - 10.0 - width
 	if left + width > size.x - 8.0:
 		left = tip.x - 10.0 - width
 	elif left < 8.0:
 		left = tip.x + 10.0
-	draw_string(font, Vector2(left, tip.y + (16.0 if away.y > 0.3 else -6.0)), words, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, GOLD if highlighted else INK)
+	var line := Vector2(left, tip.y + (16.0 if away.y > 0.3 else -6.0))
+	draw_string_outline(font, line, words, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, 5, Color(0.04, 0.09, 0.1, 0.85))
+	draw_string(font, line, words, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, GOLD if highlighted else INK)
 
 ## A dark rounded plate under words drawn over the map; gold-edged on the route being previewed.
 func _draw_plate(rect: Rect2, highlighted: bool = false) -> void:

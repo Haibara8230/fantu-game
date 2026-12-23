@@ -1682,6 +1682,7 @@
     "yuan_chifeng": "res://assets/art/portraits/yuan_chifeng_unique.png",
     "han_jin": "res://assets/art/portraits/han_jin_unique.png"
   },
+  "map_panels": {"qingyun": [650, 536, 612, 170], "tiannan": [900, 215, 364, 187]},
   "event_props": {
     "_note": "没有插画的小事：景物（tools/art/make_props.py 画出）立在一处平地上，height 是它占画面的高；ground 是斗法场地名，带斜线的是 assets/art 下的场景",
     "rushi_bench": {"texture": "res://assets/art/props/rushi_bench.png", "ground": "ferry", "height": 0.5},

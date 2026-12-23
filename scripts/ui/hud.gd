@@ -186,7 +186,7 @@ static func render(ui) -> void:
 		if told:
 			var words := str(goal.text).get_slice("\n", 0)
 			lines.append(words if words.length() <= 62 else words.left(61) + "…")
-	if not others.is_empty():
+	if told and not others.is_empty():
 		lines.append("另有 · " + "、".join(others))
 	ui.goal_label.text = "\n".join(lines)
 	ui.goal_label.get_parent().custom_minimum_size.y = 0.0 if goals.is_empty() else minf(118.0 if told else 96.0, lines.reduce(func(rows: float, line: String) -> float: return rows + ceilf(line.length() / 21.0), 0.0) * 23.0)

@@ -263,6 +263,10 @@ static func _config() -> Dictionary:
 		_art_config = parsed if parsed is Dictionary else {"event_art": {}, "person_art": {}}
 	return _art_config
 
+## Where the map's route window stands, by region (map_view.gd).
+static func map_panels() -> Dictionary:
+	return _config().get("map_panels", {})
+
 ## Apply an atlas-specific layout only when that preferred texture was actually selected.
 ## Borrowed fallbacks and generated sect looks retain their original frame registration.
 static func selected_actor(definition: Dictionary, path: String) -> Dictionary:

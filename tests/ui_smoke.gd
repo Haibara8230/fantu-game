@@ -678,7 +678,25 @@ func _run() -> void:
 	main.world_map.location_selected.emit("ridge")
 	var route_text := _texts(main.center, "Label")
 	check(route_text.contains("云溪坊市 → 白鹭渡 → 青石镇 → 松风岭") and route_text.contains("共 8 日"), "shortest route previewed with days")
-	check(main.current_screen() == "map" and main.world_map.visible and main.window.get_global_rect().end.y < root.size.y * 0.65 and not main.window.get_global_rect().intersects(main.hud_right.get_global_rect()), "the map fills the screen, the route in a small window")
+	check(main.current_screen() == "map" and main.world_map.visible and main.window.get_global_rect().size.y < root.size.y * 0.35 and not main.window.get_global_rect().intersects(main.hud_right.get_global_rect()), "the map fills the screen, the route in a small window")
+	# Every place of either region can be seen and pressed: no card, tab or window lies over it.
+	var flags_were: Dictionary = main.session.world.flags.duplicate()
+	for location: Dictionary in main.session.content.locations.values():
+		if location.has("hidden_until"):
+			main.session.world.flags[str(location.hidden_until)] = true
+	for region_id: String in main.session.content.regions:
+		main.set_map_region(region_id)
+		await process_frame
+		await process_frame
+		var cards: Array = [main.hud_left, main.hud_right, main.window] + main.scene_layer.get_children()
+		check(main.world_map.region == region_id and main.world_map.visible_ids().size() >= 9, "%s is known whole (%s)" % [region_id, main.world_map.visible_ids()])
+		for location_id: String in main.world_map.visible_ids():
+			var place: Rect2 = main.world_map.place_rect(location_id)
+			check(Rect2(0, 0, 1280, 720).encloses(place), "%s is on the screen (%s)" % [location_id, place])
+			for cover: Control in cards:
+				check(not cover.get_global_rect().intersects(place), "%s is not covered (%s, %s by %s)" % [location_id, place, cover.get_global_rect(), cover.get_class()])
+	main.session.world.flags = flags_were
+	main.set_map_region("")
 	_button("启程前往松风岭").pressed.emit()
 	await process_frame
 	check(main.presenting and main.world_map.visible and main.session.player.location == "ridge", "the rules walk the route at once; the map plays it back")
