@@ -412,6 +412,8 @@ func _run() -> void:
 	main.set_view("retreat")
 	check(_screen("Label").contains("修为卡在瓶颈") and _button("开始闭关") == null, "a bottleneck closes the retreat")
 	main.set_view("status")
+	var marked: Array = main.tab_row.get_children().filter(func(tab: Node) -> bool: return tab is Button and tab.disabled and tab.get_theme_color("font_disabled_color") == main.GOLD)
+	check(marked.size() == 1 and marked[0].text == "属性", "the page open now stands out in gold among the tabs")
 	check(_screen("Label").contains("瓶颈"), "and shows on the character page")
 	main.close_overlay()
 	main.session.player.xp = 0

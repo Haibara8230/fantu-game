@@ -165,7 +165,7 @@ static func _page(ui, slot_kind: String, title: String, in_use: Array, limit: in
 	for pair: Array in choices:
 		var element_id: String = pair[0]
 		var tab: Button = ui.button(pair[1], func() -> void: ui.set_arts_filter(element_id))
-		tab.disabled = ui.arts_filter == element_id
+		ui.mark_chosen(tab, ui.arts_filter == element_id)
 		tab.custom_minimum_size = Vector2(48, 34)
 		filters.add_child(tab)
 	var grid := GridContainer.new()

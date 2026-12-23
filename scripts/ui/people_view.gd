@@ -192,7 +192,7 @@ static func render_drawer(ui, layer: Control) -> void:
 		chip.add_theme_font_size_override("font_size", 14)
 		if hostile:
 			chip.add_theme_color_override("font_color", Color("#e39a82"))
-		chip.disabled = person_id == ui.selected_npc
+		ui.mark_chosen(chip, person_id == ui.selected_npc)
 		list.add_child(chip)
 	var hidden: int = here.filter(func(person_id: String) -> bool: return session.is_generated(person_id)).size() - shown
 	if hidden > 0:
@@ -333,6 +333,7 @@ static func render_person(ui, person_id: String) -> void:
 	var who: Label = ui.label("%s · %s\n%s · %s" % [person.title, person.realm_text, person.personality, session.content.ATTITUDES[person.attitude]], 14, ui.MUTED)
 	who.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	middle.add_child(who)
+	var bond_text := "初次相见"
 	if bool(progress.get("met", false)):
 		var tie := ""
 		if str(session.world.get("companion", "")) == person_id:
@@ -341,20 +342,19 @@ static func render_person(ui, person_id: String) -> void:
 			tie = " · 弟子"
 		elif person_id in session.world.get("sworn", []):
 			tie = " · 结义"
-		var bond: Label = ui.label("好感 · %s  %d%s" % [session.content.favor_stage(favor), favor, tie], 15)
-		bond.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		middle.add_child(bond)
-	else:
-		middle.add_child(ui.label("初次相见", 15, ui.MUTED))
+		bond_text = "好感 · %s%s" % [session.content.favor_stage(favor), tie]
 	var right := VBoxContainer.new()
 	right.add_theme_constant_override("separation", 8)
 	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	right.alignment = BoxContainer.ALIGNMENT_CENTER
 	stage.add_child(right)
 	stage.move_child(middle, 0)
-	left.add_child(ui.label(str(person.title), 20, ui.GOLD))
+	left.add_child(ui.label("来 历", 18, ui.GOLD))
 	left.add_child(ui.paragraph(str(person.description), ui.INK))
-	left.add_child(ui.paragraph("%s · %s" % [person.realm_text, session.content.ATTITUDES[person.attitude]], ui.MUTED))
+	var gap := Control.new()
+	gap.custom_minimum_size.y = 10
+	left.add_child(gap)
+	left.add_child(ui.label(bond_text, 16, ui.GOLD if favor > 0 else ui.MUTED))
 	if bool(progress.get("met", false)):
 		ui.meter(left, "交情", favor, session.content.FAVOR_MAX, ui.GOLD)
 	right.custom_minimum_size.x = 210
@@ -435,7 +435,6 @@ static func render_person(ui, person_id: String) -> void:
 	center.add_child(grid)
 	for pair: Array in [["境界", person.realm_text], ["出身", person.affiliation], ["年岁", "%d" % (int(person.age) + Calendar.year(int(session.world.day)) - 1)], ["性情", person.personality]]:
 		grid.add_child(ui.label("%s  %s" % [pair[0], pair[1]], 15))
-	center.add_child(ui.paragraph(person.description, ui.INK))
 	if bool(progress.get("met", false)):
 		center.add_child(ui.label("情分 · %d　（赠礼积累，求传功法时消耗；此人喜欢%s）" % [session.Rapport.bond(session, person_id), _likes_text(session, person_id)], 15, ui.INK))
 	_talents(ui, person_id)

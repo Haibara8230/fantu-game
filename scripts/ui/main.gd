@@ -350,6 +350,14 @@ func button(text_value: String, callback: Callable, tooltip: String = "") -> But
 	result.pressed.connect(callback)
 	return result
 
+## The one of a row of choices that is open now: there is nothing more to press, and it stands out in gold
+## where a thing out of reach is grey.
+func mark_chosen(choice: Button, chosen: bool) -> void:
+	choice.disabled = chosen
+	if chosen:
+		choice.add_theme_color_override("font_disabled_color", GOLD)
+		choice.add_theme_stylebox_override("disabled", style(Color("#152b2f"), GOLD, 10))
+
 func panel() -> PanelContainer:
 	var result := PanelContainer.new()
 	result.add_theme_stylebox_override("panel", UiSkin.scroll_style(18))
@@ -602,7 +610,7 @@ func _arrange(screen: String) -> void:
 			if view_id != view and not session.Unlocks.is_open(session, "tab:" + view_id):
 				continue
 			var tab: Button = button(pair[1], func() -> void: set_view(view_id))
-			tab.disabled = view_id == view
+			mark_chosen(tab, view_id == view)
 			tab_row.add_child(tab)
 		var spacer := Control.new()
 		spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL

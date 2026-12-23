@@ -117,7 +117,7 @@ static func _region_tabs(ui, shown: String) -> void:
 		var name: String = session.content.regions[region_id].name
 		var here: bool = region_id == session.content.region_of(session.player.location)
 		var tab: Button = ui.button(name + ("（此处）" if here else ""), func() -> void: ui.set_map_region(region_id), "翻到%s的舆图" % name)
-		tab.disabled = region_id == shown
+		ui.mark_chosen(tab, region_id == shown)
 		tabs.add_child(tab)
 
 ## Why no road leads there now: one that asks a higher realm (a 传送阵 before foundation), or none.

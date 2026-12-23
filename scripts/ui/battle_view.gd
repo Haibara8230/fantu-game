@@ -211,7 +211,7 @@ static func _pack_plates(ui, stage: Control) -> void:
 		var member: Dictionary = session.content.enemies[str(foes[index].enemy_id)]
 		var most := int(session.battle.foe.hp) if index == 0 and session.battle.has("foe") else int(member.hp)
 		var pick: Button = ui.button("%s%s\n%d/%d" % ["◆ " if index == aimed else "", member.name, int(foes[index].hp), most], func() -> void: ui.battle_action("target:%d" % index), "以神通攻击%s（不占回合）。%s" % [member.name, "领头的按意图出手，其余每回合各扑一次；连击神通会波及其余对手。" if index == 0 else "围攻者：每回合各扑一次。打倒领头的，下一个顶上来。"])
-		pick.disabled = index == aimed
+		ui.mark_chosen(pick, index == aimed)
 		pick.custom_minimum_size = Vector2(100, 46)
 		pick.add_theme_font_size_override("font_size", 13)
 		pick.add_theme_stylebox_override("disabled", ui.style(Color(0.3, 0.12, 0.08, 0.82), Color("#ffce7a"), 4))

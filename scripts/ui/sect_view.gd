@@ -115,6 +115,9 @@ static func _good(ui, grid: GridContainer, item: Dictionary, words: String, pres
 	var picture: Texture2D = ArtLibrary.item_icon(ui.session.content, item)
 	ui.with_icon(tile, picture if picture != null else ui.grade_icon(item), 40 if picture != null else 16)
 	tile.disabled = not reason.is_empty()
+	# Out of reach is no reason to be hard to read: this is what one saves up for.
+	tile.add_theme_color_override("font_disabled_color", ui.grade_color(item).lerp(Color("#6f827d"), 0.4))
+	tile.add_theme_color_override("icon_disabled_color", Color(1, 1, 1, 0.72))
 	grid.add_child(tile)
 
 ## A thin bar of how much of what is asked is there.
@@ -191,7 +194,7 @@ static func _duties(ui, center: VBoxContainer) -> void:
 		var take: Button = ui.button(str(duty.name), func() -> void: ui.run(func() -> String: return session.take_duty(chosen)), str(duty.text) + ("\n" + reason if not reason.is_empty() else ""))
 		take.disabled = not reason.is_empty()
 		if str(session.player.get("duty", "")) == duty_id:
-			ui.tint(take, ui.GOLD)
+			ui.mark_chosen(take, true)
 		row.add_child(take)
 
 ## A wanderer's page: no sect, 天南散修盟, the 客卿 bonds held, and the sects once betrayed.

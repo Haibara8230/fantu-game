@@ -49,7 +49,7 @@ static func render(ui) -> void:
 	for group: Dictionary in choices:
 		var filter_id: String = group.id
 		var choice: Button = ui.button(str(group.name), func() -> void: ui.set_chronicle_filter(filter_id))
-		choice.disabled = filter_id == ui.chronicle_filter
+		ui.mark_chosen(choice, filter_id == ui.chronicle_filter)
 		filters.add_child(choice)
 	var pages := page_count(ui)
 	var page := clampi(ui.chronicle_page, 0, pages - 1)

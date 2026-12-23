@@ -20,7 +20,7 @@ static func render(ui) -> void:
 		var tab: Button = ui.button(str(tianji.scroll(session, scroll_id).name).get_slice("·", 1), func() -> void:
 			ui.tianji_scroll = picked
 			ui.render())
-		tab.disabled = scroll_id == shown
+		ui.mark_chosen(tab, scroll_id == shown)
 		heading.add_child(tab)
 	var scroll: Dictionary = tianji.scroll(session, shown)
 	var seat: int = tianji.rank(session, shown)

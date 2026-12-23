@@ -37,7 +37,7 @@ static func render(ui) -> void:
 		var pill: Dictionary = session.content.item(str(session.content.alchemy_data.recipes[recipe_id].pill))
 		var tab: Button = ui.button(pill.name, func() -> void: ui.choose_recipe(chosen), str(pill.description) + "\n" + session.Alchemy.needs_text(session, recipe_id))
 		ui.tint(tab, ui.grade_color(pill))
-		tab.disabled = recipe_id == str(plan.recipe)
+		ui.mark_chosen(tab, recipe_id == str(plan.recipe))
 		tab.custom_minimum_size = Vector2(96, 36)
 		recipes.add_child(tab)
 	var free: Button = ui.button("自行配药", func() -> void: ui.choose_recipe(""), "不按丹方，自己放药：药性对上哪张丹方，就炼出哪种丹，并悟得此方；对不上则成废丹")
@@ -197,7 +197,7 @@ static func _furnaces(ui, center: VBoxContainer, plan: Dictionary) -> void:
 		var words := "%s · %s" % [option.name, session.Alchemy.tier_name(session, int(option.grade))]
 		words += (" · 耐久 %d/%d" % [int(option.durability), int(session.content.alchemy_data.wear.durability)]) if int(option.durability) >= 0 else " · 借用不耗耐久"
 		var choice: Button = ui.button(words, func() -> void: ui.set_alchemy("furnace", item_id), "一枚丹至多放 %d 份药材；炼比丹炉低一品的丹耗 1 耐久，同品耗 2，每高一品耗 40" % (int(session.content.alchemy_data.capacity_base) + int(option.grade)))
-		choice.disabled = item_id == str(chosen.item)
+		ui.mark_chosen(choice, item_id == str(chosen.item))
 		row.add_child(choice)
 
 ## What the herbs give against what the recipe asks, the 寒热, the portions, the 药渣 and the wear.
@@ -244,7 +244,7 @@ static func _fire(ui, center: VBoxContainer, plan: Dictionary) -> void:
 	for fire_id: String in fires:
 		var picked := fire_id
 		var choice: Button = ui.button(str(fires[fire_id].name), func() -> void: ui.set_alchemy("fire", picked), str(fires[fire_id].get("text", "")))
-		choice.disabled = str(plan.fire) == fire_id
+		ui.mark_chosen(choice, str(plan.fire) == fire_id)
 		row.add_child(choice)
 	for aid_id: String in session.Alchemy.aids(session):
 		var aid: Dictionary = session.content.item(aid_id)

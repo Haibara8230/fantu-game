@@ -31,7 +31,7 @@ static func render(ui) -> void:
 		var chosen := material_id
 		var pick: Button = ui.button("%s ×%d" % [item.name, session.item_count(material_id)], func() -> void: ui.forge_plan = {"material": chosen, "base": "", "element": str(ui.forge_plan.get("element", "none"))}; ui.render(), str(item.description))
 		ui.tint(pick, ui.grade_color(item))
-		pick.disabled = material_id == material
+		ui.mark_chosen(pick, material_id == material)
 		row.add_child(pick)
 	# Bases.
 	center.add_child(ui.label("打成", 17, ui.MUTED))
@@ -43,7 +43,7 @@ static func render(ui) -> void:
 		var base: Dictionary = session.content.equipment_data.bases[base_id]
 		var shape := base_id
 		var pick: Button = ui.button("%s · %s" % [base.nouns[base.nouns.size() - 1], slots[base.slot]], func() -> void: ui.forge_plan.base = shape; ui.render())
-		pick.disabled = base_id == str(plan.base)
+		ui.mark_chosen(pick, base_id == str(plan.base))
 		shapes.add_child(pick)
 	# Element.
 	center.add_child(ui.label("属性", 17, ui.MUTED))
@@ -56,7 +56,7 @@ static func render(ui) -> void:
 		var pick: Button = ui.button("无属性" if element == "none" else str(elements[element].name), func() -> void: ui.forge_plan.element = nature; ui.render(), "宝物带上属性，同属神通伤害更高" if element != "none" else "不带属性")
 		if element != "none":
 			ui.tint(pick, Color(elements[element].color))
-		pick.disabled = element == str(plan.element)
+		ui.mark_chosen(pick, element == str(plan.element))
 		natures.add_child(pick)
 	# The flux (地火精): one more into the furnace, one more affix.
 	var flux_id: String = forge.flux_item(session)

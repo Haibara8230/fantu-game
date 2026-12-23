@@ -72,7 +72,7 @@ static func render(ui) -> void:
 	for pair: Array in choices:
 		var category_id: String = pair[0]
 		var tab: Button = ui.button(pair[1], func() -> void: ui.set_bag_filter(category_id))
-		tab.disabled = ui.bag_filter == category_id
+		ui.mark_chosen(tab, ui.bag_filter == category_id)
 		tab.custom_minimum_size = Vector2(52, 32)
 		tab.add_theme_font_size_override("font_size", 15)
 		filters.add_child(tab)
