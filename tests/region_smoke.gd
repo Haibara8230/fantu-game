@@ -30,6 +30,7 @@ func _run() -> void:
 	_azhi()
 	_people()
 	_masked()
+	_ways()
 	_saves()
 	_tiannan()
 	_tiannan_market()
@@ -518,6 +519,27 @@ func _masked() -> void:
 		check(saved.person("rogue").title == ending[3] and saved.person("rogue").attitude == "friendly" and _ids(saved, "rogue").has(ending[2]), ending[0] + ": he turns up again")
 		saved.interact("rogue", ending[2])
 		check(not _texts(saved).contains("失传的记载") and not _option(saved, "rogue", ending[2]).available, "what he says is told once and written down")
+
+## A thing done with someone over and over is told in more than one way, the first time in its own.
+func _ways() -> void:
+	var shop := _game(15)
+	shop.travel("market")
+	var told := {}
+	for turn: int in 12:
+		shop.pending_event = {}
+		shop.battle = {}
+		_find(shop, "shen_mo")
+		shop.add_item("huichun_grass", 5)
+		shop.player.stones = 0
+		shop.interact("shen_mo", "request")
+		check(int(shop.player.stones) == 50, "five herbs, fifty stones")
+		var entry: Dictionary = shop.chronicle.entries.filter(func(line: Dictionary) -> bool: return str(line.args.get("interaction", "")) == "request")[-1]
+		var words: String = shop.chronicle.format(entry, shop.content)
+		check(words.contains("五十灵石") or words.contains("灵石五十"), "the words keep to what changed hands: " + words)
+		check(turn > 0 or words.contains("更熟络"), "the first time in its own words")
+		told[words] = true
+		shop.advance_days(97)
+	check(told.size() >= 4, "沈墨 does not say the same thing every time (%d)" % told.size())
 
 func _ids(game: Session, person_id: String) -> Array:
 	return game.npc_options(person_id).filter(func(option: Dictionary) -> bool: return option.available).map(func(option: Dictionary) -> String: return str(option.id))

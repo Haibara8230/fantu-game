@@ -179,7 +179,7 @@ static func _person_text(kind: String, args: Dictionary, content) -> String:
 	for part: Dictionary in [person] + person.get("phases", []):
 		for interaction: Dictionary in part.get("interactions", []):
 			if interaction.id == args.get("interaction", ""):
-				return interaction.chronicle
+				return _told(interaction, args)
 	return "（失传的记载）"
 
 ## Storyline records point into data/storylines.json: a step's opening or closing words, or the words
@@ -219,6 +219,11 @@ static func letter_text(args: Dictionary, content) -> String:
 		return words.format(values)
 	return str(person.get("congrats", {}).get(kind, "（失传的记载）"))
 
+## The words of a choice or an interaction as they were told that time (events.gd way).
+static func _told(done: Dictionary, args: Dictionary) -> String:
+	var told: Array = [done.chronicle] + done.get("ways", [])
+	return told[clampi(int(args.get("way", 0)), 0, told.size() - 1)]
+
 ## Event records point into data/events.json: the event's own text, a choice, a reminder or an expiry.
 static func _event_text(args: Dictionary, content) -> String:
 	var definition: Variant = content.events.get(args.get("event", ""))
@@ -228,8 +233,7 @@ static func _event_text(args: Dictionary, content) -> String:
 		"choice":
 			for choice: Dictionary in definition.get("choices", []):
 				if choice.id == args.get("choice", ""):
-					var told: Array = [choice.chronicle] + choice.get("ways", [])
-					return told[clampi(int(args.get("way", 0)), 0, told.size() - 1)]
+					return _told(choice, args)
 		"word":
 			return str(definition.get("word", "（失传的记载）"))
 		"remind":

@@ -2634,7 +2634,7 @@ func _validate_event(event_id: String, definition: Variant) -> String:
 			ids[choice.id] = true
 			if not choice.get("label") is String or not choice.get("chronicle") is String:
 				return "选项 %s 缺少文字" % choice.id
-			if choice.has("ways") and (not choice.ways is Array or choice.ways.is_empty() or choice.ways.any(func(told: Variant) -> bool: return not told is String or told.is_empty())):
+			if not _valid_ways(choice):
 				return "选项 %s：ways 必须是文字列表" % choice.id
 			# A choice that ends the life says so (`final`), and only such a choice ends it.
 			var ends: bool = choice.get("effects", []).any(func(effect: Variant) -> bool: return effect is Dictionary and effect.has("end_life"))
@@ -3103,6 +3103,10 @@ func _validate_person(person: Variant) -> String:
 				return problem
 	return _validate_interactions(person.get("interactions", []))
 
+## The other words a thing done again may be told in.
+func _valid_ways(done: Dictionary) -> bool:
+	return not done.has("ways") or (done.ways is Array and not done.ways.is_empty() and done.ways.all(func(told: Variant) -> bool: return told is String and not told.is_empty()))
+
 func _validate_interactions(listed: Variant) -> String:
 	if not listed is Array:
 		return "交互必须是列表"
@@ -3113,6 +3117,8 @@ func _validate_interactions(listed: Variant) -> String:
 		ids[interaction.id] = true
 		if not interaction.get("label") is String or not interaction.get("chronicle") is String:
 			return "交互 %s 缺少文字" % interaction.id
+		if not _valid_ways(interaction):
+			return "交互 %s：ways 必须是文字列表" % interaction.id
 		if interaction.has("monthly_stock") and (not interaction.monthly_stock is String or str(interaction.monthly_stock).strip_edges().is_empty()):
 			return "交互 %s 月度货品组无效" % interaction.id
 		if interaction.has("cooldown_days") and not _whole(interaction.cooldown_days):

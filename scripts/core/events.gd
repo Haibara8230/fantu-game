@@ -729,9 +729,12 @@ static func final_pending(s) -> bool:
 		return false
 	return s.content.events.get(str(s.pending_event.id), {}).get("choices", []).any(func(choice: Dictionary) -> bool: return bool(choice.get("final", false)))
 
-## Which of its endings a choice made again and again is told in: 0 its `chronicle`, then its `ways`. Kept
-## with the record, so what was once written down never reads otherwise.
-static func way(s, choice: Dictionary) -> int:
+## Which of its endings a thing done again and again is told in: 0 its `chronicle`, then its `ways`. By how
+## often it has come up where that is known (`turn`, from 1), else by the day. Kept with the record, so what
+## was once written down never reads otherwise.
+static func way(s, choice: Dictionary, turn: int = -1) -> int:
+	if turn >= 0:
+		return maxi(0, turn - 1) % (choice.ways.size() + 1)
 	return absi(rand_from_seed(hash("%d|%s|%d" % [int(s.world.seed), str(choice.id), int(s.world.day)]))[0]) % (choice.ways.size() + 1)
 
 static func choose(s, choice_id: String) -> String:
@@ -750,7 +753,7 @@ static func choose(s, choice_id: String) -> String:
 		apply(s, choice.get("effects", []))
 		args.merge(raised.get("values", {}))
 		if choice.has("ways"):
-			args["way"] = way(s, choice)
+			args["way"] = way(s, choice, int(s.world.get("events", {}).get(event_id, {}).get("count", -1)))
 		# A choice may raise the next event itself (rival.gd: the pill before 天南大比); that one stays.
 		if is_same(s.pending_event, raised):
 			s.pending_event = {}

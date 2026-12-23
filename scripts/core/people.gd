@@ -552,6 +552,7 @@ static func interact(s, person_id: String, option_id: String) -> String:
 	if option_id in ["debate", "companion"]:
 		return ""
 	var progress := Events.person(s, person_id)
+	var again: bool = progress.last.has(option_id)
 	progress.last[option_id] = int(s.world.day)
 	if option_id == "inspect":
 		return s.Rapport.inspect(s, person_id)
@@ -594,14 +595,18 @@ static func interact(s, person_id: String, option_id: String) -> String:
 			s.Renown.deed(s, "help")
 			text = s.log_event("help", {"npc": person_id, "loot": "%s:%d" % [request.item, int(request.count)], "favor": int(rules.favor), "stones": int(request.stones)})
 		_:
+			var record := {"npc": person_id, "interaction": option_id}
 			for interaction: Dictionary in someone.interactions:
 				if interaction.id == option_id:
+					# Told in its own words the first time, afterwards in one or another of its `ways`.
+					if interaction.has("ways"):
+						record["way"] = Events.way(s, interaction) if again else 0
 					s.acting_npc = person_id
 					Events.apply(s, interaction.get("effects", []))
 					s.acting_npc = ""
 					if not s.battle.is_empty():
 						s.battle.npc = person_id
-			text = s.log_event("npc", {"npc": person_id, "interaction": option_id})
+			text = s.log_event("npc", record)
 	return s.conclude(text)
 
 # --- Lives: what generated people make of their lives (batch 3) ---------------------------------
