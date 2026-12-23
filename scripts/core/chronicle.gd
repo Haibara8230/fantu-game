@@ -10,6 +10,14 @@ var entries: Array[Dictionary] = []
 # action to find that action's entries (the newest ones). Not saved.
 var added := 0
 
+## Which way the same thing was last told, looking back over the recent past only; -1 when it was not.
+func last_way(id: String, enemy: String) -> int:
+	for index: int in range(entries.size() - 1, maxi(-1, entries.size() - 1 - RECENT_LIMIT), -1):
+		var entry: Dictionary = entries[index]
+		if str(entry.id) == id and str(entry.args.get("enemy", "")) == enemy:
+			return int(entry.args.get("way", -1))
+	return -1
+
 func clear() -> void:
 	entries.clear()
 
@@ -56,7 +64,7 @@ func format(entry: Dictionary, content) -> String:
 		"letter":
 			template = "{npc_name}传音：" + letter_text(entry.args, content)
 		_:
-			template = str(content.chronicle.get(entry.id, "（失传的记载）"))
+			template = _another_way(entry, content)
 	# Breakthroughs since grades also tell the foundation's grade, or the 金丹's.
 	var forming_core: bool = entry.id == "breakthrough" and int(entry.args.get("realm", 1)) == 2
 	var forming_nascent: bool = entry.id == "breakthrough" and int(entry.args.get("realm", 1)) == 3
@@ -218,6 +226,24 @@ static func letter_text(args: Dictionary, content) -> String:
 			values["place_name"] = str(content.locations.get(str(values.place), {}).get("name", values.place))
 		return words.format(values)
 	return str(person.get("congrats", {}).get(kind, "（失传的记载）"))
+
+## A template of data/chronicle.json, or the other way it was told that time (data/retellings.json): for a duel
+## won, how the enemy fell and what it brought, leaving out what it did not. Older records have no such words.
+static func _another_way(entry: Dictionary, content) -> String:
+	var plain := str(content.chronicle.get(entry.id, "（失传的记载）"))
+	var way := int(entry.args.get("way", 0))
+	if str(entry.id) == "battle_victory":
+		var falls: Array = content.retellings.falls.get(str(entry.args.get("enemy", "")), []) if entry.args.has("way") else []
+		var brought: Array[String] = []
+		for part: Array in [["stones", "%d 灵石"], ["xp", "%d 修为"], ["herbs", "%d 株回春草"]]:
+			if int(entry.args.get(part[0], 0)) > 0:
+				brought.append(str(part[1]) % int(entry.args[part[0]]))
+		var won := "斗法获胜，得 %s。" % "、".join(brought) if not brought.is_empty() else "斗法获胜。"
+		return won if falls.is_empty() else str(falls[posmod(way, falls.size())]) + " " + won
+	if not entry.args.has("way"):
+		return plain
+	var told: Array = [plain] + content.retellings.lines.get(str(entry.id), [])
+	return str(told[posmod(way, told.size())])
 
 ## The words of a choice or an interaction as they were told that time (events.gd way).
 static func _told(done: Dictionary, args: Dictionary) -> String:

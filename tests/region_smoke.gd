@@ -32,6 +32,7 @@ func _run() -> void:
 	_masked()
 	_ways()
 	_quest_ways()
+	_tellings()
 	_saves()
 	_tiannan()
 	_tiannan_market()
@@ -520,6 +521,23 @@ func _masked() -> void:
 		check(saved.person("rogue").title == ending[3] and saved.person("rogue").attitude == "friendly" and _ids(saved, "rogue").has(ending[2]), ending[0] + ": he turns up again")
 		saved.interact("rogue", ending[2])
 		check(not _texts(saved).contains("失传的记载") and not _option(saved, "rogue", ending[2]).available, "what he says is told once and written down")
+
+## What the chronicle says over and over goes round its other ways; records from before read as they did.
+func _tellings() -> void:
+	var teller := _game(15)
+	var heard: Array[String] = []
+	for turn: int in 6:
+		heard.append(teller.log_event("battle_victory", {"enemy": "wolf", "stones": 12, "xp": 20, "herbs": 0}))
+	teller.chronicle.clear()
+	check(not teller.log_event("lecture_teach", {"dao_name": "剑", "amount": 150}).contains("{"), "with the last telling forgotten, any will do")
+	check(heard[0] != heard[1] and heard[1] != heard[2] and heard[0] == heard[3], "a wolf falls three ways, one after another")
+	check(heard.all(func(line: String) -> bool: return line.contains("斗法获胜，得 12 灵石、20 修为。") and not line.contains("0 株")), "with only what it brought: " + heard[0])
+	check(teller.log_event("battle_victory", {"enemy": "rogue", "stones": 5, "xp": 1, "herbs": 1}) != teller.log_event("battle_victory", {"enemy": "wolf", "stones": 5, "xp": 1, "herbs": 1}), "each enemy in its own")
+	check(teller.chronicle.format({"day": 1, "id": "battle_victory", "args": {"enemy": "wolf", "stones": 12, "xp": 20, "herbs": 0}, "major": false}, teller.content) == "斗法获胜，得 12 灵石、20 修为。", "an old record says what it brought")
+	var walks := {}
+	for turn: int in 5:
+		walks[teller.log_event("trip_begin", {"place": "落霞谷"})] = true
+	check(walks.size() == 5 and walks.keys().all(func(line: String) -> bool: return line.contains("落霞谷") and not line.contains("{")), "setting out is told five ways")
 
 ## A commission in hand says where to go for it: to the beasts, to the herbs, and back once it is done.
 func _quest_ways() -> void:

@@ -52,6 +52,8 @@ var renown_data: Dictionary = {}
 var cave_data: Dictionary = {}
 # Auctions, their lots and how bidders value them (auctions.gd).
 var auction_data: Dictionary = {}
+# Other ways of telling what the chronicle says over and over (data/retellings.json): lines and falls.
+var retellings: Dictionary = {}
 # The contests' champions and rewards, 五宗论道 and 天南大比 (summit.gd).
 var summit_data: Dictionary = {}
 var guest_data: Dictionary = {}
@@ -133,6 +135,15 @@ func load_data() -> bool:
 	if not templates is Dictionary or templates.is_empty():
 		error_message = "编年史文本配置错误。"
 		return false
+	var other_ways: Variant = _read_json("res://data/retellings.json")
+	if not other_ways is Dictionary or not other_ways.get("lines") is Dictionary or not other_ways.get("falls") is Dictionary:
+		error_message = "编年史的其他说法配置错误。"
+		return false
+	retellings = other_ways
+	for id: String in retellings.lines:
+		if not templates.has(id) or not _retellings_fit(retellings.lines[id], str(templates[id])):
+			error_message = "编年史的其他说法无效：" + id
+			return false
 	var event_data: Variant = _read_json("res://data/events.json")
 	if not event_data is Dictionary:
 		error_message = "事件配置格式错误。"
@@ -761,6 +772,10 @@ func _validate() -> String:
 		problem = _validate_caves()
 	if problem.is_empty():
 		problem = _validate_auctions()
+	if problem.is_empty():
+		for enemy_id: String in retellings.falls:
+			if not enemies.has(enemy_id) or not _retellings_fit(retellings.falls[enemy_id], ""):
+				problem = "倒下的样子无效：" + enemy_id
 	if problem.is_empty():
 		problem = _validate_summit()
 	if problem.is_empty():
@@ -3112,6 +3127,21 @@ func _validate_person(person: Variant) -> String:
 			if not problem.is_empty():
 				return problem
 	return _validate_interactions(person.get("interactions", []))
+
+## How many ways a line of the chronicle can be told: its template and the others, or an enemy's falls. 1: only one.
+func retellings_count(id: String, args: Dictionary) -> int:
+	if id == "battle_victory":
+		var falls: Array = retellings.falls.get(str(args.get("enemy", "")), [])
+		# Even a single fall is told in place of the bare line.
+		return maxi(2, falls.size()) if not falls.is_empty() else 1
+	return 1 + retellings.lines.get(id, []).size() if retellings.lines.has(id) else 1
+
+## Other ways of saying a line: words, using nothing in braces that the line itself does not have.
+func _retellings_fit(ways: Variant, plain: String) -> bool:
+	if not ways is Array or ways.is_empty():
+		return false
+	var braces := RegEx.create_from_string("\\{[a-z_]+\\}")
+	return ways.all(func(told: Variant) -> bool: return told is String and not told.is_empty() and braces.search_all(told).all(func(found: RegExMatch) -> bool: return plain.contains(found.get_string())))
 
 ## The other words a thing done again may be told in.
 func _valid_ways(done: Dictionary) -> bool:

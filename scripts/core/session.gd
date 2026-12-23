@@ -303,6 +303,13 @@ func conclude(text: String, passed: Dictionary = {}) -> String:
 
 ## Records a chronicle entry and returns its display text.
 func log_event(id: String, args: Dictionary = {}, major: bool = false) -> String:
+	# What comes up again and again is told another way than the last time (data/retellings.json).
+	var ways: int = content.retellings_count(id, args)
+	if ways > 1 and not args.has("way"):
+		args = args.duplicate()
+		# Long since (the last telling has left the record): any of them, by the day.
+		var last: int = chronicle.last_way(id, str(args.get("enemy", "")))
+		args["way"] = (last + 1) % ways if last >= 0 else posmod(hash(int(world.day)), ways)
 	return chronicle.format(chronicle.add(int(world.day), id, args, major, str(player.get("location", ""))), content)
 
 func finish(message: String) -> String:
