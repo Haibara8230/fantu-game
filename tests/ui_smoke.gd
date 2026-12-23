@@ -48,7 +48,10 @@ func _screen(type: String) -> String:
 " + _texts(main.scene_layer, type)
 
 func _texts(node: Node, type: String) -> String:
-	return "\n".join(node.find_children("*", type, true, false).map(func(control: Control) -> String: return control.text))
+	var found: Array = node.find_children("*", type, true, false)
+	if node == main.center:
+		found += main.foot.find_children("*", type, true, false)
+	return "\n".join(found.map(func(control: Control) -> String: return control.text))
 
 ## When each current goal applies, on a session of its own (goals.gd reads the state, never changes it).
 func _goals() -> void:
@@ -201,7 +204,7 @@ func _watch_walk() -> Dictionary:
 
 ## A button in the window, or on the place's scene (the people drawer, the way out).
 func _button(text_part: String) -> Button:
-	for button: Button in main.center.find_children("*", "Button", true, false) + main.scene_layer.find_children("*", "Button", true, false):
+	for button: Button in main.center.find_children("*", "Button", true, false) + main.foot.find_children("*", "Button", true, false) + main.scene_layer.find_children("*", "Button", true, false):
 		# The faces in the people drawer go by who they are.
 		if button.has_meta("person") and " · " in text_part and button.tooltip_text.begins_with(text_part + "\n"):
 			return button

@@ -28,6 +28,16 @@ func _shot(name: String) -> void:
 	var image := root.get_texture().get_image()
 	image.save_png(out_dir.path_join(name + ".png"))
 	shots += 1
+	_overflow(name)
+
+## Says when a page runs past its window, and which buttons one must scroll to reach.
+func _overflow(name: String) -> void:
+	var scroll: ScrollContainer = main.center.get_parent() as ScrollContainer
+	if scroll == null or not main.center.is_visible_in_tree() or main.center.size.y <= scroll.size.y + 2.0:
+		return
+	var edge := scroll.get_global_rect().end.y
+	var below: Array = main.center.find_children("*", "Button", true, false).filter(func(button: Button) -> bool: return button.is_visible_in_tree() and button.get_global_rect().end.y > edge + 4.0).map(func(button: Button) -> String: return button.text.left(14))
+	print("OVERFLOW %s: %d over %d; %d buttons below: %s" % [name, int(main.center.size.y), int(scroll.size.y), below.size(), ", ".join(below.slice(0, 6))])
 
 ## Every room, spot and event picture that moves, six to a sheet at its own shape: what is told of a picture
 ## in data/art.json `scenery` can be held against it.

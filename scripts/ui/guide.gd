@@ -107,7 +107,7 @@ static func highlight(ui, where: String) -> void:
 	if mark.is_empty():
 		return
 	var found: Array = []
-	for root: Node in [ui.center, ui.scene_layer, ui.hud_left]:
+	for root: Node in [ui.center, ui.foot, ui.scene_layer, ui.hud_left]:
 		if root != null:
 			found.append_array(root.find_children("*", "Button", true, false))
 	for button: Button in found:

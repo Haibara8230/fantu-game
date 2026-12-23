@@ -14,18 +14,11 @@ static func render(ui) -> void:
 	var session = ui.session
 	var center: VBoxContainer = ui.center
 	var known: Array[String] = session.known_recipes()
-	var heading := HBoxContainer.new()
-	heading.add_theme_constant_override("separation", 16)
-	center.add_child(heading)
-	_decoration(heading, "alchemy")
-	heading.add_child(ui.label("炼 丹", 26, ui.GOLD))
 	if ui.alchemy_plan.is_empty() or (not str(ui.alchemy_plan.get("recipe", "")).is_empty() and not str(ui.alchemy_plan.recipe) in known):
 		ui.alchemy_plan = session.alchemy_plan(known[0] if not known.is_empty() else "")
 	var plan: Dictionary = ui.alchemy_plan
 	var chances: Dictionary = session.alchemy_odds(plan)
 	var toxin: int = session.toxin()
-	if toxin > 0:
-		heading.add_child(ui.label("丹毒 %d" % toxin, 15, ui.MUTED))
 	if known.is_empty():
 		center.add_child(ui.paragraph("你还不会任何丹方。云溪坊市的丹铺卖疗伤丹、回气丹的方子；凝气丹、破障丹与筑基丹的方子，可到青云山执事堂以贡献兑换；长青谷丹坊与南明城卖属性丹的方子。不会丹方也能自行配药：药性对上哪张丹方，就炼出哪种丹。"))
 	var recipes := HFlowContainer.new()
@@ -43,21 +36,21 @@ static func render(ui) -> void:
 	var free: Button = ui.button("自行配药", func() -> void: ui.choose_recipe(""), "不按丹方，自己放药：药性对上哪张丹方，就炼出哪种丹，并悟得此方；对不上则成废丹")
 	free.disabled = str(plan.recipe).is_empty()
 	recipes.add_child(free)
+	if toxin > 0:
+		recipes.add_child(ui.label("丹毒 %d" % toxin, 15, ui.MUTED))
 	center.add_child(HSeparator.new())
 	if not str(plan.recipe).is_empty():
 		center.add_child(ui.label("丹方所需：" + session.Alchemy.needs_text(session, str(plan.recipe)), 16, ui.GOLD))
 	_slots(ui, center, plan)
-	_batch(ui, center, plan)
 	_furnaces(ui, center, plan)
-	_assessment(ui, center, plan, chances)
 	_fire(ui, center, plan)
+	_assessment(ui, center, plan, chances)
 	center.add_child(HSeparator.new())
 	var outlook := "成丹把握 %d%%　·　上品 %d%%　·　成丹 %s 枚　·　耗时 %s" % [int(chances.success), int(chances.fine), _span(chances.yield), Calendar.duration_text(int(chances.days))]
 	if str(chances.outcome) != "pill":
 		outlook = "此炉只会炼出 %d 枚废丹　·　耗时 %s" % [int(chances.yield[0]), Calendar.duration_text(int(chances.days))]
 	if int(chances.fee) > 0:
 		outlook += "　·　借炉 %d 灵石" % int(chances.fee)
-	center.add_child(ui.label(outlook, 18, ui.GOLD if str(chances.outcome) == "pill" else WARN))
 	if str(chances.outcome) == "pill":
 		var parts: Array[String] = []
 		for part: Array in chances.parts:
@@ -71,7 +64,7 @@ static func render(ui) -> void:
 	var light: Button = ui.button("开炉 · %s" % Calendar.duration_text(int(chances.days)), func() -> void: ui.brew_now(), reason if not reason.is_empty() else "药材入炉，开始炼制")
 	light.disabled = not reason.is_empty()
 	light.custom_minimum_size = Vector2(180, 44)
-	center.add_child(light)
+	ui.at_foot(outlook, ui.GOLD if str(chances.outcome) == "pill" else WARN, light)
 	if not reason.is_empty():
 		center.add_child(ui.paragraph(reason, WARN))
 
@@ -166,12 +159,13 @@ static func _slots(ui, center: VBoxContainer, plan: Dictionary) -> void:
 	if not str(plan.recipe).is_empty():
 		row.add_child(ui.button("按丹方配药", func() -> void: ui.choose_recipe(str(plan.recipe)), "放回丹方上的推荐药材，并配上合适的药引"))
 	row.add_child(ui.button("配药引", func() -> void: session.Alchemy.fit_guide(session, ui.alchemy_plan); ui.render(), "从行囊里挑一味寒热相合、药力够的最便宜灵草作药引"))
+	var gap := Control.new()
+	gap.custom_minimum_size.x = 18
+	row.add_child(gap)
+	_batch(ui, row, plan)
 
-## How many pills at once.
-static func _batch(ui, center: VBoxContainer, plan: Dictionary) -> void:
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 6)
-	center.add_child(row)
+## How many pills at once, on the same row.
+static func _batch(ui, row: HBoxContainer, plan: Dictionary) -> void:
 	row.add_child(ui.label("一炉", 17, ui.GOLD))
 	for delta: int in [-1, 1]:
 		var change: Button = ui.button("−" if delta < 0 else "+", func() -> void:

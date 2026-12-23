@@ -107,14 +107,16 @@ static func render_retreat(ui) -> void:
 	var preview: Label = ui.paragraph("", ui.INK)
 	right.add_child(preview)
 	var start: Button = ui.button("开始闭关", func() -> void: ui.start_retreat(ui.retreat_days), "只在勾选的约定到期或寿元告急时提前出关" if bool(session.Seclusion.door(session.content, ui.retreat_door).wakes) else "只在寿元告急时提前出关")
-	start.custom_minimum_size = Vector2(240, 54)
+	start.custom_minimum_size = Vector2(200, 46)
 	start.add_theme_font_size_override("font_size", 22)
 	ui.tint(start, ui.GOLD)
-	right.add_child(start)
+	ui.at_foot("", ui.GOLD, start)
+	var sum: Label = start.get_parent().get_child(0)
 	var refresh := func(value: float) -> void:
 		ui.retreat_days = mini(int(value) * step, cap)
 		length.text = Calendar.duration_text(ui.retreat_days)
 		preview.text = preview_text(session, ui.retreat_days, ui.retreat_door)
+		sum.text = "闭关 %s  ·  %s" % [length.text, preview.text.get_slice("\n", 0)]
 	slider.value_changed.connect(refresh)
 	refresh.call(slider.value)
 	for units: int in [1, 3, 12]:

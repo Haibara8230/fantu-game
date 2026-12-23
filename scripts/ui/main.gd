@@ -93,6 +93,8 @@ var scenery_enabled := true
 var shade: ColorRect
 var window: PanelContainer
 var tab_row: HBoxContainer
+## Below the scroll and never scrolled away: what the page comes to and the button that does it (at_foot).
+var foot: VBoxContainer
 var window_style: StyleBox
 # A place's scene (place_view.gd): its title, the spots as paper tags and the people drawer.
 var scene_layer: Control
@@ -363,6 +365,19 @@ func panel() -> PanelContainer:
 	result.add_theme_stylebox_override("panel", UiSkin.scroll_style(18))
 	return result
 
+## The page's deciding button, kept in sight under the scroll, with a line beside it saying what it comes to.
+func at_foot(words: String, color: Color, act: Button) -> void:
+	foot.add_child(HSeparator.new())
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 14)
+	foot.add_child(row)
+	var told: Label = paragraph(words, color)
+	told.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	told.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(told)
+	act.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(act)
+
 func clear(container: Node) -> void:
 	for child: Node in container.get_children():
 		container.remove_child(child)
@@ -457,6 +472,9 @@ func _build_layout() -> void:
 	center.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	center.add_theme_constant_override("separation", 10)
 	scroll.add_child(center)
+	foot = VBoxContainer.new()
+	foot.add_theme_constant_override("separation", 8)
+	body.add_child(foot)
 	Hud.build(self)
 	new_game_dialog = ConfirmationDialog.new()
 	new_game_dialog.title = "开启新旅程"
@@ -689,6 +707,7 @@ func render() -> void:
 		forming_selection = ""
 		forming_payment = []
 	clear(center)
+	clear(foot)
 	center.alignment = BoxContainer.ALIGNMENT_BEGIN
 	var scene := "%s|%s|%s|%s|%s|%s" % [view, session.player.location, session.pending_event.get("id", ""), story.get("event", ""), session.battle.is_empty(), selected_npc]
 	var new_scene := scene != _scene_key
@@ -793,12 +812,14 @@ func render() -> void:
 				SystemView.render(self)
 			_:
 				PlaceView.render(self)
+	foot.visible = foot.get_child_count() > 0
 	# The due card's button, once the view is built.
 	Guide.highlight(self, _guide_place())
 	_fit_story_scroll.call_deferred()
 	if new_scene:
-		center.modulate.a = 0.0
-		create_tween().tween_property(center, "modulate:a", 1.0, 0.25)
+		for part: Control in [center, foot]:
+			part.modulate.a = 0.0
+			create_tween().tween_property(part, "modulate:a", 1.0, 0.25)
 	_update_audio()
 
 ## Which part of the screen the centre panel shows, for the guide's tips ("" when no tip fits).

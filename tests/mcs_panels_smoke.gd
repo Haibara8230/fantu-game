@@ -17,13 +17,13 @@ func check(ok: bool, message: String) -> void:
 		printerr("FAIL: " + message)
 
 func button(text: String) -> Button:
-	for node: Button in main.center.find_children("*", "Button", true, false):
+	for node: Button in main.center.find_children("*", "Button", true, false) + main.foot.find_children("*", "Button", true, false):
 		if node.text.begins_with(text):
 			return node
 	return null
 
 func words() -> String:
-	return "\n".join(main.center.find_children("*", "Label", true, false).map(func(node: Label) -> String: return node.text))
+	return "\n".join((main.center.find_children("*", "Label", true, false) + main.foot.find_children("*", "Label", true, false)).map(func(node: Label) -> String: return node.text))
 
 func settled(page: String) -> void:
 	main.set_view(page)

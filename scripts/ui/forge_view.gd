@@ -8,7 +8,6 @@ static func render(ui) -> void:
 	var session = ui.session
 	var forge = session.Forge
 	var center: VBoxContainer = ui.center
-	center.add_child(ui.label("炼 器", 26, ui.GOLD))
 	var held: Array[String] = forge.materials_held(session)
 	if held.is_empty():
 		center.add_child(ui.paragraph("行囊里没有炼器的材料。长街器铺卖青钢锭、青丝与青玉料；更好的玄铁、玄蚕丝与墨玉可到青云山执事堂以贡献兑换，或到天南南明城的万宝楼买，古修洞府、沉霞古境与拍卖里也有。每炉要同一种材料 %d 份。" % int(forge.data(session).count)))
@@ -89,12 +88,12 @@ static func render(ui) -> void:
 		costs.append("%s ×%d" % [session.content.item(id).name, int(forge.ingredients(session, plan)[id])])
 	if bool(plan.get("flux", false)):
 		costs.append("%s ×1" % session.content.item(flux_id).name)
-	center.add_child(ui.paragraph("消耗 " + "、".join(costs) + "　·　%d 灵石　·　耗时 %s" % [forge.fee(session, material), Calendar.duration_text(forge.days(session, material))], ui.GOLD))
+	var spent := "%s\n消耗 %s　·　%d 灵石　·　耗时 %s" % [plain.get("name", ""), "、".join(costs), forge.fee(session, material), Calendar.duration_text(forge.days(session, material))]
 	var reason: String = forge.block(session, plan)
 	var light: Button = ui.button("开炉炼器", func() -> void: ui.run(func() -> String: return session.forge_item(ui.forge_plan)), reason if not reason.is_empty() else "材料入炉，打出一件宝物")
 	light.disabled = not reason.is_empty()
 	light.custom_minimum_size = Vector2(180, 44)
-	center.add_child(light)
+	ui.at_foot(spent, ui.GOLD, light)
 
 static func _custom_materials(ui, center: VBoxContainer, plan: Dictionary, held: Array[String]) -> void:
 	var s = ui.session

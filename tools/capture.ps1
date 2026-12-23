@@ -44,5 +44,5 @@ shader_compiler/shader_cache/enabled=false
 foreach ($size in $Sizes) {
 	$dir = Join-Path $Out $size
 	New-Item -ItemType Directory -Force $dir | Out-Null
-	& $godot --log-file (Join-Path $Work "godot_$size.log") --path $Work --position -9000,-9000 --script res://tools/capture_screens.gd -- $dir $size ($Only -join ",") 2>&1 | Select-String -Pattern "CAPTURE|ERROR|SCRIPT" | ForEach-Object { $_.Line }
+	& $godot --log-file (Join-Path $Work "godot_$size.log") --path $Work --position -9000,-9000 --script res://tools/capture_screens.gd -- $dir $size ($Only -join ",") 2>&1 | Select-String -Pattern "CAPTURE|ERROR|SCRIPT|OVERFLOW" | ForEach-Object { $_.Line }
 }
