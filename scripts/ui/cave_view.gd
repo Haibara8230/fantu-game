@@ -4,16 +4,10 @@ extends RefCounted
 ## 神识 tells of it, and what can be done there (enter, open a hidden place, take what a fallen
 ## guardian kept, face the guardian again). In a 秘境 (mijing.gd) a line above tells the days left, what
 ## was gathered and wins inside, with the way out; each room tells its circle (外圈, 中圈, 内圈).
+const ArtLibrary = preload("res://scripts/ui/art_library.gd")
+const CaveMap = preload("res://scripts/ui/cave_map.gd")
 const WARN := Color("#e0b26b")
 const DONE := Color("#7f9690")
-
-## Draws the passages between the rooms on the map.
-class Passages extends Control:
-	var lines: Array = []
-
-	func _draw() -> void:
-		for pair: Array in lines:
-			draw_line(Vector2(pair[0]) * size, Vector2(pair[1]) * size, Color("#8a7b58", 0.75), 3.0, true)
 
 static func render(ui, center: VBoxContainer) -> void:
 	var session = ui.session
@@ -36,38 +30,67 @@ static func render(ui, center: VBoxContainer) -> void:
 	if not str(ui.cave_room) in known:
 		var ahead: Array[String] = known.filter(func(room_id: String) -> bool: return not session.Caves.explored(session, cave_id, room_id))
 		ui.cave_room = ahead[0] if not ahead.is_empty() else known[0]
-	var map := Passages.new()
-	map.custom_minimum_size.y = 190
-	map.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	center.add_child(map)
-	var spots := {}
-	for room: Dictionary in cave.rooms:
-		if room.id in known:
-			spots[room.id] = Vector2(float(room.map[0]), float(room.map[1]))
-	for room: Dictionary in cave.rooms:
-		for link: Variant in room.links:
-			if spots.has(room.id) and spots.has(link) and str(room.id) < str(link):
-				map.lines.append([spots[room.id], spots[link]])
+	var caves = session.Caves
+	var map := CaveMap.new()
+	map.chosen = str(ui.cave_room)
+	map.tall = _tall(cave.rooms)
+	var looks: Dictionary = ArtLibrary.cave_rooms(cave_id)
+	map.alive = ui.scenery_enabled
+	map.stands = _stands(session, cave_id, map.chosen)
 	for room: Dictionary in cave.rooms:
 		if not room.id in known:
 			continue
-		var room_id: String = room.id
-		var entered: bool = session.Caves.explored(session, cave_id, room_id)
-		var chip: Button = ui.button(room.name if entered else room.name + " ？", func() -> void:
-			ui.cave_room = room_id
-			ui.render(), "已探过" if entered else "尚未探入")
-		chip.custom_minimum_size = Vector2(96, 34)
-		chip.add_theme_font_size_override("font_size", 14)
-		if room_id == ui.cave_room:
+		var entered: bool = caves.explored(session, cave_id, room.id)
+		var guarded: bool = entered and caves.guarded(session, cave_id, room.id)
+		map.rooms.append({"id": str(room.id), "at": Vector2(float(room.map[0]), float(room.map[1])), "prop": str(looks.get(room.id, "")), "entered": entered, "guard": str(room.guardian) if guarded else "",
+			"chest": entered and not guarded and caves.loot_waits(session, cave_id, room.id), "gleam": entered and room.has("hidden") and caves.hidden_seen(session, cave_id, room.id) and not str(room.id) + ":hidden" in caves.state(session, cave_id).taken})
+		for link: Variant in room.links:
+			if str(link) in known and str(room.id) < str(link):
+				map.passages.append([str(room.id), str(link)])
+	center.add_child(map)
+	var turn_to := func(room_id: String) -> void:
+		ui.cave_room = room_id
+		ui.render()
+	map.picked.connect(turn_to)
+	for shown: Dictionary in map.rooms:
+		var room_id: String = shown.id
+		var name_text: String = str(caves.room(session, cave_id, room_id).name)
+		var chip: Button = ui.button(name_text if shown.entered else name_text + " ？", func() -> void: turn_to.call(room_id), "已探过" if shown.entered else "尚未探入")
+		chip.custom_minimum_size = Vector2(0, 20)
+		chip.add_theme_font_size_override("font_size", 13)
+		for state: String in ["normal", "hover", "pressed"]:
+			var plate: StyleBoxFlat = ui.style(Color(0.04, 0.06, 0.07, 0.86 if state == "normal" else 1.0), ui.GOLD if room_id == map.chosen or state != "normal" else Color(0, 0, 0, 0), 6)
+			plate.content_margin_top = 1
+			plate.content_margin_bottom = 1
+			chip.add_theme_stylebox_override(state, plate)
+		if room_id == map.chosen:
 			ui.tint(chip, ui.GOLD)
-		elif not entered:
+		elif not shown.entered:
 			ui.tint(chip, WARN)
 		chip.set_anchors_preset(Control.PRESET_TOP_LEFT)
 		map.add_child(chip)
-		# Centred on its place once the map has its size.
-		var at: Vector2 = spots[room_id]
-		map.resized.connect(func() -> void: chip.position = at * map.size - chip.size / 2.0)
+		# Under its room once the map has its size.
+		var settle := func() -> void: chip.position = map.at(room_id) + Vector2(-chip.size.x / 2.0, CaveMap.ROOM.y - 4.0)
+		map.resized.connect(settle)
+		chip.resized.connect(settle)
 	_details(ui, center, cave_id, session.Caves.room(session, cave_id, ui.cave_room))
+
+## Rooms one above another need a higher map, or their names run into the room below.
+static func _tall(rooms: Array) -> float:
+	for one: Dictionary in rooms:
+		for other: Dictionary in rooms:
+			if one.id != other.id and absf(float(one.map[0]) - float(other.map[0])) < 0.1 and absf(float(one.map[1]) - float(other.map[1])) < 0.37:
+				return 226.0
+	return 190.0
+
+## Where the player stands on the map: the chosen room if they have been in it, else the room beside it.
+static func _stands(session, cave_id: String, chosen: String) -> String:
+	if session.Caves.explored(session, cave_id, chosen):
+		return chosen
+	for link: Variant in session.Caves.room(session, cave_id, chosen).get("links", []):
+		if session.Caves.explored(session, cave_id, str(link)):
+			return str(link)
+	return ""
 
 ## A 秘境's line: days before it shuts, what was gathered, wins inside, and the way out.
 static func _realm(ui, center: VBoxContainer, cave_id: String) -> void:

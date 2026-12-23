@@ -58,6 +58,34 @@ func _moving_pictures() -> void:
 		await _shot("04p_%d" % sheet)
 		layer.queue_free()
 
+## Every cave's map with all its rooms entered and their guardians in place, six to a sheet.
+func _cave_maps() -> void:
+	var CaveMap = load("res://scripts/ui/cave_map.gd")
+	var caves: Dictionary = main.session.content.cave_data
+	var names: Array = caves.keys()
+	for sheet: int in ceili(names.size() / 6.0):
+		if not only.is_empty() and not "04q_%d" % sheet in only:
+			continue
+		var layer := ColorRect.new()
+		layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		layer.color = Color.BLACK
+		main.add_child(layer)
+		var shown: Array = names.slice(sheet * 6, sheet * 6 + 6)
+		for index: int in shown.size():
+			var map: Control = CaveMap.new()
+			for room: Dictionary in caves[shown[index]].rooms:
+				map.rooms.append({"id": room.id, "at": Vector2(room.map[0], room.map[1]), "prop": str(main.ArtLibrary.cave_rooms(shown[index]).get(room.id, "")), "entered": true, "guard": str(room.get("guardian", "")), "chest": room.has("loot") and not room.has("guardian"), "gleam": room.has("hidden")})
+				if room.get("start", false):
+					map.stands = room.id
+				for link: String in room.links:
+					if str(room.id) < link:
+						map.passages.append([str(room.id), link])
+			layer.add_child(map)
+			map.position = Vector2(index % 2 * 640, index / 2 * 240)
+			map.size = Vector2(636, 226)
+		await _shot("04q_%d" % sheet)
+		layer.queue_free()
+
 func _run() -> void:
 	var args := OS.get_cmdline_user_args()
 	if args.size() > 2 and not args[2].is_empty():
@@ -343,6 +371,7 @@ func _run() -> void:
 		await _shot("04m_%s" % pair[0])
 		s.world.day = day
 	await _moving_pictures()
+	await _cave_maps()
 	# The beasts drawn by code (tools/art/make_beasts.py), each on its own ground.
 	for pair: Array in [["ye_zhu", "ridge"], ["songwen_mang", "ridge"], ["ying_lang", "wild"], ["huo_yi", "wild"], ["chiban_bao", "wild"], ["yin_fu", "ruin"], ["xue_zhu", "ruin"], ["shi_kui", "ruin"], ["canzhen_kui", "ruin"], ["shouguan_kui", "ridge"], ["dongfu_canhun", "ruin"], ["zhui_bing", "town"], ["guzhong_jie", "wild"], ["caiyao_jie", "ridge"], ["pei_sanhui", "ridge"], ["huiyi_ren", "town"], ["reef_crab", "jinhai"], ["sha_yao", "waihai"], ["du_chan", "duze"]]:
 		s.player.location = pair[1]

@@ -215,6 +215,10 @@ static func placeholder_portrait(person_id: String, path: String) -> bool:
 static func scenery() -> Dictionary:
 	return _config().get("scenery", {})
 
+## What each room of a cave is furnished with on its map (data/art.json cave_rooms, cave_map.gd PROPS).
+static func cave_rooms(cave_id: String) -> Dictionary:
+	return _config().get("cave_rooms", {}).get(cave_id, {})
+
 ## Where the head is in someone's standing figure (data/art.json standing_heads).
 static func standing_head(person_id: String) -> Array:
 	var heads: Dictionary = _config().get("standing_heads", {})

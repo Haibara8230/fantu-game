@@ -1,4 +1,20 @@
 {
+  "cave_rooms": {
+    "dihuo": {"mouth": "door", "tunnel": "vents", "vein": "ore", "nest": "bones", "core": "lava", "fire_eye": "lava"},
+    "ruin": {"hall": "lamps", "corridor": "glyphs", "elixir": "furnace", "drip": "drip", "study": "shelf", "armory": "swords", "sealed": "seal", "warded": "array"},
+    "chenxia": {"gate": "door", "stairs": "steps", "garden": "herbs", "pool": "pool", "tomb": "swords", "library": "shelf", "seat": "seat", "mirror": "mirror"},
+    "spring_depths": {"rim": "pool", "vent": "vents", "nest": "bones", "channel": "ore", "eye": "array"},
+    "duanjian": {"mouth": "swords", "camp": "crates", "swords": "swords", "hut": "table", "tomb": "swords"},
+    "chenchuan": {"deck": "planks", "cabin": "table", "hold": "crates", "keel": "swords", "gate": "door"},
+    "lost_garden": {"edge": "stele", "path": "planks", "beds": "herbs", "pond": "mire", "shed": "shelf"},
+    "haidi": {"reef": "steps", "ring": "array", "hall": "lamps", "rift": "array"},
+    "guzhan": {"pit": "bones", "banners": "banners", "array": "array", "tent": "table"},
+    "zhenshu": {"ring": "steps", "tombs": "stele", "conduit": "glyphs", "core": "array", "rift": "mirror"},
+    "chixia": {"mouth": "banners", "slope": "herbs", "cliff": "herbs", "grove": "trees", "beds": "herbs", "den": "bones", "garden": "herbs", "pool": "blood"},
+    "wanjian": {"rim": "steps", "forest": "swords", "slope": "swords", "pool": "pool", "stele": "stele", "ridge": "swords", "heart": "swords"},
+    "cangfeng": {"gate": "door", "corridor": "glyphs", "racks": "swords", "hall": "lamps", "inner": "seat"},
+    "wuxiang_well": {"bottom": "steps", "stream": "pool", "hall": "mirror", "inner": "glyphs"}
+  },
   "background": "res://assets/art/bamboo_arena_v1.png",
   "place_background": "res://assets/art/battle/%s.png",
   "stage_background": {

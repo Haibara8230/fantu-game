@@ -327,6 +327,20 @@ func _scroll() -> void:
 	_button("探入幽暗甬道").pressed.emit()
 	await process_frame
 	check(main.session.Caves.explored(main.session, "ruin", "corridor") and _button("丹房 ？") != null and _button("书室 ？") != null, "entered, the rooms beyond show on the map")
+	# The map: every room of every cave is furnished, and a click on a room chooses it like its name does.
+	var CaveMap = load("res://scripts/ui/cave_map.gd")
+	for cave_id: String in main.session.content.cave_data:
+		for room: Dictionary in main.session.content.cave_data[cave_id].rooms:
+			check(str(load("res://scripts/ui/art_library.gd").cave_rooms(cave_id).get(room.id, "")) in CaveMap.PROPS, "%s · %s is furnished on the map" % [cave_id, room.id])
+	var map: Control = main.center.find_child("CaveMap", true, false)
+	check(map != null and map.rooms.size() == 4 and map.stands == "corridor", "the map shows the four rooms known and where you stand")
+	var press := InputEventMouseButton.new()
+	press.button_index = MOUSE_BUTTON_LEFT
+	press.pressed = true
+	press.position = map.at("study")
+	map._gui_input(press)
+	await process_frame
+	check(_button("探入书室") != null, "a click on the room itself chooses it")
 	_button("丹房 ？").pressed.emit()
 	await process_frame
 	check(_button("探入丹房") != null, "choosing a doorway offers to enter it")
