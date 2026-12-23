@@ -629,7 +629,7 @@ func _run() -> void:
 		check(_texts(main.center, "Label").contains("第 2 / ") and not _button("较近").disabled, "older entries are a page further")
 	else:
 		check(_button("较早").disabled, "a short record fits on one page")
-	_button("返回").pressed.emit()
+	main.close_overlay()
 	check(main.view == "place", "back from the chronicle")
 	# The trading table: goods are laid out, and only 确定 trades them.
 	main.select_spot("street")

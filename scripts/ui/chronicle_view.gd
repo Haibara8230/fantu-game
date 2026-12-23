@@ -56,16 +56,27 @@ static func render(ui) -> void:
 	if entries.is_empty():
 		center.add_child(ui.paragraph("尚无此类记载。"))
 	var year := -1
+	var told_day := -1
 	for entry: Dictionary in entries.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE):
 		var day := int(entry.day)
 		if Calendar.year(day) != year:
 			year = Calendar.year(day)
 			center.add_child(ui.label("%s %d 年" % [Calendar.ERA, year], 17, ui.GOLD))
-		var line: Label = ui.paragraph("%d 月%s　%s" % [Calendar.month(day), Calendar.day_name(Calendar.day_of_month(day)), session.chronicle.format(entry, session.content)], ui.INK if bool(entry.major) else ui.MUTED)
-		center.add_child(line)
+		# The date stands in its own column, once for all that happened that day.
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 10)
+		center.add_child(row)
+		var date: Label = ui.label("" if day == told_day else "%d 月%s" % [Calendar.month(day), Calendar.day_name(Calendar.day_of_month(day))], 16, ui.GOLD.darkened(0.15))
+		date.custom_minimum_size.x = 92
+		date.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+		row.add_child(date)
+		told_day = day
+		row.add_child(_dot(ui.GOLD if bool(entry.major) else Color(ui.MUTED, 0.35), 4.0 if bool(entry.major) else 2.5))
+		var line: Label = ui.paragraph(session.chronicle.format(entry, session.content), ui.INK if bool(entry.major) else ui.MUTED)
+		line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(line)
 	var pager := HBoxContainer.new()
 	pager.add_theme_constant_override("separation", 12)
-	center.add_child(pager)
 	var newer: Button = ui.button("较近", func() -> void: ui.set_chronicle_page(page - 1))
 	newer.disabled = page <= 0
 	pager.add_child(newer)
@@ -73,5 +84,13 @@ static func render(ui) -> void:
 	var older: Button = ui.button("较早", func() -> void: ui.set_chronicle_page(page + 1))
 	older.disabled = page >= pages - 1
 	pager.add_child(older)
-	pager.add_child(ui.button("返回", func() -> void: ui.set_view("place")))
-	center.add_child(ui.paragraph("日常琐事只保留最近 %d 条，大事终生保留。" % Chronicle.RECENT_LIMIT))
+	ui.at_foot("日常琐事只保留最近 %d 条，大事终生保留。" % Chronicle.RECENT_LIMIT, ui.MUTED, pager)
+
+## The mark before a line: gold and larger for what is kept for life.
+static func _dot(color: Color, radius: float) -> Control:
+	var mark := Control.new()
+	mark.custom_minimum_size = Vector2(10, 24)
+	mark.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mark.draw.connect(func() -> void: mark.draw_circle(Vector2(5, 12), radius, color, true, -1.0, true))
+	return mark

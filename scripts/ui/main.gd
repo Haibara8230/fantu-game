@@ -366,7 +366,7 @@ func panel() -> PanelContainer:
 	return result
 
 ## The page's deciding button, kept in sight under the scroll, with a line beside it saying what it comes to.
-func at_foot(words: String, color: Color, act: Button) -> void:
+func at_foot(words: String, color: Color, act: Control) -> void:
 	foot.add_child(HSeparator.new())
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 14)
