@@ -18,6 +18,10 @@ static func definition(s, id: String) -> Dictionary:
 	var found: Variant = data(s.content).get(id)
 	return found if found is Dictionary else {}
 
+## What the place is called in passing: 谷, or its own `word`.
+static func word(s, id: String) -> String:
+	return str(definition(s, id).get("word", "谷"))
+
 ## The ids of the places that are walked.
 static func ids(content) -> Array[String]:
 	var found: Array[String] = []
@@ -63,7 +67,7 @@ static func begin_block(s, id: String) -> String:
 	if here(s) != id:
 		return "此地没有可走的野外。"
 	if s.content.location_sealed(str(definition(s, id).location), s.world.flags):
-		return "谷中封着，进不去。"
+		return "%s中封着，进不去。" % word(s, id)
 	if int(s.player.hp) * 4 < int(s.player.max_hp):
 		return "伤得太重，先养好再进去。"
 	return ""
@@ -364,7 +368,7 @@ static func fight_over(s, won: bool) -> String:
 		return ""
 	if str(node(s, where).kind) == "den":
 		state.den_day = int(s.world.day)
-		return s.log_event("trip_den", {"place": str(definition(s, str(walk.id)).name)}, true)
+		return s.log_event(str(definition(s, str(walk.id)).get("den_told", "trip_den")), {"place": str(definition(s, str(walk.id)).name)}, true)
 	return ""
 
 ## Beaten in the valley: carried out, part of the pack left behind.

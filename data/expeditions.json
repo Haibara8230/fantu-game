@@ -98,5 +98,53 @@
         ]
       }
     }
+  },
+  "pinewood": {
+    "name": "松风岭", "location": "ridge", "spot": "pines", "entry": "gate", "word": "岭", "den_told": "trip_den_ridge", "patrol": {"foes": ["shan_xiao", "caiyao_jie"], "from": 2}, "foes": [["shan_xiao", "qinglin_snake"], ["wolf", "ye_zhu", "caiyao_jie"], ["songwen_mang", "ying_lang", "wolf_pack"], ["songwen_mang", "luodan_san"], ["shouguan_kui"]],
+    "nodes": [
+      {"id": "gate", "name": "岭下石径", "at": [0.575, 0.87], "depth": 0, "kind": "gate", "links": ["slab", "round"], "text": "青石铺的路，铺到这里就没人修了。"},
+      {"id": "slab", "name": "石板坡", "at": [0.44, 0.76], "depth": 1, "kinds": {"herb": 4, "foe": 3, "meeting": 2}, "links": ["gate", "round", "flowers", "path"], "text": "石板叫松根顶得一高一低，缝里长着细草。"},
+      {"id": "round", "name": "圆石台", "at": [0.535, 0.655], "depth": 1, "kinds": {"herb": 3, "foe": 3, "meeting": 3}, "links": ["gate", "slab", "pine"], "text": "一块晒得发暖的圆石，上头落满了松针。"},
+      {"id": "flowers", "name": "荧草坡", "at": [0.2, 0.75], "depth": 1, "kinds": {"herb": 5, "foe": 2, "cache": 1}, "links": ["slab", "moss", "path"], "text": "草尖上一点一点发蓝，天越暗越亮。"},
+      {"id": "path", "name": "山道口", "at": [0.335, 0.65], "depth": 2, "kinds": {"foe": 4, "meeting": 3, "cache": 1}, "links": ["slab", "flowers", "cluster"], "text": "路从这里开始往云里走。"},
+      {"id": "moss", "name": "苔石缝", "at": [0.07, 0.62], "depth": 2, "kinds": {"herb": 3, "foe": 3, "cache": 3}, "links": ["flowers", "spring"], "text": "两块大石头中间夹着一条缝，得侧着身子过。"},
+      {"id": "pine", "name": "孤松坪", "at": [0.605, 0.57], "depth": 2, "kinds": {"foe": 3, "meeting": 3, "herb": 2}, "links": ["round", "white"], "text": "坪上只有一棵松，树皮上让人刻满了到此一游。"},
+      {"id": "cluster", "name": "云松坳", "at": [0.25, 0.505], "depth": 3, "kinds": {"foe": 4, "herb": 3, "cache": 1}, "links": ["path", "oldpine", "wall"], "text": "云从坳里漫过去，松树一棵一棵地没了，又一棵一棵地出来。"},
+      {"id": "spring", "name": "松根泉", "at": [0.055, 0.38], "depth": 3, "kind": "spring", "links": ["moss", "oldpine"], "text": "老松根底下渗出一眼泉，水里有松脂的香气。"},
+      {"id": "oldpine", "name": "三百年松", "at": [0.155, 0.22], "depth": 3, "kinds": {"herb": 3, "foe": 3, "meeting": 3}, "links": ["spring", "cluster"], "text": "树干要四个人才抱得过来。树下积的松针，踩上去陷到脚踝。"},
+      {"id": "wall", "name": "挂云壁", "at": [0.36, 0.405], "depth": 3, "kinds": {"foe": 4, "cache": 3, "herb": 1}, "links": ["cluster", "white", "nest"], "text": "石壁上凿着一行脚窝，一脚深，一脚浅。"},
+      {"id": "white", "name": "白石峰", "at": [0.485, 0.51], "depth": 3, "kinds": {"foe": 3, "cache": 3, "herb": 2}, "links": ["pine", "wall", "nest"], "text": "峰顶平得像张桌子。有人在桌子当中压了一块石头。"},
+      {"id": "nest", "name": "鹤巢松", "at": [0.345, 0.175], "depth": 4, "kinds": {"cache": 3, "foe": 3, "herb": 2}, "links": ["wall", "white", "ruin"], "text": "松顶一个空巢，巢里的羽毛是白的。"},
+      {"id": "ruin", "name": "白云残观", "at": [0.47, 0.265], "depth": 5, "kind": "den", "links": ["nest"], "text": "观门倒了半扇，台阶上却一片落叶也没有。\n\n里头传来扫地的声音，一下，一下。"}
+    ],
+    "loot": {
+      "herb": [
+        [{"huichun_grass": [2, 3]}, {"ninglu_grass": [2, 3]}],
+        [{"huichun_grass": [2, 3], "ninglu_grass": [1, 2]}, {"ninglu_grass": [3, 4]}],
+        [{"ninglu_grass": [3, 4], "huichun_grass": [2, 2]}, {"lingzhi": [1, 1]}],
+        [{"lingzhi": [1, 1], "ninglu_grass": [2, 3]}, {"lingzhi": [1, 2]}]
+      ],
+      "foe": [
+        [{"huichun_grass": [1, 2]}, {"stones": [8, 14]}],
+        [{"stones": [14, 22]}, {"liaoshang_pill": [1, 1]}, {"ninglu_grass": [2, 3]}],
+        [{"page": [1, 1]}, {"stones": [24, 36]}, {"huiqi_pill": [1, 1]}],
+        [{"page": [1, 1], "stones": [20, 30]}, {"slip:2": [1, 1]}]
+      ],
+      "cache": [
+        [{"stones": [10, 18]}, {"huiqi_pill": [1, 1]}],
+        [{"stones": [18, 30]}, {"ore_qinggang": [1, 1]}, {"liaoshang_pill": [1, 1]}],
+        [{"page": [1, 1]}, {"ore_qinggang": [1, 2]}, {"slip:1": [1, 1], "stones": [10, 20]}],
+        [{"slip:2": [1, 1]}, {"page": [1, 1], "stones": [30, 45]}]
+      ],
+      "den": [{"slip:2": [1, 1], "stones": [60, 80]}, {"lingzhi": [1, 1], "page": [1, 1], "stones": [50, 70]}]
+    },
+    "meetings": {
+      "counting_boy": {"title": "数药草的小道童", "text": "一个小道童蹲在石板上数草，数得满头是汗：“四十六，四十七，四十八……少一株。师祖说少一株，晚上就少一碗饭。”", "choices": [{"id": "give", "label": "给他一株回春草", "needs": {"huichun_grass": 1}, "gain": {"ninglu_grass": 2}, "reveal": true, "said": "他把那株草放到最后一格，又从头数了一遍，这才笑出来。临走，他告诉你观里有个不说话的老爷爷，扫地扫得可干净了。"}, {"id": "count", "label": "陪他再数一遍", "days": 1, "gain": {"liaoshang_pill": 1}, "said": "数到第三遍你才发现，少的那一株粘在他自己鞋底上。他不好意思，非把自己的干粮分你一半，半块饼里还夹着枚丹药。"}, {"id": "pass", "label": "告诉他：少吃一碗也饿不死", "said": "“师兄也是这么说的，”他低头接着数，“师兄后来饿瘦了。”"}]},
+      "monkey_fair": {"title": "山魈摆摊", "text": "三只山魈蹲成一排，面前的石头上摆着东西：一只布鞋、半块铜镜、两张残页、一把没齿的梳子。中间那只朝你伸出手，掌心朝上，抖了抖。", "choices": [{"id": "trade", "label": "放一枚回气丹在它掌心", "needs": {"huiqi_pill": 1}, "gain": {"page": 2}, "said": "三只山魈凑着脑袋闻了半天，把残页推给你，想了想，又把那只布鞋也推给你。鞋你没要，它很不高兴。"}, {"id": "mirror", "label": "对着半块铜镜做个鬼脸", "gain": {"ore_qinggang": 1}, "said": "三只山魈笑得在地上打滚，滚完各捡了块好看的石头塞给你。有一块是青钢。"}, {"id": "grab", "label": "全抓了就走", "gain": {"page": 1}, "foe": true, "said": "你刚伸手，头顶的松枝上又落下来一只大的。"}]},
+      "tree_sleeper": {"title": "睡在树上的人", "text": "松枝上横着个人，草帽盖着脸，剑挂在他脚趾头上，一晃，一晃。\n\n“别踩那块石头，”他没掀帽子，“松的。”", "choices": [{"id": "watch", "label": "坐在树下，看那把剑晃", "days": 3, "xp": 50, "said": "看到第三天，你忽然明白它为什么一直没掉下来。抬头想谢他，树上只剩一顶草帽。"}, {"id": "ask", "label": "问他山上还有什么", "reveal": true, "said": "“往上走，有个扫地的。它不拦人，它拦脏鞋。”他翻了个身，“进门先跺跺脚。”"}, {"id": "pass", "label": "绕开那块石头，走了", "said": "走出十来步，身后哗啦一声。那块石头自己滚下去了。"}]},
+      "pine_chess": {"title": "石头上的残局", "text": "石面上刻着棋盘，黑子是松果，白子是石子，下到一半。石子那边眼看就要输了。\n\n石头上落了一层灰，只有棋子是干净的。", "choices": [{"id": "move", "label": "替白子走一步", "days": 2, "xp": 40, "said": "你想了整整两天，落下一颗石子。第二天早上再看，对面的松果也动了一颗。四下里一个人也没有。"}, {"id": "clean", "label": "把石头上的灰擦净，棋子不动", "said": "擦到棋盘角上，露出两行小字：“师弟，该你了。”底下还有一行，更浅：“师兄，我回来了。你人呢。”"}, {"id": "take", "label": "棋盘底下好像压着东西", "gain": {"liaoshang_pill": 1}, "days": 1, "said": "你搬开石头，底下压着一小袋灵石和一张欠条：“输师弟十局，先欠着。”你把欠条放了回去。"}]},
+      "white_fox": {"title": "捕兽坑", "text": "坑不深，里头蹲着一只白狐，后腿让竹签划了一道口子。它看见你，没叫，把头转了过去，像是嫌丢人。", "choices": [{"id": "lift", "label": "下去把它抱上来", "days": 1, "reveal": true, "said": "它在你怀里一动不动，一落地就跑了。你拍掉身上的土，看见它停在前头的石头上，回头等你。它领着你把整座岭转了一遍。"}, {"id": "heal", "label": "用一株凝露草给它敷上", "needs": {"ninglu_grass": 1}, "gain": {"lingzhi": 1}, "said": "它舔了舔那条腿，钻进草里，半天衔回一株灵芝，放下就走，走得一瘸一拐，尾巴翘得很高。"}, {"id": "pass", "label": "丢根树枝下去，让它自己爬", "said": "你走远了，听见身后树枝断了一声。过了一会儿，又断了一声。"}]},
+      "echo_bell": {"title": "没有舌头的钟", "text": "松林里吊着一口小铜钟，钟里没有舌头。风一吹，它不响，满林子的松针却都抖一下。", "choices": [{"id": "sit", "label": "坐在钟下调息", "days": 4, "xp": 55, "said": "它又“响”了四回。第四回上，你丹田里那口气跟着松针一起抖了抖，散开，又聚得更实了些。"}, {"id": "knock", "label": "屈指弹它一下", "gain": {"ore_qinggang": 2}, "alert": true, "said": "当的一声，响得整座岭都听得见。远处有东西跟着叫了一声。你赶紧把手缩回来，钟座上震落两块铜皮包着的旧锭。"}, {"id": "pass", "label": "不碰", "said": "你走过去的时候放轻了脚步，像从睡着的人身边走过去。"}]}
+    }
   }
 }

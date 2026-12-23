@@ -12,7 +12,7 @@ const BAD := Color("#e08a78")
 const GOOD := Color("#9cc6a4")
 const PANEL_WIDTH := 372.0
 const GLYPHS := {"gate": "口", "herb": "草", "foe": "兽", "cache": "匣", "meeting": "人", "spring": "泉", "den": "巢"}
-const KINDS := {"gate": "出入谷的口子", "herb": "有草木气", "foe": "有东西守着", "cache": "像是有人留下过东西", "meeting": "有人影", "spring": "有泉声", "den": "谷里最凶的一处"}
+const KINDS := {"gate": "进出的口子", "herb": "有草木气", "foe": "有东西守着", "cache": "像是有人留下过东西", "meeting": "有人影", "spring": "有泉声", "den": "最深处，守着厉害的东西"}
 
 ## The map itself: paths, seals, foes, mist and the walking figure.
 class Route extends Control:
@@ -238,7 +238,7 @@ static func _panel(ui, layer: Control) -> void:
 	var head := HBoxContainer.new()
 	column.add_child(head)
 	head.add_child(ui.label(str(rules.definition(session, str(walk.id)).name), 28, ui.GOLD))
-	var day: Label = ui.label("入谷第 %d 日" % (int(walk.days) + 1), 15, ui.MUTED)
+	var day: Label = ui.label("入%s第 %d 日" % [rules.word(session, str(walk.id)), int(walk.days) + 1], 15, ui.MUTED)
 	day.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	day.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	day.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
@@ -394,7 +394,7 @@ static func _pack(ui, column: VBoxContainer) -> void:
 	var most := int(rules.data(session.content).pack)
 	column.add_child(ui.label("背囊  %d / %d%s" % [rules.packed(session), most, "  ·  灵石 %d" % int(walk.stones) if int(walk.stones) > 0 else ""], 17, WARN if rules.room(session) == 0 else ui.INK))
 	if walk.haul.is_empty():
-		column.add_child(ui.label("还空着。走出谷才算到手，败了要丢一半。", 14, ui.MUTED))
+		column.add_child(ui.label("还空着。走出%s才算到手，败了要丢一半。" % session.Expedition.word(session, str(session.world.trip.id)), 14, ui.MUTED))
 	# Each kind as a chip: its picture and count; a click leaves one here.
 	var chips := HFlowContainer.new()
 	chips.add_theme_constant_override("h_separation", 6)
@@ -426,7 +426,7 @@ static func _foot(ui, column: VBoxContainer) -> void:
 	column.add_child(row)
 	var reason: String = rules.leave_block(session)
 	var days: int = maxi(0, rules.way_out(session).size() - 1)
-	var out: Button = ui.button("出谷" + ("  ·  %d 日" % days if days > 0 else ""), func() -> void: ui.trip_go(func() -> String: return rules.leave(session)), reason if not reason.is_empty() else "沿走过的路退出去；游走的对手若堵在路上，得先过它那一关")
+	var out: Button = ui.button("出" + rules.word(session, str(session.world.trip.id)) + ("  ·  %d 日" % days if days > 0 else ""), func() -> void: ui.trip_go(func() -> String: return rules.leave(session)), reason if not reason.is_empty() else "沿走过的路退出去；游走的对手若堵在路上，得先过它那一关")
 	out.disabled = not reason.is_empty()
 	out.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(out)

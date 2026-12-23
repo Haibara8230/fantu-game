@@ -283,7 +283,7 @@ func _run() -> void:
 	s.player.location = "sect"
 	main.set_view("place")
 	# The beasts drawn by code (tools/art/make_beasts.py), each on its own ground.
-	for pair: Array in [["ye_zhu", "ridge"], ["songwen_mang", "ridge"], ["ying_lang", "wild"], ["huo_yi", "wild"], ["chiban_bao", "wild"], ["yin_fu", "ruin"], ["xue_zhu", "ruin"], ["shi_kui", "ruin"], ["canzhen_kui", "ruin"]]:
+	for pair: Array in [["ye_zhu", "ridge"], ["songwen_mang", "ridge"], ["ying_lang", "wild"], ["huo_yi", "wild"], ["chiban_bao", "wild"], ["yin_fu", "ruin"], ["xue_zhu", "ruin"], ["shi_kui", "ruin"], ["canzhen_kui", "ruin"], ["shouguan_kui", "ridge"]]:
 		s.player.location = pair[1]
 		s.begin_battle(pair[0], "event")
 		main.render()
@@ -473,6 +473,24 @@ func _run() -> void:
 		await _shot("40c_trip_deep")
 		s.world.expeditions.valley.nodes.isle = {"kind": "meeting", "foe": "", "things": {}, "stones": 0, "meeting": "trader"}
 		await _shot("40d_trip_meeting")
+		s.world.erase("trip")
+	s.pending_event = {}
+	s.battle.clear()
+	# The ridge, the gentler of the two: the whole of it seen, the keeper before the ruin.
+	s.player.location = "ridge"
+	s.player.hp = s.player.max_hp
+	main.trip_go(func() -> String: return s.Expedition.begin(s, "pinewood"))
+	main.GainsCard.close(main)
+	if s.Expedition.active(s):
+		for place: Dictionary in s.content.expedition_data.pinewood.nodes:
+			if not str(place.id) in s.world.expeditions.pinewood.known:
+				s.world.expeditions.pinewood.known.append(str(place.id))
+		s.world.trip.visited = ["gate", "slab", "path", "cluster"]
+		s.world.trip.at = "cluster"
+		s.world.expeditions.pinewood.nodes.cluster = {"kind": "meeting", "foe": "", "things": {}, "stones": 0, "meeting": "tree_sleeper"}
+		main.trip_shown = "cluster"
+		main.trip_pick = ""
+		await _shot("40e_trip_ridge")
 		s.world.erase("trip")
 	s.pending_event = {}
 	s.battle.clear()

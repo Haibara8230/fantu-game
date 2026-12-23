@@ -23,6 +23,7 @@ func _initialize() -> void:
 	_patrol()
 	_saves()
 	_trips()
+	_ridge()
 	await _screen()
 	print("EXPEDITION: %d checks, %d failures" % [checks, failures])
 	quit(0 if failures == 0 else 1)
@@ -258,6 +259,27 @@ func _saves() -> void:
 		check(not Session.new().restore(broken), "valley %s = %s is refused" % bad)
 
 ## A careful walker's trips at each sub-stage: they come out alive mostly, with more the higher they stand.
+## The second place, 松风岭: its own words, every node within reach, the keeper of the ruin at the end.
+func _ridge() -> void:
+	var game := _game(2)
+	game.player.location = "ridge"
+	check(Expedition.here(game, "pines") == "pinewood" and Expedition.begin_block(game, "pinewood").is_empty(), "the ridge is walked from its pines")
+	Expedition.begin(game, "pinewood")
+	check(Expedition.active(game) and Expedition.word(game, "pinewood") == "岭" and Expedition.word(game, "valley") == "谷", "each place has its own word")
+	var reached: Array = ["gate"]
+	for node_id: String in reached:
+		for link: String in Expedition.spec(game, "pinewood", node_id).links:
+			if not link in reached:
+				reached.append(link)
+	check(reached.size() == game.content.expedition_data.pinewood.nodes.size(), "every node can be walked to (%d)" % reached.size())
+	check(str(game.world.expeditions.pinewood.nodes.ruin.foe) == "shouguan_kui", "the keeper sweeps the ruin")
+	var copy := Session.new()
+	check(copy.restore(JSON.parse_string(JSON.stringify(game.snapshot()))) and Expedition.active(copy) and copy.world.trip.id == "pinewood", "a save keeps the walk")
+	game.world.trip.at = "ruin"
+	game.world.trip.fight = "ruin"
+	var told := game.log_event(str(Expedition.definition(game, "pinewood").den_told), {"place": "松风岭"}, true)
+	check(told.contains("扫帚") and not told.contains("{"), "the keeper's rest is told")
+
 func _trips() -> void:
 	var takings: Array[int] = []
 	for stage: int in 4:

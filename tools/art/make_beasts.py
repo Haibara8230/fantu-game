@@ -434,6 +434,57 @@ def puppet(pose):
     if pose == "attack": s.line([(60, 250), (30, 420), (90, 600)], 20, rgb("#e6dcff"))
     return s.im
 
+# --- 守观老傀 -----------------------------------------------------------------------------------------------------
+def keeper(pose):
+    """The old puppet of the ruined temple in its faded robe, a broom in its hands."""
+    s = {"idle": Sheet(), "attack": Sheet(-8, .94, (60, 0)), "hit": Sheet(11, .92, (10, 0)), "guard": Sheet(0, (1.02, .95))}[pose]
+    robe, robe_d, wood, wood_d, trim = rgb("#7f93a0"), rgb("#566773"), rgb("#a87b52"), rgb("#76533a"), rgb("#d9cfae")
+    # The broom: from the butt to the twigs.
+    butt, tip = {"idle": ((560, 150), (470, 900)), "attack": ((900, 420), (190, 830)), "hit": ((420, 420), (560, 40)), "guard": ((330, 640), (1130, 380))}[pose]
+    hands = {"idle": ((548, 420), (528, 590)), "attack": ((640, 560), (470, 668)), "hit": ((500, 300), (930, 360)), "guard": ((520, 578), (880, 462))}[pose]
+    a = math.atan2(tip[1] - butt[1], tip[0] - butt[0]); f, n = (math.cos(a), math.sin(a)), (-math.sin(a), math.cos(a))
+    def broom():
+        q = lambda along, across: (tip[0] - f[0] * along + n[0] * across, tip[1] - f[1] * along + n[1] * across)
+        s.group([tube([butt, q(120, 0)], [12, 13])], wood_d)
+        s.group([[q(190, -20), q(190, 20), q(90, 62), q(-20, 92), q(4, 50), q(-34, 22), q(0, -8), q(-34, -36), q(2, -58), q(-16, -90), q(90, -58)]], rgb("#c9a45c"), drop=16)
+        for k in (-40, -14, 14, 40): s.line([q(176, k * .3), q(90, k * .8), q(6, k * 1.5)], 6, rgb("#8d6b34"))
+        s.group([[q(196, -26), q(196, 26), q(168, 30), q(168, -30)]], rgb("#9c3d34"), w=7, drop=6)
+    def sleeve(shoulder, hand, colour):
+        mid = ((shoulder[0] + hand[0]) / 2 + 26, (shoulder[1] + hand[1]) / 2 + 40)
+        s.group([tube([shoulder, mid, hand], [48, 58, 40]), [(mid[0] - 50, mid[1]), (hand[0] - 34, hand[1] + 14), (hand[0] + 10, hand[1] + 122), (mid[0] + 60, mid[1] + 96)]], colour, marks=[([[(hand[0] - 40, hand[1] - 40), (hand[0] - 14, hand[1] - 40), (hand[0] + 34, hand[1] + 130), (hand[0] - 4, hand[1] + 130)]], trim)])
+    def hand_at(p):
+        s.group([oval(p[0], p[1], 27, 25)], wood, w=8, drop=10)
+        for k in (-9, 3, 14): s.line([(p[0] - 20, p[1] + k), (p[0] - 4, p[1] + k + 2)], 5, wood_d)
+    far = pose in ("attack", "guard", "hit")
+    if far: sleeve((910, 420), hands[1] if pose != "attack" else hands[0], robe_d)
+    # Feet, robe, sash.
+    for x, c in ((850, wood_d), (690, wood)): s.group([[(x - 76, 944), (x - 40, 896), (x + 56, 896), (x + 60, 944)]], c)
+    s.group([curve([(650, 380), (780, 340), (910, 380), (950, 560), (1000, 760), (1010, 916), (890, 902), (780, 922), (670, 900), (560, 918), (586, 740), (624, 560)])], robe, drop=44,
+        marks=[([[(724, 340), (770, 350), (700, 620), (654, 600)]], trim), ([[(560, 868), (1010, 868), (1010, 892), (560, 892)]], robe_d), ([[(610, 700), (690, 690), (700, 780), (622, 792)]], rgb("#94826a")), ([[(860, 780), (930, 770), (944, 846), (872, 852)]], rgb("#6d7f63"))])
+    for p in ((622, 700), (690, 694), (700, 776), (628, 786), (868, 786), (926, 776), (938, 842), (876, 848)): s.line([(p[0] - 8, p[1] - 7), (p[0] + 8, p[1] + 7)], 5, trim)
+    s.line([(700, 640), (690, 760), (672, 890)], 7, robe_d); s.line([(860, 640), (892, 740), (900, 780)], 7, robe_d)
+    s.group([[(618, 584), (946, 576), (954, 630), (612, 640)]], rgb("#6a4a3a"), drop=14); s.group([tube([(700, 630), (676, 720), (692, 800)], [12, 11, 10])], rgb("#6a4a3a"), w=7)
+    # A head turned from one block, its grain and its split; two lamps for eyes; a hairpin of jade.
+    hx, hy = 772, 236 + (30 if pose == "guard" else 0)
+    s.group([tube([(hx + 14, hy + 130), (hx + 10, hy + 80)], [34, 32])], wood_d)
+    s.group([oval(hx + 26, hy - 122, 46, 40)], rgb("#4b3a34")); s.line([(hx - 40, hy - 130), (hx + 26, hy - 124), (hx + 98, hy - 116)], 15, rgb("#7fc7a4"), taper=False)
+    s.group([curve([(hx - 104, hy - 10), (hx - 78, hy - 84), (hx + 6, hy - 112), (hx + 92, hy - 72), (hx + 104, hy + 14), (hx + 56, hy + 92), (hx - 30, hy + 98), (hx - 88, hy + 56)])], wood, marks=[([curve([(hx - 120, hy - 60), (hx - 40, hy - 96), (hx + 60, hy - 96), (hx + 120, hy - 40), (hx + 120, hy - 140), (hx - 120, hy - 140)])], rgb("#5a4238"))])
+    for k in (0, 1, 2): s.line([(hx + 40 + k * 16, hy - 40 + k * 14), (hx + 58 + k * 12, hy + 14), (hx + 40 + k * 10, hy + 62 - k * 10)], 5, wood_d)
+    s.line([(hx + 4, hy - 74), (hx + 18, hy - 30), (hx + 2, hy + 6)], 6)
+    lamp = rgb("#ffd27a")
+    for x in (hx - 62, hx + 8):
+        if pose == "hit": s.line([(x - 17, hy - 4), (x, hy + 4), (x + 17, hy - 4)], 9)
+        else: s.glow(x, hy - 2, 44, lamp, 170); s.group([oval(x, hy - 2, 19, 13 if pose != "attack" else 9)], lamp, w=7, dark=0, light=0)
+        s.line([(x - 24, hy - 34), (x, hy - 42), (x + 24, hy - 32)], 15, rgb("#efeadd"), taper=True)
+    s.group([curve([(hx - 60, hy + 40), (hx - 10, hy + 38), (hx + 26, hy + 48), (hx + 6, hy + 120), (hx - 24, hy + 182), (hx - 46, hy + 118)])], rgb("#efeadd"), drop=14); s.line([(hx - 40, hy + 52), (hx - 18, hy + 56), (hx + 6, hy + 52)], 7)
+    broom()
+    if far: hand_at(hands[1] if pose != "attack" else hands[0])
+    sleeve((680, 424), hands[0] if pose != "attack" else hands[1], robe); hand_at(hands[0] if pose != "attack" else hands[1])
+    if pose == "attack":
+        for k in (0, 1, 2): s.line([(110 + k * 60, 640 + k * 40), (60 + k * 56, 780 + k * 24), (130 + k * 60, 900)], 16, rgb("#f1ead6"))
+        for i, (x, y) in enumerate(((150, 720), (250, 640), (330, 720), (90, 850))): s.group([curve([(x - 20, y), (x, y - 13), (x + 22, y + 2), (x, y + 12)])], rgb(("#c98a3f", "#8f9f55")[i % 2]), w=5, drop=5)
+    return s.im
+
 # --- the painted ones, in other colours --------------------------------------------------------------------------
 def recolour(path, crop, keep, ramp):
     im = Image.open(path).convert("RGBA").crop(crop)
@@ -464,7 +515,7 @@ def shadow_wolf():
 def pine_snake():
     return recolour("assets/art/battle/qinglin_snake.png", (0, 0, 1536, 1024), .8, ["#1c1512", "#4a3320", "#80603a", "#b9945c", "#f0e0b4"])
 
-BEASTS = {"chiban_bao": leopard, "ye_zhu": boar, "yin_fu": bat, "xue_zhu": spider, "huo_yi": ants, "shi_kui": golem, "canzhen_kui": puppet}
+BEASTS = {"chiban_bao": leopard, "ye_zhu": boar, "yin_fu": bat, "xue_zhu": spider, "huo_yi": ants, "shi_kui": golem, "canzhen_kui": puppet, "shouguan_kui": keeper}
 if __name__ == "__main__":
     for name in sys.argv[1:] or list(BEASTS) + ["ying_lang", "songwen_mang"]:
         if name in BEASTS:

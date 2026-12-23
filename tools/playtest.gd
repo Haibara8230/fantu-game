@@ -1029,6 +1029,13 @@ func _vigor() -> bool:
 	if ground.is_empty():
 		seeking_vigor = false
 		return false
+	# In 炼气 each of the two wild places is walked once a season, the gentler one first by a beginner.
+	if int(s.player.realm) == 0:
+		var walks: Array = [["ridge", "pinewood"], ["wild", "valley"]] if int(s.player.stage) == 0 else [["wild", "valley"], ["ridge", "pinewood"]]
+		for walk: Array in walks:
+			if int(walked_season.get(walk[1], -1)) != s.Expedition.season(s) and s.location_visible(walk[0]) and not _sealed(walk[0]):
+				ground = walk[0]
+				break
 	if str(s.player.location) != ground:
 		return _go(ground)
 	if _trip():
@@ -1040,18 +1047,18 @@ func _vigor() -> bool:
 	return true
 
 ## A walk into the wild where the player stands (expedition.gd), once a season, in fair health.
-var walked_season := -1
+var walked_season := {}
 
 func _trip() -> bool:
 	var id: String = s.Expedition.here(s)
-	if id.is_empty() or walked_season == s.Expedition.season(s) or int(s.player.realm) > 1:
+	if id.is_empty() or int(walked_season.get(id, -1)) == s.Expedition.season(s) or int(s.player.realm) > 1:
 		return false
 	if int(s.player.hp) * 5 < int(s.player.max_hp) * 4:
 		_rest()
 		return true
 	if not s.Expedition.begin_block(s, id).is_empty():
 		return false
-	walked_season = s.Expedition.season(s)
+	walked_season[id] = s.Expedition.season(s)
 	_do("act", "TRIP", s.Expedition.begin(s, id))
 	return true
 

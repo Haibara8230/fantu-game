@@ -233,6 +233,7 @@
   "trip_barred": "归路走到一半，{enemy_name}正堵在前头。",
   "trip_back": "你退回{spot}，喘匀了气。",
   "trip_den": "{place}最深处那一位倒下了。风从石拱底下穿过去，头一回没带着腥气。",
+  "trip_den_ridge": "老傀儡把扫帚靠在门边，慢慢坐到了台阶上。眼里那两盏灯没有灭，只是暗了些。你进门前跺了跺脚，它点了点头。",
   "trip_lost": "混乱里背囊破了口，丢了{loot_text}。",
   "trip_carried": "被人抬出来时，背囊还挂在你肩上。",
   "trip_take": "收进背囊：{loot_text}。",
