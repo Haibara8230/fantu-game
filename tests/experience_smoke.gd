@@ -240,3 +240,13 @@ func feedback() -> void:
 	var before:=s.chronicle.to_save()
 	preload("res://scripts/ui/experience_text.gd").messages(s,s.chronicle.entries)
 	check(before==s.chronicle.to_save(),"message grouping leaves history untouched")
+	# A step the player must first grow into is shown after what can be done, saying what is wanting.
+	var young := fresh()
+	young.player.realm=0
+	young.refresh_realm_stats()
+	young.world.storylines["boatman_sword"] = {"state": "active", "step": 0, "since": int(young.world.day), "begun": true, "base": {}}
+	var river: Dictionary = Goals.current(young).filter(func(g: Dictionary)->bool: return str(g.id)=="story:boatman_sword")[0]
+	check(river.state=="waiting" and river.text.contains("神识 30") and str(Goals.current(young)[0].state)=="ready", "the riverbed waits behind what can be done (%s)" % [Goals.current(young)])
+	young.player.realm=1
+	young.refresh_realm_stats()
+	check(Goals.current(young).filter(func(g: Dictionary)->bool: return str(g.id)=="story:boatman_sword")[0].state=="ready", "with foundation it stands with the rest")

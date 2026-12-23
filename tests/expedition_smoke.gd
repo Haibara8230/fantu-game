@@ -94,7 +94,7 @@ func _walking() -> void:
 	check(Expedition.way_out(game) == (["vine", "maple", "gate"] as Array[String]), "the way out goes back over it")
 	day = int(game.world.day)
 	text = Expedition.leave(game)
-	check(not Expedition.active(game) and int(game.world.day) == day + 2 and text.contains("背囊是空的"), "two days out (%s)" % text)
+	check(not Expedition.active(game) and int(game.world.day) == day + 2 and text.contains("两手空空"), "two days out (%s)" % text)
 	check(int(game.world.expeditions.valley.best) == 2, "how deep they have been is kept")
 
 func _foes() -> void:

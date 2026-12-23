@@ -644,7 +644,8 @@ static func _finish(s, passed: Dictionary, days: int) -> String:
 	var haul: Dictionary = walk.haul.duplicate()
 	var stones := int(walk.stones)
 	_unpack(s)
-	return s.conclude(s.log_event("trip_out" if not haul.is_empty() else "trip_out_empty", {"place": place, "days": days, "loot": s.loot_code(haul), "stones": stones}), passed)
+	var told := ("trip_out" if stones > 0 else "trip_out_goods") if not haul.is_empty() else ("trip_out_empty" if stones > 0 else "trip_out_none")
+	return s.conclude(s.log_event(told, {"place": place, "days": days, "loot": s.loot_code(haul), "stones": stones}), passed)
 
 ## The pack's things become the player's and the walk ends.
 static func _unpack(s) -> void:

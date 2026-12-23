@@ -110,7 +110,7 @@ static func wave_won(s, message: String) -> String:
 		var slip: String = "j:" + s.Arsenal.generate_technique(s.content, s.world_rng, int(reward.manual.tier), filters)
 		s.add_item(slip, 1)
 		found[slip] = 1
-	var text: String = s.log_event("series_done", {"series_name": str(series.name), "stones": int(reward.get("stones", 0)), "done_text": str(series.done_text)})
+	var text: String = s.log_event("series_done" if int(reward.get("stones", 0)) > 0 else "series_done_plain", {"series_name": str(series.name), "stones": int(reward.get("stones", 0)), "done_text": str(series.done_text)})
 	if not found.is_empty():
 		text += " " + s.log_event("loot", {"loot": s.loot_code(found)})
 	if reward.has("contribution"):

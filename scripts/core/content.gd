@@ -2207,6 +2207,11 @@ func _validate_step(step: Dictionary) -> String:
 	# The night of the month the step is for (15: the full moon).
 	if step.has("night") and (not _whole(step.night) or int(step.night) < 1 or int(step.night) > 30 or not step.has("place")):
 		return "night 须是每月的一日，并写明地点"
+	# What the player must first grow into for the goal to be theirs to do: until then it is shown as put off.
+	if step.has("hold"):
+		var unfit := _validate_conditions(step.hold)
+		if not unfit.is_empty():
+			return unfit
 	if step.has("goal_variants"):
 		if not step.goal_variants is Array:
 			return "剧情目标分支须为列表"

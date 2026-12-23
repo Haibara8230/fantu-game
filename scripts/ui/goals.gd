@@ -5,6 +5,7 @@ extends RefCounted
 ## the numbers in it are worked out here.
 const Calendar = preload("res://scripts/core/calendar.gd")
 const Sources = preload("res://scripts/core/sources.gd")
+const ConditionText = preload("res://scripts/ui/condition_text.gd")
 const GOALS_PATH := "res://data/goals.json"
 # The goals whose situation applies() knows; every goal in the data must be one of them.
 const GOAL_IDS := ["bottleneck", "azhi_return", "auction", "serpent", "tournament", "summit", "contest", "foundation_breach", "foundation_pill", "foundation_xp", "core_breach", "azhi_token", "ruin", "sealed", "cultivate", "promotion", "rank"]
@@ -292,6 +293,10 @@ static func actionable(session, goals_list: Array[Dictionary]) -> Array[Dictiona
 			reason = "%s暂时封锁，可先在松风岭采药、处理别处托付。" % session.content.locations[place].name
 		elif id == "serpent" and int(session.player.realm) < 1:
 			reason = "需先筑基；眼下可修行、筹备丹药与神通。"
+		elif id.begins_with("story:"):
+			var hold: Array = session.story_step(id.trim_prefix("story:")).get("hold", [])
+			if not session.Events.all_met(session, hold):
+				reason = ConditionText.missing(session, hold)
 		goal["state"] = "waiting" if not reason.is_empty() else "ready"
 		if not reason.is_empty():
 			goal.text += "\n" + reason
