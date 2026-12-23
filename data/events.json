@@ -132,7 +132,7 @@
     "routes": [["ridge", "wild"], ["market", "wild"], ["wild", "ruin"], ["ferry", "chifeng"], ["nanming", "chifeng"], ["chifeng", "chixiao_gate"]],
     "min_danger": 1,
     "weight": 3,
-    "repeat": {"cooldown_days": 20},
+    "repeat": {"cooldown_days": 90},
     "text": "山道转角，一头妖狼伏在乱石后，眼冒绿光，喉中低吼。",
     "choices": [
       {
@@ -168,7 +168,7 @@
     "routes": [["sect", "ridge"], ["town", "ridge"], ["town", "ferry"], ["ridge", "wild"]],
     "min_danger": 1,
     "weight": 2,
-    "repeat": {"cooldown_days": 120},
+    "repeat": {"cooldown_days": 720},
     "text": "一个衣衫带血的采药人跌跌撞撞地扑到你面前：“道友救命！后头有人追杀我，就为了我篓里那株灵草！”远处已传来脚步声。",
     "choices": [
       {"id": "save", "label": "出手相救", "effects": [{"battle": "zhui_bing"}, {"mind": 2}], "chronicle": "你挡在采药人身前，与追来的劫修斗法。"},
@@ -212,7 +212,7 @@
     "routes": [["town", "ferry"], ["sect", "ridge"], ["town", "ridge"], ["ridge", "wild"], ["market", "wild"]],
     "min_danger": 1,
     "weight": 2,
-    "repeat": {"cooldown_days": 1},
+    "repeat": {"cooldown_days": 90},
     "text": "一名蒙面修士横剑拦路：“此路是我开，留下十块灵石，放你过去。”",
     "choices": [
       {"id": "pay", "label": "交出十块灵石", "conditions": [{"stones_at_least": 10}], "effects": [{"stones": -10}], "chronicle": "你交出十块灵石，劫修让开了路。"},

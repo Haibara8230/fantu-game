@@ -149,6 +149,13 @@ func load_data() -> bool:
 			return false
 		events[event_id].merge(scene_data.told[event_id], true)
 	events.merge(scene_data.events)
+	# And the small things met on the early roads (data/roads.json).
+	var road_data: Variant = _read_json("res://data/roads.json")
+	if not road_data is Dictionary or not road_data.get("events") is Dictionary or not road_data.get("flags") is Array:
+		error_message = "路上见闻配置格式错误。"
+		return false
+	events.merge(road_data.events)
+	scene_data.flags.append_array(road_data.flags)
 	worded_events.assign(events.keys().filter(func(event_id: String) -> bool: return events[event_id] is Dictionary and events[event_id].has("word")))
 	var npc_data: Variant = _read_json("res://data/npcs.json")
 	if not npc_data is Dictionary or npc_data.is_empty():
