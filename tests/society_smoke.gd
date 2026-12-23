@@ -162,6 +162,10 @@ func _lives() -> void:
 	var first_lives: Variant = game._local_seats.map(func(seat: int) -> String: return str(game.life_at(seat, 0).get("id", "")))
 	game.encounters_enabled = false
 	game.travel("town")
+	# One the player dealt with, one only seen: word comes of the first.
+	var friends: Array = game.known_npcs().filter(func(person_id: String) -> bool: return person_id.begins_with("g:"))
+	check(friends.size() > 1, "some were met in passing")
+	game.Events.person(game, friends[0]).relation = 5
 	for i: int in range(10):
 		game.wait(3600)
 	var later: Variant = game._local_seats.map(func(seat: int) -> String: return str(game.life_at(seat, int(game.world.day)).get("id", "")))
@@ -178,6 +182,15 @@ func _lives() -> void:
 		var previous: Dictionary = game.life_by_id("g:%d:%d" % [int(successor.seat), maxi(0, int(successor.generation) - 1)])
 		check(int(successor.generation) == 0 or int(successor.appear) > int(previous.death), "a newcomer arrives after the last holder of the seat died")
 	check(game.journal_lines().any(func(line: String) -> bool: return line.contains("传来消息") and line.contains("享年")), "news reaches the player when an acquaintance dies, with how")
+	var told_of: Array = game.chronicle.entries.filter(func(entry: Dictionary) -> bool: return str(entry.id).begins_with("obituary")).map(func(entry: Dictionary) -> String: return str(entry.args.npc))
+	check(friends[0] in told_of and not friends[1] in told_of and bool(game.world.people[friends[1]].get("mourned", false)), "no word of one only ever seen (%d told)" % told_of.size())
+	# An accident is not told as a full span of years.
+	var struck := 0
+	for person_id: String in game.world.people:
+		if person_id.begins_with("g:") and int(game.life_by_id(person_id).death) < int(game.world.day) and game.People.cause_of(game, person_id) == "accident":
+			struck += 1
+			check(game.People.cause_text(game, "accident") != game.People.cause_text(game, "age") and int(game.life_by_id(person_id).death) == int(game.People.Lives.traits(game.content, int(game.world.seed), game.life_by_id(person_id), true).accident), "an accident is told as one")
+	check(struck > 0, "some died by accident (%d)" % struck)
 	var mourned: Variant = game.world.people.keys().filter(func(person_id: String) -> bool: return bool(game.world.people[person_id].get("mourned", false)))
 	var obituaries: Variant = game.chronicle.entries.filter(func(entry: Dictionary) -> bool: return str(entry.id).begins_with("obituary")).size()
 	check(not mourned.is_empty() and obituaries <= mourned.size(), "each death is reported at most once (%d reports, %d mourned)" % [obituaries, mourned.size()])

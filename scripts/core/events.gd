@@ -592,6 +592,9 @@ static func fire(s, due: Dictionary) -> Dictionary:
 			var progress := _person(s, due.event)
 			progress.mourned = true
 			s.obituaries_changed()
+			# Someone only ever seen across a street dies without word of it reaching the player.
+			if not s.People.dealt_with(s, due.event):
+				return {"interrupt": false, "message": ""}
 			var life: Dictionary = s.life_by_id(due.event)
 			# How they died, then what the death leaves (people.gd: a keepsake, an heir).
 			var told: Array[String] = []

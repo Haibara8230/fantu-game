@@ -25,7 +25,7 @@
     "treasure_chance": 0.35,
     "accident_age": [18, 110],
     "stones": [20, 60],
-    "legacy": {"keepsake_favor": 200, "heir_chance": 0.5, "heir_share": 0.5, "grudge": -60, "causes": {"age": "寿尽坐化", "breakthrough": "冲关失败，身陨道消", "mijing": "陨于秘境", "slain": "死于你手", "ascended": "渡劫飞升而去", "tribulation": "渡劫失败，形神俱灭"}}, "ascent": {"years": [200, 900], "chance": 0.6},
+    "legacy": {"keepsake_favor": 200, "heir_chance": 0.5, "heir_share": 0.5, "grudge": -60, "causes": {"age": "寿尽坐化", "accident": "外出时遭了不测", "breakthrough": "冲关失败，身陨道消", "mijing": "陨于秘境", "slain": "死于你手", "ascended": "渡劫飞升而去", "tribulation": "渡劫失败，形神俱灭"}}, "ascent": {"years": [200, 900], "chance": 0.6},
     "brief": {"watch": 8, "most": 5},
     "near": {
       "noise": 0.5,

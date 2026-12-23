@@ -728,6 +728,12 @@ static func lives_due(s, from_day: int) -> int:
 	var year := int(s.world.lives.year)
 	return from_day if year < 0 else Calendar.to_day(year + 1, 1, 1)
 
+## Whether anything ever passed between the player and someone (talked, given, traded, helped), beyond
+## having been in the same place.
+static func dealt_with(s, person_id: String) -> bool:
+	var progress: Dictionary = s.world.people.get(person_id, NO_RECORD)
+	return int(progress.get("relation", 0)) != 0 or not progress.get("last", NO_RECORD).is_empty() or str(s.world.get("companion", "")) == person_id or person_id in s.world.get("sworn", [])
+
 ## Who is near this year: those the player has had dealings with (talked, given, traded, helped — not
 ## only seen), the player's 道侣, 结义 and 弟子, and those who live where the player is.
 static func _near_now(s) -> Dictionary:
@@ -967,8 +973,18 @@ static func _report_gifts(s) -> Array[String]:
 
 # --- What a death leaves, and the news after a retreat (batch 3) ---------------------------------
 
-## How a generated person died: "age", "breakthrough", "mijing" or "slain".
+## How a generated person died: "age", "accident", "breakthrough", "mijing" or "slain". An accident is not
+## told apart in what is worked out or saved: it is the "age" that came on the accident's day.
 static func cause_of(s, person_id: String) -> String:
+	var cause := _cause_kept(s, person_id)
+	if cause == "age":
+		var life := life_by_id(s, person_id)
+		var accident := int(Lives.traits(s.content, int(s.world.seed), life, _shaped(s)).accident)
+		if accident >= 0 and int(life.death) == accident:
+			return "accident"
+	return cause
+
+static func _cause_kept(s, person_id: String) -> String:
 	var life := life_by_id(s, person_id)
 	var state := life_state(s, person_id)
 	if not state.is_empty() and int(state.died) >= 0:

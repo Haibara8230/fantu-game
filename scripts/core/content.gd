@@ -1228,7 +1228,7 @@ func _validate_lives() -> String:
 	var ascent: Variant = data.get("ascent")
 	if not ascent is Dictionary or not ascent.get("years") is Array or ascent.years.size() != 2 or not _whole(ascent.years[0]) or int(ascent.years[0]) < 1 or int(ascent.years[1]) < int(ascent.years[0]) or not (ascent.get("chance") is float or ascent.get("chance") is int):
 		return "人物渡劫配置无效。"
-	for cause: String in ["age", "breakthrough", "mijing", "slain", "ascended", "tribulation"]:
+	for cause: String in ["age", "accident", "breakthrough", "mijing", "slain", "ascended", "tribulation"]:
 		if not legacy.causes.get(cause) is String:
 			return "人物死因缺少说法：" + cause
 	var brief: Variant = data.get("brief")
