@@ -139,7 +139,7 @@
   "event_art": {
     "tianhe_reflection": "res://assets/art/scenes/ferry_moon.png",
     "yunxi_autumn": "res://assets/art/events/yunxi_auction.png",
-    "rushi_auction": "res://assets/art/events/auction_mirror_anomaly.png",
+    "rushi_auction": "res://assets/art/events/yunxi_auction.png",
     "night_market": "res://assets/art/events/yunxi_night_market.png",
     "qianlong_entry": "res://assets/art/events/qianlong_arena.png",
     "serpent_rampage": "res://assets/art/events/serpent_rampage.png",

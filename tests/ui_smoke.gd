@@ -164,6 +164,8 @@ func _guided() -> void:
 	check(main.welcome_choice.is_empty(), "the next new journey is chosen afresh")
 	check(main.session.player.location == "town" and main.current_screen() == "full" and main.session.pending_event.get("id", "") == "rushi_inn" and _texts(main.center, "Label").contains("玉扳指"), "a new journey opens at the 青石镇 inn, where 陆承舟 cannot pay his rent")
 	main.choose("watch")
+	check(_texts(main.center, "Label").contains("空剑匣") and _button("叠焰 · ") == null, "the old bookseller speaks first")
+	main.scene_skip()
 	check(main.session.pending_event.get("id", "") == "rushi_path" and _button("叠焰 · ") != null and _button("寒霜 · ") == null, "that night the old bookseller lays out the 流派 these roots can feed")
 	main.choose("flame")
 	check("flame_kindle" in main.session.player.arts and "flame_veil" in main.session.player.arts, "the one taken up gives its two arts at once")
@@ -288,6 +290,7 @@ func _run() -> void:
 	# 择道 (paths.gd): only the 流派 these roots can feed are offered, and one may decline them all.
 	main.story = {}
 	main.render()
+	main.scene_skip()
 	check(main.session.pending_event.get("id", "") == "rushi_path" and _button("剑气 · ") != null and _button("毒缠 · ") != null and _button("寒霜 · ") == null and _button("谢过老汉") != null, "but first asked which 流派 to take up")
 	main.session.pending_event = {}
 	main.story = {}
