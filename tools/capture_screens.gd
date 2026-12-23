@@ -124,6 +124,12 @@ func _run() -> void:
 		await create_timer(1.2).timeout
 		await _shot("02h_scene_%s" % told[0])
 		main.session.pending_event = {}
+	for met: String in ["road_ox", "road_ox_again", "road_rain", "road_grave", "road_kids", "road_bridge", "road_voice", "road_field", "road_night_boat", "road_letter", "road_fortune", "road_bag", "road_tea"]:
+		main.session.pending_event = {"id": met, "day": int(main.session.world.day)}
+		main.render()
+		await create_timer(0.8).timeout
+		await _shot("02i_%s" % met)
+		main.session.pending_event = {}
 	main.render()
 	await _shot("02b_town")
 	main.select_spot("inn")

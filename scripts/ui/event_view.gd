@@ -12,6 +12,7 @@ static func render_event(ui) -> void:
 	var center: VBoxContainer = ui.center
 	var definition: Dictionary = session.pending_definition()
 	var beats: Array = session.Events.scene(session)
+	_prop(ui, ArtLibrary.event_prop(str(session.pending_event.id)))
 	if not beats.is_empty():
 		_stand(ui, beats)
 		if ui.scene_step < beats.size():
@@ -99,6 +100,56 @@ static func _stand(ui, beats: Array) -> void:
 			shown[places[cast[index]]] = cast[index]
 	for side: int in shown:
 		_figure(ui, shown[side], side, speaking.is_empty() or speaking == shown[side])
+
+## The thing met on the way stands on the ground of its scene, right above the scroll. The ground is drawn
+## larger and higher than elsewhere, for its horizon to show behind the thing and not behind the scroll.
+const GROUND_SCALE := 1.42
+## Where the ground begins in those pictures, from their top.
+const HORIZON := 0.655
+static func _prop(ui, prop: Dictionary) -> void:
+	if prop.is_empty():
+		return
+	var ground := TextureRect.new()
+	ground.texture = ArtLibrary.texture("res://assets/art/battle/%s.png" % str(prop.ground))
+	ground.name = "PropGround"
+	ground.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	ground.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	ground.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ground.modulate = Color(str(prop.get("tint", "#ffffff")))
+	ui.scene_layer.add_child(ground)
+	var shadow := Control.new()
+	shadow.name = "PropShadow"
+	shadow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ui.scene_layer.add_child(shadow)
+	var picture := TextureRect.new()
+	picture.texture = ArtLibrary.texture(str(prop.texture))
+	picture.name = "Prop"
+	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	picture.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ui.scene_layer.add_child(picture)
+	shadow.draw.connect(func() -> void:
+		if bool(prop.get("floats", false)):
+			return
+		shadow.draw_set_transform(Vector2(picture.position.x + picture.size.x * 0.5, picture.position.y + picture.size.y * 0.965), 0.0, Vector2(1.0, 0.11))
+		shadow.draw_circle(Vector2.ZERO, picture.size.x * 0.54, Color(0.05, 0.07, 0.08, 0.42)))
+	var stand := func() -> void:
+		if not is_instance_valid(picture) or not picture.is_inside_tree():
+			return
+		var foot: float = ui.window.position.y - 16.0
+		var tall := minf(ui.size.y * float(prop.height), foot - 14.0)
+		var wide: float = tall * picture.texture.get_width() / picture.texture.get_height()
+		picture.position = Vector2((ui.size.x - wide) * 0.5, foot - tall)
+		picture.size = Vector2(wide, tall)
+		var horizon := float(prop.get("horizon", HORIZON))
+		var deep := maxf(ui.size.y * GROUND_SCALE, (ui.size.y - foot) / (1.0 - horizon))
+		ground.size = Vector2(deep * ui.size.x / ui.size.y, deep)
+		ground.position = Vector2((ui.size.x - ground.size.x) * 0.5, foot - deep * horizon)
+		shadow.queue_redraw()
+	stand.call_deferred()
+	# The scroll grows with its words; the thing keeps to its upper edge.
+	ui.window.resized.connect(stand)
+	picture.tree_exiting.connect(func() -> void: ui.window.resized.disconnect(stand))
 
 ## Whose figure a line belongs to: someone outside the people table names their picture (`figure`).
 static func _shown(beat: Dictionary) -> String:

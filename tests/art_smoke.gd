@@ -31,6 +31,11 @@ func _run() -> void:
 		for spot: Dictionary in content.locations[location_id].spots:
 			var drawn: bool = ArtLibrary.texture(ArtLibrary.scene_path(location_id, spot.id)) != null
 			check(drawn, location_id + "/" + str(spot.id) + " has dedicated art")
+	var roads: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/roads.json"))
+	for event_id: String in art.event_props:
+		var prop := ArtLibrary.event_prop(event_id)
+		if not prop.is_empty():
+			check((roads.events.has(event_id) or events.has(event_id)) and ResourceLoader.exists(str(prop.texture)) and ResourceLoader.exists("res://assets/art/battle/%s.png" % str(prop.ground)) and float(prop.height) > 0.1 and float(prop.height) < 0.8, event_id + " has its thing and its ground")
 	for event_id: String in art.event_art:
 		check(events.has(event_id) and ArtLibrary.texture(ArtLibrary.event_art(event_id)) != null, event_id + " points to a loadable illustration")
 	var main = load("res://scenes/main.tscn").instantiate()

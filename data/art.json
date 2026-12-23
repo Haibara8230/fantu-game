@@ -1905,6 +1905,24 @@
     "yuan_chifeng": "res://assets/art/portraits/yuan_chifeng_unique.png",
     "han_jin": "res://assets/art/portraits/han_jin_unique.png"
   },
+  "event_props": {
+    "_note": "没有插画的小事：景物（tools/art/make_props.py 画出）立在一处平地上，height 是它占画面的高",
+    "road_ox": {"texture": "res://assets/art/props/road_ox.png", "ground": "road", "height": 0.42},
+    "road_ox_again": {"texture": "res://assets/art/props/road_ox_again.png", "ground": "road", "height": 0.44},
+    "road_rain": {"texture": "res://assets/art/props/road_torn_ear.png", "ground": "ridge", "tint": "#a9b7bd", "height": 0.42},
+    "road_torn_ear": {"texture": "res://assets/art/props/road_torn_ear.png", "ground": "wild", "height": 0.46},
+    "road_grave": {"texture": "res://assets/art/props/road_grave.png", "ground": "ridge", "height": 0.48},
+    "road_kids": {"texture": "res://assets/art/props/road_kids.png", "ground": "road", "height": 0.52},
+    "road_bridge": {"texture": "res://assets/art/props/road_bridge.png", "ground": "ruin", "height": 0.34},
+    "road_voice": {"texture": "res://assets/art/props/road_voice.png", "ground": "wild", "tint": "#8f9fae", "floats": true, "height": 0.62},
+    "road_field": {"texture": "res://assets/art/props/road_field.png", "ground": "ridge", "height": 0.42},
+    "road_night_boat": {"texture": "res://assets/art/props/road_night_boat.png", "ground": "ferry", "tint": "#5f76a8", "floats": true, "horizon": 0.56, "height": 0.46},
+    "road_letter": {"texture": "res://assets/art/props/road_letter.png", "ground": "road", "height": 0.4},
+    "road_fortune": {"texture": "res://assets/art/props/road_fortune.png", "ground": "market", "height": 0.54},
+    "road_bag": {"texture": "res://assets/art/props/road_bag.png", "ground": "wild", "height": 0.62},
+    "road_wolf": {"texture": "res://assets/art/props/road_wolf.png", "ground": "wild", "height": 0.44},
+    "road_tea": {"texture": "res://assets/art/props/road_tea.png", "ground": "road", "height": 0.56}
+  },
   "shop_keepers": {"market": "shen_mo"},
   "portrait_taken": ["disciple_female_young_ethereal_01", "disciple_female_young_high_b03_05", "gatherer_female_young_high_b03_04", "gatherer_male_old_01", "gatherer_male_old_05", "trader_female_old_04", "trader_male_old_02", "trader_male_old_05", "trader_male_young_03", "trader_male_young_handsome_01", "trader_male_young_high_b03_03", "visitor_female_young_beautiful_01", "visitor_male_young_high_b03_02", "wanderer_female_middle_03", "wanderer_female_young_04", "wanderer_male_middle_06", "wanderer_male_old_04", "wanderer_male_old_06", "wanderer_male_old_08", "wanderer_male_old_09"],
   "portrait_placeholders": {

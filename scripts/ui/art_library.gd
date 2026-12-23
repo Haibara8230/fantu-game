@@ -283,6 +283,11 @@ static func actor_frame(actor_id: String, frame: String) -> Dictionary:
 static func event_art(event_id: String) -> String:
 	return str(_config().get("event_art", {}).get(event_id, ""))
 
+## What stands in the small scene of an event without an illustration, {texture, ground, height}, or {}.
+static func event_prop(event_id: String) -> Dictionary:
+	var prop: Variant = _config().get("event_props", {}).get(event_id, {})
+	return prop if prop is Dictionary else {}
+
 ## The illustration of the scene a person is met in (the storyteller on his stage), or "".
 static func person_art(person_id: String) -> String:
 	return str(_config().get("person_art", {}).get(person_id, ""))
