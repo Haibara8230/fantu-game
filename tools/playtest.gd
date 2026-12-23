@@ -631,7 +631,7 @@ func _gather() -> void:
 	if not s.available_here("gather"):
 		_go("ridge" if str(s.player.location) != "wild" else "wild")
 		return
-	_do("act", "GATHER", s.act("gather"))
+	_do("act", "GATHER", s.gather_long())
 
 ## 全部卖出 keeps what commissions and errands ask for (inventory.gd reserved).
 func _sell_all() -> void:

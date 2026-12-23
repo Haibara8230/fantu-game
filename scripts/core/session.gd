@@ -496,6 +496,52 @@ func blocked(in_field: bool = false) -> String:
 		return "人还在%s里，先走出来。" % Expedition.definition(self, str(world.trip.id)).name
 	return ""
 
+## A month at the herbs: the same rounds as 采集灵草 one after another, told as one sum. Anything that
+## asks for the player (a fight, a choice) ends it there.
+func gather_long() -> String:
+	var reason := blocked()
+	if not reason.is_empty():
+		return reason
+	if not available_here("gather"):
+		return "此地无法如此行事。"
+	return _gather(int(content.rules.get("gather_rounds", 6)))
+
+func _gather(rounds: int) -> String:
+	var here := str(player.location)
+	var sum := {}
+	var told: Array[String] = []
+	var outing := {}
+	var spent := {"elapsed": 0, "interrupted": false, "by": "", "messages": []}
+	for turn: int in rounds:
+		var passed := advance_days(content.action_days("gather"))
+		spent.elapsed = int(spent.elapsed) + int(passed.elapsed)
+		spent.messages.append_array(passed.messages)
+		if not ended.is_empty():
+			return conclude("", spent)
+		var found := Inventory.gather_picks(self, content.locations[here].gather)
+		# A friend who asked to gather here together doubles the finds.
+		var company := Bonds.outing_here(self) if outing.is_empty() else {}
+		if not company.is_empty():
+			outing = company
+			for item_id: String in found:
+				found[item_id] = int(found[item_id]) * 2
+		var help: Dictionary = content.rules.get("story_help", {}).get("azhi_route", {})
+		if not help.is_empty() and has_flag(str(help.flag)) and here == str(help.place):
+			found[str(help.item)] = int(found.get(str(help.item), 0)) + int(help.count)
+			world.flags.erase(str(help.flag))
+			told.append(log_event("story_gather_help", {"npc":"azhi", "item":str(help.item), "count":int(help.count)}))
+		for item_id: String in found:
+			add_item(item_id, int(found[item_id]))
+			sum[item_id] = int(sum.get(item_id, 0)) + int(found[item_id])
+		record_deed("gather")
+		told.append_array(Fortune.after_gather(self))
+		if not pending_event.is_empty() or not battle.is_empty() or str(player.location) != here:
+			break
+	var lines: Array[String] = [log_event("gather_items" if rounds == 1 else "gather_month", {"days": spent.elapsed, "location": here, "loot": loot_code(sum)})]
+	if not outing.is_empty():
+		lines.append(Bonds.finish_outing(self, outing))
+	return conclude(" ".join(lines + told), spent)
+
 func act(action: String) -> String:
 	var reason := blocked()
 	if not reason.is_empty():
@@ -516,29 +562,7 @@ func act(action: String) -> String:
 			player.qi = player.max_qi
 			return conclude(log_event("rest", {"days": passed.elapsed}), passed)
 		"gather":
-			var passed := advance_days(days)
-			if not ended.is_empty():
-				return conclude("", passed)
-			var found := Inventory.gather_picks(self, content.locations[player.location].gather)
-			# A friend who asked to gather here together doubles the finds.
-			var outing := Bonds.outing_here(self)
-			if not outing.is_empty():
-				for item_id: String in found:
-					found[item_id] = int(found[item_id]) * 2
-			var help_text := ""
-			var help: Dictionary = content.rules.get("story_help", {}).get("azhi_route", {})
-			if not help.is_empty() and has_flag(str(help.flag)) and str(player.location) == str(help.place):
-				found[str(help.item)] = int(found.get(str(help.item), 0)) + int(help.count)
-				world.flags.erase(str(help.flag))
-				help_text = " " + log_event("story_gather_help", {"npc":"azhi", "item":str(help.item), "count":int(help.count)})
-			for item_id: String in found:
-				add_item(item_id, int(found[item_id]))
-			record_deed("gather")
-			var gathered := [log_event("gather_items", {"days": passed.elapsed, "location": player.location, "loot": loot_code(found)})]
-			if not outing.is_empty():
-				gathered.append(Bonds.finish_outing(self, outing))
-			gathered.append_array(Fortune.after_gather(self))
-			return conclude(" ".join(gathered) + help_text, passed)
+			return _gather(1)
 		"inn_rest":
 			var price := int(content.rules.inn_price)
 			if int(player.stones) < price:

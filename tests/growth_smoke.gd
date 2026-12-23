@@ -209,6 +209,19 @@ func _pacing() -> void:
 	day = int(game.world.day)
 	game.act("gather")
 	check(int(game.world.day) == day + 5, "gathering takes five days")
+	# Staying a month is the same rounds told once: as many herbs, days and deeds as going one by one.
+	var one := _game()
+	var long := _game()
+	for each: Session in [one, long]:
+		each.player.location = "wild"
+		each.pending_event = {}
+	var lines: int = long.chronicle.entries.size()
+	var before: int = long.herb_count()
+	long.gather_long()
+	check(int(long.world.day) == int(one.world.day) + 30 and long.herb_count() >= before + 6, "a month at the herbs is six rounds (%d herbs)" % (long.herb_count() - before))
+	check(long.chronicle.entries.slice(lines).filter(func(entry: Dictionary) -> bool: return str(entry.id) == "gather_month").size() == 1, "and is told as one sum")
+	long.player.location = "market"
+	check(not long.gather_long().is_empty() and int(long.world.day) == int(one.world.day) + 30, "nowhere to gather, no days lost")
 	check(int(game.content.locations.market.shop[0].price) == 280 and int(game.content.items.huichun_grass.price) == 4, "prices follow the slower economy: the 筑基丹 is something to save for")
 	# Waiting anywhere is 调息: half the quiet room's pace, so a hurt player need not walk home.
 	game.player.hp = 45

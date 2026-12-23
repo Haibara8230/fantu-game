@@ -254,6 +254,7 @@
   "story_xp": "经此一事，修行上也有所悟：修为 +{xp}。",
   "xp_held": "修为卡在瓶颈，其中 {xp} 点未能化入。",
   "gather_items": "在{location_name}采得{loot_text}。",
+  "gather_month": "在{location_name}住下采了 {days} 日药，得{loot_text}。",
   "sell_all": "售出{loot_text}，得灵石 {revenue}。",
   "notice_answered": "你把{item_name}交到告示板上，{npc_name}出了 {stones} 灵石。好感 +{favor}。",
   "road_robbed": "劫道的人拿走了{loot_text}。",

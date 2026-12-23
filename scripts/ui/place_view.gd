@@ -324,6 +324,9 @@ static func _spot_action(ui, grid: GridContainer, action: String) -> void:
 			for entry: Dictionary in gather.table:
 				kinds.append(session.content.item(entry.item).name)
 			_action(ui, grid, "采集灵草  ·  " + ui.duration("gather"), "gather", "采得 %d–%d 株，此地出产：%s" % [int(gather.picks[0]), int(gather.picks[1]), "、".join(kinds)])
+			var rounds := int(rules.get("gather_rounds", 6))
+			var stay: Button = _timed(ui, grid, "住下采药  ·  " + Calendar.duration_text(rounds * int(session.content.action_days("gather"))), func() -> String: return session.gather_long(), "连着采 %d 回，只报一次总数；中途遇上要紧事就停下" % rounds)
+			stay.name = "GatherLong"
 		"inn_rest":
 			_action(ui, grid, "客栈歇息  ·  %s · %d 灵石" % [ui.duration("inn_rest"), int(rules.inn_price)], "inn_rest", "恢复全部气血与灵力")
 		"search_ruin":
