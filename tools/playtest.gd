@@ -1119,6 +1119,11 @@ func _breakthrough() -> bool:
 	var pill: String = s.Breakthrough.pill_of(s)
 	var has_pill: bool = pill.is_empty() or s.pill_count(pill) >= int(next.get("pills", 1)) or not s.breakthrough_treasures().is_empty()
 	if has_pill:
+		# The room is paid for all the days of the attempt first: out to earn, not to the door and back.
+		if int(s.player.realm) == 0 and not s.Sect.member(s) and not s.has_flag("yunxi_abode") and int(s.player.stones) < 30:
+			if not _commissions():
+				_outing()
+			return true
 		if _go(_home()):
 			return true
 		# 化神 merges with a 道 (deifying.gd): short of one far enough along, its insight is reflected on,

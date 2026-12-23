@@ -67,6 +67,12 @@ func _goals() -> void:
 	check("foundation_pill" in ids.call() and Goals.current(game)[ids.call().find("foundation_pill")].text.contains("280 灵石"), "enough xp: the pill is next, with its price")
 	game.set_item_count("foundation_pill", 1)
 	check("foundation_breach" in ids.call(), "with the pill: back to the chamber")
+	var breach := func() -> String: return Goals.current(game)[ids.call().find("foundation_breach")].text
+	check(breach.call().contains("回青云山静室"), "with the pill in hand: back to the sect's own chamber (%s)" % breach.call())
+	var own: String = game.player.affiliation
+	game.player.affiliation = "wanderer"
+	check(breach.call().contains("客栈") and not breach.call().contains("青云山"), "a wanderer is sent to an inn instead (%s)" % breach.call())
+	game.player.affiliation = own
 	# Breaking through starts the new realm's xp from nothing.
 	game.player.realm = 1
 	game.player.stage = 0

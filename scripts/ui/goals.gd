@@ -14,6 +14,14 @@ const TOURNAMENT_NOTICE_DAYS := 360
 const AUCTION_NOTICE_DAYS := 60
 static var _goals: Array = []
 
+## Where the player's own sect does something: "青云山静室", or "" for a wanderer.
+static func _sect_spot(session, action: String) -> String:
+	for location_id: String in session.content.locations:
+		for spot: Dictionary in session.content.locations[location_id].spots:
+			if action in spot.actions and str(spot.get("requires_affiliation", "")) == str(session.player.affiliation) and session.Sect.member(session):
+				return str(session.content.locations[location_id].name) + str(spot.name)
+	return ""
+
 static func goals() -> Array:
 	if _goals.is_empty():
 		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(GOALS_PATH))
@@ -168,12 +176,14 @@ static func values(session, goal_id: String) -> Dictionary:
 		"foundation_pill":
 			return {"pill_price": _price(session, "foundation_pill"), "sources": _sources(session, "foundation_pill")}
 		"foundation_breach":
-			return {"odds": int(session.breakthrough_odds(session.breakthrough_plan()).total)}
+			var own := _sect_spot(session, "breakthrough")
+			var room := "回" + own if not own.is_empty() else "回溪畔竹舍" if session.has_flag("yunxi_abode") else "到青石镇或云溪坊市的客栈赁一间静房（按三个月付房钱）"
+			return {"odds": int(session.breakthrough_odds(session.breakthrough_plan()).total), "room": room}
 		"core_breach":
 			return {"odds": int(session.breakthrough_odds(session.breakthrough_plan()).total), "next_realm": session.content.realm(int(player.realm) + 1).name}
 		"promotion", "rank":
 			var next: Dictionary = session.next_sect_rank()
-			return {"rank_name": next.name, "merit": int(player.get("merit", 0)), "merit_needed": int(next.merit), "stage_name": session.content.realm_title(int(next.stage[0]), int(next.stage[1]))}
+			return {"hall": _sect_spot(session, "sect"), "rank_name": next.name, "merit": int(player.get("merit", 0)), "merit_needed": int(next.merit), "stage_name": session.content.realm_title(int(next.stage[0]), int(next.stage[1]))}
 		"foundation_xp":
 			return {"xp": int(player.xp), "breakthrough_xp": int(session.next_breakthrough().xp)}
 		"ruin":

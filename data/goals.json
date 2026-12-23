@@ -5,7 +5,7 @@
   {"id": "summit", "title": "五宗论道", "text": "{date}起，五宗论道在青云山开坛，至月末为止；金丹以上可代青云登台，四轮斗法，夺魁可得地阶玉简。还有 {until}。"},
   {"id": "contest", "title": "天南大比", "text": "{date}起，天南大比在{host}开擂，至月末为止；筑基修士可报名——{qualify}。四轮斗法，点到为止；同期另有易宝会。还有 {until}。"},
   {"id": "tournament", "title": "潜龙会", "text": "{date}至十五，在云溪斗法台报名（限四十岁以下炼气修士）。还有 {until}。"},
-  {"id": "foundation_breach", "title": "筑基", "text": "修为与筑基丹都已齐备，回青云山静室闭关突破。眼下把握约 {odds}%：多服几枚筑基丹、心境更足、请人护法，都能更稳。"},
+  {"id": "foundation_breach", "title": "筑基", "text": "修为与筑基丹都已齐备，{room}闭关突破。眼下把握约 {odds}%：多服几枚筑基丹、心境更足、请人护法，都能更稳。"},
   {"id": "foundation_pill", "title": "筑基", "text": "修为已足，还缺一枚筑基丹。{sources}灵草可在云溪药铺换成灵石；若有天材地宝，也可代替。"},
   {"id": "foundation_xp", "title": "筑基", "text": "修为 {xp} / {breakthrough_xp}，修至炼气圆满后服筑基丹突破。突破未必成功，资质、丹药、心境与护法都关乎成败。"},
   {"id": "serpent", "title": "除去妖蟒", "text": "赤鳞妖蟒将于{date}冲出落霞谷灵泉，届时封谷。筑基后可往深谷灵泉与它一战。还有 {until}。"},
@@ -14,6 +14,6 @@
   {"id": "sealed", "title": "封谷", "text": "落霞谷封锁中，宗门长老将于{date}出手，还有 {until}；其间可在别处采药、接委托。"},
   {"id": "core_breach", "title": "冲击{next_realm}", "text": "修为已到此境之极，回静室闭关冲击{next_realm}，不靠丹药，全凭自身。眼下把握约 {odds}%：心境更足、请人护法、心法品阶高些都能更稳，此境的天材地宝与机缘也能添几分。"},
   {"id": "cultivate", "title": "精进修为", "text": "修为 {xp} / {next_xp}，向{next_stage}迈进。"},
-  {"id": "promotion", "title": "宗门晋升", "text": "晋升{rank_name}的条件已齐，回青云山执事堂申请。"},
+  {"id": "promotion", "title": "宗门晋升", "text": "晋升{rank_name}的条件已齐，回{hall}申请。"},
   {"id": "rank", "title": "宗门晋升", "text": "晋升{rank_name}需累计贡献 {merit_needed}（现有 {merit}）、修为{stage_name}。执事堂的委托与巡视、师门差事、捐献都记贡献。"}
 ]
