@@ -179,6 +179,18 @@ func _words() -> void:
 		var word: String = near.Events.hear_word(near)
 		check(word.is_empty() or word == data.events.liu_snow.word, "nothing is sent of what waits where one stands (%s)" % word)
 	check(Session.new().restore(JSON.parse_string(JSON.stringify(game.snapshot()))), "heard words can be saved")
+	# Two waited; meeting the first does not send the second away from a player already told to come.
+	for told: bool in [true, false]:
+		var twice := _game()
+		twice.world.day = Calendar.to_day(2, 6, 1)
+		if told:
+			twice.world.flags["lu_debt_heard"] = true
+		twice.Events.start(twice, "liu_snow")
+		twice.choose_event("drink")
+		twice.pending_event = {}
+		twice.player.location = "market"
+		twice.Events.check_location(twice)
+		check((twice.pending_event.get("id", "") == "lu_debt") == told, "a scene one was told of is there on arrival (%s: %s)" % [told, twice.pending_event.get("id", "")])
 	var goals: Array = Goals.current(game).filter(func(goal: Dictionary) -> bool: return str(goal.id).begins_with("scene:"))
 	check(goals.size() == 4 and str(goals[0].title).begins_with("有人在等"), "those who wait are among the goals (%d)" % goals.size())
 	game.Events.start(game, "liu_snow")

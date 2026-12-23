@@ -676,7 +676,8 @@ static func check_location(s, passing: bool = false) -> Array[String]:
 			continue
 		if definition.has("choices") and not s.pending_event.is_empty():
 			continue
-		if definition.has("apart") and _too_soon(s, definition.apart, day):
+		# Once word of it came it waits there, whatever else was met on the way.
+		if definition.has("apart") and not s.world.flags.has(event_id + "_heard") and _too_soon(s, definition.apart, day):
 			continue
 		if not group.is_empty():
 			used_groups[group] = true
