@@ -381,6 +381,15 @@ func _commissions() -> void:
 		if not gather_offer.is_empty() and not hunt_offer.is_empty():
 			break
 		game.advance_days(60)
+	for stage: int in 4:
+		var hunter := _game()
+		hunter.player.stage = stage
+		var asked := {}
+		for period: int in 40:
+			var offer: Dictionary = hunter.Commissions.make_offer(hunter, "hunt", "market", "t:%d" % period, hunter.world_rng)
+			asked[offer.enemy] = int(offer.reward.stones) / int(offer.count)
+		check(asked.keys().all(func(enemy_id: String) -> bool: return absi(int(hunter.content.enemies[enemy_id].stage) - stage) <= 1), "at stage %d the board asks for beasts worth the trip (%s)" % [stage, asked])
+		check(not asked.has("chiban_bao") or int(asked.chiban_bao) == 45, "and pays more for the harder")
 	check(not gather_offer.is_empty() and not hunt_offer.is_empty(), "both gathering and hunting work is posted over time")
 	game.accept_commission(gather_offer.key)
 	game.accept_commission(hunt_offer.key)

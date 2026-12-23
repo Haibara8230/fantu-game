@@ -1055,6 +1055,7 @@
     "requests": {"period_days": 180, "chance": 0.25, "items": ["huichun_grass", "ninglu_grass", "chiyan_flower", "huiqi_pill", "liaoshang_pill"], "count": [1, 3], "favor": 12, "mind": 2, "reward_scale": 1.5},
     "inquire": {"days": 1, "price": 2, "repeat_after_days": 90},
     "encounter_chance": [0.08, 0.18, 0.3, 0.42],
+    "stay_event": {"days": 15, "chance": 0.75},
     "ruin_search": {"stones": [10, 30], "herbs": [1, 3], "pill_chance": 0.1, "manual_chance": 0.15, "manual_tiers": [2, 2]},
     "action_cooldowns": {"search_ruin": 90},
     "story_help": {

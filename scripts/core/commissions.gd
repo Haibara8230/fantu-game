@@ -1,5 +1,6 @@
 extends RefCounted
 const Sources = preload("res://scripts/core/sources.gd")
+const Cultivation = preload("res://scripts/core/cultivation.gd")
 ## Commission boards. Operates on a Session.
 ## Boards post a few offers per period (deterministic per world, board and period). Accepted ones live
 ## in player.quests with a deadline; world.quests_taken keeps an offer from being posted twice.
@@ -110,8 +111,16 @@ static func make_offer(s, kind: String, board: String, key: String, rng: RandomN
 		offer.place = template.places[rng.randi_range(0, template.places.size() - 1)]
 		offer.reward = {"stones": int(template.reward_stones), "xp": int(template.reward_xp)}
 	else:
-		offer.enemy = template.enemies[rng.randi_range(0, template.enemies.size() - 1)]
-		offer.reward = {"stones": int(template.reward_stones) * int(offer.count), "xp": int(template.reward_xp) * int(offer.count)}
+		# Beasts the player has not outgrown, nor any more than a stage above; the harder pay more.
+		var worthy: Array = template.enemies.filter(func(enemy_id: String) -> bool:
+			var beast: Dictionary = s.content.enemies[enemy_id]
+			var stage := int(beast.get("stage", -1))
+			return not Cultivation.outgrown(s, int(beast.min_realm), stage) and (int(s.player.realm) > int(beast.min_realm) or stage <= int(s.player.stage) + 1))
+		if worthy.is_empty():
+			worthy = template.enemies
+		offer.enemy = worthy[rng.randi_range(0, worthy.size() - 1)]
+		var worth := 1.0 + float(template.get("stage_bonus", 0.0)) * maxi(0, int(s.content.enemies[offer.enemy].get("stage", 0)))
+		offer.reward = {"stones": int(round(float(template.reward_stones) * worth)) * int(offer.count), "xp": int(round(float(template.reward_xp) * worth)) * int(offer.count)}
 	offer.reward.contribution = int(template.get("contribution", 0)) * int(offer.count) if data.boards[board].has("affiliation") else 0
 	if data.boards[board].has("league"):
 		offer.reward.standing = int(template.get("standing", 0)) * int(offer.count)

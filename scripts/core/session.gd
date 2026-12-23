@@ -548,6 +548,8 @@ func _gather(rounds: int) -> String:
 	var lines: Array[String] = [log_event("gather_month" if long_stay else "gather_items", {"days": spent.elapsed, "location": here, "loot": loot_code(sum)})]
 	if not outing.is_empty():
 		lines.append(Bonds.finish_outing(self, outing))
+	if long_stay and str(player.location) == here:
+		Events.roll_stay(self, int(spent.elapsed))
 	return conclude(" ".join(lines + told), spent)
 
 func act(action: String) -> String:

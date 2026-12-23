@@ -444,6 +444,105 @@ def rushi_bench(s):
     for p in ((880, 586), (908, 590)): s.group([oval(*p, 14, 7)], rgb("#a9dbe6"), w=4, dark=0)
     s.group([tube([(590, 660), (590, 300)], [11, 9])], WOOD_D); s.group([[(598, 306), (780, 322), (772, 470), (690, 452), (598, 478)]], rgb("#e6d6b2")); words(s, "过河五块", 688, 345, 31, rgb("#40342e"), 1.0)
 
+def camp_fire(s, x, y, k=1.0):
+    s.glow(x, y - 105 * k, 150 * k, rgb("#ff9a45"), 150)
+    for a, b in ((-70, 60), (70, -60)): s.group([tube([(x + a * k, y), (x + b * k, y - 26 * k)], [13 * k, 11 * k])], WOOD_D, w=7, drop=8)
+    s.flame(x - 24 * k, y - 14 * k, 80 * k, 1); s.flame(x + 22 * k, y - 14 * k, 96 * k, 2)
+
+def stay_fire(s):
+    # The coffin roped to its barrow, a stick of incense at the head, and the son squatting by.
+    wheel(s, 930, 830, 116)
+    s.group([tube([(520, 742), (1290, 742), (1440, 660)], [15, 15, 11])], WOOD_L); s.group([tube([(560, 742), (540, 936)], [13, 12])], WOOD_L)
+    s.group([[(500, 706), (560, 560), (1216, 540), (1284, 706)]], rgb("#5a3a34"), drop=40, marks=[([[(560, 560), (1216, 540), (1228, 572), (548, 594)]], rgb("#7d5244"))])
+    s.group([[(520, 566), (566, 510), (1206, 490), (1250, 544)]], rgb("#6f463b"), marks=[([[(566, 510), (1206, 490), (1212, 502), (560, 522)]], rgb("#93604d"))])
+    s.group([curve([(500, 706), (560, 560), (540, 556), (470, 640)])], rgb("#4a2f2c"), drop=10)
+    for x in (690, 1080): s.group([tube([(x, 500), (x + 6, 600), (x + 26, 724)], [8, 8, 8])], rgb("#d3bd8d"), w=5, drop=6)
+    s.group([tube([(560, 512), (556, 392)], [4, 3])], rgb("#a8503f"), w=4, drop=0); s.glow(556, 388, 34, rgb("#ff8a35"), 220)
+    s.line([(556, 380), (540, 330), (566, 286), (546, 240)], 6, rgb("#dfe3e4"))
+    hat_man(s, 250, 944, 1.0, rgb("#8d8f93")); camp_fire(s, 410, 948, .8)
+
+def monkey(s, x, y, k, flip=1, tied=False):
+    f = lambda p: (x + p[0] * k * flip, y + p[1] * k); g = lambda *ps: [f(p) for p in ps]; fur, face = rgb("#8a6a4c"), rgb("#e2b493")
+    s.group([tube(g((-60, -40), (-130, -30), (-160, -100), (-130, -150)), [14 * k, 12 * k, 10 * k, 8 * k])], fur, w=7)
+    s.group([curve(g((-76, 0), (-84, -110), (-30, -190), (34, -186), (72, -100), (66, 0)))], fur, marks=[([oval(*f((10, -76)), 36 * k, 60 * k)], rgb("#c9a883"))])
+    s.group([tube(g((-30, -14), (40, -50), (74, -6)), [26 * k, 22 * k, 16 * k])], fur, w=8, drop=10)
+    if tied: s.group([tube(g((50, -40), (72, -14)), [24 * k, 22 * k])], rgb("#7f9a55"), w=6); s.line(g((40, -40), (78, -36)), 5, rgb("#5f7a3e")); s.line(g((50, -18), (90, -16)), 5, rgb("#5f7a3e"))
+    for d in (-58, 58): s.group([oval(*f((d, -244)), 20 * k, 22 * k)], face, w=6, drop=6)
+    s.group([oval(*f((0, -246)), 60 * k, 58 * k)], fur); s.group([curve(g((-40, -262), (-18, -284), (0, -270), (18, -284), (40, -262), (38, -222), (0, -196), (-38, -222)))], face, w=5, drop=6)
+    for d in (-17, 17): s.group([oval(*f((d, -254)), 6 * k, 8 * k)], INK, w=0)
+    s.line(g((-12, -216), (0, -218), (12, -216)), 5 * k); s.line(g((-28, -270), (-16, -276), (-8, -274)), 5 * k); s.line(g((8, -274), (16, -276), (28, -270)), 5 * k)
+
+def herb(s, x, y, k=40, colour=GRASS, turn=0.0):
+    # One plant laid flat to dry.
+    d = (math.cos(turn), math.sin(turn)); s.line([(x - d[0] * k, y - d[1] * k), (x, y), (x + d[0] * k, y + d[1] * k)], 7, rgb("#5f7a3e"))
+    for i in (-1, 0, 1):
+        for q in (-1, 1): a, b = x + d[0] * i * k * .55, y + d[1] * i * k * .55; s.group([curve([(a, b), (a + 10 * q - 6, b + 14 * q), (a + 20 * q, b + 20 * q), (a + 14 * q + 4, b + 4 * q)])], colour, w=4, drop=4)
+
+def stay_monkey(s):
+    s.group([curve([(980, 950), (1010, 640), (1120, 520), (1300, 500), (1430, 610), (1470, 950)], n=8)], STONE, drop=44, marks=[([curve([(1010, 610), (1110, 510), (1300, 490), (1420, 590), (1300, 570), (1160, 580)])], MOSS)])
+    monkey(s, 1230, 520, .82, -1, tied=True)
+    s.group([curve([(130, 940), (160, 830), (300, 780), (700, 776), (820, 840), (840, 940)], n=8)], rgb("#a3a89f"), drop=40, marks=[([curve([(160, 838), (300, 786), (700, 782), (810, 840), (560, 856), (320, 852)])], rgb("#bfc4b8"))])
+    for i, (a, b, c) in enumerate(((270, 826, .2), (370, 812, -.3), (470, 830, .1), (580, 814, .5), (690, 830, -.2))): herb(s, a, b, 40, (GRASS, rgb("#7fa86a"))[i % 2], c)
+    monkey(s, 880, 944, 1.25, -1); s.line([(776, 800), (760, 760), (748, 730)], 7, rgb("#5f7a3e")); herb(s, 752, 736, 30, GRASS, 1.2)
+    for i, x in enumerate((110, 930)): tuft(s, x, 950, 60, i)
+
+def stay_board(s):
+    s.group([curve([(600, 960), (650, 800), (640, 420), (610, 60), (930, 60), (900, 420), (900, 800), (970, 960), (780, 930)], n=8)], rgb("#7b5a46"), drop=50, marks=[([tube([(690 + i * 62, 60), (700 + i * 50, 420), (690 + i * 60, 940)], [7, 6, 8])], rgb("#5f4336")) for i in range(4)])
+    r = random.Random(9); rows = (("东坡有蛇", 380, 170, -5), ("没蛇是绳子", 800, 240, 6), ("绳子咬了我", 420, 370, 3), ("谁拿了我的锅", 790, 450, -4), ("", 520, 610, 2))
+    for text, x, y, a in rows:
+        t = Sheet(turn=a, at=(x + 170, y + 50)); w = 340
+        t.group([[(x, y + 8), (x + w - 14, y), (x + w, y + 92), (x + 10, y + 100)]], rgb(("#c9a26c", "#b98d58")[len(text) % 2]) if text else rgb("#dcbc86"), drop=16, marks=[([[(x, y + 30 + k), (x + w, y + 24 + k), (x + w, y + 28 + k), (x, y + 34 + k)]], rgb("#a57c4a")) for k in (0, 38)])
+        for q in (26, w - 26): t.group([oval(x + q, y + 24, 7, 7)], rgb("#5c6266"), w=4, drop=2)
+        s.im.alpha_composite(t.im)
+        if text:
+            u = Sheet(); words_across(u, text, x + w / 2, y + 54, 46, rgb("#3a2c28")); s.im.alpha_composite(u.im.rotate(-a, center=(x + 170, y + 50), resample=Image.BICUBIC))
+    s.line([(846, 640), (880, 700), (872, 770)], 5, rgb("#d3bd8d")); s.group([tube([(872, 770), (866, 826)], [10, 9])], rgb("#33302f"), w=5, drop=4)
+    for i, x in enumerate((560, 1000, 1060)): tuft(s, x, 958, 70, i)
+
+def words_across(s, text, x, y, size, colour):
+    names = [n for n in os.listdir(FONT) if n.lower().endswith((".ttf", ".otf"))]; kai = [n for n in names if "kai" in n.lower() or "brush" in n.lower()] or names
+    ImageDraw.Draw(s.im).text((x, y), text, font=ImageFont.truetype(FONT + kai[0], size), fill=colour + (255,), anchor="mm")
+
+def stay_lamp(s):
+    # The far slope with its one light, and the near fire that answers it.
+    s.group([curve([(140, 880), (330, 520), (620, 330), (880, 400), (1180, 290), (1400, 520), (1440, 880), (800, 900)], n=10)], rgb("#3c5158"), w=0, dark=.1, light=.1)
+    r = random.Random(3)
+    for i in range(16):
+        x = 220 + i * 74; y = 640 - 220 * math.sin((x - 150) / 1300 * math.pi) + r.uniform(0, 60)
+        s.group([[(x - 26, y + 60), (x, y - 40), (x + 26, y + 60)]], rgb("#2f4249"), w=0, dark=0, light=0)
+    s.glow(1010, 440, 170, rgb("#ffb65e"), 210); s.flame(1010, 462, 40, 3)
+    s.group([curve([(80, 960), (200, 830), (560, 800), (900, 850), (1300, 820), (1470, 960)], n=8)], rgb("#54685a"), drop=30)
+    camp_fire(s, 500, 900, 1.6)
+    s.group([tube([(690, 900), (900, 884)], [26, 24])], WOOD, w=8); s.group([oval(690, 900, 16, 26)], rgb("#d8b27e"), w=6, drop=0)
+
+def stay_bear(s):
+    robe, fur = rgb("#e9e4d6"), rgb("#6d4c39")
+    s.group([curve([(980, 950), (990, 760), (1060, 640), (1200, 600), (1340, 640), (1420, 780), (1440, 950)], n=8)], rgb("#4f6b46"), drop=40)
+    for i in range(12): tuft(s, 1010 + i * 36, 700 + (i * 53) % 220, 80, i, rgb(("#5f7f50", "#486241")[i % 2]))
+    for x in (1170, 1260): s.eye(x, 740, 20, rgb("#ffd27a"), a=0)
+    for d in (-1, 1): s.group([curve([(560 + d * 50, 950), (560 + d * 40, 880), (560 + d * 120, 860), (560 + d * 170, 900), (560 + d * 164, 948)])], fur); s.group([oval(560 + d * 138, 918, 22, 24)], rgb("#c99d7c"), w=5, drop=4)
+    for d in (-1, 1): s.group([oval(560 + d * 58, 440, 30, 34)], robe, drop=8)
+    s.group([curve([(400, 940), (380, 760), (440, 600), (480, 470), (560, 410), (640, 470), (690, 600), (740, 770), (720, 940), (560, 920)], n=9)], robe, drop=46, marks=[([[(548, 400), (572, 400), (600, 940), (560, 940)]], rgb("#5f8a80")), ([curve([(384, 860), (560, 880), (738, 860), (726, 960), (390, 960)])], rgb("#cfc8b6"))])
+    # The sleeves stand up, a paw out of each, tugging.
+    for d in (-1, 1):
+        s.group([curve([(560 + d * 100, 640), (560 + d * 190, 470), (560 + d * 210, 330), (560 + d * 110, 330), (560 + d * 60, 460), (560 + d * 60, 560)])], robe, marks=[([[(560 + d * 100, 320), (560 + d * 220, 320), (560 + d * 220, 366), (560 + d * 100, 366)]], rgb("#5f8a80"))])
+        s.group([curve([(560 + d * 126, 338), (560 + d * 112, 270), (560 + d * 150, 240), (560 + d * 196, 268), (560 + d * 192, 338)])], fur, drop=10)
+        for q in (-1, 0, 1): s.group([tube([(560 + d * 152 + q * 24, 262), (560 + d * 152 + q * 28, 232)], [6, 2])], rgb("#e4dac2"), w=4, drop=2)
+    s.line([(500, 600), (540, 616), (580, 600)], 7, rgb("#b5ad99")); s.line([(480, 680), (550, 700), (630, 676)], 7, rgb("#b5ad99"))
+    for i, x in enumerate((330, 830)): tuft(s, x, 954, 66, i)
+
+def stay_notes(s):
+    s.group([curve([(170, 950), (190, 560), (330, 300), (620, 210), (960, 230), (1240, 340), (1380, 620), (1390, 950)], n=8)], STONE, drop=56, marks=[([curve([(300, 330), (620, 200), (980, 220), (1230, 330), (960, 300), (640, 290)])], MOSS)])
+    s.group([curve([(420, 950), (430, 640), (560, 480), (780, 440), (1010, 500), (1130, 660), (1140, 950)], n=8)], rgb("#3f4648"), dark=0, light=0)
+    s.group([curve([(560, 940), (520, 830), (560, 740), (620, 710), (800, 710), (860, 740), (900, 830), (860, 940)], n=8)], rgb("#a5673f"), drop=40, marks=[([[(500, 800), (920, 800), (920, 820), (500, 820)]], rgb("#7f4a2e"))])
+    s.group([oval(710, 706, 104, 24)], rgb("#4c2e22"), w=8, dark=0)
+    for i, (x, a) in enumerate(((620, -16), (680, -5), (742, 8), (800, 19))): t = Sheet(turn=a, at=(x, 700)); t.group([[(x - 32, 560), (x + 30, 552), (x + 32, 706), (x - 30, 706)]], rgb(("#ead9b0", "#f3e8c8")[i % 2]), w=6, drop=10); s.im.alpha_composite(t.im); u = Sheet(); words(u, ("明年还", "借三朵", "不急", "欠两朵")[i], x, 588, 30, rgb("#40342e"), 1.05); s.im.alpha_composite(u.im.rotate(-a, center=(x, 700), resample=Image.BICUBIC))
+    s.group([curve([(610, 716), (710, 740), (812, 716), (800, 744), (710, 760), (622, 744)])], rgb("#a5673f"), w=0, drop=4)
+    for x, y in ((960, 900), (1020, 926), (1060, 890)):
+        for i in range(5): a = i * math.tau / 5; s.group([oval(x + math.cos(a) * 17, y + math.sin(a) * 12, 13, 10)], rgb("#c9553a"), w=4, drop=4)
+        s.group([oval(x, y, 7, 6)], rgb("#e8b04a"), w=3, drop=0)
+    for i in range(12): s.line([(210 + i * 104, 130 + (i % 3) * 46), (196 + i * 104, 190 + (i % 3) * 46)], 6, rgb("#bfd6dc"))
+
 def beasts():
     """The wolf from the rain is the painted one with half an ear gone; the boar in the field is its own first pose."""
     w = Image.open("assets/art/beasts_atlas_v1.png").convert("RGBA").crop((81, 15, 756, 458)); w.save(OUT + "road_wolf.png", optimize=True); gone = Image.new("L", w.size, 255); d = ImageDraw.Draw(gone)
@@ -453,7 +552,7 @@ def beasts():
     y = Image.open("assets/art/battle/ye_zhu.png").convert("RGBA").crop((0, 0, 768, 512))
     y.crop(y.getchannel("A").point(lambda v: 255 if v > 30 else 0).getbbox()).save(OUT + "road_field.png", optimize=True)
 
-ALL = {k: v for k, v in list(globals().items()) if k.startswith(("road_", "rushi_", "slope_", "river_")) and callable(v)}
+ALL = {k: v for k, v in list(globals().items()) if k.startswith(("stay_", "road_", "rushi_", "slope_", "river_")) and callable(v)}
 ALL.update({f.__name__: f for f in (demon_scout, pursued_traveller, herb_shortage, qingdeng_choice, truth_choice, tianhe_reflection, storm_shrine, baicao_choice, letter_given)})
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)

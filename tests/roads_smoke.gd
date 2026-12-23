@@ -20,6 +20,7 @@ func _initialize() -> void:
 	_once()
 	_memory()
 	_tellings()
+	_stays()
 	print("ROADS: %d checks, %d failures" % [checks, failures])
 	quit(0 if failures == 0 else 1)
 
@@ -36,6 +37,8 @@ func _choices() -> void:
 		for choice: Dictionary in data.events[event_id].choices:
 			var game := _game()
 			game.player.stage = 2
+			for herb: String in ["huichun_grass", "chiyan_flower"]:
+				game.add_item(herb, 5)
 			Events.start(game, event_id)
 			check(game.pending_event.get("id", "") == event_id, event_id + " waits for an answer")
 			var told := game.choose_event(choice.id)
@@ -83,6 +86,44 @@ func _memory() -> void:
 	game.pending_event = {}
 	var copy := Session.new()
 	check(copy.restore(JSON.parse_string(JSON.stringify(game.snapshot()))) and copy.world.flags.get("road_letter", false), "a save keeps it")
+
+## 住下时的事: a long stay gathering may bring one small thing of that place, each once, and what the
+## player left there is found again only after some months; a short round brings nothing.
+func _stays() -> void:
+	var game := _game()
+	game.player.location = "ridge"
+	Events.roll_stay(game, 30)
+	check(game.pending_event.is_empty(), "nothing with encounters off")
+	game.encounters_enabled = true
+	Events.roll_stay(game, 5)
+	check(game.pending_event.is_empty(), "nothing on a short round")
+	for place: String in ["ridge", "wild"]:
+		game.player.location = place
+		var seen := {}
+		for stay: int in 80:
+			Events.roll_stay(game, 30)
+			if not game.pending_event.is_empty():
+				var id := str(game.pending_event.id)
+				seen[id] = int(seen.get(id, 0)) + 1
+				game.choose_event({"stay_board": "pot", "stay_notes": "borrow"}.get(id, str(data.events[id].choices[-1].id)))
+		check(seen.size() == 3 and seen.values().max() == 1 and seen.keys().all(func(id: String) -> bool: return data.events[id].location == place), "%s has its three, each once (%s)" % [place, seen.keys()])
+	game.player.location = "ridge"
+	game.world.day = int(game.world.day) + 200
+	var again := {}
+	for stay: int in 40:
+		Events.roll_stay(game, 30)
+		if not game.pending_event.is_empty():
+			again[game.pending_event.id] = true
+			game.choose_event("hang")
+	check(again.keys() == ["stay_board_pot"], "the board has been answered since (%s)" % [again.keys()])
+	# The whole way: a month's gathering on the slope ends with it, and it survives a save.
+	var month := _game()
+	month.encounters_enabled = true
+	month.content.rules.stay_event.chance = 1.0
+	month.player.location = "ridge"
+	month.gather_long()
+	check(str(month.pending_event.get("id", "")).begins_with("stay_"), "a month on the slope brings one (%s)" % month.pending_event.get("id", ""))
+	check(Session.new().restore(JSON.parse_string(JSON.stringify(month.snapshot()))), "and it can be saved open")
 
 ## What is met again and again is told in several ways, each whole, and stays the same while it stands open.
 func _tellings() -> void:

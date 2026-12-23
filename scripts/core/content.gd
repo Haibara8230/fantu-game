@@ -648,6 +648,9 @@ func _validate() -> String:
 		var pages: Variant = rules.fragments
 		if not pages is Dictionary or not _whole(pages.get("need")) or int(pages.need) < 1 or not (pages.get("chance") is float or pages.get("chance") is int) or float(pages.chance) <= 0.0 or float(pages.chance) > 1.0 or not pages.get("prefix") is String or str(pages.prefix).is_empty():
 			return "残页规则无效。"
+	var stay: Variant = rules.get("stay_event", {"days": 1, "chance": 0.0})
+	if not stay is Dictionary or not _whole(stay.get("days")) or not (stay.get("chance") is float or stay.get("chance") is int) or float(stay.chance) < 0.0 or float(stay.chance) > 1.0:
+		return "住下时遇事的规则无效。"
 	var chance: Variant = rules.get("encounter_chance")
 	if not chance is Array or chance.size() != DANGER_LEVELS:
 		return "遭遇几率需要按危险度给出 %d 档。" % DANGER_LEVELS
@@ -2564,6 +2567,12 @@ func _validate_event(event_id: String, definition: Variant) -> String:
 		# People are met where the player stops, never forced on the road; road encounters are beasts and the like.
 		if not definition.has("choices"):
 			return "途中遭遇需要选项"
+	elif trigger == "stay":
+		# Met while camped somewhere for days on end (session.gd _gather).
+		if not locations.has(definition.get("location", "")) or not _whole(definition.get("weight")) or int(definition.weight) < 1:
+			return "住下时的事需要地点与权重"
+		if not definition.has("choices"):
+			return "住下时的事需要选项"
 	else:
 		return "未知触发方式"
 	if definition.has("word") and (not definition.word is String or definition.word.is_empty() or definition.get("trigger") != "location" or not world_flags.has(event_id + "_heard")):

@@ -782,6 +782,28 @@ static func roll_encounter(s, route: Dictionary) -> String:
 			continue
 		candidates.append(event_id)
 		total += int(definition.weight)
+	return _start_one(s, candidates, total)
+
+## 住下时的事: camped at a place for days on end (`rules.stay_event`: the least days and the chance), one
+## small thing may be met there before leaving; it becomes the pending event.
+static func roll_stay(s, days: int) -> void:
+	var rule: Dictionary = s.content.rules.get("stay_event", {})
+	if rule.is_empty() or not s.encounters_enabled or days < int(rule.days) or not s.pending_event.is_empty() or not s.battle.is_empty() or not s.ended.is_empty():
+		return
+	if s.world_rng.randf() >= float(rule.chance):
+		return
+	var candidates: Array[String] = []
+	var total := 0
+	var day := int(s.world.day)
+	for event_id: String in _sorted_ids(s):
+		var definition: Dictionary = s.content.events[event_id]
+		if definition.trigger != "stay" or str(definition.location) != str(s.player.location) or not open_for(s, event_id, {"occurrence": 0}, day) or not all_met(s, definition.get("conditions", [])) or _too_soon(s, definition.get("apart", {}), day):
+			continue
+		candidates.append(event_id)
+		total += int(definition.weight)
+	_start_one(s, candidates, total)
+
+static func _start_one(s, candidates: Array[String], total: int) -> String:
 	if candidates.is_empty():
 		return ""
 	var pick: int = s.world_rng.randi_range(1, total)
