@@ -239,8 +239,10 @@ func _draw_routes() -> void:
 	var taken: Array[Rect2] = []
 	for location_id: String in visible_ids():
 		taken.append(place_rect(location_id))
-	# How many roads have left the region from a place so far: the next one turns aside from them.
+	# How many roads have left the region from a place so far: the next one turns aside from them. Their words
+	# stand by the place, so they are written first and the days on the other roads keep off them.
 	var exits := {}
+	var inner: Array[Dictionary] = []
 	for route: Dictionary in content.routes:
 		var a: String = route.between[0]
 		var b: String = route.between[1]
@@ -252,9 +254,13 @@ func _draw_routes() -> void:
 			continue
 		if inside_a != inside_b:
 			var leaves := a if inside_a else b
-			_draw_exit(route, leaves, b if inside_a else a, int(exits.get(leaves, 0)))
+			taken.append(_draw_exit(route, leaves, b if inside_a else a, int(exits.get(leaves, 0))))
 			exits[leaves] = int(exits.get(leaves, 0)) + 1
-			continue
+		else:
+			inner.append(route)
+	for route: Dictionary in inner:
+		var a: String = route.between[0]
+		var b: String = route.between[1]
 		var from := node_position(a)
 		var to := node_position(b)
 		var highlighted := _on_preview(a, b)
@@ -297,8 +303,9 @@ func _clear_point(from: Vector2, to: Vector2, plate: Rect2, taken: Array[Rect2])
 			break
 	return best
 
-## A road out of the region, at the place it leaves from: an arrow off the map and where it goes.
-func _draw_exit(route: Dictionary, here: String, there: String, before: int = 0) -> void:
+## A road out of the region, at the place it leaves from: an arrow off the map and where it goes. Returns
+## where its words stand.
+func _draw_exit(route: Dictionary, here: String, there: String, before: int = 0) -> Rect2:
 	var at := node_position(here)
 	var highlighted := _on_preview(here, there)
 	var color := GOLD if highlighted else Color(0.72, 0.8, 0.76, 0.75)
@@ -323,6 +330,7 @@ func _draw_exit(route: Dictionary, here: String, there: String, before: int = 0)
 	var line := Vector2(left, tip.y + (16.0 if away.y > 0.3 else -6.0))
 	draw_string_outline(font, line, words, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, 5, Color(0.04, 0.09, 0.1, 0.85))
 	draw_string(font, line, words, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, GOLD if highlighted else INK)
+	return Rect2(left - 3.0, line.y - 15.0, width + 6.0, 21.0)
 
 ## A dark rounded plate under words drawn over the map; gold-edged on the route being previewed.
 func _draw_plate(rect: Rect2, highlighted: bool = false) -> void:

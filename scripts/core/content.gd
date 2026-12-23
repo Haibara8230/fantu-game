@@ -2077,6 +2077,9 @@ func _validate_bonds() -> String:
 		var letters: Variant = data.get("letters", {}).get(kind_id)
 		if not letters is Dictionary or personalities.any(func(personality: String) -> bool: return not letters.get(personality) is String):
 			return "人物传音缺少：%s" % kind_id
+	for about: String in CONGRATS + [""]:
+		if not data.get("news", {}).get(about) is String:
+			return "贺信缺少所贺之事：%s" % about
 	return ""
 
 # --- Talent static checks -------------------------------------------------------------------------

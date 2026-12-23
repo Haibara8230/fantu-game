@@ -337,7 +337,9 @@ func _letters() -> void:
 		giver.world.invites.clear()
 	check(kinds.size() >= 3, "and about different things: %s" % str(kinds.keys()))
 	var told := game.congratulate("breakthrough")
-	check(told.any(func(line: String) -> bool: return line.contains(game.person(friend).name)), "friends among the people send congratulations too")
+	check(told.any(func(line: String) -> bool: return line.contains(game.person(friend).name) and line.contains("破境筑基")), "friends among the people send congratulations too, saying what for (%s)" % [told])
+	check(game.congratulate("promotion").any(func(line: String) -> bool: return line.contains("晋了身份")), "a new rank is told as a new rank")
+	check(Session.Chronicle.letter_text({"npc": friend, "kind": "bond:congrats"}, game.content).contains("又进了一步"), "a letter of an older save still reads")
 
 func _appointments() -> void:
 	var game := _game()

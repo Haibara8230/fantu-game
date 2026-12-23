@@ -343,13 +343,14 @@ static func expire(s) -> Array[String]:
 			texts.append(s.log_event("invite_missed", {"npc": str(invite.npc)}))
 	return texts
 
-## Friends among the generated who send word of a milestone, the closest first, a few at most.
-static func congratulate(s) -> Array[String]:
+## Friends among the generated who send word of a milestone (Storylines.congratulate), the closest first,
+## a few at most.
+static func congratulate(s, about: String) -> Array[String]:
 	var texts: Array[String] = []
 	var closest := friends(s)
 	closest.sort_custom(func(a: String, b: String) -> bool: return s.favor(a) > s.favor(b) or (s.favor(a) == s.favor(b) and a < b))
 	for person_id: String in closest.slice(0, int(data(s).most_letters)):
-		texts.append(Storylines.send_letter(s, person_id, {"kind": "bond:congrats"}))
+		texts.append(Storylines.send_letter(s, person_id, {"kind": "bond:congrats:" + about}))
 	return texts
 
 # --- 传音求援 ------------------------------------------------------------------------------

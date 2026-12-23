@@ -88,8 +88,12 @@ static func tally(session) -> Array:
 	var deeds: Dictionary = session.player.get("deeds", {})
 	var kinds: int = deeds.keys().filter(func(deed: String) -> bool: return deed.begins_with("win:")).size()
 	return [[Calendar.duration_text(int(deeds.get("retreat_days", 0))) if int(deeds.get("retreat_days", 0)) > 0 else "未曾", "闭关"],
-		["%d 场" % int(deeds.get("duel", 0)), "斗法"], ["%d 种" % kinds, "胜过的对手"], ["%d 位" % session.known_npcs().size(), "见过的人"],
+		["%d 场" % int(deeds.get("duel", 0)), "斗法"], ["%d 种" % kinds, "胜过的对手"], ["%d 位" % _acquainted(session), "相识的人"],
 		["%d 件" % int(deeds.get("commission", 0)), "交付的委托"], ["%d 回" % int(deeds.get("gather", 0)), "采药"], ["%d 次" % int(deeds.get("help", 0)), "出手相助"], ["%d 门" % session.player.learned.size(), "学会的功法"]]
+
+## Those the 相识 page shows by face: people of the story once met, and others with some feeling between.
+static func _acquainted(session) -> int:
+	return session.known_npcs().filter(func(person_id: String) -> bool: return session.favor(person_id) != 0 or not session.is_generated(person_id)).size()
 
 ## Who is dearest and which foe was met the most, or "".
 static func _closest(session) -> String:

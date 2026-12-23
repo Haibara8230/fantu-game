@@ -65,6 +65,19 @@ static func dress_windows(theme: Theme) -> void:
 		tab.content_margin_bottom = 8
 		theme.set_stylebox(state[0], "TabContainer", tab)
 	theme.set_color("font_selected_color", "TabContainer", gold)
+	# The bar at a page's side stands a little off from what it scrolls: drawn narrower than its room.
+	var groove := StyleBoxFlat.new()
+	groove.bg_color = Color("#0c2226")
+	groove.set_corner_radius_all(4)
+	groove.content_margin_left = 11
+	groove.content_margin_right = 4
+	groove.expand_margin_left = -7
+	theme.set_stylebox("scroll", "VScrollBar", groove)
+	theme.set_stylebox("scroll_focus", "VScrollBar", groove)
+	for state: Array in [["grabber", "#4d6f6b"], ["grabber_highlight", "#7d9a86"], ["grabber_pressed", "#b98a3e"]]:
+		var grabber := groove.duplicate() as StyleBoxFlat
+		grabber.bg_color = Color(state[1])
+		theme.set_stylebox(state[0], "VScrollBar", grabber)
 	var track := StyleBoxFlat.new()
 	track.bg_color = Color("#294a4c")
 	track.set_corner_radius_all(4)
