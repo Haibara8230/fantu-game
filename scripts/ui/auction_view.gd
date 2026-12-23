@@ -87,6 +87,11 @@ static func render(ui) -> void:
 		row_in.add_child(about)
 		about.add_child(ui.label("%s  ·  %s  ·  %s%s" % [someone.name, str(someone.get("personality", "")), str(someone.get("realm_text", "")), "  ·  举着牌" if holds else ""], 15, LEAD if holds else ui.INK))
 		var kind: String = auctions.look(session, person_id)
+		var taken: Array = auctions.won(session, person_id)
+		if not taken.is_empty():
+			var bought: Label = ui.label("已拍走 " + "、".join(taken.map(func(gone: Dictionary) -> String: return str(session.content.item(str(gone.item)).name))) + "，手头紧了些", 14, ui.MUTED)
+			bought.clip_text = true
+			about.add_child(bought)
 		var face: Label = ui.label(auctions.look_text(session, person_id), 16, LOOKS[kind])
 		face.tooltip_text = MEANING[kind]
 		face.mouse_filter = Control.MOUSE_FILTER_PASS

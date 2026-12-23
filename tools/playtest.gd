@@ -237,6 +237,21 @@ func _do(kind: String, label: String, result: String) -> String:
 
 # --- Playing --------------------------------------------------------------------------------------
 
+## The auction as a player with an eye on faces would: up to what a lot is worth and half the purse, a leap
+## when nobody is keen but someone wavers.
+func _bid() -> void:
+	var rules = s.Auctions
+	var lot: Dictionary = rules.lot(s)
+	var looks: Array = s.auction.bidders.map(func(person_id: String) -> String: return rules.look(s, person_id))
+	var leap := "waver" in looks and not "keen" in looks and rules.bid_block(s, 3).is_empty() and rules.next_bid(s, 3) <= int(lot.value)
+	var steps := 3 if leap else 1
+	var most := mini(int(lot.value), maxi(int(s.player.stones) / 2, 0))
+	var name := str(s.content.item(str(lot.item)).name)
+	if rules.next_bid(s, steps) <= most and rules.bid_block(s, steps).is_empty():
+		_do("act", "BID %s %d/%d%s [%s]" % [name, rules.next_bid(s, steps), int(lot.value), " LEAP" if leap else "", ",".join(looks)], s.auction_bid(steps))
+	else:
+		_do("act", "AUCTION PASS %s at %d/%d" % [name, int(s.auction.price), int(lot.value)], s.auction_pass())
+
 func _step() -> void:
 	if not s.pending_event.is_empty():
 		_event()
@@ -245,7 +260,7 @@ func _step() -> void:
 		_duel()
 		return
 	if not s.auction.is_empty():
-		_do("act", "AUCTION", s.auction_leave())
+		_bid()
 		return
 	# A breakthrough's stage (筑基 founding.gd, 结丹 forming.gd, 结婴 nascent.gd, 化神 deifying.gd): one
 	# decision of the plain policy at a time, as a player clicks through it; the stage closing with the

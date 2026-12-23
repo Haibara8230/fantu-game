@@ -13,8 +13,10 @@ extends RefCounted
 ##   `press.margin` steps more in hand than the answer costs, else the leap frightens them off.
 ## - Their faces tell where they stand (`look`): still keen, wavering (a press now would settle them) or
 ##   out. The closed ones show nothing to a player whose 神识 is below their own.
+## - Whoever takes a lot has less left for the next (`after_win`): letting a rich rival have one may win
+##   the one after it.
 ## - Lots the player does not win are told in the chronicle: who took them, and for how much.
-## State while it runs: s.auction = {"id", "lots": [{"item", "count", "start", "step", "value", "pressed"?}],
+## State while it runs: s.auction = {"id", "lots": [{"item", "count", "start", "step", "value", "pressed"?, "to"?}],
 ## "index", "price", "leader" ("" | "player" | a person), "bidders": [ids]}.
 
 static func data(s) -> Dictionary:
@@ -80,7 +82,13 @@ static func ceiling(s, person_id: String, lot: Dictionary) -> int:
 	var temper := float(data(s).temper.get(str(someone.get("personality", "")), 1.0))
 	var spread: Array = data(s).spread
 	var luck := lerpf(float(spread[0]), float(spread[1]), _roll(s, "%s:%d:want:%s:%s" % [s.auction.id, int(s.auction.index), person_id, lot.item]))
-	return int(round(float(lot.value) * rich * temper * luck))
+	# What was bought earlier in the sale has thinned the purse.
+	var thinner := pow(float(data(s).after_win), won(s, person_id).size())
+	return int(round(float(lot.value) * rich * temper * luck * thinner))
+
+## The lots someone has taken so far in this sale.
+static func won(s, person_id: String) -> Array:
+	return s.auction.lots.slice(0, int(s.auction.index)).filter(func(gone: Dictionary) -> bool: return str(gone.get("to", "")) == person_id)
 
 static func lot(s) -> Dictionary:
 	return s.auction.lots[int(s.auction.index)]
@@ -177,6 +185,7 @@ static func _settle(s) -> String:
 	var price := int(s.auction.price)
 	if keen.size() > 1:
 		price = maxi(price, mini(ceiling(s, keen[0], current), ceiling(s, keen[1], current) + int(current.step)))
+	current["to"] = keen[0]
 	var lost: String = s.log_event("auction_lost", {"auction": s.auction.id, "loot": "%s:%d" % [current.item, int(current.count)], "npc": keen[0], "stones": price})
 	return _next(s, lost)
 
@@ -185,8 +194,9 @@ static func _sold(s) -> String:
 	var current := lot(s)
 	s.player.stones = int(s.player.stones) - int(s.auction.price)
 	s.add_item(str(current.item), int(current.count))
-	var won: String = s.log_event("auction_won", {"auction": s.auction.id, "loot": "%s:%d" % [current.item, int(current.count)], "stones": int(s.auction.price)})
-	return _next(s, won)
+	current["to"] = "player"
+	var told: String = s.log_event("auction_won", {"auction": s.auction.id, "loot": "%s:%d" % [current.item, int(current.count)], "stones": int(s.auction.price)})
+	return _next(s, told)
 
 ## On to the next lot, or the end of the auction.
 static func _next(s, text: String) -> String:

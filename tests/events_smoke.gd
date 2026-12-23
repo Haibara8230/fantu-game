@@ -168,6 +168,17 @@ func _auction_bidding() -> void:
 	check(old.restore(older) and old.auction.is_empty(), "saves from before auctions have none")
 	game.auction_leave()
 	check(game.auction.is_empty() and game.journal_lines().back().contains("落幕"), "leaving settles the rest without the player")
+	# Whoever took a lot has less for the next.
+	var sale := _game(8)
+	_jump(sale, 5, 3, 1)
+	sale.player.location = "market"
+	sale.Auctions.open(sale, "yunxi_special")
+	sale.auction_pass()
+	var buyer := str(sale.auction.lots[0].get("to", ""))
+	check(buyer in sale.auction.bidders and sale.Auctions.won(sale, buyer).size() == 1, "the sale remembers who took what")
+	var pinched: int = sale.Auctions.ceiling(sale, buyer, sale.Auctions.lot(sale))
+	sale.auction.lots[0].erase("to")
+	check(pinched < sale.Auctions.ceiling(sale, buyer, sale.Auctions.lot(sale)), "and the buyer has less left for the next")
 	# Faces tell where each stands, and a leap of three frightens off one who wavers, once a lot.
 	var frightened := 0
 	var refused := 0

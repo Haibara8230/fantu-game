@@ -1754,6 +1754,8 @@ func _validate_auctions() -> String:
 		return "拍卖的出价浮动无效。"
 	if not data.get("press") is Dictionary or not _whole(data.press.get("steps")) or int(data.press.steps) < 2 or not _whole(data.press.get("margin")) or int(data.press.margin) < 0:
 		return "拍卖的连加无效。"
+	if not (data.get("after_win") is float or data.get("after_win") is int) or float(data.after_win) <= 0.0 or float(data.after_win) > 1.0:
+		return "拍卖得手后的手头系数无效。"
 	if not data.get("closed") is Array or data.closed.any(func(kind: Variant) -> bool: return not data.temper.has(kind)):
 		return "拍卖里不露神色的性情无效。"
 	for kind: String in ["keen", "waver", "out", "closed"]:
