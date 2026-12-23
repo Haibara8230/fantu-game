@@ -893,6 +893,9 @@ static func _valid_auction(s, content, saved: Dictionary) -> bool:
 		for key: String in ["count", "start", "step", "value"]:
 			if not _whole_nonnegative(lot.get(key)):
 				return false
+		# Whether the player pressed on it (optional: older saves have none).
+		if not lot.get("pressed", false) is bool:
+			return false
 	if not _whole_nonnegative(saved.get("index")) or int(saved.index) >= saved.lots.size() or not _whole_nonnegative(saved.get("price")):
 		return false
 	if saved.bidders.any(func(person_id: Variant) -> bool: return not person_id is String or not s.is_person(person_id)):

@@ -1752,6 +1752,14 @@ func _validate_auctions() -> String:
 			return "拍卖的身家须按小阶段逐一给出：%d" % index
 	if not data.get("spread") is Array or data.spread.size() != 2 or float(data.spread[0]) <= 0.0 or float(data.spread[0]) > float(data.spread[1]):
 		return "拍卖的出价浮动无效。"
+	if not data.get("press") is Dictionary or not _whole(data.press.get("steps")) or int(data.press.steps) < 2 or not _whole(data.press.get("margin")) or int(data.press.margin) < 0:
+		return "拍卖的连加无效。"
+	if not data.get("closed") is Array or data.closed.any(func(kind: Variant) -> bool: return not data.temper.has(kind)):
+		return "拍卖里不露神色的性情无效。"
+	for kind: String in ["keen", "waver", "out", "closed"]:
+		var words: Variant = data.get("looks", {}).get(kind)
+		if not words is Array or words.is_empty() or words.any(func(line: Variant) -> bool: return not line is String or line.is_empty()):
+			return "拍卖的神色缺少文字：" + kind
 	if not data.get("auctions") is Dictionary or data.auctions.is_empty():
 		return "没有拍卖。"
 	for auction_id: String in data.auctions:

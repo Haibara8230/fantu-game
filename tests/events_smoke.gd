@@ -168,6 +168,37 @@ func _auction_bidding() -> void:
 	check(old.restore(older) and old.auction.is_empty(), "saves from before auctions have none")
 	game.auction_leave()
 	check(game.auction.is_empty() and game.journal_lines().back().contains("落幕"), "leaving settles the rest without the player")
+	# Faces tell where each stands, and a leap of three frightens off one who wavers, once a lot.
+	var frightened := 0
+	var refused := 0
+	for seed_value: int in range(20, 60):
+		var hall := _game(seed_value)
+		_jump(hall, 5, 3, 1)
+		hall.player.location = "market"
+		hall.player.stones = 100000
+		hall.Auctions.open(hall, "yunxi_special")
+		var on_block: Dictionary = hall.Auctions.lot(hall)
+		while int(hall.auction.index) == 0:
+			var looks: Array = hall.auction.bidders.map(func(person_id: String) -> String: return hall.Auctions.look(hall, person_id))
+			var highest: int = hall.auction.bidders.map(func(person_id: String) -> int: return hall.Auctions.ceiling(hall, person_id, on_block)).max()
+			if not "closed" in looks and not "keen" in looks and "waver" in looks:
+				var asked: int = hall.Auctions.next_bid(hall, 3)
+				var purse := int(hall.player.stones)
+				var said: String = hall.auction_bid(3)
+				check(int(hall.auction.index) == 1 and purse - int(hall.player.stones) == asked, "nobody keen left: three steps at once win it (%d)" % seed_value)
+				if highest >= asked + int(on_block.step):
+					frightened += 1
+					check(said.contains("没有人再举牌"), "and the hush is told")
+			elif seed_value % 2 == 0 and "keen" in looks:
+				hall.auction_bid(3)
+				check(int(hall.auction.index) == 0 and on_block.pressed and not hall.Auctions.bid_block(hall, 3).is_empty() and hall.Auctions.bid_block(hall).is_empty(), "one still keen answers, and there is no second leap on this lot")
+				refused += 1
+				var kept := Session.new()
+				check(kept.restore(JSON.parse_string(JSON.stringify(hall.snapshot()))) and kept.auction == hall.auction, "that it was used is saved")
+				break
+			else:
+				hall.auction_bid()
+	check(frightened > 0 and refused > 0, "both come up (%d, %d)" % [frightened, refused])
 	# The night market is an auction too.
 	var night := _game(9)
 	night.player.location = "market"

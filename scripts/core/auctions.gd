@@ -9,8 +9,12 @@ extends RefCounted
 ##   raises by steps; whenever a bidder still under their ceiling is outbid, the keenest of them answers
 ##   one step higher. When nobody answers the player, the lot is theirs; when the player passes, the
 ##   bidders settle it among themselves (the keenest pays a step over the runner-up's ceiling).
+## - Once a lot the player may press: `press.steps` steps at one go. Whoever would have to answer needs
+##   `press.margin` steps more in hand than the answer costs, else the leap frightens them off.
+## - Their faces tell where they stand (`look`): still keen, wavering (a press now would settle them) or
+##   out. The closed ones show nothing to a player whose 神识 is below their own.
 ## - Lots the player does not win are told in the chronicle: who took them, and for how much.
-## State while it runs: s.auction = {"id", "lots": [{"item", "count", "start", "step", "value"}],
+## State while it runs: s.auction = {"id", "lots": [{"item", "count", "start", "step", "value", "pressed"?}],
 ## "index", "price", "leader" ("" | "player" | a person), "bidders": [ids]}.
 
 static func data(s) -> Dictionary:
@@ -110,7 +114,28 @@ static func bid_block(s, steps: int = 1) -> String:
 		return "你的出价最高，等对手应价。"
 	if int(s.player.stones) < next_bid(s, steps):
 		return "灵石不足：要出 %d 灵石。" % next_bid(s, steps)
+	if steps > 1 and bool(lot(s).get("pressed", false)):
+		return "这一件你已经连加过一回，再吓不住谁了。"
 	return ""
+
+## Where a bidder stands on the current lot: "keen", "waver", "out", or "closed" when it does not show.
+static func look(s, person_id: String) -> String:
+	if str(s.person(person_id).get("personality", "")) in data(s).closed and s.sense() < s.person_sense(person_id):
+		return "closed"
+	var current := lot(s)
+	var most := ceiling(s, person_id, current)
+	if most < next_bid(s) + int(current.step):
+		return "out"
+	var press: Dictionary = data(s).press
+	if not bool(current.get("pressed", false)) and most < next_bid(s, int(press.steps)) + int(current.step) * (1 + int(press.margin)):
+		return "waver"
+	return "keen"
+
+## The same in words, the same words while they stand so on this lot.
+static func look_text(s, person_id: String) -> String:
+	var kind := look(s, person_id)
+	var words: Array = data(s).looks[kind]
+	return words[int(_roll(s, "%s:%d:look:%s:%s" % [s.auction.id, int(s.auction.index), kind, person_id]) * words.size())]
 
 ## The player raises; the keenest bidder still under their ceiling answers a step higher, or the lot is
 ## the player's.
@@ -123,6 +148,11 @@ static func bid(s, steps: int = 1) -> String:
 	var current := lot(s)
 	var answer := int(s.auction.price) + int(current.step)
 	var keen := _keen(s, answer, "player")
+	if steps > 1 and not keen.is_empty():
+		current["pressed"] = true
+		keen = _keen(s, answer + int(current.step) * int(data(s).press.margin), "player")
+		if keen.is_empty():
+			return "你一口气加上去，满座静了一静，没有人再举牌。 " + _sold(s)
 	if keen.is_empty():
 		return _sold(s)
 	s.auction.price = answer
