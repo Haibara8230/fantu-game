@@ -519,10 +519,15 @@ func _qi_years() -> void:
 	game.wait(1)
 	_settle(game)
 	check(game.story_at("mirror", "accounts"), "after the full moon, the crest's accounts")
-	for asked: Array in [["boatman", "crest_boatman"], ["storyteller", "crest_storyteller"], ["qin_yan", "crest_qin"]]:
+	for asked: Array in [["boatman", "crest_boatman", "crest_ferry"], ["storyteller", "crest_storyteller", "crest_teahouse"], ["qin_yan", "crest_qin", "crest_street"]]:
 		_visit(game, str(asked[0]))
 		check(_option(game, str(asked[0]), "crest").get("available", false), "%s can be asked about the crest" % asked[0])
 		game.interact(str(asked[0]), "crest")
+		check(game.pending_event.get("id", "") == str(asked[2]) and game.Events.scene(game).size() >= 5, "%s tells it as a scene" % asked[0])
+		check(game.story_at("mirror", "accounts") and not game.has_flag(str(asked[1])), "nothing is settled before it has been told")
+		if str(asked[0]) == "qin_yan":
+			check(game.Events.scene(game).any(func(beat: Dictionary) -> bool: return "一个毛病" in str(beat.text)) and not game.Events.scene(game).any(func(beat: Dictionary) -> bool: return "小声" in str(beat.text)), "the last one asked hears what the other two said, and only what happened")
+		_settle(game)
 		check(game.has_flag(str(asked[1])), "%s tells their account" % asked[0])
 	game.wait(1)
 	_settle(game)

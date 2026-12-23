@@ -96,12 +96,12 @@
         "label": "交出五株灵草（灵石 +50）",
         "conditions": [{"herbs_at_least": 5}],
         "effects": [{"herbs": -5}, {"stones": 50}, {"relation": ["shen_mo", 1]}],
-        "chronicle": "你交给沈墨五株灵草，得灵石五十，彼此更熟络了些。"
+        "chronicle": "你交给沈墨五株灵草，得灵石五十，彼此更熟络了些。", "ways": ["沈墨把五株灵草一株一株翻过来看，看完推给你五十灵石：“叶子朝上摘的。会摘。”"]
       },
       {
         "id": "decline",
         "label": "婉拒",
-        "chronicle": "你婉拒了沈墨的托付。"
+        "chronicle": "你婉拒了沈墨的托付。", "ways": ["你说这回不凑手。沈墨点点头，把那张方子又压回了砚台底下。"]
       }
     ]
   },
@@ -141,11 +141,11 @@
         "label": "循着兽踪绕开（樊九所授）",
         "conditions": [{"flag": "beast_lore"}],
         "effects": [],
-        "chronicle": "你先一步认出了乱石后的爪印，绕到下风处，悄无声息地过去了。"
+        "chronicle": "你先一步认出了乱石后的爪印，绕到下风处，悄无声息地过去了。", "ways": ["乱石后头静得不对，鸟都不叫。你想起樊九的话，从下风处绕了过去，回头看时，那头狼还盯着空空的山道。", "爪印是新的，朝南。你往北多走了一里地，省下一架。"]
       },
       {"id": "fight", "label": "迎战", "effects": [{"battle": "wolf"}], "chronicle": "你在山道上与妖狼斗法。", "ways": ["你站住了，狼也站住了。谁也没有先退。", "它扑下来的时候，你已经把路让开了半步。"]},
       {"id": "lure", "label": "抛出一株灵草引开它", "conditions": [{"herbs_at_least": 1}], "effects": [{"herbs": -1}], "chronicle": "你抛出一株灵草引开妖狼，绕路而行。", "ways": ["你把一株灵草抛到坡下。妖狼看看草，看看你，像是在算哪一样更费牙，最后往坡下去了。"]},
-      {"id": "awe", "label": "放出威压吓退它（筑基）", "conditions": [{"realm_at_least": 1}], "effects": [], "chronicle": "你放出一丝筑基修士的威压，妖狼夹着尾巴逃进了林子。"}
+      {"id": "awe", "label": "放出威压吓退它（筑基）", "conditions": [{"realm_at_least": 1}], "effects": [], "chronicle": "你放出一丝筑基修士的威压，妖狼夹着尾巴逃进了林子。", "ways": ["你看了它一眼。那头狼把已经迈出来的前腿又收了回去。"]}
     ]
   },
   "river_pirates": {
@@ -160,7 +160,7 @@
     "choices": [
       {"id": "fight", "label": "迎战", "effects": [{"battle": "shui_fei"}], "chronicle": "你在河心与白鹭渡的水匪斗法。", "ways": ["船晃得厉害。你还没站稳，头一个水匪已经跳过来了。", "老艄公把篙一横，蹲下去抱住了头，动作熟得很。你往船头走了两步。", "“又是你？”船头那个水匪看清了你的脸，骂了一声，还是跳了过来。"]},
       {"id": "pay", "label": "交出二十块灵石", "conditions": [{"stones_at_least": 20}], "effects": [{"stones": -20}], "chronicle": "你交出二十块灵石，水匪收了钱，撑着快船隐进芦苇丛。", "ways": ["你数出二十块灵石。水匪数了一遍，抛回来一块：“这块缺角。换一块。”"]},
-      {"id": "wade", "label": "弃船涉水绕开（气血 -15）", "effects": [{"hp": -15}], "chronicle": "你跃下渡船，踏着浅滩绕开水匪，一身泥水上了岸。"}
+      {"id": "wade", "label": "弃船涉水绕开（气血 -15）", "effects": [{"hp": -15}], "chronicle": "你跃下渡船，踏着浅滩绕开水匪，一身泥水上了岸。", "ways": ["水比看着的深。你蹚到对岸，倒出一只靴子里的泥，又倒出另一只里的一条小鱼。"]}
     ]
   },
   "pursued_traveller": {
@@ -174,7 +174,7 @@
     "choices": [
       {"id": "save", "label": "出手相救", "effects": [{"battle": "zhui_bing"}, {"mind": 2}], "chronicle": "你挡在采药人身前，与追来的劫修斗法。", "ways": ["采药人躲到你背后，躲得太急，把你也撞了个趔趄。劫修已经到了。", "你往路中间一站。采药人在后头小声说：“他左腿有伤，我砸的。”"]},
       {"id": "hide", "label": "给他指条小路，让他快走", "effects": [{"mind": 1}], "chronicle": "你给采药人指了条林间小路，他千恩万谢地钻进了林子。", "ways": ["你指了条小路。采药人跑出几步又折回来，塞给你一块饼，这才真的跑了。"]},
-      {"id": "leave", "label": "不管闲事", "chronicle": "你侧身让过采药人，没有多管闲事。"}
+      {"id": "leave", "label": "不管闲事", "chronicle": "你侧身让过采药人，没有多管闲事。", "ways": ["你往路边让了让。采药人看了你一眼，没有再开口，接着往前跑了。"]}
     ]
   },
   "demon_scout": {
@@ -201,9 +201,9 @@
     "conditions": [{"realm_at_least": 1}],
     "text": "一个披着血红斗篷的修士拦在路中，刀刃上的血还没干：“血煞教办事。识相的，把灵石留下。”",
     "choices": [
-      {"id": "fight", "label": "迎战（死斗：落败即身死，开打时自动留下劫前存档）", "effects": [{"battle": "xuesha_tu"}, {"deadly": true}], "chronicle": "你与拦路的血煞教徒以命相搏。"},
-      {"id": "pay", "label": "交出四十块灵石", "conditions": [{"stones_at_least": 40}], "effects": [{"stones": -40}], "chronicle": "你丢下四十块灵石，血煞教徒冷笑着让开了路。"},
-      {"id": "dash", "label": "拼着受伤冲过去（气血 -25）", "effects": [{"hp": -25}], "chronicle": "你硬受了一刀，冲过拦截，头也不回地赶路。"}
+      {"id": "fight", "label": "迎战（死斗：落败即身死，开打时自动留下劫前存档）", "effects": [{"battle": "xuesha_tu"}, {"deadly": true}], "chronicle": "你与拦路的血煞教徒以命相搏。", "ways": ["那几个人连名字也没问。你先动了手。", "为首的那个刀上还有旧血。你往左挪了半步，让日头照着他的眼。"]},
+      {"id": "pay", "label": "交出四十块灵石", "conditions": [{"stones_at_least": 40}], "effects": [{"stones": -40}], "chronicle": "你丢下四十块灵石，血煞教徒冷笑着让开了路。", "ways": ["四十块灵石扔在地上，他们弯腰去捡。你从那几个后脑勺旁边走了过去，走得很慢。"]},
+      {"id": "dash", "label": "拼着受伤冲过去（气血 -25）", "effects": [{"hp": -25}], "chronicle": "你硬受了一刀，冲过拦截，头也不回地赶路。", "ways": ["刀从背后追上来，没有追上你的人，追上了一层皮肉。你一口气跑出五里地。"]}
     ]
   },
   "road_rogue": {
@@ -216,8 +216,8 @@
     "repeat": {"cooldown_days": 90},
     "text": "一名蒙面修士横剑拦路：“此路是我开，留下十块灵石，放你过去。”",
     "choices": [
-      {"id": "pay", "label": "交出十块灵石", "conditions": [{"stones_at_least": 10}], "effects": [{"stones": -10}], "chronicle": "你交出十块灵石，劫修让开了路。"},
-      {"id": "fight", "label": "拔剑相向", "effects": [{"battle": "rogue"}], "chronicle": "你拔剑与拦路劫修斗法。"}
+      {"id": "pay", "label": "交出十块灵石", "conditions": [{"stones_at_least": 10}], "effects": [{"stones": -10}], "chronicle": "你交出十块灵石，劫修让开了路。", "ways": ["你给了十块灵石。劫修掂了掂，让开路，还提醒你前头那座桥板松了。"]},
+      {"id": "fight", "label": "拔剑相向", "effects": [{"battle": "rogue"}], "chronicle": "你拔剑与拦路劫修斗法。", "ways": ["“买路钱。”“没有。”话说到这儿，也就没什么可说的了。", "劫修的刀举到一半，看清了你的站法，有些后悔。可他身后还有人看着。"]}
     ]
   },
   "road_peddler": {
@@ -230,9 +230,9 @@
     "repeat": {"cooldown_days": 30},
     "text": "路边树下歇着一位行脚药贩，担子里装着些丹药和灵草，见你过来便招呼。",
     "choices": [
-      {"id": "buy_pill", "label": "买一枚筑基丹（70 灵石）", "conditions": [{"stones_at_least": 70}], "effects": [{"stones": -70}, {"pills": 1}], "chronicle": "你从行脚药贩手中买下一枚筑基丹。"},
-      {"id": "sell_herbs", "label": "卖给他三株灵草（20 灵石）", "conditions": [{"herbs_at_least": 3}], "effects": [{"herbs": -3}, {"stones": 20}], "chronicle": "你把三株灵草卖给行脚药贩，得灵石二十。"},
-      {"id": "leave", "label": "点头告辞", "chronicle": "你与行脚药贩寒暄几句，各自赶路。"}
+      {"id": "buy_pill", "label": "买一枚筑基丹（70 灵石）", "conditions": [{"stones_at_least": 70}], "effects": [{"stones": -70}, {"pills": 1}], "chronicle": "你从行脚药贩手中买下一枚筑基丹。", "ways": ["钱货郎从担子最底下摸出一只小瓶，拿袖子擦了擦：“这一枚，我自己都没舍得多看。”你付了灵石，收好筑基丹。"]},
+      {"id": "sell_herbs", "label": "卖给他三株灵草（20 灵石）", "conditions": [{"herbs_at_least": 3}], "effects": [{"herbs": -3}, {"stones": 20}], "chronicle": "你把三株灵草卖给行脚药贩，得灵石二十。", "ways": ["三株灵草换了二十灵石。他把草插在担子头上，走远了还看得见一点绿。"]},
+      {"id": "leave", "label": "点头告辞", "chronicle": "你与行脚药贩寒暄几句，各自赶路。", "ways": ["你们隔着路点了点头。他往东，你往西，铃铛响了好一阵才听不见。"]}
     ]
   },
   "road_wounded": {
@@ -1318,7 +1318,7 @@
             "flag": "rushi_qianlong"
           }
         ],
-        "chronicle": "你报名参加了潜龙会。"
+        "chronicle": "你报名参加了潜龙会。", "ways": ["记名的执事翻到你上一回的名字，拿笔在旁边又画了一道：“又是你。这回往上走走。”"]
       },
       {
         "id": "watch",
@@ -1337,7 +1337,7 @@
             "flag": "rushi_qianlong"
           }
         ],
-        "chronicle": "你在台下看完了这一届潜龙会。闻人照凑在你旁边，把每个人的路数都讲得头头是道——剑修一招接一招不停，体修硬吃对手的招，阵修总要先花一回合布阵。"
+        "chronicle": "你在台下看完了这一届潜龙会。闻人照凑在你旁边，把每个人的路数都讲得头头是道——剑修一招接一招不停，体修硬吃对手的招，阵修总要先花一回合布阵。", "ways": ["这一届你没有上台。看台上的瓜子换了新炒的，台上的人也换了一茬。闻人照照旧坐你旁边，照旧把每一场都猜错了一半。"]
       }
     ]
   },

@@ -233,7 +233,7 @@ static func _another_way(entry: Dictionary, content) -> String:
 	var plain := str(content.chronicle.get(entry.id, "（失传的记载）"))
 	var way := int(entry.args.get("way", 0))
 	if str(entry.id) == "battle_victory":
-		var falls: Array = content.retellings.falls.get(str(entry.args.get("enemy", "")), []) if entry.args.has("way") else []
+		var falls: Array = content.retellings.falls.get(str(entry.args.get("enemy", "")), []) if way >= 0 and entry.args.has("way") else []
 		var brought: Array[String] = []
 		for part: Array in [["stones", "%d 灵石"], ["xp", "%d 修为"], ["herbs", "%d 株回春草"]]:
 			if int(entry.args.get(part[0], 0)) > 0:

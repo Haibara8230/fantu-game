@@ -91,7 +91,7 @@ func _brushing() -> void:
 	check(Combat.trifling(game), "a wolf is a trifle at 圆满")
 	var stones := int(game.player.stones)
 	var text: String = game.conclude("", {})
-	check(game.battle.is_empty() and int(game.player.stones) > stones and text.contains("一招便了结"), "so it falls without a duel, and pays (%s)" % text)
+	check(game.battle.is_empty() and int(game.player.stones) > stones and text.contains("山谷妖狼") and not game.content.retellings.falls.wolf.any(func(fall: String) -> bool: return text.contains(fall)), "so it falls without a duel, and pays (%s)" % text)
 	game.brush_weak = false
 	Combat.begin_battle(game, "wolf", "event")
 	game.conclude("", {})

@@ -606,8 +606,16 @@ static func interact(s, person_id: String, option_id: String) -> String:
 					s.acting_npc = ""
 					if not s.battle.is_empty():
 						s.battle.npc = person_id
-			text = s.log_event("npc", record)
+			# One told as a scene is told there, line by line, and ends by its choices (events.gd).
+			var staged := str(_interaction(someone, option_id).get("scene", ""))
+			text = s.log_event("npc", record) if staged.is_empty() else Events.start(s, staged)
 	return s.conclude(text)
+
+static func _interaction(someone: Dictionary, id: String) -> Dictionary:
+	for interaction: Dictionary in someone.get("interactions", []):
+		if interaction.id == id:
+			return interaction
+	return {}
 
 # --- Lives: what generated people make of their lives (batch 3) ---------------------------------
 # world.lives: {"origin": the day the lives' rules took over (a new world's first day, or the day a

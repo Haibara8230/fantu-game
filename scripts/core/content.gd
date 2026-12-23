@@ -3173,6 +3173,8 @@ func _validate_interactions(listed: Variant) -> String:
 			return "交互 %s 月度货品组无效" % interaction.id
 		if interaction.has("cooldown_days") and not _whole(interaction.cooldown_days):
 			return "交互 %s 冷却无效" % interaction.id
+		if interaction.has("scene") and (not events.get(interaction.scene, {}).has("choices") or str(events[interaction.scene].get("trigger", "")) != "manual"):
+			return "交互 %s 的场面须是带选项的手动事件" % interaction.id
 		var problem := _validate_conditions(interaction.get("conditions", []))
 		if problem.is_empty():
 			problem = _validate_effects(interaction.get("effects", []))

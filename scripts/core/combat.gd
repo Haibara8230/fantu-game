@@ -97,7 +97,7 @@ static func trifling(s) -> bool:
 static func brush_aside(s) -> String:
 	var text: String = s.log_event("brushed_aside", {"enemy": str(s.battle.enemy_id)})
 	s.combat_events.clear()
-	var won := _win(s)
+	var won := _win(s, true)
 	s.combat_events.clear()
 	return text + " " + won
 
@@ -2424,7 +2424,7 @@ static func _counter_style(s) -> String:
 	var sect_id: String = s.battle.get("opponent_sect", "qingyun")
 	return str(s.content.sects[sect_id].skills[0])
 
-static func _win(s) -> String:
+static func _win(s, brushed: bool = false) -> String:
 	if not s.battle.get("pack", []).is_empty():
 		return _next_foe(s)
 	s.combat_events.append({"type": "end", "result": "win"})
@@ -2469,7 +2469,11 @@ static func _win(s) -> String:
 	s.player.stones += int(enemy.reward_stones)
 	s.add_item("huichun_grass", int(enemy.reward_herbs))
 	s.battle.clear()
-	var message: String = s.log_event("battle_victory", {"enemy": enemy_id, "stones": int(enemy.reward_stones), "xp": int(enemy.reward_xp), "herbs": int(enemy.reward_herbs)})
+	var tale := {"enemy": enemy_id, "stones": int(enemy.reward_stones), "xp": int(enemy.reward_xp), "herbs": int(enemy.reward_herbs)}
+	# Its fall has been told already (brush_aside): only what it brought.
+	if brushed:
+		tale.way = -1
+	var message: String = s.log_event("battle_victory", tale)
 	# 恩怨与悬赏 (feuds.gd): a grudge settled, an outlaw taken, or a comrade left to remember.
 	if not grudge_id.is_empty():
 		message += " " + s.Feuds.fight_over(s, grudge_id, true)
