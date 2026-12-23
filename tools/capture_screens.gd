@@ -263,6 +263,16 @@ func _run() -> void:
 	main.set_view("place")
 	s.player.location = "sect"
 	main.set_view("place")
+	# The beasts drawn by code (tools/art/make_beasts.py), each on its own ground.
+	for pair: Array in [["ye_zhu", "ridge"], ["songwen_mang", "ridge"], ["ying_lang", "wild"], ["huo_yi", "wild"], ["chiban_bao", "wild"], ["yin_fu", "ruin"], ["xue_zhu", "ruin"], ["shi_kui", "ruin"], ["canzhen_kui", "ruin"]]:
+		s.player.location = pair[1]
+		s.begin_battle(pair[0], "event")
+		main.render()
+		await create_timer(0.8).timeout
+		await _shot("18z_%s" % pair[0])
+		s.battle = {}
+	s.player.location = "sect"
+	main.set_view("place")
 	s.start_battle("disciple")
 	await _shot("18_battle")
 	# 应对 (tempo.gd): a wound-up blow about to land with a repeated art, then an opponent off its feet.
