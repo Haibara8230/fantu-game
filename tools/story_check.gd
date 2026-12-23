@@ -164,6 +164,12 @@ func _walk_person(person_id: String) -> void:
 			for condition: Dictionary in conditions:
 				if condition.has("story_at") and str(condition.story_at[0]) == str(effect.story_advance):
 					_add(advancers, "%s/%s" % condition.story_at, {"site": site, "effects": interaction.get("effects", [])})
+		# One told as a scene (people.gd interact) moves its story on by the choices that end it.
+		for choice: Dictionary in content.events.get(str(interaction.get("scene", "")), {}).get("choices", []):
+			var ending: Array = choice.get("effects", [])
+			for condition: Dictionary in conditions:
+				if condition.has("story_at") and ending.any(func(effect: Dictionary) -> bool: return str(effect.get("story_advance", "")) == str(condition.story_at[0])):
+					_add(advancers, "%s/%s" % condition.story_at, {"site": "%s·%s" % [site, choice.label], "effects": ending})
 
 ## A section of other data, each entry named after itself where it has a name.
 func _walk_section(label: String, data: Variant) -> void:

@@ -191,6 +191,8 @@ func _sect_storylines(game: Session) -> void:
 	game.wait(1)
 	check(game.story_at("lineage", "foundation") and game.world.letters.any(func(letter: Dictionary) -> bool: return letter.story == "lineage" and letter.step == "foundation"), "reaching 圆满 brings his 传音")
 	game.interact("gu_changgeng", "ask_foundation")
+	check(game.story_at("lineage", "foundation") and game.pending_event.id == "ask_gu_foundation", "he tells it before anything is settled")
+	game.choose_event("stand")
 	check(game.story_step("lineage").id == "ruin" and game.item_count("ningqi_pill") == 1, "his lesson comes with a 凝气丹")
 
 func _saves(game: Session) -> void:
@@ -259,6 +261,8 @@ func _key_people() -> void:
 	check(liu.story_at("liu_squatter", "persuade") and liu.world.letters.back().npc == "wounded", "柳寒舟 asks by 传音 to spare his brother")
 	liu.travel("ruin")
 	liu.interact("squatter", "persuade")
+	check(not liu.has_flag("ruin_cleared") and liu.pending_event.id == "ruin_brother", "he hears the words out first")
+	liu.choose_event("word")
 	check(liu.has_flag("ruin_cleared") and liu.npc_location("squatter").is_empty() and liu.story_step("liu_squatter").id == "wait_thanks", "his words send 石寒 away and open the cave")
 	var stones := int(liu.player.stones)
 	liu.wait(40)
@@ -492,6 +496,7 @@ func _qi_years() -> void:
 	_visit(game, "shen_mo")
 	check(_option(game, "shen_mo", "ask_foundation").get("available", false), "沈墨 can be asked about 筑基")
 	game.interact("shen_mo", "ask_foundation")
+	game.choose_event("take")
 	check(game.story_at("zhuji_plan", "pill"), "then the pill is the first thing to find")
 	game.add_item("foundation_pill", 1)
 	game.wait(1)

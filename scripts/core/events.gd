@@ -345,7 +345,7 @@ static func apply(s, effects: Array) -> void:
 				if sound_at >= 0 and int(person.relation) >= sound_at:
 					s.exchange_sound(value[0])
 			"leave":
-				s.npc_depart(s.acting_npc)
+				s.npc_depart(value if value is String else s.acting_npc)
 			"battle":
 				s.begin_battle(value, "event")
 			"pack":

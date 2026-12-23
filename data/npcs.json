@@ -35,13 +35,7 @@
       "core": "结丹了？药铺里的好丹，往后按金丹修士的成色给你备着。"
     },
     "interactions": [
-      {
-        "id": "ask_foundation",
-        "label": "请教筑基的门道",
-        "conditions": [{"story_at": ["zhuji_plan", "ask"]}],
-        "effects": [{"story_advance": "zhuji_plan"}],
-        "chronicle": "沈墨把药杵一搁：“筑基三样：丹、人、地。丹，我这里二百八十灵石一枚，秋拍、潜龙会、钱货郎手里也有，便宜些；人，冲关时得有个信得过的人守着；地，客栈静房凑合，溪畔竹舍清净，落霞谷深处传说有处灵眼——最好。”"
-      },
+      {"id": "ask_foundation", "label": "请教筑基的门道", "conditions": [{"story_at": ["zhuji_plan", "ask"]}], "chronicle": "沈墨把药杵一搁：“筑基三样：丹、人、地。丹，我这里二百八十灵石一枚，秋拍、潜龙会、钱货郎手里也有，便宜些；人，冲关时得有个信得过的人守着；地，客栈静房凑合，溪畔竹舍清净，落霞谷深处传说有处灵眼——最好。”", "scene": "ask_shen_foundation"},
       {
         "id": "request",
         "label": "代他收五株回春草（灵石 +50）",
@@ -229,65 +223,8 @@
         "once": true,
         "chronicle": "沈墨把药杵搁下：“认草是根，成药是枝。回春温和，凝露清润；先学治伤与回气，往后再想大丹。”"
       },
-      {
-        "id": "offer_order",
-        "label": "接一份小药单，学着配药周转",
-        "conditions": [
-          {
-            "flag": "rushi_done"
-          },
-          {
-            "story_state": [
-              "shen_order",
-              "none"
-            ]
-          }
-        ],
-        "effects": [
-          {
-            "recipe": "liaoshang"
-          },
-          {
-            "start_story": "shen_order"
-          }
-        ],
-        "once": true,
-        "chronicle": "你接下两枚疗伤丹的小订单，沈墨先传疗伤方，不强求必须亲自炼成。"
-      },
-      {
-        "id": "order_relief",
-        "label": "先给药农救急，请沈墨向药商说明（交两枚疗伤丹）",
-        "conditions": [
-          {
-            "story_at": [
-              "shen_order",
-              "decide"
-            ]
-          },
-          {
-            "item_at_least": [
-              "liaoshang_pill",
-              2
-            ]
-          }
-        ],
-        "effects": [
-          {
-            "item": [
-              "liaoshang_pill",
-              -2
-            ]
-          },
-          {
-            "flag": "medicine_relief"
-          },
-          {
-            "story_advance": "shen_order"
-          }
-        ],
-        "once": true,
-        "chronicle": "你把药先给了受伤药农，沈墨亲自向药商解释迟交。"
-      },
+      {"id": "offer_order", "label": "接一份小药单，学着配药周转", "conditions": [{"flag": "rushi_done"}, {"story_state": ["shen_order", "none"]}], "effects": [{"recipe": "liaoshang"}, {"start_story": "shen_order"}], "once": true, "chronicle": "“两枚疗伤丹，不急。”沈墨把一张方子推过来，“照着炼也行，去别处买来交也行。我看丹，不看来路。”"},
+      {"id": "order_relief", "label": "先给药农救急，请沈墨向药商说明（交两枚疗伤丹）", "conditions": [{"story_at": ["shen_order", "decide"]}, {"item_at_least": ["liaoshang_pill", 2]}], "effects": [{"item": ["liaoshang_pill", -2]}, {"flag": "medicine_relief"}, {"story_advance": "shen_order"}], "once": true, "chronicle": "两枚疗伤丹先给了药农。沈墨把药商催货的信翻过来，在背面写回话，写了三行，涂掉两行，最后只剩三个字：晚几日。"},
       {
         "id": "order_order",
         "label": "先履行药商订单，请沈墨安排伤者候药（交两枚疗伤丹）",
@@ -322,47 +259,8 @@
         "once": true,
         "chronicle": "你先把药交给约好的药商，沈墨另开一炉照料伤者；你答应过几日再去看看那人。"
       },
-      {
-        "id": "order_settle",
-        "label": "结清药单，收下回气方与三十灵石",
-        "conditions": [
-          {
-            "story_at": [
-              "shen_order",
-              "settle"
-            ]
-          }
-        ],
-        "effects": [
-          {
-            "story_advance": "shen_order"
-          }
-        ],
-        "once": true,
-        "chronicle": "你与沈墨核清药单，往后的来往多了一份信任。"
-      },
-      {
-        "id": "exam_hear_shen",
-        "label": "听他说明药铺为何不敢加价",
-        "conditions": [
-          {
-            "story_at": [
-              "inner_exam",
-              "work"
-            ]
-          },
-          {
-            "flag": "exam_mediation"
-          }
-        ],
-        "effects": [
-          {
-            "flag": "exam_shen_heard"
-          }
-        ],
-        "once": true,
-        "chronicle": "沈墨翻开药价旧账：药农有损耗，赊药的病人也多。价该讲清，急用药不该一概翻倍。"
-      },
+      {"id": "order_settle", "label": "结清药单，收下回气方与三十灵石", "conditions": [{"story_at": ["shen_order", "settle"]}], "effects": [{"story_advance": "shen_order"}], "once": true, "chronicle": "沈墨把账本转过来让你看，一笔一笔，连你上回多拿的一张包药纸都记着。“记着，不是要你还。”"},
+      {"id": "exam_hear_shen", "label": "听他说明药铺为何不敢加价", "conditions": [{"story_at": ["inner_exam", "work"]}, {"flag": "exam_mediation"}], "effects": [{"flag": "exam_shen_heard"}], "once": true, "chronicle": "沈墨翻开旧账。赊药的人名排了两页，有几个画了圈。“画圈的，是来还过的。”他说，“涨价容易。涨了，这两页里有一半人就不来了。不来，不是病好了。”"},
       {
         "id": "bounty_echo_turned_in",
         "label": "问天南悬赏的后续",
@@ -764,39 +662,7 @@
       "breakthrough": "听说你筑基了。当年松林里那两株回春草，我记一辈子。"
     },
     "interactions": [
-      {
-        "id": "heal",
-        "label": "以两株回春草为他疗伤",
-        "conditions": [
-          {
-            "item_at_least": [
-              "huichun_grass",
-              2
-            ]
-          }
-        ],
-        "effects": [
-          {
-            "item": [
-              "huichun_grass",
-              -2
-            ]
-          },
-          {
-            "flag": "helped_wanderer"
-          },
-          {
-            "relation": [
-              "wounded",
-              30
-            ]
-          },
-          {
-            "leave": true
-          }
-        ],
-        "chronicle": "你以两株回春草为柳寒舟疗伤，他道谢后蹒跚离去。", "ways": ["柳寒舟看见你手里的回春草，先笑了：“又是你。又是我。”两株敷下去，他站了一会儿，自己走了，走得比上回直。"]
-      }
+      {"id": "heal", "label": "以两株回春草为他疗伤", "conditions": [{"item_at_least": ["huichun_grass", 2]}], "effects": [{"item": ["huichun_grass", -2]}], "chronicle": "你以两株回春草为柳寒舟疗伤，他道谢后蹒跚离去。", "scene": "pines_wounded"}
     ],
     "phases": [
       {
@@ -1006,13 +872,7 @@
         "effects": [{"battle": "ruin_rogue"}],
         "chronicle": "你踏入石门，与占据洞府的散修斗法。"
       },
-      {
-        "id": "persuade",
-        "label": "转告柳寒舟的话",
-        "conditions": [{"story_at": ["liu_squatter", "persuade"]}],
-        "effects": [{"story_advance": "liu_squatter"}, {"flag": "ruin_cleared"}, {"leave": true}],
-        "chronicle": "你把柳寒舟的话一字不差地转告石寒。"
-      }
+      {"id": "persuade", "label": "转告柳寒舟的话", "conditions": [{"story_at": ["liu_squatter", "persuade"]}], "chronicle": "你把柳寒舟的话一字不差地转告石寒。", "scene": "ruin_brother"}
     ]
   },
   "azhi": {
@@ -1290,94 +1150,10 @@
         "once": true,
         "chronicle": "阿芷说，伤者已经用上了药，药商也听到了沈墨的说明。她叮嘱你，既答应的事，就再回药铺把账结清。"
       },
-      {
-        "id": "exam_hear_azhi",
-        "label": "听她说明药农为何急着涨价",
-        "conditions": [
-          {
-            "story_at": [
-              "inner_exam",
-              "work"
-            ]
-          },
-          {
-            "flag": "exam_mediation"
-          }
-        ],
-        "effects": [
-          {
-            "flag": "exam_azhi_heard"
-          }
-        ],
-        "once": true,
-        "chronicle": "阿芷说路上花的时日和折损都得算，单压草价，最后没人肯去走险路。"
-      },
-      {
-        "id": "exam_witness_patrol",
-        "label": "核实清剿狼群后的药路",
-        "conditions": [
-          {
-            "story_at": [
-              "inner_exam",
-              "witness"
-            ]
-          },
-          {
-            "flag": "exam_patrol"
-          }
-        ],
-        "effects": [
-          {
-            "story_advance": "inner_exam"
-          }
-        ],
-        "once": true,
-        "chronicle": "阿芷说，狼群的踪迹少了，药农敢结伴走那条路；仍须认清险处，不能见一场胜仗便以为山里无事。"
-      },
-      {
-        "id": "exam_witness_alchemy",
-        "label": "核实丹房备药是否够用",
-        "conditions": [
-          {
-            "story_at": [
-              "inner_exam",
-              "witness"
-            ]
-          },
-          {
-            "flag": "exam_alchemy"
-          }
-        ],
-        "effects": [
-          {
-            "story_advance": "inner_exam"
-          }
-        ],
-        "once": true,
-        "chronicle": "阿芷打开巡山药箱，疗伤丹与回气丹各有标记：“你备的药到了，出门受伤的人就多一份把握。”"
-      },
-      {
-        "id": "exam_witness_mediation",
-        "label": "核实两边是否按约明列药价",
-        "conditions": [
-          {
-            "story_at": [
-              "inner_exam",
-              "witness"
-            ]
-          },
-          {
-            "flag": "exam_mediation"
-          }
-        ],
-        "effects": [
-          {
-            "story_advance": "inner_exam"
-          }
-        ],
-        "once": true,
-        "chronicle": "阿芷展开新价簿，损耗与赊账分开记着：“沈掌柜也认这本账。急用药留了一份，平常生意照做。”"
-      }
+      {"id": "exam_hear_azhi", "label": "听她说明药农为何急着涨价", "conditions": [{"story_at": ["inner_exam", "work"]}, {"flag": "exam_mediation"}], "effects": [{"flag": "exam_azhi_heard"}], "once": true, "chronicle": "阿芷掰着手指头算：上山两天，下山两天，下雨不能走，去年摔断腿的有两个。算完她把手一摊：“草价里头，没写这些。”"},
+      {"id": "exam_witness_patrol", "label": "核实清剿狼群后的药路", "conditions": [{"story_at": ["inner_exam", "witness"]}, {"flag": "exam_patrol"}], "effects": [{"story_advance": "inner_exam"}], "once": true, "chronicle": "“前天有三个人结伴去了北坡，唱着歌回来的。”阿芷想了想，“唱得很难听。从前他们不敢出声。”"},
+      {"id": "exam_witness_alchemy", "label": "核实丹房备药是否够用", "conditions": [{"story_at": ["inner_exam", "witness"]}, {"flag": "exam_alchemy"}], "effects": [{"story_advance": "inner_exam"}], "once": true, "chronicle": "阿芷打开巡山的药箱给你看，疗伤丹和回气丹各归各的格子，格子里垫着干草。“颠了一路，一枚也没碎。”"},
+      {"id": "exam_witness_mediation", "label": "核实两边是否按约明列药价", "conditions": [{"story_at": ["inner_exam", "witness"]}, {"flag": "exam_mediation"}], "effects": [{"story_advance": "inner_exam"}], "once": true, "chronicle": "新的价目贴在药坡口的木牌上，两张挨着。阿芷说，头一天来看的人最多，第二天就没人看了。“没人看，就是没人吵了。”"}
     ],
     "talk_variants": [
       {
@@ -1441,20 +1217,8 @@
       "“云溪的潜龙会五年一回，咱们外门年轻的都去，夺魁能得一枚筑基丹。”"
     ],
     "interactions": [
-      {
-        "id": "hand_dew",
-        "label": "交上三株凝露草",
-        "conditions": [{"story_at": ["errands", "dew"]}, {"item_at_least": ["ninglu_grass", 3]}],
-        "effects": [{"item": ["ninglu_grass", -3]}, {"story_advance": "errands"}],
-        "chronicle": "你把三株凝露草交给许清和。"
-      },
-      {
-        "id": "wolf_report",
-        "label": "回禀斩狼之事",
-        "conditions": [{"story_at": ["errands", "wolf_report"]}],
-        "effects": [{"story_advance": "errands"}],
-        "chronicle": "你把狼牙交给许清和。"
-      },
+      {"id": "hand_dew", "label": "交上三株凝露草", "conditions": [{"story_at": ["errands", "dew"]}, {"item_at_least": ["ninglu_grass", 3]}], "effects": [{"item": ["ninglu_grass", -3]}, {"story_advance": "errands"}], "chronicle": "许清和把三株凝露草举到窗边照了照，挑出一片枯叶：“剩下的都好。”"},
+      {"id": "wolf_report", "label": "回禀斩狼之事", "conditions": [{"story_at": ["errands", "wolf_report"]}], "effects": [{"story_advance": "errands"}], "chronicle": "你把狼牙放在桌上。许清和拿起来看了看，悄悄把椅子往后挪了半步。"},
       {
         "id": "exam_pills",
         "label": "交丹房备药（疗伤丹、回气丹各两枚）",
@@ -1558,301 +1322,18 @@
       "“筑基之后神识敏锐，许多从前看不见的东西，就看得见了。”"
     ],
     "interactions": [
-      {
-        "id": "ask_foundation",
-        "label": "请教筑基之道",
-        "conditions": [
-          {
-            "story_at": [
-              "lineage",
-              "foundation"
-            ]
-          }
-        ],
-        "effects": [
-          {
-            "story_advance": "lineage"
-          }
-        ],
-        "chronicle": "你向顾长庚请教筑基之道。"
-      },
-      {
-        "id": "valley_report",
-        "label": "回禀除蟒后药道与药农的近况",
-        "conditions": [
-          {
-            "story_at": [
-              "valley_aftermath",
-              "report"
-            ]
-          }
-        ],
-        "effects": [
-          {
-            "story_advance": "valley_aftermath"
-          }
-        ],
-        "once": true,
-        "chronicle": "你向顾长庚回禀药道重开之事，也谈起远行的打算。"
-      },
-      {
-        "id": "offer_exam",
-        "label": "请领内门考校（一次一百六十贡献）",
-        "conditions": [
-          {
-            "flag": "rushi_done"
-          },
-          {
-            "realm_at_least": 1
-          },
-          {
-            "not": {
-              "rank_at_least": "inner"
-            }
-          },
-          {
-            "story_state": [
-              "inner_exam",
-              "none"
-            ]
-          }
-        ],
-        "effects": [
-          {
-            "start_story": "inner_exam"
-          }
-        ],
-        "once": true,
-        "chronicle": "顾长庚给你一份自选考校，说明战功与筹药、调解都可记贡献，晋升门槛保持不变。"
-      },
-      {
-        "id": "exam_patrol",
-        "label": "以两次狼群战功应考（已有战功也算）",
-        "conditions": [
-          {
-            "story_at": [
-              "inner_exam",
-              "path"
-            ]
-          }
-        ],
-        "effects": [
-          {
-            "flag": "exam_patrol"
-          },
-          {
-            "story_advance": "inner_exam"
-          }
-        ],
-        "once": true,
-        "chronicle": "你选择以巡山战功应考。"
-      },
-      {
-        "id": "exam_alchemy",
-        "label": "替丹房筹两枚疗伤丹、两枚回气丹（可自炼或购买）",
-        "conditions": [
-          {
-            "story_at": [
-              "inner_exam",
-              "path"
-            ]
-          }
-        ],
-        "effects": [
-          {
-            "flag": "exam_alchemy"
-          },
-          {
-            "story_advance": "inner_exam"
-          }
-        ],
-        "once": true,
-        "chronicle": "你选择以筹备丹药应考。"
-      },
-      {
-        "id": "exam_mediation",
-        "label": "听药农与药铺两边的话，调解药价争议",
-        "conditions": [
-          {
-            "story_at": [
-              "inner_exam",
-              "path"
-            ]
-          }
-        ],
-        "effects": [
-          {
-            "flag": "exam_mediation"
-          },
-          {
-            "story_advance": "inner_exam"
-          }
-        ],
-        "once": true,
-        "chronicle": "你选择以调解争议应考。"
-      },
-      {
-        "id": "exam_patrol_report",
-        "label": "核验两次狼群战功",
-        "conditions": [
-          {
-            "story_at": [
-              "inner_exam",
-              "work"
-            ]
-          },
-          {
-            "flag": "exam_patrol"
-          },
-          {
-            "deed_at_least": [
-              "win:wolf_pack",
-              2
-            ]
-          }
-        ],
-        "effects": [
-          {
-            "story_advance": "inner_exam"
-          }
-        ],
-        "once": true,
-        "chronicle": "顾长庚核过两次清剿狼群的记录，让你再听听药农的回报。"
-      },
-      {
-        "id": "exam_mediate",
-        "label": "带两边的账与说法回报，约定明列草价和急用份额",
-        "conditions": [
-          {
-            "story_at": [
-              "inner_exam",
-              "work"
-            ]
-          },
-          {
-            "flag": "exam_mediation"
-          },
-          {
-            "flag": "exam_azhi_heard"
-          },
-          {
-            "flag": "exam_shen_heard"
-          }
-        ],
-        "effects": [
-          {
-            "story_advance": "inner_exam"
-          }
-        ],
-        "once": true,
-        "chronicle": "你把损耗、赊账与急用份额逐条说清，顾长庚让两边明列草价，不再只凭一句压价或涨价争执。"
-      },
-      {
-        "id": "exam_finish",
-        "label": "回报考校（一次一百六十贡献）",
-        "conditions": [
-          {
-            "story_at": [
-              "inner_exam",
-              "report"
-            ]
-          }
-        ],
-        "effects": [
-          {
-            "story_advance": "inner_exam"
-          }
-        ],
-        "once": true,
-        "chronicle": "你将核实过的事交回考校，顾长庚记下这次贡献。"
-      },
-      {
-        "id": "exam_switch_patrol",
-        "label": "改选巡山战功考校",
-        "conditions": [
-          {
-            "story_at": [
-              "inner_exam",
-              "work"
-            ]
-          },
-          {
-            "not": {
-              "flag": "exam_patrol"
-            }
-          }
-        ],
-        "effects": [
-          {
-            "clear_flag": "exam_alchemy"
-          },
-          {
-            "clear_flag": "exam_mediation"
-          },
-          {
-            "flag": "exam_patrol"
-          }
-        ],
-        "chronicle": "你改以巡山战功继续考校，尚未交付的材料仍留在行囊里，最终贡献仍只记一次。"
-      },
-      {
-        "id": "exam_switch_alchemy",
-        "label": "改选丹房筹药考校",
-        "conditions": [
-          {
-            "story_at": [
-              "inner_exam",
-              "work"
-            ]
-          },
-          {
-            "not": {
-              "flag": "exam_alchemy"
-            }
-          }
-        ],
-        "effects": [
-          {
-            "clear_flag": "exam_patrol"
-          },
-          {
-            "clear_flag": "exam_mediation"
-          },
-          {
-            "flag": "exam_alchemy"
-          }
-        ],
-        "chronicle": "你改以丹房筹药继续考校，尚未交付的材料仍留在行囊里，最终贡献仍只记一次。"
-      },
-      {
-        "id": "exam_switch_mediation",
-        "label": "改选药价调解考校",
-        "conditions": [
-          {
-            "story_at": [
-              "inner_exam",
-              "work"
-            ]
-          },
-          {
-            "not": {
-              "flag": "exam_mediation"
-            }
-          }
-        ],
-        "effects": [
-          {
-            "clear_flag": "exam_patrol"
-          },
-          {
-            "clear_flag": "exam_alchemy"
-          },
-          {
-            "flag": "exam_mediation"
-          }
-        ],
-        "chronicle": "你改以药价调解继续考校，尚未交付的材料仍留在行囊里，最终贡献仍只记一次。"
-      }
+      {"id": "ask_foundation", "label": "请教筑基之道", "conditions": [{"story_at": ["lineage", "foundation"]}], "chronicle": "你向顾长庚请教筑基之道。", "scene": "ask_gu_foundation"},
+      {"id": "valley_report", "label": "回禀除蟒后药道与药农的近况", "conditions": [{"story_at": ["valley_aftermath", "report"]}], "effects": [{"story_advance": "valley_aftermath"}], "once": true, "chronicle": "你说了药道，说了药农，也说了想出远门。顾长庚听到最后一句，把茶碗放下了：“哪天走？”"},
+      {"id": "offer_exam", "label": "请领内门考校（一次一百六十贡献）", "conditions": [{"flag": "rushi_done"}, {"realm_at_least": 1}, {"not": {"rank_at_least": "inner"}}, {"story_state": ["inner_exam", "none"]}], "effects": [{"start_story": "inner_exam"}], "once": true, "chronicle": "顾长庚把执事簿转过来，上头空着三行：巡山、筹药、调解。“挑一样你愿意做的，办完记一百六十贡献。三样都做，也只记一样。省得有人拿这个当买卖。”"},
+      {"id": "exam_patrol", "label": "以两次狼群战功应考（已有战功也算）", "conditions": [{"story_at": ["inner_exam", "path"]}], "effects": [{"flag": "exam_patrol"}, {"story_advance": "inner_exam"}], "once": true, "chronicle": "“狼。”顾长庚在簿上写了一个字，“两次。从前打过的也算，我不管那是哪年的狼。”"},
+      {"id": "exam_alchemy", "label": "替丹房筹两枚疗伤丹、两枚回气丹（可自炼或购买）", "conditions": [{"story_at": ["inner_exam", "path"]}], "effects": [{"flag": "exam_alchemy"}, {"story_advance": "inner_exam"}], "once": true, "chronicle": "“疗伤丹两枚，回气丹两枚。”顾长庚头也不抬，“买的也行。受伤的人不问丹是谁炼的。”"},
+      {"id": "exam_mediation", "label": "听药农与药铺两边的话，调解药价争议", "conditions": [{"story_at": ["inner_exam", "path"]}], "effects": [{"flag": "exam_mediation"}, {"story_advance": "inner_exam"}], "once": true, "chronicle": "“两边的话都听完，再开口。”顾长庚把笔搁下，“这一样最难。前头有个弟子只听了一边，回来挨了两边的骂。”"},
+      {"id": "exam_patrol_report", "label": "核验两次狼群战功", "conditions": [{"story_at": ["inner_exam", "work"]}, {"flag": "exam_patrol"}, {"deed_at_least": ["win:wolf_pack", 2]}], "effects": [{"story_advance": "inner_exam"}], "once": true, "chronicle": "顾长庚翻出清剿狼群的两笔记录，拿指甲在旁边掐了两道印。“狼是少了。山下的人觉不觉得少，你去问一声。”"},
+      {"id": "exam_mediate", "label": "带两边的账与说法回报，约定明列草价和急用份额", "conditions": [{"story_at": ["inner_exam", "work"]}, {"flag": "exam_mediation"}, {"flag": "exam_azhi_heard"}, {"flag": "exam_shen_heard"}], "effects": [{"story_advance": "inner_exam"}], "once": true, "chronicle": "你把折损、赊账和急用的份额一条一条摆出来。顾长庚听完，让两边各写一张价目，贴在一块儿。“贴在一块儿，就没人好意思乱写了。”"},
+      {"id": "exam_finish", "label": "回报考校（一次一百六十贡献）", "conditions": [{"story_at": ["inner_exam", "report"]}], "effects": [{"story_advance": "inner_exam"}], "once": true, "chronicle": "你把核实过的事说了一遍。顾长庚问了三句，句句问的都是你没提的那一处。"},
+      {"id": "exam_switch_patrol", "label": "改选巡山战功考校", "conditions": [{"story_at": ["inner_exam", "work"]}, {"not": {"flag": "exam_patrol"}}], "effects": [{"clear_flag": "exam_alchemy"}, {"clear_flag": "exam_mediation"}, {"flag": "exam_patrol"}], "chronicle": "“改打狼？行。”顾长庚划掉一行，添上一行，“簿子上划掉的，没人笑话你。”"},
+      {"id": "exam_switch_alchemy", "label": "改选丹房筹药考校", "conditions": [{"story_at": ["inner_exam", "work"]}, {"not": {"flag": "exam_alchemy"}}], "effects": [{"clear_flag": "exam_patrol"}, {"clear_flag": "exam_mediation"}, {"flag": "exam_alchemy"}], "chronicle": "“改筹药。”顾长庚换了一支笔，“已经备下的别扔，总有用得着的一天。”"},
+      {"id": "exam_switch_mediation", "label": "改选药价调解考校", "conditions": [{"story_at": ["inner_exam", "work"]}, {"not": {"flag": "exam_mediation"}}], "effects": [{"clear_flag": "exam_patrol"}, {"clear_flag": "exam_alchemy"}, {"flag": "exam_mediation"}], "chronicle": "“改调解。”顾长庚看了你一眼，“把耳朵带上。”"}
     ],
     "talk_variants": [
       {

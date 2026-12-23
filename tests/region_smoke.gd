@@ -490,6 +490,8 @@ func _people() -> void:
 	check("wounded" in forest.present_npcs(), "there during his window")
 	forest.set_item_count("huichun_grass", 2)
 	forest.interact("wounded", "heal")
+	check(forest.pending_event.get("id", "") == "pines_wounded" and forest.item_count("huichun_grass") == 0, "the herbs are used, and it is told as a scene")
+	forest.choose_event("name")
 	check(forest.has_flag("helped_wanderer") and not "wounded" in forest.present_npcs() and "wounded" in forest.known_npcs(), "healed, he moves on and is remembered")
 
 ## 蒙面修士: crossed swords with twice, he sits down and shows what the ten stones are for; what becomes of him

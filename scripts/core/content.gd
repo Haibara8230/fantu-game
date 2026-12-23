@@ -2862,8 +2862,9 @@ func _validate_effects(effects: Variant) -> String:
 				ok = value is bool and value
 			"hp", "qi":
 				ok = (value is int or value is float) and float(value) == floor(float(value))
+			# The person dealt with goes, or in a scene the one named.
 			"leave":
-				ok = value is bool and value
+				ok = value is bool and value or people.has(value)
 			"clear_flag":
 				ok = value in world_flags
 			"spar", "tournament", "breach":
