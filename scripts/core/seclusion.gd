@@ -25,7 +25,7 @@ static func before(s, days: int, door_id: String) -> Dictionary:
 	return {"from": int(s.world.day), "age": s.age(), "stage": [int(s.player.realm), int(s.player.stage)], "upcoming": s.upcoming(), "mark": int(s.chronicle.added), "door": door_id}
 
 ## After it: the callers and their gifts settle, and the whole is put together for the scroll:
-## {"from", "to", "door", "ages": [before, after], "entries": [{"day", "kind", "person", "text"}]}.
+## {"from", "to", "door", "ages": [before, after], "entries": [{"day", "kind", "person", "text"}]}, and "studied" when it was a study (session.gd behind_door).
 static func after(s, held: Dictionary) -> Dictionary:
 	var from := int(held.from)
 	var to := int(s.world.day)
@@ -34,7 +34,7 @@ static func after(s, held: Dictionary) -> Dictionary:
 	# The chronicle's own great moments of these days: stages reached, news from the world.
 	var count := mini(int(s.chronicle.added) - int(held.mark), s.chronicle.entries.size())
 	for entry: Dictionary in s.chronicle.entries.slice(-count) if count > 0 else []:
-		if str(entry.id) in ["stage_up", "layer_up"]:
+		if str(entry.id) in ["stage_up", "layer_up", "comprehend", "comprehend_round", "learn", "study_lineage"]:
 			entries.append({"day": int(entry.day), "kind": "gain", "person": "", "text": s.chronicle.format(entry, s.content)})
 		elif bool(entry.get("major", false)) or str(entry.id).begins_with("rumor_"):
 			entries.append({"day": int(entry.day), "kind": "news", "person": "", "text": s.chronicle.format(entry, s.content)})

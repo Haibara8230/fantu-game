@@ -667,6 +667,18 @@ var last_retreat := {}
 ## How the 序章's duel went (prologue.gd); only for the telling, never saved.
 var dream_won := false
 
+## Any other work done behind the door (领悟: a 玉简, a layer, the lineage): the days pass as the work has
+## them, and who came by meanwhile is told as after a retreat.
+func behind_door(work: Callable, studied: String) -> String:
+	last_retreat = {}
+	var behind := Seclusion.before(self, 0, "plain")
+	var text := str(work.call())
+	if int(world.day) > int(behind.from) and ended.is_empty():
+		last_retreat = Seclusion.after(self, behind)
+		last_retreat["studied"] = studied
+		changed.emit()
+	return text
+
 func cultivate(days: int, door: String = "plain") -> String:
 	var reason := blocked()
 	if not reason.is_empty():

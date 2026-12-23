@@ -754,7 +754,7 @@ func _learn() -> bool:
 	var turn: Dictionary = s.Layers.round_plan(s)
 	if turn.ids.size() > 1 and int(turn.stones) == 0 and int(turn.days) <= 36 * turn.ids.size():
 		_charge("study")
-		_say("COMPREHEND", s.comprehend_round())
+		_say("COMPREHEND", s.behind_door(s.comprehend_round, "诸般功法"))
 		return true
 	for art_id: String in s.active_skills():
 		if s.comprehend_block(art_id).is_empty() and int(s.Layers.comprehend_cost(s, art_id).days) <= 36 and int(s.Layers.comprehend_cost(s, art_id).stones) == 0:

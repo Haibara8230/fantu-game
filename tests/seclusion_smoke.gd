@@ -133,5 +133,16 @@ func _scroll() -> void:
 	check(main.years_scroll == null and main.get_node_or_null("YearsScroll") == null, "it is rolled up again")
 	await main.start_retreat(20)
 	check(main.years_scroll == null, "a few days are not worth a scroll")
+	# A long study is told the same way: who came by, and what was understood.
+	var span: int = game.Layers.round_plan(game).days
+	check(span >= int(game.content.seclusion_data.least_days), "going through every art takes a season (%d days)" % span)
+	await main.start_insight(game.comprehend_round, "诸般功法")
+	await process_frame
+	check(is_instance_valid(main.years_scroll) and str(main.years_scroll.record.studied) == "诸般功法", "a long study is told as a scroll too")
+	if is_instance_valid(main.years_scroll):
+		var told: String = "\n".join(main.years_scroll.find_children("*", "Label", true, false).map(func(label: Label) -> String: return label.text))
+		check(told.contains("闭门参悟") and told.contains("诸般功法") and main.years_scroll.record.entries.any(func(entry: Dictionary) -> bool: return entry.kind == "gain"), "with its own title and what came of it")
+		main.years_scroll.button.pressed.emit()
+		await process_frame
 	main.queue_free()
 	await process_frame

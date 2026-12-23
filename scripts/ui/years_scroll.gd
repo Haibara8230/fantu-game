@@ -110,10 +110,11 @@ func _lay() -> void:
 	var frame := _frame()
 	var picture := _picture()
 	var span := int(record.to) - int(record.from)
-	var title := _paper_label("闭关 %s" % span_text(span), 30, INK)
+	var studied := str(record.get("studied", ""))
+	var title := _paper_label(("闭关 %s" if studied.is_empty() else "闭门参悟 %s") % span_text(span), 30, INK)
 	title.position = frame.position + Vector2(38, 18)
 	body.add_child(title)
-	var when := _paper_label("%s — %s  ·  %s" % [Calendar.date_text(int(record.from)), Calendar.date_text(int(record.to)), str(ui.session.content.seclusion_data.doors[str(record.door)].name)], 16, FAINT)
+	var when := _paper_label("%s — %s  ·  %s" % [Calendar.date_text(int(record.from)), Calendar.date_text(int(record.to)), str(ui.session.content.seclusion_data.doors[str(record.door)].name) if studied.is_empty() else studied], 16, FAINT)
 	when.position = frame.position + Vector2(38 + title.get_minimum_size().x + 22, 30)
 	body.add_child(when)
 	var row := HBoxContainer.new()
@@ -136,7 +137,8 @@ func _lay() -> void:
 	foot.size = Vector2(picture.size.x, 46)
 	body.add_child(foot)
 	var ages: Array = record.ages
-	foot.add_child(_paper_label("修为  %d → %d" % numbers.xp, 20, INK))
+	if studied.is_empty() or int(numbers.xp[1]) != int(numbers.xp[0]):
+		foot.add_child(_paper_label("修为  %d → %d" % numbers.xp, 20, INK))
 	foot.add_child(_paper_label("心境  %d → %d" % numbers.mind, 20, INK))
 	foot.add_child(_paper_label("%d 岁 → %d 岁" % ages if int(ages[1]) > int(ages[0]) else "%d 岁" % int(ages[1]), 20, SEAL if int(ages[1]) > int(ages[0]) else INK))
 	button = ui.button("收起画卷", close, "Esc")

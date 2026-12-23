@@ -1145,15 +1145,7 @@ func start_retreat(days: int) -> void:
 	_cue_changes(before)
 	render()
 	notice(message + (" 自动存档失败：" + autosave_error if not autosave_error.is_empty() else ""))
-	var gained := GainsCard.gains(session, held)
-	# A season or more behind the door is told as a painted scroll; what was gained shows once it is rolled up.
-	if not session.last_retreat.is_empty() and session.ended.is_empty() and to_day - from_day >= int(session.content.seclusion_data.least_days):
-		years_scroll = YearsScroll.show_for(self, session.last_retreat, {"xp": [from_xp, to_xp], "mind": [from_mind, int(session.player.mind)]})
-		years_scroll.tree_exiting.connect(func() -> void:
-			if is_inside_tree():
-				GainsCard.show.call_deferred(self, gained))
-	else:
-		GainsCard.show(self, gained)
+	_tell_years(from_day, from_xp, from_mind, GainsCard.gains(session, held))
 
 ## 领悟 on the retreat scroll (a 玉简, a layer, the lineage): the rules study it at once; the figure then
 ## sits with the slip glowing while the days go by, input locked meanwhile.
@@ -1166,7 +1158,8 @@ func start_insight(study: Callable, studied: String) -> void:
 	var from_xp := int(session.player.xp)
 	var held := GainsCard.snapshot(session)
 	presenting = true
-	var message: String = study.call()
+	var from_mind := int(session.player.mind)
+	var message: String = session.behind_door(study, studied)
 	var to_day := int(session.world.day)
 	if to_day > from_day:
 		retreat_result = "上次领悟 · %s\n%s" % [session.time_name(), message]
@@ -1181,7 +1174,17 @@ func start_insight(study: Callable, studied: String) -> void:
 	_cue_changes(before)
 	render()
 	notice(message + (" 自动存档失败：" + autosave_error if not autosave_error.is_empty() else ""))
-	GainsCard.show(self, GainsCard.gains(session, held))
+	_tell_years(from_day, from_xp, from_mind, GainsCard.gains(session, held))
+
+## A season or more behind the door is told as a painted scroll; what was gained shows once it is rolled up.
+func _tell_years(from_day: int, from_xp: int, from_mind: int, gained: Array[Dictionary]) -> void:
+	if session.last_retreat.is_empty() or not session.ended.is_empty() or int(session.world.day) - from_day < int(session.content.seclusion_data.least_days):
+		GainsCard.show(self, gained)
+		return
+	years_scroll = YearsScroll.show_for(self, session.last_retreat, {"xp": [from_xp, int(session.player.xp)], "mind": [from_mind, int(session.player.mind)]})
+	years_scroll.tree_exiting.connect(func() -> void:
+		if is_inside_tree():
+			GainsCard.show.call_deferred(self, gained))
 
 ## Breaking through: the rules decide; the outcome — a realm reached with its grade, or a failure — is
 ## shown in its own screen until 确定. Should 心魔 come first, the event screen takes its choice and the

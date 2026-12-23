@@ -609,6 +609,15 @@ func _run() -> void:
 	main.years_scroll = main.YearsScroll.show_for(main, told, {"xp": [2140, 4312], "mind": [9, 13]})
 	await create_timer(1.6).timeout
 	await _shot("41b_years_scroll")
+	# A long study, told the same way.
+	main.years_scroll.close()
+	await process_frame
+	var study := {"from": int(s.world.day), "to": int(s.world.day) + 232, "door": "plain", "studied": "诸般功法", "ages": [24, 24], "entries": [
+		{"day": int(s.world.day) + 70, "kind": "caller", "person": "shen_mo", "text": "沈墨来过。在门外站到茶凉，留了句话：不急，等你出来再说。"},
+		{"day": int(s.world.day) + 232, "kind": "gain", "person": "", "text": "把在用的功法依次参悟了一遍，历时 232 日：御剑诀至第 2 层、三才剑阵至第 2 层、断月斩至第 2 层。"}]}
+	main.years_scroll = main.YearsScroll.show_for(main, study, {"xp": [2140, 2140], "mind": [9, 9]})
+	await create_timer(1.6).timeout
+	await _shot("41c_study_scroll")
 	main.years_scroll.close()
 	# High realms: the breakthrough scroll toward 元婴, then the ascension's ending.
 	s.player.realm = 2
