@@ -176,12 +176,13 @@ func _tellings() -> void:
 			continue
 		for kind: String in ways[event_id]:
 			var heard := {}
-			for day: int in 60:
+			for day: int in ways[event_id][kind].size() + 1:
 				game.pending_event = {"id": event_id, "day": day, "values": {"enemy": "" if kind == "any" else kind, "foe": "某人", "board_name": "某处", "ward": "某符"}}
 				var told: String = Events.telling(game)
 				heard[told] = true
 				if told.is_empty() or told.contains("{") or told != Events.telling(game):
 					check(false, "%s (%s) is told whole: %s" % [event_id, kind, told.left(30)])
+				Events.tell(game, event_id + ":" + ("" if kind == "any" else kind))
 			var known: int = ways[event_id][kind].size() + (1 if kind == "any" else 0)
 			check(heard.size() == known, "%s (%s) is told in %d ways (%d)" % [event_id, kind, known, heard.size()])
 	game.pending_event = {}

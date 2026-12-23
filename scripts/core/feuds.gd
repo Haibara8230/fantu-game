@@ -130,7 +130,8 @@ static func offer_terms(s, enemy_id: String) -> String:
 	if s.auto_release:
 		var choice: Dictionary = s.content.events.victory_terms.choices[0]
 		s.Events.apply(s, choice.get("effects", []))
-		var message: String = s.log_event("event", {"event": "victory_terms", "part": "choice", "choice": "release", "way": s.Events.way(s, choice), "enemy": enemy_id, "foe": str(enemy.name)})
+		var message: String = s.log_event("event", {"event": "victory_terms", "part": "choice", "choice": "release", "way": s.Events.way(s, choice, -1, "victory_terms:|release"), "enemy": enemy_id, "foe": str(enemy.name)})
+		s.Events.tell(s, "victory_terms:|release")
 		return " ".join([message] + s.gain_insight("event"))
 	s.pending_event = {"id": "victory_terms", "day": int(s.world.day), "values": {"enemy": enemy_id, "foe": str(enemy.name)}}
 	return ""

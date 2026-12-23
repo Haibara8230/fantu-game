@@ -109,6 +109,10 @@ static func restore(s, data: Variant) -> bool:
 	var lairs: Variant = s.Spoils.valid_lairs(content, saved_world.get("lairs", {}), day)
 	if lairs == null:
 		return false
+	# How often things told in several ways were told (optional: events.gd).
+	var told: Variant = s.Events.valid_told(saved_world.get("told", {}))
+	if told == null:
+		return false
 	# Wild places walked and the walk under way (optional: expedition.gd).
 	var valleys: Variant = s.Expedition.valid_valleys(s, saved_world.get("expeditions", {}))
 	if valleys == null:
@@ -576,6 +580,8 @@ static func restore(s, data: Variant) -> bool:
 		s.world["lairs"] = lairs
 	if not valleys.is_empty():
 		s.world["expeditions"] = valleys
+	if not told.is_empty():
+		s.world["told"] = told
 	if not walk.is_empty():
 		s.world["trip"] = walk
 	s.populate()

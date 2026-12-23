@@ -528,11 +528,12 @@ func _masked() -> void:
 func _tellings() -> void:
 	var teller := _game(15)
 	var heard: Array[String] = []
-	for turn: int in 6:
+	var falls: int = teller.content.retellings.falls.wolf.size()
+	for turn: int in falls + 1:
 		heard.append(teller.log_event("battle_victory", {"enemy": "wolf", "stones": 12, "xp": 20, "herbs": 0}))
 	teller.chronicle.clear()
 	check(not teller.log_event("lecture_teach", {"dao_name": "剑", "amount": 150}).contains("{"), "with the last telling forgotten, any will do")
-	check(heard[0] != heard[1] and heard[1] != heard[2] and heard[0] == heard[3], "a wolf falls three ways, one after another")
+	check(heard.slice(0, falls).all(func(line: String) -> bool: return heard.count(line) == (2 if line == heard[0] else 1)) and heard[falls] == heard[0], "a wolf falls every way it can, one after another")
 	check(heard.all(func(line: String) -> bool: return line.contains("斗法获胜，得 12 灵石、20 修为。") and not line.contains("0 株")), "with only what it brought: " + heard[0])
 	check(teller.log_event("battle_victory", {"enemy": "rogue", "stones": 5, "xp": 1, "herbs": 1}) != teller.log_event("battle_victory", {"enemy": "wolf", "stones": 5, "xp": 1, "herbs": 1}), "each enemy in its own")
 	check(teller.chronicle.format({"day": 1, "id": "battle_victory", "args": {"enemy": "wolf", "stones": 12, "xp": 20, "herbs": 0}, "major": false}, teller.content) == "斗法获胜，得 12 灵石、20 修为。", "an old record says what it brought")

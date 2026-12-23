@@ -1774,6 +1774,16 @@
      "not": {
       "year_at_least": 15
      }
+    },
+    {
+     "any": [
+      {
+       "flag": "helped_wanderer"
+      },
+      {
+       "year_at_least": 3
+      }
+     ]
     }
    ],
    "effects": [

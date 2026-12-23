@@ -603,9 +603,12 @@ static func interact(s, person_id: String, option_id: String) -> String:
 			var record := {"npc": person_id, "interaction": option_id}
 			for interaction: Dictionary in someone.interactions:
 				if interaction.id == option_id:
-					# Told in its own words the first time, afterwards in one or another of its `ways`.
+					# Told in its own words the first time, afterwards in one after another of its `ways`.
 					if interaction.has("ways"):
-						record["way"] = Events.way(s, interaction) if again else 0
+						var of := person_id + "|" + option_id
+						record["way"] = Events.way(s, interaction, Events.times_told(s, of) + 2) if again else 0
+						if again:
+							Events.tell(s, of)
 					s.acting_npc = person_id
 					Events.apply(s, interaction.get("effects", []))
 					s.acting_npc = ""

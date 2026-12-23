@@ -714,7 +714,36 @@ static func telling(s) -> String:
 	var ways: Dictionary = definition.get("tellings", {})
 	var own: Array = ways.get(str(values.get("enemy", "")), [])
 	var choices: Array = own if not own.is_empty() else [str(definition.get("text", ""))] + ways.get("any", [])
-	return str(choices[absi(rand_from_seed(hash("%s|%d" % [s.pending_event.id, int(s.pending_event.day)]))[0]) % choices.size()]).format(values)
+	if choices.size() == 1:
+		return str(choices[0]).format(values)
+	# In turn, from one that differs from life to life: none comes back before the others were heard.
+	var enemy := "" if own.is_empty() else str(values.enemy)
+	return str(choices[_turn(s, str(s.pending_event.id) + ":" + enemy) % choices.size()]).format(values)
+
+static func _turn(s, of: String) -> int:
+	return absi(rand_from_seed(hash("%d|%s" % [int(s.world.seed), of]))[0]) % 97 + times_told(s, of)
+
+## How often a thing told in several ways was told ("event:enemy", "event:|choice", "npc|interaction"), kept
+## in world.told (optional): the chronicle forgets small things after a hundred others.
+static func times_told(s, of: String) -> int:
+	return int(s.world.get("told", {}).get(of, 0))
+
+static func tell(s, of: String) -> void:
+	if not s.world.has("told"):
+		s.world["told"] = {}
+	s.world.told[of] = times_told(s, of) + 1
+
+## world.told from a save, or null when malformed.
+static func valid_told(saved: Variant) -> Variant:
+	if not saved is Dictionary or saved.size() > 2000:
+		return null
+	var result := {}
+	for of: Variant in saved:
+		var times: Variant = saved[of]
+		if not of is String or not (times is int or times is float) or not is_finite(float(times)) or float(times) < 0.0 or float(times) > 1000000.0 or float(times) != floorf(float(times)):
+			return null
+		result[of] = int(times)
+	return result
 
 ## The lines of the pending event's scene that hold now, in order; [] when it has none.
 static func scene(s) -> Array:
@@ -730,11 +759,13 @@ static func final_pending(s) -> bool:
 	return s.content.events.get(str(s.pending_event.id), {}).get("choices", []).any(func(choice: Dictionary) -> bool: return bool(choice.get("final", false)))
 
 ## Which of its endings a thing done again and again is told in: 0 its `chronicle`, then its `ways`. By how
-## often it has come up where that is known (`turn`, from 1), else by the day. Kept with the record, so what
+## often it has come up where that is known (`turn`, from 1), else by how often it was so told (`of`, see times_told). Kept with the record, so what
 ## was once written down never reads otherwise.
-static func way(s, choice: Dictionary, turn: int = -1) -> int:
+static func way(s, choice: Dictionary, turn: int = -1, of: String = "") -> int:
 	if turn >= 0:
 		return maxi(0, turn - 1) % (choice.ways.size() + 1)
+	if not of.is_empty():
+		return _turn(s, of) % (choice.ways.size() + 1)
 	return absi(rand_from_seed(hash("%d|%s|%d" % [int(s.world.seed), str(choice.id), int(s.world.day)]))[0]) % (choice.ways.size() + 1)
 
 static func choose(s, choice_id: String) -> String:
@@ -750,10 +781,15 @@ static func choose(s, choice_id: String) -> String:
 		# An event raised with its own values (who waylays the player, whom they hunt) tells them on.
 		var args := {"event": event_id, "part": "choice", "choice": choice_id}
 		var raised: Dictionary = s.pending_event
+		if definition.has("tellings"):
+			var enemy := str(raised.get("values", {}).get("enemy", ""))
+			tell(s, event_id + ":" + (enemy if definition.tellings.has(enemy) else ""))
 		apply(s, choice.get("effects", []))
 		args.merge(raised.get("values", {}))
 		if choice.has("ways"):
-			args["way"] = way(s, choice, int(s.world.get("events", {}).get(event_id, {}).get("count", -1)))
+			var of := event_id + ":|" + choice_id
+			args["way"] = way(s, choice, int(s.world.get("events", {}).get(event_id, {}).get("count", -1)), of)
+			tell(s, of)
 		# A choice may raise the next event itself (rival.gd: the pill before 天南大比); that one stays.
 		if is_same(s.pending_event, raised):
 			s.pending_event = {}

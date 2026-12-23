@@ -94,6 +94,36 @@ func _order() -> void:
 	fresh.pending_event = {}
 	fresh.Events.check_location(fresh)
 	check(fresh.pending_event.get("id", "") != "liu_snow", "not before the opening is behind one")
+	for helped: bool in [false, true]:
+		var second := _game()
+		second.world.day = Calendar.to_day(2, 2, 2)
+		if helped:
+			second.world.flags["helped_wanderer"] = true
+		second.player.location = "ridge"
+		second.Events.check_location(second)
+		check((second.pending_event.get("id", "") == "liu_snow") == helped, "in the second year he shows his sword only to who healed him (%s)" % helped)
+	# What comes up again and again is opened every way it can be before one comes back.
+	var wolves := _game()
+	var ways: int = 1 + wolves.content.events.road_wolf.tellings.any.size()
+	var heard := {}
+	for time: int in ways:
+		wolves.Events.start(wolves, "road_wolf")
+		heard[wolves.Events.telling(wolves)] = true
+		wolves.choose_event("fight")
+		wolves.battle = {}
+		wolves.chronicle.clear()
+		if time == 2:
+			var kept := Session.new()
+			check(kept.restore(JSON.parse_string(JSON.stringify(wolves.snapshot()))) and kept.world.told == wolves.world.told, "a save remembers how often")
+			for wrong: Variant in [[], {"road_wolf:": -1}, {"road_wolf:": "x"}, {"road_wolf:": 1.5}]:
+				var broken: Dictionary = JSON.parse_string(JSON.stringify(wolves.snapshot()))
+				broken.world.told = wrong
+				check(not Session.new().restore(broken), "but not nonsense (%s)" % str(wrong))
+			var older: Dictionary = JSON.parse_string(JSON.stringify(wolves.snapshot()))
+			older.world.erase("told")
+			check(Session.new().restore(older), "and an older save has none")
+		wolves.world.day = int(wolves.world.day) + 40
+	check(heard.size() == ways, "%d wolves on the road, %d ways of meeting them" % [ways, heard.size()])
 
 ## 筑基之前 (storylines.json eve): at 炼气圆满 the ferry, the ridge and the inn, each answer open, each
 ## remembered; the old man on the ridge is fought or heard out, and once 筑基 he has something to ask.
@@ -183,6 +213,7 @@ func _moods() -> void:
 func _words() -> void:
 	var game := _game()
 	game.world.day = Calendar.to_day(2, 6, 1)
+	game.world.flags["helped_wanderer"] = true
 	game.player.location = "sect"
 	var heard: String = game.Events.hear_word(game)
 	check(not heard.is_empty() and data.events.values().any(func(definition: Dictionary) -> bool: return definition.word == heard), "word comes of a scene waiting elsewhere (%s)" % heard)
