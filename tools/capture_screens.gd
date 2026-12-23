@@ -206,6 +206,10 @@ func _run() -> void:
 	s.Storylines.send_letter(s, "lu_chengzhou", {"kind": "bond:congrats"})
 	for offer: Dictionary in s.commission_offers("sect").slice(0, 2):
 		s.accept_commission(str(offer.key))
+	s.Events.apply(s, [{"relation": ["ye_zhiwei", 34]}, {"relation": ["xu_qinghe", 62]}, {"relation": ["liu_hanzhou", 12]}])
+	for tab: String in ["people", "methods", "dao", "chronicle", "system"]:
+		main.set_view(tab)
+		await _shot("11_%s" % tab)
 	for tab: String in ["stories", "quests", "letters", "upcoming"]:
 		main.set_view(tab)
 		await _shot("11_%s" % tab)

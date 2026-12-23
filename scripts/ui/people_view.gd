@@ -35,21 +35,79 @@ static func acquaintance_button(ui, person_id: String) -> Button:
 	entry.add_theme_font_size_override("font_size", 14)
 	return entry
 
-## 相识: everyone the player has met, with where they are now.
+## 相识: those there is something between first, with their faces, the closest at the head; then the people of
+## the story only met so far; and the rest, whom one has merely seen, folded away under their number.
 static func render_list(ui) -> void:
+	var session = ui.session
 	var center: VBoxContainer = ui.center
-	var known := sorted_acquaintances(ui)
-	center.add_child(ui.label("相 识  ·  %d 人" % known.size(), 26, ui.GOLD))
-	var grid := GridContainer.new()
-	grid.columns = 3
-	grid.add_theme_constant_override("h_separation", 10)
-	grid.add_theme_constant_override("v_separation", 8)
-	center.add_child(grid)
-	for person_id: String in known:
-		var entry := acquaintance_button(ui, person_id)
-		entry.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		grid.add_child(entry)
-	center.add_child(ui.button("返回", func() -> void: ui.set_view("place")))
+	var close: Array[String] = []
+	var met: Array[String] = []
+	var seen: Array[String] = []
+	for person_id: String in sorted_acquaintances(ui):
+		if session.favor(person_id) != 0:
+			close.append(person_id)
+		elif session.is_generated(person_id):
+			seen.append(person_id)
+		else:
+			met.append(person_id)
+	close.sort_custom(func(a: String, b: String) -> bool: return session.favor(a) > session.favor(b) or (session.favor(a) == session.favor(b) and a < b))
+	center.add_child(ui.label("相 识", 26, ui.GOLD))
+	if close.is_empty() and met.is_empty():
+		center.add_child(ui.paragraph("还没有说得上话的人。"))
+	for part: Array in [["有交情的", close], ["见过一面的", met]]:
+		if part[1].is_empty():
+			continue
+		center.add_child(ui.label("%s · %d 人" % part.map(func(value: Variant) -> Variant: return value if value is String else value.size()), 18, ui.GOLD))
+		var grid := GridContainer.new()
+		grid.columns = 4
+		grid.add_theme_constant_override("h_separation", 10)
+		grid.add_theme_constant_override("v_separation", 10)
+		center.add_child(grid)
+		for person_id: String in part[1]:
+			grid.add_child(_face_button(ui, person_id))
+	if not seen.is_empty():
+		var fold: Button = ui.button("路上照过面的 %d 人　%s" % [seen.size(), "收起 ▲" if ui.seen_open else "展开 ▼"], func() -> void:
+			ui.seen_open = not ui.seen_open
+			ui.render())
+		center.add_child(fold)
+		if ui.seen_open:
+			var rest := GridContainer.new()
+			rest.columns = 4
+			rest.add_theme_constant_override("h_separation", 8)
+			rest.add_theme_constant_override("v_separation", 6)
+			center.add_child(rest)
+			for person_id: String in seen:
+				var entry := acquaintance_button(ui, person_id)
+				entry.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				entry.clip_text = true
+				rest.add_child(entry)
+
+## An acquaintance's button with the face on its left and, along its foot, how close they are.
+static func _face_button(ui, person_id: String) -> Button:
+	var entry := acquaintance_button(ui, person_id)
+	entry.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	entry.custom_minimum_size = Vector2(0, 84)
+	entry.clip_text = true
+	var face := portrait(ui, person_id, ui.session.person(person_id), Vector2(54, 68))
+	face.position = Vector2(9, 8)
+	face.size = Vector2(54, 68)
+	face.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if face is TextureRect:
+		face.clip_contents = true
+	entry.add_child(face)
+	for state: String in ["normal", "hover", "pressed", "focus"]:
+		var box: StyleBox = entry.get_theme_stylebox(state).duplicate()
+		box.content_margin_left = 74
+		entry.add_theme_stylebox_override(state, box)
+	var favor: int = ui.session.favor(person_id)
+	if favor == 0:
+		entry.text = entry.text.trim_suffix(" · %s 0" % ui.session.content.favor_stage(0))
+	else:
+		entry.draw.connect(func() -> void:
+			var foot := Rect2(74, entry.size.y - 11, entry.size.x - 86, 4)
+			entry.draw_rect(foot, Color(0, 0, 0, 0.4))
+			entry.draw_rect(Rect2(foot.position, Vector2(foot.size.x * clampf(absf(favor) / 100.0, 0.03, 1.0), foot.size.y)), Color("#e08a7a") if favor > 0 else Color("#7d8aa0")))
+	return entry
 
 ## People here, in a drawer at the left edge of the scene: handwritten first, then the first few others
 ## with the rest behind 「更多」. Closed, only its tab shows.

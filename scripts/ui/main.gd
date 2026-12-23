@@ -61,6 +61,8 @@ const PANEL_TABS := [["status", "属性"], ["sect", "宗门"], ["arts", "神通"
 var dao_path := "earth"
 var arts_slot := 0
 var bag_selected := ""
+## Whether the 相识 page shows those merely seen on the way.
+var seen_open := false
 const SCROLL_TABS := [["goals", "当前目标"], ["stories", "剧情"], ["quests", "委托"], ["letters", "传音"], ["upcoming", "约定"], ["messages", "消息"]]
 const RETREAT_TABS := [["retreat", "修炼"], ["insight", "领悟"], ["breakthrough", "突破"], ["roam", "神游"]]
 const TAB_GROUPS := {"panel": PANEL_TABS, "scroll": SCROLL_TABS, "retreat": RETREAT_TABS, "trade": [["trade", "交易"]], "alchemy": [["alchemy", "炼丹"]], "field": [["field", "灵田"]], "forge": [["forge", "炼器"]], "tianji": [["tianji", "天骄榜"]], "guishi": [["guishi", "鬼市"]], "estate": [["estate", "洞府"]]}
