@@ -557,7 +557,7 @@ func _arrange(screen: String) -> void:
 					var height := clampf(170.0 + ceilf(float(text.length()) / 48.0) * 28.0 + choices * 64.0, 330.0, size.y - 120.0)
 					# No illustration of its own: it is told over the place it happens in, never over black.
 					var prop := ArtLibrary.event_prop(str(session.pending_event.get("id", ""))) if story.is_empty() else {}
-					backdrop.texture = ArtLibrary.texture(ArtLibrary.fullscreen_location_path(str(session.player.location)) if prop.is_empty() else "res://assets/art/battle/%s.png" % str(prop.ground))
+					backdrop.texture = ArtLibrary.texture(ArtLibrary.fullscreen_location_path(str(session.player.location)) if prop.is_empty() else ArtLibrary.prop_ground(prop))
 					backdrop.visible = true
 					_sketch_backdrop(backdrop.texture == null)
 					shade.color.a = 0.25

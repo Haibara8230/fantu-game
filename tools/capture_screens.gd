@@ -116,7 +116,7 @@ func _run() -> void:
 	await _shot("02a3_rushi_inn_choice")
 	main.choose("help")
 	main.set_guide_enabled(false)
-	for told: Array in [["ye_dry", 2, "market"], ["liu_snow", 3, "ridge"], ["wr_maps", 4, "ferry"], ["eve_ground", 1, "ferry"], ["eve_pei", 2, "ridge"], ["eve_night", 1, "town"]]:
+	for told: Array in [["rushi_inn", 3, "town"], ["ye_dry", 2, "market"], ["liu_snow", 3, "ridge"], ["wr_maps", 4, "ferry"], ["eve_ground", 1, "ferry"], ["eve_pei", 2, "ridge"], ["eve_night", 1, "town"]]:
 		main.session.pending_event = {"id": told[0], "day": int(main.session.world.day)}
 		main.render()
 		for step: int in int(told[1]):
@@ -124,7 +124,7 @@ func _run() -> void:
 		await create_timer(1.2).timeout
 		await _shot("02h_scene_%s" % told[0])
 		main.session.pending_event = {}
-	for met: String in ["road_ox", "road_ox_again", "road_rain", "road_grave", "road_kids", "road_bridge", "road_voice", "road_field", "road_night_boat", "road_letter", "road_fortune", "road_bag", "road_tea"]:
+	for met: String in ["road_ox", "road_ox_again", "road_rain", "road_grave", "road_kids", "road_bridge", "road_voice", "road_field", "road_night_boat", "road_letter", "road_fortune", "road_bag", "road_tea", "rushi_inn", "rushi_path", "rushi_gate", "road_peddler", "demon_scout", "pursued_traveller", "road_robbers", "herb_shortage", "slope_caravan", "slope_common_return", "slope_leased_return", "river_steps", "qingdeng_choice", "truth_choice", "tianhe_reflection"]:
 		main.session.pending_event = {"id": met, "day": int(main.session.world.day)}
 		main.render()
 		await create_timer(0.8).timeout

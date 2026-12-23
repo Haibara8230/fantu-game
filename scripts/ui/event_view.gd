@@ -110,7 +110,7 @@ static func _prop(ui, prop: Dictionary) -> void:
 	if prop.is_empty():
 		return
 	var ground := TextureRect.new()
-	ground.texture = ArtLibrary.texture("res://assets/art/battle/%s.png" % str(prop.ground))
+	ground.texture = ArtLibrary.texture(ArtLibrary.prop_ground(prop))
 	ground.name = "PropGround"
 	ground.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	ground.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED

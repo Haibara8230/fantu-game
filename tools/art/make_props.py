@@ -187,6 +187,201 @@ def road_tea(s):
     for i, x in enumerate((990, 1150, 1030)): s.line([(x, 540 - i * 24), (x + 22, 500 - i * 24), (x - 8, 462 - i * 24), (x + 16, 424 - i * 24)], 13, rgb("#f3f5f2"))
     for x in (500, 800): s.group([[(x - 80, 836), (x + 80, 836), (x + 86, 862), (x - 86, 862)]], WOOD); [s.group([tube([(x + d, 862), (x + d * 1.15, 962)], [11, 10])], WOOD_D) for d in (-60, 60)]
 
+# --- 开头几日与路上常见的事 ---------------------------------------------------------------------------------------
+JADE, PAPER, GOLD, RED = rgb("#8fc7a4"), rgb("#ece0c2"), rgb("#d9b25c"), rgb("#b5443a")
+
+def table(s, x0, x1, y, foot, cloth=None):
+    """A table seen from the front: the top at y, the feet at foot."""
+    for x in (x0 + 66, x1 - 66): s.group([tube([(x, y + 40), (x, foot - 30)], [17, 15])], WOOD_D)
+    s.group([[(x0 + 30, y + 40), (x1 - 30, y + 40), (x1 - 46, y + 132), (x0 + 46, y + 132)]], WOOD_D, marks=[([[(x0, y + 82), (x1, y + 82), (x1, y + 90), (x0, y + 90)]], rgb("#5a3a28"))])
+    for x in (x0 + 22, x1 - 22): s.group([tube([(x, y + 40), (x, foot)], [25, 21])], WOOD)
+    s.group([[(x0 + 46, y - 44), (x1 - 46, y - 44), (x1 + 14, y + 16), (x0 - 14, y + 16)]], WOOD_L, marks=[([[(x0 + a, y - 44), (x0 + a + 90, y - 44), (x0 + a + 60, y - 36), (x0 + a - 20, y - 36)]], WOOD) for a in (160, 460, 700)])
+    s.group([[(x0 - 14, y + 16), (x1 + 14, y + 16), (x1 + 14, y + 50), (x0 - 14, y + 50)]], WOOD, drop=14)
+    if cloth: c = (x0 + x1) / 2; s.group([[(c - 110, y - 44), (c + 110, y - 44), (c + 126, y + 16), (c + 122, y + 170), (c, y + 200), (c - 122, y + 170), (c - 126, y + 16)]], cloth, marks=[([[(c - 130, y + 146), (c, y + 176), (c + 130, y + 146), (c + 130, y + 158), (c, y + 188), (c - 130, y + 158)]], GOLD)])
+
+def lamp(s, x, y, k=1.0):
+    s.glow(x, y - 190 * k, 230 * k, rgb("#ffcf7a"), 120)
+    s.group([curve([(x - 60 * k, y), (x - 44 * k, y - 22 * k), (x + 44 * k, y - 22 * k), (x + 60 * k, y)])], rgb("#7a5d35")); s.group([tube([(x, y - 16 * k), (x, y - 110 * k)], [11 * k, 9 * k])], rgb("#a37f45"))
+    s.group([curve([(x - 62 * k, y - 132 * k), (x + 62 * k, y - 132 * k), (x + 30 * k, y - 98 * k), (x - 30 * k, y - 98 * k)])], rgb("#a37f45"))
+    s.group([curve([(x, y - 230 * k), (x + 26 * k, y - 172 * k), (x + 16 * k, y - 136 * k), (x - 16 * k, y - 136 * k), (x - 26 * k, y - 170 * k)])], rgb("#ffb347"), w=7, drop=8); s.group([oval(x, y - 154 * k, 9 * k, 16 * k)], rgb("#fff3c4"), w=0, dark=0, light=0)
+
+def abacus(s, x, y, k=1.0):
+    f = lambda a, b: (x + a * k, y + b * k)
+    s.group([[f(-150, -10), f(-126, -130), f(150, -130), f(166, -10)]], WOOD_D); s.group([[f(-128, -24), f(-108, -116), f(134, -116), f(146, -24)]], rgb("#e6d3a4"), w=6, dark=0, light=0)
+    s.line([f(-116, -88), f(12, -88), f(140, -88)], 9, WOOD_D, taper=False)
+    r = random.Random(5)
+    for i in range(7):
+        a = -96 + i * 38; s.line([f(a, -24), f(a + 1, -70), f(a + 2, -116)], 5, WOOD_D, taper=False)
+        for b in (-102, *(-74 + j * 15 + (r.random() < .5) * 8 for j in range(3))): s.group([oval(*f(a, b), 15 * k, 8 * k)], rgb("#4a2f2a"), w=5, drop=4)
+
+def pouch(s, x, y, k, colour):
+    s.group([curve([(x - 90 * k, y), (x - 100 * k, y - 70 * k), (x - 34 * k, y - 130 * k), (x + 34 * k, y - 130 * k), (x + 100 * k, y - 70 * k), (x + 90 * k, y)])], colour)
+    s.group([curve([(x - 32 * k, y - 126 * k), (x - 58 * k, y - 176 * k), (x, y - 160 * k), (x + 58 * k, y - 178 * k), (x + 32 * k, y - 126 * k)])], colour); s.line([(x - 38 * k, y - 126 * k), (x, y - 120 * k), (x + 38 * k, y - 126 * k)], 13 * k, RED, taper=False)
+
+def coin(s, x, y, k=1.0): s.group([curve([(x - 30 * k, y), (x - 18 * k, y - 20 * k), (x + 18 * k, y - 22 * k), (x + 30 * k, y - 2), (x + 10 * k, y + 14 * k), (x - 14 * k, y + 13 * k)])], rgb("#9fd6d0"), w=6, drop=8)
+
+def herb(s, x, y, k, seed, colour=GRASS, bloom=None):
+    r = random.Random(seed)
+    for i in (-1, 0, 1):
+        tip = (x + i * 44 * k + r.uniform(-8, 8), y - (124 - abs(i) * 22) * k); s.line([(x, y), ((x + tip[0]) / 2 + i * 8, y - 60 * k), tip], 7, rgb("#4f6b3a"), taper=False)
+        for j in (.4, .66, .9):
+            q = (x + (tip[0] - x) * j, y + (tip[1] - y) * j)
+            for d in (-1, 1): s.group([curve([q, (q[0] + d * 20 * k, q[1] - 24 * k), (q[0] + d * 44 * k, q[1] - 16 * k), (q[0] + d * 24 * k, q[1] + 4 * k)])], colour, w=5, drop=6)
+        if bloom: s.group([oval(tip[0], tip[1] - 6 * k, 15 * k, 14 * k)], bloom, w=5, drop=6)
+
+def basket(s, x, y, k, tilt=0):
+    """A herb gatherer's basket with its back strap; tilted it lies on its side."""
+    c, q = math.cos(tilt), math.sin(tilt); f = lambda a, b: (x + (a * c - b * q) * k, y + (a * q + b * c) * k)
+    s.group([[f(-96, -210), f(96, -210), f(74, 0), f(-74, 0)]], rgb("#c49a57"), marks=[([[f(-110, -180 + i * 44), f(110, -180 + i * 44), f(110, -164 + i * 44), f(-110, -164 + i * 44)]], rgb("#94703a")) for i in range(4)])
+    for a in (-56, -18, 20, 58): s.line([f(a, -204), f(a * .9, -100), f(a * .78, -6)], 5, rgb("#94703a"), taper=False)
+    ring = [f(math.cos(i * math.tau / 14) * 104, -212 + math.sin(i * math.tau / 14) * 30) for i in range(14)]
+    s.group([curve(ring)], rgb("#e0bc78")); s.group([curve([f(math.cos(i * math.tau / 14) * 82, -212 + math.sin(i * math.tau / 14) * 18) for i in range(14)])], rgb("#4f3c2a"), w=5, dark=0, light=0)
+
+def rushi_inn(s):
+    table(s, 330, 1230, 640, 950, rgb("#3f6f72"))
+    s.group([[(690, 612), (870, 612), (900, 654), (664, 654)]], rgb("#8a3c45"), w=7, drop=8)
+    s.glow(780, 596, 100, JADE, 120); s.group([oval(780, 600, 56, 40)], JADE, drop=16); s.group([oval(780, 594, 30, 19)], rgb("#5d3038"), w=7, dark=0, light=0); s.line([(740, 592), (752, 574), (776, 566)], 8, rgb("#e8fff0"))
+    # The dye coming off it.
+    s.group([curve([(812, 626), (838, 634), (846, 652), (820, 658), (806, 642)])], rgb("#b9b3a0"), w=5, drop=5)
+    lamp(s, 460, 628, 1.0); abacus(s, 1040, 644, 1.0)
+    for i in range(3): s.group([[(560 + i * 8, 632 - i * 13), (650 + i * 8, 632 - i * 13), (656 + i * 8, 645 - i * 13), (554 + i * 8, 645 - i * 13)]], (PAPER, rgb("#6b87a0"), PAPER)[i], w=6, drop=4)
+
+def rushi_path(s):
+    table(s, 280, 1290, 660, 950); lamp(s, 800, 640, 1.1)
+    # The empty sword case, open, and the pages laid out beside it.
+    s.group([[(330, 610), (690, 588), (704, 640), (340, 664)]], rgb("#5a3431"), drop=16); s.group([[(352, 622), (680, 600), (688, 630), (358, 652)]], rgb("#30222a"), w=6, dark=0, light=0)
+    s.group([curve([(420, 634), (520, 622), (640, 612), (640, 604), (520, 612), (420, 624)])], rgb("#54404c"), w=0, dark=0, light=0); s.group([[(318, 600), (330, 542), (690, 516), (690, 588)]], rgb("#7a4a40"), marks=[([[(330, 570), (690, 546), (690, 552), (330, 576)]], GOLD)])
+    for i, (x, y, c) in enumerate(((920, 640, "#8fb7d0"), (1010, 656, "#d98556"), (1100, 640, "#a9d9e6"), (1190, 658, "#93b26a"), (970, 612, "#c9a06a"), (1070, 610, "#b49ad0"), (1160, 614, "#e0c873"))):
+        s.group([[(x - 34, y - 22), (x + 34, y - 26), (x + 42, y + 18), (x - 36, y + 22)]], PAPER, w=6, drop=6); s.group([oval(x + 2, y - 3, 14, 10)], rgb(c), w=4, drop=3)
+
+def rushi_gate(s):
+    wheel(s, 1140, 470, 130)
+    s.group([[(560, 560), (1010, 396), (1120, 560), (1060, 760), (640, 860)]], WOOD, drop=36, marks=[([[(560 + k, 560 + k * 1.6), (1010 + k * .7, 396 + k * 1.6), (1010 + k * .7, 406 + k * 1.6), (560 + k, 570 + k * 1.6)]], WOOD_D) for k in (50, 100, 150)])
+    s.group([tube([(640, 800), (330, 700)], [16, 13])], WOOD_L); wheel(s, 960, 800, 130)
+    s.group([curve([(430, 930), (470, 800), (560, 742), (650, 800), (700, 930)])], rgb("#c9a970")); s.group([curve([(500, 780), (460, 720), (560, 744), (650, 716), (622, 786)])], rgb("#c9a970")); s.line([(506, 784), (560, 794), (620, 786)], 13, RED, taper=False)
+    for i, (x, k, b) in enumerate(((190, .9, None), (300, 1.1, rgb("#e8d9f0")), (400, .8, None), (760, 1, rgb("#e07a5a")), (1180, 1.05, None), (1290, .9, rgb("#e8d9f0")))): herb(s, x, 940 - (i % 2) * 20, k, i, (GRASS, rgb("#8fae5a"), rgb("#5f9a7c"))[i % 3], b)
+
+def road_peddler(s):
+    s.group([tube([(1060, 940), (1040, 700), (1080, 470), (1040, 260)], [74, 56, 48, 36]), tube([(1070, 520), (1180, 400), (1300, 350)], [30, 22, 12])], rgb("#7b5a45"))
+    for x, y, r in ((900, 230, 150), (1080, 150, 170), (1260, 240, 160), (1350, 350, 100), (800, 320, 90)): s.group([curve([(x + math.cos(i * math.tau / 9) * r * (1 + .1 * (i % 2)), y + math.sin(i * math.tau / 9) * r * .62) for i in range(9)])], rgb("#6f9a5c"), drop=40)
+    hat_man(s, 940, 945, 1.15, rgb("#8a6a86"), 1)
+    s.group([tube([(180, 700), (430, 660), (690, 706)], [11, 14, 11])], WOOD_L)
+    for x in (230, 630):
+        for d in (-80, 80): s.line([(x, 700), (x + d * .6, 760), (x + d, 800)], 6, rgb("#5a4a3a"), taper=False)
+        basket(s, x, 946, .82)
+    for i, x in enumerate((180, 230, 284)): herb(s, x, 780, .62, i + 3, (GRASS, rgb("#8fae5a"))[i % 2], (None, rgb("#e07a5a"), None)[i])
+    for x, c in ((580, "#d8dccf"), (636, "#7fa7a0"), (690, "#c98a5c")): s.group([curve([(x - 25, 786), (x - 28, 742), (x - 10, 720), (x + 10, 720), (x + 28, 742), (x + 25, 786)])], rgb(c), w=6, drop=10); s.group([oval(x, 716, 13, 8)], RED, w=5, drop=4)
+
+def demon_scout(s):
+    s.glow(700, 520, 330, rgb("#6d4a9a"), 90)
+    robe = rgb("#3b3548")
+    s.group([curve([(560, 950), (570, 620), (640, 430), (740, 330), (850, 420), (900, 640), (920, 950)])], robe, drop=46, marks=[([[(700, 520), (724, 520), (700, 950), (660, 950)]], rgb("#5a4d73"))])
+    s.group([curve([(640, 440), (650, 320), (740, 250), (830, 320), (836, 440), (740, 480)])], robe); s.group([curve([(672, 420), (682, 346), (740, 314), (790, 350), (790, 430), (730, 456)])], rgb("#171420"), w=7, dark=0, light=0)
+    for x in (704, 752): s.glow(x, 386, 30, rgb("#c6f08a"), 170); s.group([curve([(x - 17, 382), (x, 376), (x + 17, 388), (x, 393)])], rgb("#e2ffb0"), w=0, dark=0, light=0)
+    # The banner showing from the sleeve.
+    s.group([tube([(520, 860), (430, 420), (420, 250)], [11, 10, 9])], rgb("#cbbd9c")); s.group([curve([(420, 262), (330, 270), (262, 330), (300, 420), (250, 520), (330, 590), (300, 690), (400, 640), (452, 560)])], rgb("#2a2433"), drop=26, marks=[([oval(350, 420, 34, 40)], rgb("#8c5fb8")), ([oval(340, 414, 9, 12), oval(362, 414, 9, 12), oval(350, 446, 10, 12)], INK)])
+    s.group([oval(420, 240, 24, 26)], rgb("#e2dcc8"), w=7); s.group([tube([(660, 560), (560, 640), (484, 640)], [46, 44, 32])], robe); s.group([oval(470, 640, 24, 22)], rgb("#b9b4a8"), w=7)
+    bark = rgb("#5d5248"); s.group([tube([(980, 960), (950, 700), (980, 400), (940, 90)], [150, 120, 112, 96]), tube([(960, 380), (820, 230), (700, 190)], [42, 26, 12])], bark, drop=60)
+    for x, y, q in ((820, 150, 110), (1130, 170, 130), (980, 110, 150)): s.group([curve([(x + math.cos(i * math.tau / 9) * q * (1 + .12 * (i % 2)), y + math.sin(i * math.tau / 9) * q * .56) for i in range(9)])], rgb("#3f5a4c"), drop=34)
+    for a, b in ((900, 330), (1000, 520), (930, 700)): s.line([(a, b), (a + 14, b + 90), (a - 4, b + 170)], 8, INK)
+    for i, x in enumerate((520, 860, 1090, 1180)): tuft(s, x, 962, 86, i, rgb("#587052"))
+
+def pursued_traveller(s):
+    blood = rgb("#a8322f")
+    for x, y, r in ((300, 930, 34), (420, 900, 18), (180, 902, 14), (1130, 930, 26), (1230, 900, 14)): s.group([oval(x, y, r * 1.6, r * .5)], blood, w=0, dark=.15, light=0)
+    basket(s, 700, 850, 1.35, 1.3)
+    s.glow(1090, 700, 150, rgb("#ffc890"), 100)
+    s.group([curve([(1060, 900), (1066, 800), (1100, 800), (1112, 900)])], rgb("#e6cfa4")); s.group([curve([(930, 796), (980, 706), (1090, 672), (1200, 710), (1240, 800), (1090, 826)])], rgb("#c2503c"), marks=[([curve([(960, 780), (1010, 726), (1090, 706), (1170, 730), (1210, 784), (1090, 764)])], rgb("#e58a5a"))]); s.line([(990, 742), (1080, 714), (1160, 736)], 8, rgb("#ffd9a8"))
+    s.group([curve([(420, 944), (440, 860), (560, 830), (640, 880), (620, 944), (520, 960)])], rgb("#6f8794"), marks=[([oval(540, 900, 44, 22)], blood)]); s.line([(470, 880), (520, 890), (560, 930)], 7, rgb("#4d6270"))
+    s.group([tube([(180, 860), (420, 700)], [11, 11])], WOOD_L); s.group([[(400, 660), (478, 700), (500, 790), (440, 760), (396, 716)]], rgb("#9aa4a6"))
+    for i, x in enumerate((880, 1010, 1300)): herb(s, x, 944, .8, i, (GRASS, rgb("#8fae5a"))[i % 2])
+
+def road_robbers(s):
+    s.group([tube([(160, 860), (1360, 800)], [84, 74])], rgb("#80604a"), drop=40); s.group([oval(1366, 800, 40, 74)], rgb("#dcb98a")); s.line([(1352, 790), (1366, 776), (1380, 800), (1364, 822), (1350, 806)], 6, rgb("#a37a50"), taper=False)
+    for x, y in ((400, 780), (640, 770), (1150, 740)): s.group([tube([(x, y + 20), (x + 30, y - 60), (x + 70, y - 90)], [22, 15, 7])], rgb("#80604a"))
+    for a in (300, 560, 900, 1180): s.line([(a, 850), (a + 80, 838), (a + 150, 846)], 7, rgb("#54402f"))
+    # A sabre driven into it, a red rag on the ring.
+    s.group([curve([(770, 800), (752, 600), (772, 400), (850, 396), (850, 600), (826, 800)], n=10)], rgb("#b8c3c8"), marks=[([[(752, 380), (786, 380), (790, 810), (752, 810)]], rgb("#e4edf0"))]); s.group([[(740, 372), (876, 362), (880, 396), (744, 408)]], rgb("#8a6d3c")); s.group([tube([(806, 372), (790, 226)], [17, 16])], rgb("#5a3a34")); s.group([oval(786, 196, 32, 32)], rgb("#8a6d3c")); s.group([oval(786, 196, 14, 14)], rgb("#4a4038"), w=5, dark=0, light=0)
+    s.group([curve([(800, 206), (880, 190), (960, 230), (1040, 206), (1000, 270), (920, 280), (850, 246)])], RED, drop=14)
+    for i, x in enumerate((130, 480, 1080, 1420)): tuft(s, x, 950, 80, i)
+
+def herb_shortage(s):
+    table(s, 300, 1260, 660, 950, rgb("#4d7a63"))
+    # The scales: one pan stones, the other a single stalk.
+    s.group([tube([(780, 640), (780, 300)], [15, 12])], GOLD); s.group([curve([(700, 644), (730, 612), (830, 612), (860, 644)])], GOLD); s.group([tube([(540, 380), (780, 316), (1020, 270)], [9, 13, 9])], GOLD); s.group([oval(780, 298, 24, 24)], GOLD)
+    for x, y in ((540, 380), (1020, 270)):
+        for d in (-84, 84): s.line([(x, y), (x + d * .5, y + 80), (x + d, y + 150)], 5, rgb("#6a5230"), taper=False)
+        s.group([curve([(x - 100, y + 150), (x + 100, y + 150), (x + 54, y + 194), (x - 54, y + 194)])], rgb("#b88f44"))
+    for x, y in ((500, 520), (546, 508), (588, 522), (526, 494)): coin(s, x, y, 1.1)
+    herb(s, 1020, 422, .85, 4, GRASS)
+    s.group([[(1100, 470), (1260, 462), (1266, 640), (1106, 648)]], rgb("#d9b98a"), drop=14)
+    for y, c in ((506, RED), (556, RED), (606, INK)): s.line([(1130, y), (1180, y - 4), (1236, y - 2)], 11, INK); (c == RED) and s.line([(1120, y + 14), (1180, y - 6), (1244, y - 18)], 8, RED)
+    for i, x in enumerate((360, 420)): s.group([curve([(x - 40, 640), (x - 44, 570), (x - 16, 540), (x + 16, 540), (x + 44, 570), (x + 40, 640)])], rgb(("#7fa7a0", "#d8dccf")[i]), drop=14); s.group([oval(x, 536, 22, 10)], rgb("#4a3a34"), w=6, drop=4)
+
+def slope_caravan(s):
+    ox(s, 240, 930)
+    for i, (x, y, c) in enumerate(((1040, 640, "#a5764a"), (1190, 640, "#8f6440"), (1110, 530, "#b98a58"))): s.group([[(x, y), (x + 140, y - 6), (x + 140, y + 104), (x, y + 110)]], rgb(c), marks=[([[(x + 56, y - 10), (x + 82, y - 10), (x + 82, y + 114), (x + 56, y + 114)]], rgb("#5a3a28"))])
+    s.group([tube([(1010, 740), (720, 700)], [15, 13])], WOOD_L); s.group([[(980, 740), (1390, 732), (1376, 806), (1000, 814)]], WOOD); wheel(s, 1190, 836, 116)
+    s.group([tube([(1360, 740), (1364, 180)], [12, 9])], WOOD_D); s.group([curve([(1356, 200), (1240, 190), (1130, 230), (1030, 210), (1050, 300), (1030, 400), (1130, 420), (1240, 384), (1356, 400)])], rgb("#c08a3c"), drop=26, marks=[([oval(1200, 304, 62, 60)], rgb("#f0dcae")), ([[(1172, 276), (1228, 276), (1228, 288), (1206, 288), (1206, 322), (1230, 322), (1230, 334), (1170, 334), (1170, 322), (1194, 322), (1194, 288), (1172, 288)]], INK)])
+
+def slope_common_return(s):
+    for i in range(13): tuft(s, 130 + i * 106, 900 + (i % 3) * 14, 190 + (i % 4) * 30, i, (rgb("#7d9a4e"), rgb("#93ab5a"), rgb("#6d8d4c"))[i % 3], 6)
+    for i, (x, c) in enumerate(((300, "#c0503f"), (620, "#4f86a0"), (940, "#d2a13f"), (1250, "#7a5f9a"))):
+        s.group([tube([(x, 950), (x + 10, 380 - i * 14)], [14, 11])], rgb("#a9b765"), marks=[([[(x - 30, y), (x + 40, y), (x + 40, y + 9), (x - 30, y + 9)]], rgb("#6f7f3a")) for y in range(420, 940, 104)])
+        s.group([curve([(x + 8, 420), (x + 90, 400), (x + 170, 430), (x + 150, 500), (x + 80, 480), (x + 8, 500)])], rgb(c), drop=12)
+        if i < 3: s.line([(x + 6, 640), (x + 165, 690), (x + 326, 630)], 7, rgb("#d9c79c"), taper=False)
+    for i in range(12): tuft(s, 160 + i * 112, 962, 90, i + 20)
+    basket(s, 790, 956, .9)
+
+def slope_leased_return(s):
+    s.group([curve([(420, 950), (500, 890), (780, 872), (1040, 890), (1120, 950), (770, 966)])], rgb("#7a624a"))
+    for x in (590, 970): s.group([tube([(x, 930), (x + 6, 420)], [30, 26])], rgb("#5a443a"), marks=[([[(x - 40, 330), (x + 50, 330), (x + 50, 560), (x + 10, 520), (x - 40, 590)]], rgb("#2b2426"))])
+    s.group([[(480, 470), (560, 440), (1000, 420), (1100, 452), (1080, 700), (1010, 716), (560, 736), (470, 700)]], rgb("#8d6a4a"), drop=30, marks=[([curve([(460, 440), (720, 420), (640, 500), (560, 540), (500, 640), (440, 620)])], rgb("#2f2628")), ([curve([(1110, 640), (1000, 660), (960, 740), (1110, 740)])], rgb("#2f2628"))])
+    im = Image.new("L", s.im.size, 0); d = ImageDraw.Draw(im); f = ImageFont.truetype(FONT + sorted(q for q in os.listdir(FONT) if q.lower().endswith((".ttf", ".otf")))[0], 150)
+    d.text((790, 584), "宝丰", 255, f, "mm"); s.im.paste(Image.new("RGBA", s.im.size, RED + (255,)), (0, 0), im)
+    for x, y in ((560, 470), (1030, 452)): s.group([oval(x, y, 11, 11)], rgb("#6d747a"), w=5, drop=4)
+    for x, y in ((520, 420), (700, 396)): s.line([(x, y), (x - 24, y - 60), (x + 10, y - 120)], 12, rgb("#8d8a90"))
+    for i, x in enumerate((360, 700, 900, 1180)): tuft(s, x, 962, 74, i)
+    stone(s, 500, 930, 60, 38, 4); stone(s, 1060, 936, 48, 30, 8)
+
+def river_steps(s):
+    # The bed of the stream seen from the bank: wide, flat, going away from the eye.
+    s.group([curve([(20, 880), (120, 740), (420, 668), (780, 650), (1130, 668), (1420, 740), (1510, 880), (1300, 962), (770, 984), (230, 962)])], rgb("#6fa7a8"), drop=26, marks=[([curve([(330, 900), (520, 700), (800, 664), (1080, 700), (1180, 900), (770, 960)])], rgb("#558f95"))])
+    y = 926
+    for i in range(6):
+        k = .84 ** i; w = 330 * k; x = 740 + i * 16
+        c = tuple(int(a + (b - a) * i / 7) for a, b in zip((166, 172, 156), (84, 136, 142)))
+        s.group([[(x - w, y), (x - w * .9, y - 40 * k), (x + w * .9, y - 40 * k), (x + w, y)]], c, w=6, drop=8); s.group([[(x - w, y), (x + w, y), (x + w, y + 20 * k), (x - w, y + 20 * k)]], tuple(int(v * .66) for v in c), w=6, drop=5)
+        for a in (-.68, -.1, .5): s.group([oval(x + w * a, y - 13 * k, 46 * k, 10 * k)], MOSS, w=0, dark=0, light=0)
+        y -= 58 * k
+    for x, q, w in ((230, 820, 140), (1230, 790, 170), (380, 740, 100), (1090, 720, 110), (1300, 890, 130), (300, 910, 120), (760, 868, 200), (800, 760, 130)): s.line([(x - w / 2, q), (x, q - 7), (x + w / 2, q)], 8, rgb("#dff3ef"))
+    stone(s, 90, 880, 86, 56, 2); stone(s, 1450, 880, 90, 58, 5); stone(s, 1330, 950, 60, 34, 7); stone(s, 210, 950, 66, 36, 9); stone(s, 250, 712, 54, 28, 3); stone(s, 1300, 716, 50, 26, 6)
+    for i, x in enumerate((40, 160, 1390, 1490)): tuft(s, x, 862 if i in (0, 3) else 940, 90, i)
+
+def qingdeng_choice(s):
+    table(s, 290, 1270, 650, 950); lamp(s, 480, 632, 1.25); abacus(s, 800, 650, 1.1); pouch(s, 1090, 650, 1.0, rgb("#7d6a4e"))
+    for x, y in ((980, 654), (1184, 650), (1210, 636)): coin(s, x, y)
+    s.group([[(616, 612), (650, 596), (676, 650), (640, 666)]], rgb("#9a6b43"), w=7, drop=8)
+
+def truth_choice(s):
+    table(s, 290, 1270, 660, 950, rgb("#4b5a78")); lamp(s, 420, 640, 1.0)
+    s.group([[(560, 610), (786, 590), (1010, 610), (1044, 664), (786, 650), (530, 664)]], rgb("#38506b")); s.group([[(580, 596), (786, 578), (992, 596), (1016, 646), (786, 632), (556, 646)]], PAPER, drop=12)
+    s.line([(786, 580), (786, 606), (786, 632)], 6)
+    for i in range(6): s.line([(600 + i * 28, 604 - i * 2), (596 + i * 28, 620 - i * 2), (592 + i * 28, 636 - i * 2)], 6, INK)
+    # Where the pages were cut out.
+    for i in range(3): s.group([[(800 + i * 15, 584 + i * 2), (812 + i * 15, 586 + i * 2), (816 + i * 15, 632 + i * 2), (802 + i * 15, 630 + i * 2)]], rgb("#c9b98e"), w=5, drop=3)
+    for i in range(4): s.group([[(1080, 640 - i * 24), (1230, 636 - i * 24), (1236, 658 - i * 24), (1076, 662 - i * 24)]], (rgb("#38506b"), rgb("#7a4a40"), rgb("#4d6b58"), rgb("#38506b"))[i], w=6, drop=6)
+
+def tianhe_reflection(s):
+    moon = rgb("#cfe4f0"); s.glow(770, 300, 330, moon, 110); s.group([curve([(130, 210), (420, 150), (770, 130), (1120, 150), (1410, 210), (1300, 640), (1060, 860), (770, 920), (480, 860), (240, 640)])], rgb("#3d5f86"), w=0, dark=0, light=0)
+    r = random.Random(9); wall = rgb("#6f93b5"); lit = rgb("#ffd98c")
+    for i, (x, w, d) in enumerate(((250, 120, 210), (400, 150, 330), (570, 130, 280), (980, 140, 300), (1140, 150, 360), (1300, 100, 220))):
+        s.group([[(x - w / 2, 210), (x + w / 2, 210), (x + w / 2, 210 + d), (x - w / 2, 210 + d)]], wall, w=6, drop=10); s.group([[(x - w * .7, 210 + d), (x + w * .7, 210 + d), (x + w * .4, 262 + d), (x - w * .4, 262 + d)]], rgb("#4a6a90"), w=6, drop=6)
+        for k in range(6): s.group([[(q := x + r.uniform(-w * .34, w * .24), y := 240 + r.uniform(0, d - 60)), (q + 14, y), (q + 14, y + 20), (q, y + 20)]], lit, w=0, dark=0, light=0)
+    s.group([[(720, 210), (836, 210), (826, 600), (730, 600)]], wall, w=6, drop=10); s.group([[(680, 600), (876, 600), (826, 650), (730, 650)], [(726, 650), (830, 650), (778, 760)]], rgb("#4a6a90"), w=6, drop=8); s.group([oval(778, 430, 26, 40)], lit, w=5, drop=6)
+    s.group([[(180, 190), (1360, 190), (1360, 232), (180, 232)]], rgb("#86a8c4"), w=6, drop=8)
+    for y, w in ((330, 360), (460, 520), (590, 420), (720, 480), (820, 260)): s.line([(770 - w + r.uniform(-90, 90), y), (770, y - 8), (770 + w * .7, y + 4)], 10, rgb("#a9cbe0"))
+
 def beasts():
     """The wolf from the rain is the painted one with half an ear gone; the boar in the field is its own first pose."""
     w = Image.open("assets/art/beasts_atlas_v1.png").convert("RGBA").crop((81, 15, 756, 458)); w.save(OUT + "road_wolf.png", optimize=True); gone = Image.new("L", w.size, 255); d = ImageDraw.Draw(gone)
@@ -196,7 +391,8 @@ def beasts():
     y = Image.open("assets/art/battle/ye_zhu.png").convert("RGBA").crop((0, 0, 768, 512))
     y.crop(y.getchannel("A").point(lambda v: 255 if v > 30 else 0).getbbox()).save(OUT + "road_field.png", optimize=True)
 
-ALL = {k: v for k, v in list(globals().items()) if k.startswith("road_") and callable(v)}
+ALL = {k: v for k, v in list(globals().items()) if k.startswith(("road_", "rushi_", "slope_", "river_")) and callable(v)}
+ALL.update({f.__name__: f for f in (demon_scout, pursued_traveller, herb_shortage, qingdeng_choice, truth_choice, tianhe_reflection)})
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     beasts()
@@ -205,5 +401,5 @@ if __name__ == "__main__":
         im = s.im.resize((768, 512), Image.LANCZOS)
         # Mist and light fade out before the edge of the picture.
         edge = Image.new("L", im.size, 0); ImageDraw.Draw(edge).rectangle([60, 60, 707, 451], fill=255)
-        if name in ("road_voice", "road_bag"): im.putalpha(ImageChops.multiply(im.getchannel("A"), edge.filter(ImageFilter.GaussianBlur(26))))
+        if name in ("road_voice", "road_bag", "tianhe_reflection"): im.putalpha(ImageChops.multiply(im.getchannel("A"), edge.filter(ImageFilter.GaussianBlur(26))))
         im = im.crop(im.getchannel("A").point(lambda v: 255 if v > 3 else 0).getbbox()); im.save(OUT + name + ".png", optimize=True); print(name, im.size)

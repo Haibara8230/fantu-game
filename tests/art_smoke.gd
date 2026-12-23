@@ -35,7 +35,7 @@ func _run() -> void:
 	for event_id: String in art.event_props:
 		var prop := ArtLibrary.event_prop(event_id)
 		if not prop.is_empty():
-			check((roads.events.has(event_id) or events.has(event_id)) and ResourceLoader.exists(str(prop.texture)) and ResourceLoader.exists("res://assets/art/battle/%s.png" % str(prop.ground)) and float(prop.height) > 0.1 and float(prop.height) < 0.8, event_id + " has its thing and its ground")
+			check((roads.events.has(event_id) or events.has(event_id)) and ResourceLoader.exists(str(prop.texture)) and ResourceLoader.exists(ArtLibrary.prop_ground(prop)) and float(prop.height) > 0.1 and float(prop.height) < 0.8, event_id + " has its thing and its ground")
 	for event_id: String in art.event_art:
 		check(events.has(event_id) and ArtLibrary.texture(ArtLibrary.event_art(event_id)) != null, event_id + " points to a loadable illustration")
 	var main = load("res://scenes/main.tscn").instantiate()

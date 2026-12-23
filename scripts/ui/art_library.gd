@@ -288,6 +288,11 @@ static func event_prop(event_id: String) -> Dictionary:
 	var prop: Variant = _config().get("event_props", {}).get(event_id, {})
 	return prop if prop is Dictionary else {}
 
+## Where that thing stands: a duelling ground by name, or a scene (`scenes/town_inn`).
+static func prop_ground(prop: Dictionary) -> String:
+	var ground := str(prop.get("ground", ""))
+	return "res://assets/art/%s.png" % (ground if ground.contains("/") else "battle/" + ground)
+
 ## The illustration of the scene a person is met in (the storyteller on his stage), or "".
 static func person_art(person_id: String) -> String:
 	return str(_config().get("person_art", {}).get(person_id, ""))

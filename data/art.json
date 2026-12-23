@@ -1907,7 +1907,7 @@
     "han_jin": "res://assets/art/portraits/han_jin_unique.png"
   },
   "event_props": {
-    "_note": "没有插画的小事：景物（tools/art/make_props.py 画出）立在一处平地上，height 是它占画面的高",
+    "_note": "没有插画的小事：景物（tools/art/make_props.py 画出）立在一处平地上，height 是它占画面的高；ground 是斗法场地名，带斜线的是 assets/art 下的场景",
     "road_ox": {"texture": "res://assets/art/props/road_ox.png", "ground": "road", "height": 0.42},
     "road_ox_again": {"texture": "res://assets/art/props/road_ox_again.png", "ground": "road", "height": 0.44},
     "road_rain": {"texture": "res://assets/art/props/road_torn_ear.png", "ground": "ridge", "tint": "#a9b7bd", "height": 0.42},
@@ -1922,7 +1922,22 @@
     "road_fortune": {"texture": "res://assets/art/props/road_fortune.png", "ground": "market", "height": 0.54},
     "road_bag": {"texture": "res://assets/art/props/road_bag.png", "ground": "wild", "height": 0.62},
     "road_wolf": {"texture": "res://assets/art/props/road_wolf.png", "ground": "wild", "height": 0.44},
-    "road_tea": {"texture": "res://assets/art/props/road_tea.png", "ground": "road", "height": 0.56}
+    "road_tea": {"texture": "res://assets/art/props/road_tea.png", "ground": "road", "height": 0.56},
+    "rushi_inn": {"texture": "res://assets/art/props/rushi_inn.png", "ground": "scenes/town_inn", "horizon": 0.62, "height": 0.5},
+    "rushi_path": {"texture": "res://assets/art/props/rushi_path.png", "ground": "scenes/town_inn", "horizon": 0.62, "tint": "#7f86a6", "height": 0.5},
+    "rushi_gate": {"texture": "res://assets/art/props/rushi_gate.png", "ground": "market", "height": 0.44},
+    "road_peddler": {"texture": "res://assets/art/props/road_peddler.png", "ground": "road", "height": 0.56},
+    "demon_scout": {"texture": "res://assets/art/props/demon_scout.png", "ground": "wild", "tint": "#8f9fae", "height": 0.6},
+    "pursued_traveller": {"texture": "res://assets/art/props/pursued_traveller.png", "ground": "wild", "height": 0.34},
+    "road_robbers": {"texture": "res://assets/art/props/road_robbers.png", "ground": "road", "height": 0.48},
+    "herb_shortage": {"texture": "res://assets/art/props/herb_shortage.png", "ground": "scenes/market_pharmacy", "horizon": 0.66, "height": 0.46},
+    "slope_caravan": {"texture": "res://assets/art/props/slope_caravan.png", "ground": "ridge", "height": 0.48},
+    "slope_common_return": {"texture": "res://assets/art/props/slope_common_return.png", "ground": "wild", "height": 0.44},
+    "slope_leased_return": {"texture": "res://assets/art/props/slope_leased_return.png", "ground": "wild", "height": 0.48},
+    "river_steps": {"texture": "res://assets/art/props/river_steps.png", "ground": "wild", "tint": "#c6d6dc", "floats": true, "height": 0.27},
+    "qingdeng_choice": {"texture": "res://assets/art/props/qingdeng_choice.png", "ground": "scenes/town_teahouse", "horizon": 0.66, "tint": "#9a9cb4", "height": 0.48},
+    "truth_choice": {"texture": "res://assets/art/props/truth_choice.png", "ground": "scenes/beiyue_old_archive", "horizon": 0.66, "height": 0.48},
+    "tianhe_reflection": {"texture": "res://assets/art/props/tianhe_reflection.png", "ground": "ferry", "tint": "#5f76a8", "floats": true, "horizon": 0.56, "height": 0.46}
   },
   "shop_keepers": {"market": "shen_mo"},
   "portrait_taken": ["disciple_female_young_ethereal_01", "disciple_female_young_high_b03_05", "gatherer_female_young_high_b03_04", "gatherer_male_old_01", "gatherer_male_old_05", "trader_female_old_04", "trader_male_old_02", "trader_male_old_05", "trader_male_young_03", "trader_male_young_handsome_01", "trader_male_young_high_b03_03", "visitor_female_young_beautiful_01", "visitor_male_young_high_b03_02", "wanderer_female_middle_03", "wanderer_female_young_04", "wanderer_male_middle_06", "wanderer_male_old_04", "wanderer_male_old_06", "wanderer_male_old_08", "wanderer_male_old_09"],
