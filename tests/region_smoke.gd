@@ -370,7 +370,7 @@ func _ruin() -> void:
 	while int(game.world.day) < searched_day + 90:
 		game.wait(searched_day + 90 - int(game.world.day))
 		if not game.pending_event.is_empty():
-			game.choose_event(str(game.pending_definition().choices[0].id))
+			game.choose_event(str(game.pending_definition().choices.filter(func(choice: Dictionary) -> bool: return game.choice_available(choice))[0].id))
 	var again: String = game.act("search_ruin")
 	check(not again.contains("后再来"), "searchable again after the cooldown (%s)" % again)
 	var trail := _game(10)

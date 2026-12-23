@@ -320,6 +320,8 @@ func _step() -> void:
 		return
 	if _check("local_milestone", _local_milestone):
 		return
+	if _check("awaited", _awaited):
+		return
 	if _check("deliver", _deliver):
 		return
 	if _check("breakthrough", _breakthrough):
@@ -427,6 +429,16 @@ func _home() -> String:
 
 func _sealed(place: String) -> bool:
 	return s.content.location_sealed(place, s.world.flags)
+
+## Somebody waits (data/scenes.json): with the health to walk there, go and see.
+func _awaited() -> bool:
+	if int(s.player.hp) * 2 < int(s.player.max_hp):
+		return false
+	for event_id: String in s.Events.awaited(s):
+		var place := str(s.content.events[event_id].location)
+		if not s.content.location_sealed(place, s.world.flags) and _go(place):
+			return true
+	return false
 
 func _go(place: String) -> bool:
 	if str(s.player.location) == place:

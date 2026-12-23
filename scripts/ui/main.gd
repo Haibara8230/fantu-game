@@ -155,6 +155,9 @@ var retreat_door := "plain"
 var dream := ""
 var dream_pages: Array = []
 var dream_name := ""
+# The line of the pending event's scene being told (event_view.gd), and the event it belongs to.
+var scene_step := 0
+var scene_event := ""
 var years_scroll: Control = null
 # The person whose profile is open in the centre panel ("" when none).
 var selected_npc := ""
@@ -471,7 +474,8 @@ func _arrange(screen: String) -> void:
 	var world := screen in ["place", "map"]
 	Hud.set_shown(self, world, screen == "map")
 	world_map.visible = screen == "map"
-	scene_layer.visible = screen in ["place", "trip"]
+	# In a telling the people stand in it, behind the words.
+	scene_layer.visible = screen in ["place", "trip"] or (screen == "full" and session.ended.is_empty() and ceremony.is_empty() and (not story.is_empty() or not session.pending_event.is_empty()))
 	if not screen in ["place", "trip"]:
 		_sketch_backdrop(false)
 	var dueling: bool = screen == "full" and not session.battle.is_empty() and ceremony.is_empty() and story.is_empty() and session.pending_event.is_empty() and session.ended.is_empty()
@@ -588,7 +592,7 @@ func _telling_art() -> String:
 	if not story.is_empty():
 		return str(story.get("art", ArtLibrary.event_art(str(story.event))))
 	if not session.pending_event.is_empty():
-		return ArtLibrary.event_art(str(session.pending_event.id))
+		return str(session.pending_definition().get("art", ArtLibrary.event_art(str(session.pending_event.id))))
 	return ""
 
 ## Shows the code-drawn landscape behind a place that has no picture yet (or hides it).
@@ -627,6 +631,10 @@ func render() -> void:
 		show_everyone_here = false
 	if view in ["place", "map"]:
 		world_view = view
+	var telling := "%s|%d" % [str(session.pending_event.get("id", "")), int(session.pending_event.get("day", 0))]
+	if telling != scene_event:
+		scene_event = telling
+		scene_step = 0
 	var screen := current_screen()
 	_arrange(screen)
 	Hud.render(self)
@@ -762,7 +770,8 @@ func _guide_place() -> String:
 	if not started or not session.ended.is_empty() or not story.is_empty() or not dream.is_empty():
 		return ""
 	if not session.pending_event.is_empty():
-		return "event"
+		# While a scene is told there is nothing to choose yet.
+		return "" if _telling_scene() else "event"
 	if not session.battle.is_empty():
 		return "battle"
 	if not session.auction.is_empty():
@@ -1230,6 +1239,19 @@ func close_person() -> void:
 	dialogue = {}
 	render()
 
+## On to the scene's next line, or past them all to its choice.
+func scene_on() -> void:
+	scene_step += 1
+	audio.cue("page")
+	render()
+
+func scene_skip() -> void:
+	scene_step = session.Events.scene(session).size()
+	render()
+
+func _telling_scene() -> bool:
+	return story.is_empty() and ceremony.is_empty() and session.ended.is_empty() and scene_step < session.Events.scene(session).size()
+
 func close_story() -> void:
 	story = {}
 	audio.cue("page")
@@ -1611,6 +1633,10 @@ func _stage_story(mark: int) -> void:
 			if not ArtLibrary.event_art(str(args.event)).is_empty() and not definition.has("choices"):
 				story = {"event": str(args.event), "title": str(definition.get("title", "")), "text": session.chronicle.format(entry, session.content), "mark": mark}
 				staged = true
+		elif entry.id == "event" and args.get("part", "") == "word":
+			if told_title.is_empty():
+				told_title = "口信"
+			told.append(session.chronicle.format(entry, session.content))
 		elif entry.id in ["story", "letter"]:
 			if told_title.is_empty():
 				told_title = "传音" if entry.id == "letter" and not args.has("story") else str(session.content.storylines.get(str(args.get("story", "")), {}).get("title", "传音"))
@@ -1911,6 +1937,13 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			years_scroll.close()
 		get_viewport().set_input_as_handled()
 		return
+	if _telling_scene() and event.keycode in [KEY_SPACE, KEY_ENTER, KEY_KP_ENTER, KEY_ESCAPE]:
+		if event.keycode == KEY_ESCAPE:
+			scene_skip()
+		else:
+			scene_on()
+		get_viewport().set_input_as_handled()
+		return
 	if event.keycode == KEY_ESCAPE and gains_card != null and is_instance_valid(gains_card):
 		GainsCard.close(self)
 		get_viewport().set_input_as_handled()
@@ -2053,7 +2086,7 @@ func _fit_story_scroll() -> void:
 	if current_screen() != "full" or not ceremony.is_empty() or not session.ended.is_empty() or not session.battle.is_empty() or not session.auction.is_empty() or session.stage() != null:
 		return
 	# Before an illustration it leaves the picture the upper part of the screen.
-	var most := size.y - 100.0 if _telling_art().is_empty() else size.y * 0.56
+	var most := size.y - 100.0 if _telling_art().is_empty() else size.y * 0.6
 	var height := clampf(center.get_combined_minimum_size().y + window_style.get_minimum_size().y + 12.0, 260.0, most)
 	# It stands on the bottom edge (_arrange) and grows upward to what it holds.
 	window.offset_top = -20.0 - height

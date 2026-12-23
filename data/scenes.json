@@ -1,0 +1,2357 @@
+{
+ "_note": "同辈的戏（content.gd 载入时并入 events.json 与 world_flags）。scene 是一句一句推进的对话：who 是人物（me 为主角，空为旁白），name 是没有立像的人；带 conditions 的那句只在条件成立时说。最后一屏是 text 与选项。told 给原有事件换上对话。",
+ "flags": [
+  "lu_s1",
+  "lu_s2",
+  "lu_s3",
+  "lu_told",
+  "lu_hidden",
+  "lu_brothers",
+  "lu_s4",
+  "ye_s1",
+  "ye_s2",
+  "ye_s3",
+  "ye_truth",
+  "ye_s4",
+  "wr_s1",
+  "wr_share",
+  "wr_s2",
+  "wr_s3",
+  "wr_s4",
+  "liu_s1",
+  "liu_s2",
+  "liu_sheath",
+  "liu_s3",
+  "liu_side",
+  "liu_s4",
+  "lu_debt_heard",
+  "lu_fail_heard",
+  "lu_brother_heard",
+  "lu_sword_heard",
+  "ye_dry_heard",
+  "ye_fever_heard",
+  "ye_wrong_heard",
+  "ye_notes_heard",
+  "wr_share_heard",
+  "wr_jar_heard",
+  "wr_maps_heard",
+  "wr_array_heard",
+  "liu_snow_heard",
+  "liu_inn_heard",
+  "liu_ask_heard",
+  "liu_north_heard"
+ ],
+ "told": {
+  "rushi_inn": {
+   "text": "少年涨红了脸，一只手还按着那枚染过色的石头。满堂的人都在看他，他谁也不敢看，偏偏看见了你。",
+   "scene": [
+    {
+     "who": "",
+     "text": "你下楼的时候，柜台前已经围了一圈人。一个衣着光鲜的少年把一只玉扳指拍在柜上，要抵三个月的房钱。"
+    },
+    {
+     "name": "掌柜",
+     "text": "“客官，您这扳指……掉色。”"
+    },
+    {
+     "who": "lu_chengzhou",
+     "text": "“掉、掉色怎么了？我陆承舟会赖你这几块灵石？”"
+    },
+    {
+     "name": "掌柜",
+     "text": "“会不会赖，小的不敢说。染了我一手绿，是真的。”"
+    }
+   ],
+   "art": "res://assets/art/scenes/town_inn.png"
+  },
+  "rushi_fair": {
+   "text": "“走走走，先逛！”陆承舟一把拉住你，已经不记得自己上一句说的是什么了。",
+   "scene": [
+    {
+     "who": "",
+     "text": "长街两旁摆满了摊子：玉简、丹药、符箓、灵草，还有一堆说不清来历的旧物。"
+    },
+    {
+     "who": "lu_chengzhou",
+     "text": "“你也到了！我跟你说，开春头拍就在后日，压轴的宝贝来头不小。三月初还有潜龙会！”"
+    },
+    {
+     "who": "",
+     "text": "药铺门口围着一圈人。一个背药篓的姑娘蹲在地上给受伤的挑夫敷药，一边敷，一边同掌柜争。"
+    },
+    {
+     "who": "ye_zhiwei",
+     "text": "“回春草只能晒三成干。……别动，疼也别动。”"
+    },
+    {
+     "who": "shen_mo",
+     "text": "“姑娘，您先治人，还是先治我？”"
+    }
+   ]
+  },
+  "rushi_banquet": {
+   "text": "散席前，陆承舟偷偷溜到你这桌，压低声音：“青云剑宗开春招录，在青云山接引台；沈墨的药铺缺人收灵草；松风岭、落霞谷那边有的是机缘。你打算去哪儿？”\n\n话是问你的，他自己先往窗外看了一眼。席还没有散，你还能再坐一会儿。",
+   "scene": [
+    {
+     "who": "",
+     "text": "陆家借集会之名设宴，请的是这几日来云溪的年轻修士。陆承舟被大哥拎着挨桌敬酒，一脸苦相。"
+    },
+    {
+     "name": "邻桌的客人",
+     "text": "“听说陆家今年的药材走得不太顺？”"
+    },
+    {
+     "who": "",
+     "text": "他大哥脸上的笑还在，酒杯放下时却重了一点。"
+    },
+    {
+     "who": "ye_zhiwei",
+     "text": "“这道药膳少了一味。……不对，是多了一味。你尝尝？”"
+    },
+    {
+     "who": "wenren_zhao",
+     "text": "“诸位，诸位！古海图，祖传的！先说好，九成是假的。”"
+    }
+   ]
+  }
+ },
+ "events": {
+  "lu_debt": {
+   "title": "三百下",
+   "trigger": "location",
+   "location": "market",
+   "group": "peers",
+   "priority": 4,
+   "art": "res://assets/art/scenes/market_street.png",
+   "conditions": [
+    {
+     "story_state": [
+      "rushi",
+      "done"
+     ]
+    },
+    {
+     "year_at_least": 2
+    },
+    {
+     "not": {
+      "year_at_least": 15
+     }
+    }
+   ],
+   "effects": [
+    {
+     "meet": "lu_chengzhou"
+    },
+    {
+     "flag": "lu_s1"
+    }
+   ],
+   "scene": [
+    {
+     "who": "",
+     "text": "长街上有人喊你的名字，喊得半条街都回头。"
+    },
+    {
+     "who": "lu_chengzhou",
+     "text": "“可算逮着你了！我在这儿蹲了三天，卖糖糕的大娘都认得我了。”"
+    },
+    {
+     "who": "lu_chengzhou",
+     "text": "“欠你的十块灵石，我折成药了。我家铺子的，真货，你闻。”",
+     "conditions": [
+      {
+       "flag": "lu_owes"
+      }
+     ]
+    },
+    {
+     "who": "lu_chengzhou",
+     "text": "“这个给你，我家铺子的疗伤丹。那天满屋子人看我笑话，你没有。”",
+     "conditions": [
+      {
+       "not": {
+        "flag": "lu_owes"
+       }
+      }
+     ]
+    },
+    {
+     "who": "lu_chengzhou",
+     "text": "“押出去的剑我也赎回来了，扛了一个月药包，没跟家里要一个子儿。如今每天早上练三百下。你看——”"
+    },
+    {
+     "who": "",
+     "text": "他拔剑拔得太急，剑穗缠在了糖糕架子上。"
+    }
+   ],
+   "text": "大娘举着擀面杖过来了。陆承舟一只手按着架子，一只手还握着剑，拿眼睛求你。",
+   "choices": [
+    {
+     "id": "pay",
+     "label": "替他解开剑穗，再买两块糖糕赔礼（2 灵石）",
+     "conditions": [
+      {
+       "stones_at_least": 2
+      }
+     ],
+     "effects": [
+      {
+       "stones": -2
+      },
+      {
+       "relation": [
+        "lu_chengzhou",
+        8
+       ]
+      },
+      {
+       "item": [
+        "liaoshang_pill",
+        1
+       ]
+      }
+     ],
+     "chronicle": "你替陆承舟解开剑穗，买了两块糖糕。他吃着糖糕说：“记账上，又欠你两块。”"
+    },
+    {
+     "id": "vouch",
+     "label": "一本正经地告诉大娘：“这位少侠在练剑。”",
+     "effects": [
+      {
+       "relation": [
+        "lu_chengzhou",
+        6
+       ]
+      },
+      {
+       "mind": 2
+      },
+      {
+       "item": [
+        "liaoshang_pill",
+        1
+       ]
+      }
+     ],
+     "chronicle": "大娘看看剑穗，又看看架子，说：“练得不赖，再练一条街就能上戏台了。”陆承舟笑得直不起腰。"
+    },
+    {
+     "id": "stranger",
+     "label": "假装不认识他",
+     "effects": [
+      {
+       "relation": [
+        "lu_chengzhou",
+        2
+       ]
+      },
+      {
+       "item": [
+        "liaoshang_pill",
+        1
+       ]
+      }
+     ],
+     "chronicle": "你转身看隔壁摊子的萝卜。陆承舟在后头喊了你一路，最后把药塞进你怀里：“没义气！”"
+    }
+   ],
+   "word": "云溪来的货郎捎了句话：陆家那位小少爷在长街上找你，已经找了三天。",
+   "apart": {
+    "lu_fail": 180,
+    "lu_brother": 180,
+    "lu_sword": 180,
+    "ye_dry": 40,
+    "ye_fever": 40,
+    "ye_wrong": 40,
+    "ye_notes": 40,
+    "wr_share": 40,
+    "wr_jar": 40,
+    "wr_maps": 40,
+    "wr_array": 40,
+    "liu_snow": 40,
+    "liu_inn": 40,
+    "liu_ask": 40,
+    "liu_north": 40
+   }
+  },
+  "lu_fail": {
+   "title": "第三回",
+   "trigger": "location",
+   "location": "ferry",
+   "group": "peers",
+   "priority": 4,
+   "art": "res://assets/art/scenes/ferry_dock.png",
+   "conditions": [
+    {
+     "story_state": [
+      "rushi",
+      "done"
+     ]
+    },
+    {
+     "year_at_least": 3
+    },
+    {
+     "not": {
+      "year_at_least": 15
+     }
+    },
+    {
+     "flag": "lu_s1"
+    }
+   ],
+   "effects": [
+    {
+     "meet": "lu_chengzhou"
+    },
+    {
+     "flag": "lu_s2"
+    }
+   ],
+   "scene": [
+    {
+     "who": "",
+     "text": "渡口的石阶上坐着个人，脚边倒着两只空酒壶。"
+    },
+    {
+     "who": "lu_chengzhou",
+     "text": "“你别过来。……算了，你过来吧。”"
+    },
+    {
+     "who": "lu_chengzhou",
+     "text": "“青云剑宗，第三回了。头一回说我根骨浅，第二回说我心不静。”"
+    },
+    {
+     "who": "lu_chengzhou",
+     "text": "“今年是你同门考的我。人挺客气，还给我倒了杯茶。”",
+     "conditions": [
+      {
+       "affiliation": "qingyun"
+      }
+     ]
+    },
+    {
+     "who": "lu_chengzhou",
+     "text": "“今年什么都没说，只把名牌还给我。我倒宁可他说点什么。”"
+    },
+    {
+     "who": "me",
+     "text": "“那你还考吗？”"
+    }
+   ],
+   "text": "他把第三只酒壶的塞子拔了，又塞回去。河上有船经过，船家在唱收网的歌。\n\n“你说实话。我是不是不是这块料？”",
+   "choices": [
+    {
+     "id": "truth",
+     "label": "“根骨是浅。可你一天三百下，没落过一天。”",
+     "effects": [
+      {
+       "relation": [
+        "lu_chengzhou",
+        9
+       ]
+      },
+      {
+       "mind": 3
+      }
+     ],
+     "chronicle": "陆承舟半天没出声，后来说：“你怎么知道我没落过？”你说，他手上的茧比去年厚了一层。他把手缩回袖子里，又伸出来看了看。"
+    },
+    {
+     "id": "again",
+     "label": "“再考一回。”",
+     "effects": [
+      {
+       "relation": [
+        "lu_chengzhou",
+        6
+       ]
+      }
+     ],
+     "chronicle": "“再考一回。”他跟着念了一遍，把第三只酒壶扔进了河里。扔完又心疼：“那壶是满的。”"
+    },
+    {
+     "id": "draw",
+     "label": "“拔剑。跟我过两招，这回别缠着穗子。”",
+     "effects": [
+      {
+       "relation": [
+        "lu_chengzhou",
+        7
+       ]
+      },
+      {
+       "mind": 2
+      }
+     ],
+     "chronicle": "你们在渡口过了二十来招。陆承舟还是输，只是输得比从前慢了。他躺在石板上喘气，说这比那杯茶痛快。"
+    }
+   ],
+   "word": "渡口的船家说，陆家小少爷在石阶上坐了一整天，谁跟他说话都不理。",
+   "apart": {
+    "lu_debt": 180,
+    "lu_brother": 180,
+    "lu_sword": 180,
+    "ye_dry": 40,
+    "ye_fever": 40,
+    "ye_wrong": 40,
+    "ye_notes": 40,
+    "wr_share": 40,
+    "wr_jar": 40,
+    "wr_maps": 40,
+    "wr_array": 40,
+    "liu_snow": 40,
+    "liu_inn": 40,
+    "liu_ask": 40,
+    "liu_north": 40
+   }
+  },
+  "lu_brother": {
+   "title": "凉茶",
+   "trigger": "location",
+   "location": "market",
+   "group": "peers",
+   "priority": 4,
+   "art": "res://assets/art/scenes/market_street.png",
+   "conditions": [
+    {
+     "story_state": [
+      "rushi",
+      "done"
+     ]
+    },
+    {
+     "year_at_least": 5
+    },
+    {
+     "not": {
+      "year_at_least": 15
+     }
+    },
+    {
+     "flag": "lu_s2"
+    }
+   ],
+   "effects": [
+    {
+     "meet": "lu_chengzhou"
+    },
+    {
+     "flag": "lu_s3"
+    }
+   ],
+   "scene": [
+    {
+     "who": "",
+     "text": "陆府的管事请你去喝茶。等在花厅里的不是陆承舟，是他大哥。"
+    },
+    {
+     "name": "陆承岳",
+     "text": "“坐。舍弟这几年，多承照应。”"
+    },
+    {
+     "name": "陆承岳",
+     "text": "“他押在客栈的那把剑，是我叫掌柜留着的，不许卖，等他自己去赎。他不知道。”"
+    },
+    {
+     "name": "陆承岳",
+     "text": "“青云那边，我也托人问过。不是根骨，也不是心性。考官嫌他姓陆，怕他是来混个名头。”"
+    },
+    {
+     "name": "陆承岳",
+     "text": "“这话我不好跟他讲。讲了，他更不肯回家。”"
+    }
+   ],
+   "text": "他把一盏茶推到你面前。茶是凉的，想来倒好了很久。\n\n“你替我拿个主意。告诉他，还是不告诉他？”",
+   "choices": [
+    {
+     "id": "tell",
+     "label": "“告诉他。该他自己知道。”",
+     "effects": [
+      {
+       "flag": "lu_told"
+      },
+      {
+       "relation": [
+        "lu_chengzhou",
+        5
+       ]
+      },
+      {
+       "mind": 2
+      }
+     ],
+     "chronicle": "陆承岳想了一会儿，说：“那你去说。我说，他当我在骂他。”你去说了。陆承舟听完，把剑擦了一遍，又擦了一遍，没有骂任何人。"
+    },
+    {
+     "id": "hide",
+     "label": "“先别说。让他再练两年。”",
+     "effects": [
+      {
+       "flag": "lu_hidden"
+      },
+      {
+       "relation": [
+        "lu_chengzhou",
+        3
+       ]
+      }
+     ],
+     "chronicle": "陆承岳点了点头，把那盏凉茶端回去自己喝了。临走时他托你捎一件冬衣，叫你别说是谁给的。"
+    },
+    {
+     "id": "self",
+     "label": "“你自己去跟他说。”",
+     "effects": [
+      {
+       "flag": "lu_brothers"
+      },
+      {
+       "relation": [
+        "lu_chengzhou",
+        8
+       ]
+      },
+      {
+       "mind": 3
+      }
+     ],
+     "chronicle": "陆承岳愣了一下，像是头一回有人跟他说这种话。你走到门口时，听见他在身后问管事：“二少爷爱吃什么来着？”"
+    }
+   ],
+   "word": "云溪陆府递来一张帖子，落款是陆承岳，只写了四个字：有空来坐。",
+   "apart": {
+    "lu_debt": 180,
+    "lu_fail": 180,
+    "lu_sword": 180,
+    "ye_dry": 40,
+    "ye_fever": 40,
+    "ye_wrong": 40,
+    "ye_notes": 40,
+    "wr_share": 40,
+    "wr_jar": 40,
+    "wr_maps": 40,
+    "wr_array": 40,
+    "liu_snow": 40,
+    "liu_inn": 40,
+    "liu_ask": 40,
+    "liu_north": 40
+   }
+  },
+  "lu_sword": {
+   "title": "左边那两头",
+   "trigger": "location",
+   "location": "ridge",
+   "group": "peers",
+   "priority": 4,
+   "art": "res://assets/art/scenes/ridge_pines.png",
+   "conditions": [
+    {
+     "story_state": [
+      "rushi",
+      "done"
+     ]
+    },
+    {
+     "year_at_least": 8
+    },
+    {
+     "not": {
+      "year_at_least": 15
+     }
+    },
+    {
+     "flag": "lu_s3"
+    }
+   ],
+   "effects": [
+    {
+     "meet": "lu_chengzhou"
+    },
+    {
+     "flag": "lu_s4"
+    }
+   ],
+   "scene": [
+    {
+     "who": "",
+     "text": "松风岭的猎户说，林子里有个公子哥，在狼窝边上蹲了两天。"
+    },
+    {
+     "who": "lu_chengzhou",
+     "text": "“嘘。三头。头狼的左后腿是瘸的。”"
+    },
+    {
+     "who": "lu_chengzhou",
+     "text": "“大哥做的那些事，我没去谢他，他也没提。过年我回家吃了顿饭。”",
+     "conditions": [
+      {
+       "flag": "lu_told"
+      }
+     ]
+    },
+    {
+     "who": "lu_chengzhou",
+     "text": "“我大哥最近怪得很，老叫人给我送冬衣，还说是铺子里多出来的。你说他是不是做了亏心事？”",
+     "conditions": [
+      {
+       "flag": "lu_hidden"
+      }
+     ]
+    },
+    {
+     "who": "lu_chengzhou",
+     "text": "“大哥来找过我。在院子里站了半天，就说了句『瘦了』。我俩都挺尴尬的。”",
+     "conditions": [
+      {
+       "flag": "lu_brothers"
+      }
+     ]
+    },
+    {
+     "who": "lu_chengzhou",
+     "text": "“青云我不考了。这几头狼咬了岭下两户人家，没人管，我管。”"
+    }
+   ],
+   "text": "头狼抬起头，朝这边看过来。\n\n陆承舟慢慢站直了。这回剑出鞘的时候，没有缠住任何东西。“左边那两头归我。”",
+   "choices": [
+    {
+     "id": "fight",
+     "label": "“头狼归我。”",
+     "effects": [
+      {
+       "relation": [
+        "lu_chengzhou",
+        12
+       ]
+      },
+      {
+       "battle": "wolf"
+      }
+     ],
+     "chronicle": "你和陆承舟一左一右迎了上去。"
+    },
+    {
+     "id": "watch",
+     "label": "“都归你。我替你看着后背。”",
+     "effects": [
+      {
+       "relation": [
+        "lu_chengzhou",
+        10
+       ]
+      },
+      {
+       "mind": 3
+      }
+     ],
+     "chronicle": "陆承舟一个人杀了三头狼，胳膊上挨了一口，疼得直抽气，脸上却在笑。下山时岭下的人家追出来，喊他“陆剑客”。他应得很小声，应了一路。"
+    },
+    {
+     "id": "wait",
+     "label": "“等天黑。它们要换窝，那时最散。”",
+     "effects": [
+      {
+       "relation": [
+        "lu_chengzhou",
+        8
+       ]
+      },
+      {
+       "stones": 20
+      }
+     ],
+     "chronicle": "你们等到天黑，一头一头地收拾了。猎户凑了二十块灵石送来，陆承舟全塞给你：“我那份就是那声『陆剑客』。”"
+    }
+   ],
+   "word": "松风岭的猎户说，有个公子哥蹲在狼窝边上，劝也劝不走，还问你哪天来。",
+   "apart": {
+    "lu_debt": 180,
+    "lu_fail": 180,
+    "lu_brother": 180,
+    "ye_dry": 40,
+    "ye_fever": 40,
+    "ye_wrong": 40,
+    "ye_notes": 40,
+    "wr_share": 40,
+    "wr_jar": 40,
+    "wr_maps": 40,
+    "wr_array": 40,
+    "liu_snow": 40,
+    "liu_inn": 40,
+    "liu_ask": 40,
+    "liu_north": 40
+   }
+  },
+  "ye_dry": {
+   "title": "三成干",
+   "trigger": "location",
+   "location": "market",
+   "group": "peers",
+   "priority": 4,
+   "art": "res://assets/art/scenes/market_pharmacy.png",
+   "conditions": [
+    {
+     "story_state": [
+      "rushi",
+      "done"
+     ]
+    },
+    {
+     "year_at_least": 2
+    },
+    {
+     "not": {
+      "year_at_least": 15
+     }
+    }
+   ],
+   "effects": [
+    {
+     "meet": "ye_zhiwei"
+    },
+    {
+     "flag": "ye_s1"
+    }
+   ],
+   "scene": [
+    {
+     "who": "",
+     "text": "药铺门口又围了一圈人。你不用看，也知道是谁在里头。"
+    },
+    {
+     "who": "ye_zhiwei",
+     "text": "“回春草晒三成干再入炉。您全晒透了，药性走一半，这是拿草纸卖钱。”"
+    },
+    {
+     "who": "shen_mo",
+     "text": "“叶姑娘，我开了三十年铺子。”"
+    },
+    {
+     "who": "ye_zhiwei",
+     "text": "“那就错了三十年。”"
+    }
+   ],
+   "text": "围观的人“嚯”了一声。沈墨看见了你，叶知微也看见了你。两个人同时开口：“你来说！”",
+   "choices": [
+    {
+     "id": "test",
+     "label": "拿两株回春草出来，当场各晒一株试给他们看（2 株）",
+     "conditions": [
+      {
+       "item_at_least": [
+        "huichun_grass",
+        2
+       ]
+      }
+     ],
+     "effects": [
+      {
+       "item": [
+        "huichun_grass",
+        -2
+       ]
+      },
+      {
+       "relation": [
+        "ye_zhiwei",
+        10
+       ]
+      },
+      {
+       "relation": [
+        "shen_mo",
+        5
+       ]
+      },
+      {
+       "mind": 2
+      }
+     ],
+     "chronicle": "两株草晒了一下午，各煎了一碗。沈墨尝了尝，沉默了一会儿，叫伙计把后院那几筐翻过来重晒。叶知微没有得意，只问他：“您那三十年，都卖给谁了？”"
+    },
+    {
+     "id": "ye",
+     "label": "“她说得对。”",
+     "effects": [
+      {
+       "relation": [
+        "ye_zhiwei",
+        6
+       ]
+      },
+      {
+       "relation": [
+        "shen_mo",
+        -2
+       ]
+      }
+     ],
+     "chronicle": "沈墨哼了一声，把秤砣往柜上一搁。隔天你路过，看见后院的草都收进来了，只晒了三成。"
+    },
+    {
+     "id": "both",
+     "label": "“她说得对。可您这铺子，三十年也没吃死过人。”",
+     "effects": [
+      {
+       "relation": [
+        "ye_zhiwei",
+        4
+       ]
+      },
+      {
+       "relation": [
+        "shen_mo",
+        4
+       ]
+      }
+     ],
+     "chronicle": "两个人都不太满意，也都没再吵。叶知微走时嘀咕：“没吃死人，也算好？”沈墨在柜台后头听见了，笑了一声。"
+    }
+   ],
+   "word": "听说云溪药铺门口天天吵架。沈掌柜说，再没人来评理，他就关门了。",
+   "apart": {
+    "lu_debt": 40,
+    "lu_fail": 40,
+    "lu_brother": 40,
+    "lu_sword": 40,
+    "ye_fever": 180,
+    "ye_wrong": 180,
+    "ye_notes": 180,
+    "wr_share": 40,
+    "wr_jar": 40,
+    "wr_maps": 40,
+    "wr_array": 40,
+    "liu_snow": 40,
+    "liu_inn": 40,
+    "liu_ask": 40,
+    "liu_north": 40
+   }
+  },
+  "ye_fever": {
+   "title": "第六床",
+   "trigger": "location",
+   "location": "town",
+   "group": "peers",
+   "priority": 4,
+   "art": "res://assets/art/scenes/town_inn.png",
+   "conditions": [
+    {
+     "story_state": [
+      "rushi",
+      "done"
+     ]
+    },
+    {
+     "year_at_least": 4
+    },
+    {
+     "not": {
+      "year_at_least": 15
+     }
+    },
+    {
+     "flag": "ye_s1"
+    }
+   ],
+   "effects": [
+    {
+     "meet": "ye_zhiwei"
+    },
+    {
+     "flag": "ye_s2"
+    }
+   ],
+   "scene": [
+    {
+     "who": "",
+     "text": "青石镇起了热病。客栈的桌子拼成了一排，上头躺满了人。"
+    },
+    {
+     "who": "ye_zhiwei",
+     "text": "“你来得正好，把那锅端过来。烫，垫块布。”"
+    },
+    {
+     "who": "",
+     "text": "你端了一个时辰的锅，才想起她还没同你打过招呼。"
+    },
+    {
+     "who": "ye_zhiwei",
+     "text": "“第三天了。退烧的草还够两天，人手一天都不够。”"
+    },
+    {
+     "who": "me",
+     "text": "“你睡过没有？”"
+    },
+    {
+     "who": "ye_zhiwei",
+     "text": "“睡过。前天。”"
+    }
+   ],
+   "text": "她说话的时候手一直没停。只是那条绷带系了三回都没系上，她自己也没发觉。",
+   "choices": [
+    {
+     "id": "stay",
+     "label": "把她按到椅子上，剩下的你来",
+     "effects": [
+      {
+       "hp": -15
+      },
+      {
+       "relation": [
+        "ye_zhiwei",
+        12
+       ]
+      },
+      {
+       "mind": 4
+      }
+     ],
+     "chronicle": "你守了一天一夜，累得站着都能睡着。叶知微醒来，头一句话是：“第六床的药换了没有？”换了。她又去看了一遍，才回来跟你说谢谢。"
+    },
+    {
+     "id": "grass",
+     "label": "把带着的回春草都留下（5 株）",
+     "conditions": [
+      {
+       "item_at_least": [
+        "huichun_grass",
+        5
+       ]
+      }
+     ],
+     "effects": [
+      {
+       "item": [
+        "huichun_grass",
+        -5
+       ]
+      },
+      {
+       "relation": [
+        "ye_zhiwei",
+        10
+       ]
+      },
+      {
+       "mind": 2
+      }
+     ],
+     "chronicle": "叶知微数了数，一株一株分到每张桌子上，分得刚刚好。她说：“你再晚半天来，我就得挑人了。”"
+    },
+    {
+     "id": "call",
+     "label": "去把镇上还走得动的人都喊来帮忙",
+     "effects": [
+      {
+       "relation": [
+        "ye_zhiwei",
+        8
+       ]
+      },
+      {
+       "mind": 2
+      }
+     ],
+     "chronicle": "你敲了一条街的门。来了十几个人，有几个是前两天才退的烧。叶知微教他们拧帕子、数脉搏，教着教着，靠在柱子上睡着了。"
+    }
+   ],
+   "word": "青石镇起了热病。有人看见一个背药篓的姑娘进了镇，三天没有出来。",
+   "apart": {
+    "lu_debt": 40,
+    "lu_fail": 40,
+    "lu_brother": 40,
+    "lu_sword": 40,
+    "ye_dry": 180,
+    "ye_wrong": 180,
+    "ye_notes": 180,
+    "wr_share": 40,
+    "wr_jar": 40,
+    "wr_maps": 40,
+    "wr_array": 40,
+    "liu_snow": 40,
+    "liu_inn": 40,
+    "liu_ask": 40,
+    "liu_north": 40
+   }
+  },
+  "ye_wrong": {
+   "title": "一钱半",
+   "trigger": "location",
+   "location": "wild",
+   "group": "peers",
+   "priority": 4,
+   "art": "res://assets/art/scenes/wild_slope.png",
+   "conditions": [
+    {
+     "story_state": [
+      "rushi",
+      "done"
+     ]
+    },
+    {
+     "year_at_least": 6
+    },
+    {
+     "not": {
+      "year_at_least": 15
+     }
+    },
+    {
+     "flag": "ye_s2"
+    }
+   ],
+   "effects": [
+    {
+     "meet": "ye_zhiwei"
+    },
+    {
+     "flag": "ye_s3"
+    }
+   ],
+   "scene": [
+    {
+     "who": "",
+     "text": "落霞谷口新添了一座小坟，土还是湿的。叶知微坐在旁边，没有哭，在翻一本册子。"
+    },
+    {
+     "who": "ye_zhiwei",
+     "text": "“是个采药的孩子，十一岁。赤炎花，我开了两钱。”"
+    },
+    {
+     "who": "ye_zhiwei",
+     "text": "“师父说一钱半。我嫌慢。”"
+    },
+    {
+     "who": "ye_zhiwei",
+     "text": "“我翻了一夜，想找出哪本书上写着，两钱也行。”"
+    },
+    {
+     "who": "",
+     "text": "册子翻到最后一页，她又从头翻起。"
+    }
+   ],
+   "text": "她抬头看你，眼睛很干。\n\n“你跟我说句实话。是不是我害死了他？”",
+   "choices": [
+    {
+     "id": "truth",
+     "label": "“是你开错了药。”",
+     "effects": [
+      {
+       "flag": "ye_truth"
+      },
+      {
+       "relation": [
+        "ye_zhiwei",
+        9
+       ]
+      },
+      {
+       "mind": 5
+      }
+     ],
+     "chronicle": "叶知微点了点头。她在册子的头一页写下那孩子的名字，底下写了三个字：一钱半。后来她每开一张方子，都先翻到那一页。"
+    },
+    {
+     "id": "comfort",
+     "label": "“没有你，他也熬不过去。”",
+     "effects": [
+      {
+       "relation": [
+        "ye_zhiwei",
+        3
+       ]
+      }
+     ],
+     "chronicle": "“你不知道的。”她说，“我也不知道。”她把册子合上，那天再没有说话。"
+    },
+    {
+     "id": "sit",
+     "label": "什么也不说，陪她坐到天黑",
+     "effects": [
+      {
+       "relation": [
+        "ye_zhiwei",
+        8
+       ]
+      },
+      {
+       "mind": 3
+      }
+     ],
+     "chronicle": "天黑透了，她站起来，拍掉裙子上的土，说：“明天镇上还有两个病人。”走出几步又回头：“一钱半。你也替我记着。”"
+    }
+   ],
+   "word": "沈墨捎话来：叶姑娘在落霞谷口坐了两天了，他的话她不听，你去看看吧。",
+   "apart": {
+    "lu_debt": 40,
+    "lu_fail": 40,
+    "lu_brother": 40,
+    "lu_sword": 40,
+    "ye_dry": 180,
+    "ye_fever": 180,
+    "ye_notes": 180,
+    "wr_share": 40,
+    "wr_jar": 40,
+    "wr_maps": 40,
+    "wr_array": 40,
+    "liu_snow": 40,
+    "liu_inn": 40,
+    "liu_ask": 40,
+    "liu_north": 40
+   }
+  },
+  "ye_notes": {
+   "title": "手抄的册子",
+   "trigger": "location",
+   "location": "ferry",
+   "group": "peers",
+   "priority": 4,
+   "art": "res://assets/art/scenes/ferry_crossing.png",
+   "conditions": [
+    {
+     "story_state": [
+      "rushi",
+      "done"
+     ]
+    },
+    {
+     "year_at_least": 9
+    },
+    {
+     "not": {
+      "year_at_least": 15
+     }
+    },
+    {
+     "flag": "ye_s3"
+    }
+   ],
+   "effects": [
+    {
+     "meet": "ye_zhiwei"
+    },
+    {
+     "flag": "ye_s4"
+    }
+   ],
+   "scene": [
+    {
+     "who": "",
+     "text": "白鹭渡口，叶知微和一位老人在等船。老人背着药箱，正同老艄公争今天起不起雾。"
+    },
+    {
+     "who": "ye_zhiwei",
+     "text": "“我师父。……对，争起来就这样。我大概是跟他学的。”"
+    },
+    {
+     "who": "ye_zhiwei",
+     "text": "“沧澜的丹会请他去坐堂，我陪他住一阵。”"
+    },
+    {
+     "who": "ye_zhiwei",
+     "text": "“册子我抄了一份给你。头一页别撕，那是最要紧的一页。”",
+     "conditions": [
+      {
+       "flag": "ye_truth"
+      }
+     ]
+    },
+    {
+     "who": "ye_zhiwei",
+     "text": "“册子我抄了一份给你。哪一味写错了，你告诉我，我们再争。”",
+     "conditions": [
+      {
+       "not": {
+        "flag": "ye_truth"
+       }
+      }
+     ]
+    }
+   ],
+   "text": "船靠岸了。她跳上去，又跳下来，从怀里摸出一只小瓷瓶塞给你。\n\n“我自己炼的。吃之前……先看看颜色对不对。”",
+   "choices": [
+    {
+     "id": "take",
+     "label": "收下，送他们上船",
+     "effects": [
+      {
+       "relation": [
+        "ye_zhiwei",
+        8
+       ]
+      },
+      {
+       "item": [
+        "huiqi_pill",
+        2
+       ]
+      },
+      {
+       "mind": 3
+      }
+     ],
+     "chronicle": "瓶里两枚丹，颜色很正。册子末尾夹着一张纸条，是她的字：若不对，来沧澜骂我。"
+    },
+    {
+     "id": "tease",
+     "label": "“那我先找个人试试。”",
+     "effects": [
+      {
+       "relation": [
+        "ye_zhiwei",
+        10
+       ]
+      },
+      {
+       "item": [
+        "huiqi_pill",
+        2
+       ]
+      }
+     ],
+     "chronicle": "“你敢！”她在船上瞪了你半条河，瞪着瞪着笑了。老人回头看她一眼，又看你一眼，跟艄公说：起雾了，你看，我就说要起雾。"
+    },
+    {
+     "id": "trade",
+     "label": "拿一枚自己带的疗伤丹同她换（1 枚）",
+     "conditions": [
+      {
+       "item_at_least": [
+        "liaoshang_pill",
+        1
+       ]
+      }
+     ],
+     "effects": [
+      {
+       "item": [
+        "liaoshang_pill",
+        -1
+       ]
+      },
+      {
+       "relation": [
+        "ye_zhiwei",
+        12
+       ]
+      },
+      {
+       "item": [
+        "huiqi_pill",
+        3
+       ]
+      },
+      {
+       "mind": 2
+      }
+     ],
+     "chronicle": "她对着日头看了半天你的丹，说：“火急了半分。”然后很仔细地收进了贴身的荷包里。"
+    }
+   ],
+   "word": "叶知微捎来一张纸条：师父要去沧澜，我陪他。在白鹭渡等船，这几日都在。",
+   "apart": {
+    "lu_debt": 40,
+    "lu_fail": 40,
+    "lu_brother": 40,
+    "lu_sword": 40,
+    "ye_dry": 180,
+    "ye_fever": 180,
+    "ye_wrong": 180,
+    "wr_share": 40,
+    "wr_jar": 40,
+    "wr_maps": 40,
+    "wr_array": 40,
+    "liu_snow": 40,
+    "liu_inn": 40,
+    "liu_ask": 40,
+    "liu_north": 40
+   }
+  },
+  "wr_share": {
+   "title": "此处有宝",
+   "trigger": "location",
+   "location": "market",
+   "group": "peers",
+   "priority": 4,
+   "art": "res://assets/art/scenes/market_street.png",
+   "conditions": [
+    {
+     "story_state": [
+      "rushi",
+      "done"
+     ]
+    },
+    {
+     "year_at_least": 2
+    },
+    {
+     "not": {
+      "year_at_least": 15
+     }
+    }
+   ],
+   "effects": [
+    {
+     "meet": "wenren_zhao"
+    },
+    {
+     "flag": "wr_s1"
+    }
+   ],
+   "scene": [
+    {
+     "who": "wenren_zhao",
+     "text": "“留步留步！道友一看就是有仙缘的人。”"
+    },
+    {
+     "name": "卖糖糕的大娘",
+     "text": "“他见谁都这么说。昨天跟我家的驴也说过。”"
+    },
+    {
+     "who": "wenren_zhao",
+     "text": "“大娘，您别拆台。来，看看，松风岭藏宝图。先说好，九成是假的。”"
+    },
+    {
+     "who": "wenren_zhao",
+     "text": "“可万一是那一成呢？八块灵石一股，挖出来对半分。”"
+    }
+   ],
+   "text": "图上画着松风岭，一棵歪脖子松，还有一个大大的叉。叉旁边写着四个字：此处有宝。字迹相当工整。",
+   "choices": [
+    {
+     "id": "share",
+     "label": "入一股（8 灵石）",
+     "conditions": [
+      {
+       "stones_at_least": 8
+      }
+     ],
+     "effects": [
+      {
+       "stones": -8
+      },
+      {
+       "flag": "wr_share"
+      },
+      {
+       "relation": [
+        "wenren_zhao",
+        10
+       ]
+      }
+     ],
+     "chronicle": "闻人照郑重其事地给你写了张字据，盖了手印，手印是拿糖糕的红豆馅按的。"
+    },
+    {
+     "id": "doubt",
+     "label": "“写着『此处有宝』的，十成是假的。”",
+     "effects": [
+      {
+       "relation": [
+        "wenren_zhao",
+        6
+       ]
+      },
+      {
+       "mind": 1
+      }
+     ],
+     "chronicle": "“有道理。”闻人照盯着图想了半天，“可要是画图的人也料到你会这么想呢？”你走出半条街，他还在想。"
+    },
+    {
+     "id": "dig",
+     "label": "只出力，不出钱",
+     "effects": [
+      {
+       "relation": [
+        "wenren_zhao",
+        7
+       ]
+      }
+     ],
+     "chronicle": "“成！”他答应得太快，你疑心他原本就没指望有人掏钱。"
+    }
+   ],
+   "word": "云溪长街上有人在卖藏宝图。听说他逢人便问，认不认得一个从青石镇来的。",
+   "apart": {
+    "lu_debt": 40,
+    "lu_fail": 40,
+    "lu_brother": 40,
+    "lu_sword": 40,
+    "ye_dry": 40,
+    "ye_fever": 40,
+    "ye_wrong": 40,
+    "ye_notes": 40,
+    "wr_jar": 180,
+    "wr_maps": 180,
+    "wr_array": 180,
+    "liu_snow": 40,
+    "liu_inn": 40,
+    "liu_ask": 40,
+    "liu_north": 40
+   }
+  },
+  "wr_jar": {
+   "title": "酸梅",
+   "trigger": "location",
+   "location": "ridge",
+   "group": "peers",
+   "priority": 4,
+   "art": "res://assets/art/scenes/ridge_pines.png",
+   "conditions": [
+    {
+     "story_state": [
+      "rushi",
+      "done"
+     ]
+    },
+    {
+     "year_at_least": 3
+    },
+    {
+     "not": {
+      "year_at_least": 15
+     }
+    },
+    {
+     "flag": "wr_s1"
+    }
+   ],
+   "effects": [
+    {
+     "meet": "wenren_zhao"
+    },
+    {
+     "flag": "wr_s2"
+    }
+   ],
+   "scene": [
+    {
+     "who": "",
+     "text": "松风岭，歪脖子松底下已经挖了半人深。闻人照的脑袋从坑里冒出来。"
+    },
+    {
+     "who": "wenren_zhao",
+     "text": "“碰着硬的了！你听。当，当。”"
+    },
+    {
+     "who": "",
+     "text": "挖出来的是一只酱菜坛子。封泥上按着四个小孩的手印。"
+    },
+    {
+     "who": "wenren_zhao",
+     "text": "“……酸梅。得埋了二三十年。”"
+    },
+    {
+     "who": "",
+     "text": "坛底压着一张纸：我们四个以后都要当剑仙。谁先当上，谁来挖。"
+    }
+   ],
+   "text": "闻人照把那张纸看了两遍，没有说笑话。\n\n“他们没来挖。”他说，“你说，是都没当上，还是都忘了？”",
+   "choices": [
+    {
+     "id": "bury",
+     "label": "把坛子埋回去，再往里添一样自己的东西",
+     "conditions": [
+      {
+       "stones_at_least": 1
+      }
+     ],
+     "effects": [
+      {
+       "stones": -1
+      },
+      {
+       "relation": [
+        "wenren_zhao",
+        12
+       ]
+      },
+      {
+       "mind": 4
+      }
+     ],
+     "chronicle": "你往坛子里放了一块灵石。闻人照想了想，把那张藏宝图折好也放了进去，说：“这下它是真的了。”"
+    },
+    {
+     "id": "eat",
+     "label": "拿一颗尝尝",
+     "effects": [
+      {
+       "relation": [
+        "wenren_zhao",
+        8
+       ]
+      },
+      {
+       "hp": 5
+      }
+     ],
+     "chronicle": "酸得你们俩蹲在坑边半天没直起腰。闻人照眼泪汪汪地说，这是他挖到过的最厉害的东西。"
+    },
+    {
+     "id": "say",
+     "label": "“也许当上的那个，舍不得挖。”",
+     "effects": [
+      {
+       "relation": [
+        "wenren_zhao",
+        10
+       ]
+      },
+      {
+       "mind": 2
+      }
+     ],
+     "chronicle": "闻人照看了你一眼，把坛子重新封好，填上土，还在上头踩了两脚。下山时他忽然说：“要是往后我当上了什么，我也不挖。”"
+    }
+   ],
+   "word": "闻人照托人捎话：挖着东西了！松风岭，歪脖子松。快来，我一个人不敢开。",
+   "apart": {
+    "lu_debt": 40,
+    "lu_fail": 40,
+    "lu_brother": 40,
+    "lu_sword": 40,
+    "ye_dry": 40,
+    "ye_fever": 40,
+    "ye_wrong": 40,
+    "ye_notes": 40,
+    "wr_share": 180,
+    "wr_maps": 180,
+    "wr_array": 180,
+    "liu_snow": 40,
+    "liu_inn": 40,
+    "liu_ask": 40,
+    "liu_north": 40
+   }
+  },
+  "wr_maps": {
+   "title": "晒图",
+   "trigger": "location",
+   "location": "ferry",
+   "group": "peers",
+   "priority": 4,
+   "art": "res://assets/art/scenes/ferry_dock.png",
+   "conditions": [
+    {
+     "story_state": [
+      "rushi",
+      "done"
+     ]
+    },
+    {
+     "year_at_least": 6
+    },
+    {
+     "not": {
+      "year_at_least": 15
+     }
+    },
+    {
+     "flag": "wr_s2"
+    }
+   ],
+   "effects": [
+    {
+     "meet": "wenren_zhao"
+    },
+    {
+     "flag": "wr_s3"
+    }
+   ],
+   "scene": [
+    {
+     "who": "",
+     "text": "闻人照在渡口晒图。几十张旧海图用石头压着，铺满了半个码头。"
+    },
+    {
+     "who": "wenren_zhao",
+     "text": "“潮了，不晒要长霉。”"
+    },
+    {
+     "who": "wenren_zhao",
+     "text": "“都是我爷爷画的。他在望海城卖了一辈子假海图，三十文一张，童叟无欺，张张是假的。”"
+    },
+    {
+     "who": "wenren_zhao",
+     "text": "“他临走前跟我说，里头有一张是真的。没说是哪张。”"
+    },
+    {
+     "who": "me",
+     "text": "“也许他在逗你。”"
+    },
+    {
+     "who": "wenren_zhao",
+     "text": "“我也这么想过。可他骗了一辈子人，没骗过我。”"
+    }
+   ],
+   "text": "风把一张图掀了起来，他扑过去按住，膝盖磕在石板上也没顾得上疼。\n\n那张图的角上画着一枚小小的城徽。你在别处见过它。",
+   "choices": [
+    {
+     "id": "compare",
+     "label": "拿出怀里的铜片，比给他看",
+     "conditions": [
+      {
+       "item_at_least": [
+        "jingbei_tongpian",
+        1
+       ]
+      }
+     ],
+     "effects": [
+      {
+       "relation": [
+        "wenren_zhao",
+        12
+       ]
+      },
+      {
+       "mind": 3
+      }
+     ],
+     "chronicle": "纹样一笔不差。闻人照蹲在那里，很久没有说话，后来把那张图单独卷起来，用自己的发带扎好。“先不说是真的。”他说，“我再高兴两天。”"
+    },
+    {
+     "id": "keep",
+     "label": "“这张别卖。”",
+     "effects": [
+      {
+       "relation": [
+        "wenren_zhao",
+        9
+       ]
+      }
+     ],
+     "chronicle": "“一张都没卖过。”闻人照说，“我就是吆喝得响。”"
+    },
+    {
+     "id": "help",
+     "label": "帮他把剩下的图一张张翻面",
+     "effects": [
+      {
+       "relation": [
+        "wenren_zhao",
+        9
+       ]
+      },
+      {
+       "mind": 2
+      }
+     ],
+     "chronicle": "你们翻到日头偏西。每翻一张，闻人照都要讲一段这岛上有什么。没有一座是真的，可他讲得比真的还细。"
+    }
+   ],
+   "word": "渡口的脚夫说，有个姓闻人的把半个码头都铺满了图，谁踩跟谁急。",
+   "apart": {
+    "lu_debt": 40,
+    "lu_fail": 40,
+    "lu_brother": 40,
+    "lu_sword": 40,
+    "ye_dry": 40,
+    "ye_fever": 40,
+    "ye_wrong": 40,
+    "ye_notes": 40,
+    "wr_share": 180,
+    "wr_jar": 180,
+    "wr_array": 180,
+    "liu_snow": 40,
+    "liu_inn": 40,
+    "liu_ask": 40,
+    "liu_north": 40
+   }
+  },
+  "wr_array": {
+   "title": "九成把握",
+   "trigger": "location",
+   "location": "ruin",
+   "group": "peers",
+   "priority": 4,
+   "art": "res://assets/art/scenes/ruin_stone_room.png",
+   "conditions": [
+    {
+     "story_state": [
+      "rushi",
+      "done"
+     ]
+    },
+    {
+     "year_at_least": 8
+    },
+    {
+     "not": {
+      "year_at_least": 15
+     }
+    },
+    {
+     "flag": "wr_s3"
+    }
+   ],
+   "effects": [
+    {
+     "meet": "wenren_zhao"
+    },
+    {
+     "flag": "wr_s4"
+    }
+   ],
+   "scene": [
+    {
+     "who": "",
+     "text": "古修洞府里，闻人照趴在地上画圈，从石室这头画到了那头。"
+    },
+    {
+     "who": "wenren_zhao",
+     "text": "“别踩！……踩了也行，那圈是错的。”"
+    },
+    {
+     "who": "wenren_zhao",
+     "text": "“这面墙后头还有一间。门是个困阵，死的，少了一笔。我把那一笔补上，它能开一炷香。”"
+    },
+    {
+     "who": "wenren_zhao",
+     "text": "“门一开，守阵的东西也会醒。我手里有笔，腾不出剑。”"
+    }
+   ],
+   "text": "他把笔咬在嘴里，说话含含糊糊的。\n\n“你信我一回？这回我有九成把握。”",
+   "choices": [
+    {
+     "id": "trust",
+     "label": "“画吧。守阵的归我。”",
+     "effects": [
+      {
+       "relation": [
+        "wenren_zhao",
+        14
+       ]
+      },
+      {
+       "manual": 1
+      },
+      {
+       "battle": "shi_kui"
+      }
+     ],
+     "chronicle": "闻人照落下最后一笔，墙无声地开了。里头只有一架朽掉的书，书上压着一枚还亮着的玉简。然后，角落里那堆石头站了起来。"
+    },
+    {
+     "id": "check",
+     "label": "先陪他把阵图从头核一遍",
+     "effects": [
+      {
+       "relation": [
+        "wenren_zhao",
+        10
+       ]
+      },
+      {
+       "stones": 40
+      },
+      {
+       "mind": 3
+      }
+     ],
+     "chronicle": "核到第三遍，你们找出一处画反了的。闻人照盯着那一笔，出了一身冷汗。重画之后门安安静静地开了，守阵的东西没有醒。里头有四十块灵石，和一只睡着的蝙蝠。"
+    },
+    {
+     "id": "later",
+     "label": "“等你有十成再说。”",
+     "effects": [
+      {
+       "relation": [
+        "wenren_zhao",
+        3
+       ]
+      },
+      {
+       "mind": 1
+      }
+     ],
+     "chronicle": "闻人照想了想，把笔收了。过了些日子他告诉你，那一笔他补错了，墙塌了半边。“幸好没人在里头。”他说，“幸好你没信我。”"
+    }
+   ],
+   "word": "闻人照捎来一张画了一半的阵图，背面写着：古修洞府，缺个拿剑的。",
+   "apart": {
+    "lu_debt": 40,
+    "lu_fail": 40,
+    "lu_brother": 40,
+    "lu_sword": 40,
+    "ye_dry": 40,
+    "ye_fever": 40,
+    "ye_wrong": 40,
+    "ye_notes": 40,
+    "wr_share": 180,
+    "wr_jar": 180,
+    "wr_maps": 180,
+    "liu_snow": 40,
+    "liu_inn": 40,
+    "liu_ask": 40,
+    "liu_north": 40
+   }
+  },
+  "liu_snow": {
+   "title": "断的",
+   "trigger": "location",
+   "location": "ridge",
+   "group": "peers",
+   "priority": 4,
+   "art": "res://assets/art/scenes/ridge_pines.png",
+   "conditions": [
+    {
+     "story_state": [
+      "rushi",
+      "done"
+     ]
+    },
+    {
+     "year_at_least": 2
+    },
+    {
+     "not": {
+      "year_at_least": 15
+     }
+    }
+   ],
+   "effects": [
+    {
+     "meet": "wounded"
+    },
+    {
+     "flag": "liu_s1"
+    }
+   ],
+   "scene": [
+    {
+     "who": "",
+     "text": "松风岭深处有剑声，一下，一下，隔得很匀。"
+    },
+    {
+     "who": "",
+     "text": "一个人在林子里练剑。剑是断的，只剩半截。他衣襟上的血已经干了。"
+    },
+    {
+     "who": "wounded",
+     "text": "“……看够了？”"
+    },
+    {
+     "who": "me",
+     "text": "“剑断了，怎么练？”"
+    },
+    {
+     "who": "wounded",
+     "text": "“练断的。”"
+    }
+   ],
+   "text": "他收了剑，从树根底下刨出一只酒壶，自己喝了一口，隔着三步远递过来。没有问你的名字。",
+   "choices": [
+    {
+     "id": "drink",
+     "label": "接过来喝一口",
+     "effects": [
+      {
+       "relation": [
+        "wounded",
+        9
+       ]
+      },
+      {
+       "mind": 2
+      }
+     ],
+     "chronicle": "酒很烈，也很差。你咳了半天，他看着你咳，嘴角动了一下。后来你才知道，他叫柳寒舟。"
+    },
+    {
+     "id": "again",
+     "label": "“再练一遍。我想看看。”",
+     "effects": [
+      {
+       "relation": [
+        "wounded",
+        7
+       ]
+      },
+      {
+       "mind": 3
+      }
+     ],
+     "chronicle": "他真的又练了一遍。你看出来了：每一剑都停在断口那里，像是前头还有半截。临走时他说了自己的名字，柳寒舟。"
+    },
+    {
+     "id": "pill",
+     "label": "放下一枚疗伤丹，不喝酒（1 枚）",
+     "conditions": [
+      {
+       "item_at_least": [
+        "liaoshang_pill",
+        1
+       ]
+      }
+     ],
+     "effects": [
+      {
+       "item": [
+        "liaoshang_pill",
+        -1
+       ]
+      },
+      {
+       "relation": [
+        "wounded",
+        12
+       ]
+      }
+     ],
+     "chronicle": "他看着那枚丹，很久没有动。你走出林子时，听见身后说：“柳寒舟。”过了一会儿你才明白，那是他的名字。"
+    }
+   ],
+   "word": "松风岭的猎户说，夜里林子深处有剑声，一下一下的，听得人睡不着。",
+   "apart": {
+    "lu_debt": 40,
+    "lu_fail": 40,
+    "lu_brother": 40,
+    "lu_sword": 40,
+    "ye_dry": 40,
+    "ye_fever": 40,
+    "ye_wrong": 40,
+    "ye_notes": 40,
+    "wr_share": 40,
+    "wr_jar": 40,
+    "wr_maps": 40,
+    "wr_array": 40,
+    "liu_inn": 180,
+    "liu_ask": 180,
+    "liu_north": 180
+   }
+  },
+  "liu_inn": {
+   "title": "三个馒头",
+   "trigger": "location",
+   "location": "town",
+   "group": "peers",
+   "priority": 4,
+   "art": "res://assets/art/scenes/town_inn.png",
+   "conditions": [
+    {
+     "story_state": [
+      "rushi",
+      "done"
+     ]
+    },
+    {
+     "year_at_least": 5
+    },
+    {
+     "not": {
+      "year_at_least": 15
+     }
+    },
+    {
+     "flag": "liu_s1"
+    }
+   ],
+   "effects": [
+    {
+     "meet": "wounded"
+    },
+    {
+     "flag": "liu_s2"
+    }
+   ],
+   "scene": [
+    {
+     "who": "",
+     "text": "青石客栈里，掌柜揪着一个孩子的耳朵。孩子怀里掉出来三个馒头。"
+    },
+    {
+     "who": "",
+     "text": "角落里有人站起来，把一只剑鞘放在柜台上。鞘是乌木的，很旧，擦得很干净。"
+    },
+    {
+     "who": "wounded",
+     "text": "“抵三个馒头。”"
+    },
+    {
+     "name": "掌柜",
+     "text": "“这……客官，这鞘够买我一屋子馒头了。”"
+    },
+    {
+     "who": "",
+     "text": "掌柜看看剑鞘，又看看他背上那柄没了鞘的断剑，不知道往下该说什么。"
+    }
+   ],
+   "text": "孩子早跑了，有个馒头滚到了门槛边。柳寒舟把它捡起来，拍了拍灰，自己吃了。",
+   "choices": [
+    {
+     "id": "pay",
+     "label": "付了馒头钱，把剑鞘拿回来给他（1 灵石）",
+     "conditions": [
+      {
+       "stones_at_least": 1
+      }
+     ],
+     "effects": [
+      {
+       "stones": -1
+      },
+      {
+       "flag": "liu_sheath"
+      },
+      {
+       "relation": [
+        "wounded",
+        11
+       ]
+      }
+     ],
+     "chronicle": "柳寒舟把鞘接过去，说：“师父的。”过了一会儿又说：“多谢。”两句话隔了半炷香。"
+    },
+    {
+     "id": "ask",
+     "label": "“你从前也偷过？”",
+     "effects": [
+      {
+       "relation": [
+        "wounded",
+        8
+       ]
+      },
+      {
+       "mind": 2
+      }
+     ],
+     "chronicle": "“偷过。”他说，“没人拿鞘替我抵。”那只鞘后来一直挂在客栈柜台后头。掌柜说不卖，等他来赎。"
+    },
+    {
+     "id": "tab",
+     "label": "跟掌柜说，那孩子往后吃饭记你账上（10 灵石）",
+     "conditions": [
+      {
+       "stones_at_least": 10
+      }
+     ],
+     "effects": [
+      {
+       "stones": -10
+      },
+      {
+       "relation": [
+        "wounded",
+        10
+       ]
+      },
+      {
+       "mind": 4
+      }
+     ],
+     "chronicle": "掌柜收了灵石，把剑鞘推了回来。柳寒舟看着你，看了很久，说：“你会赔光的。”听着不像劝你。"
+    }
+   ],
+   "word": "青石客栈的掌柜说，店里近来住着个背断剑的客人，一天说不上三个字。",
+   "apart": {
+    "lu_debt": 40,
+    "lu_fail": 40,
+    "lu_brother": 40,
+    "lu_sword": 40,
+    "ye_dry": 40,
+    "ye_fever": 40,
+    "ye_wrong": 40,
+    "ye_notes": 40,
+    "wr_share": 40,
+    "wr_jar": 40,
+    "wr_maps": 40,
+    "wr_array": 40,
+    "liu_snow": 180,
+    "liu_ask": 180,
+    "liu_north": 180
+   }
+  },
+  "liu_ask": {
+   "title": "一样的靴子",
+   "trigger": "location",
+   "location": "wild",
+   "group": "peers",
+   "priority": 4,
+   "art": "res://assets/art/scenes/wild_entrance.png",
+   "conditions": [
+    {
+     "story_state": [
+      "rushi",
+      "done"
+     ]
+    },
+    {
+     "year_at_least": 7
+    },
+    {
+     "not": {
+      "year_at_least": 15
+     }
+    },
+    {
+     "flag": "liu_s2"
+    }
+   ],
+   "effects": [
+    {
+     "meet": "wounded"
+    },
+    {
+     "flag": "liu_s3"
+    }
+   ],
+   "scene": [
+    {
+     "who": "",
+     "text": "落霞谷口站着三个人。衣裳各是各的，靴子却是一样的靴子。"
+    },
+    {
+     "name": "灰衣人",
+     "text": "“见过一个背断剑的没有？断剑门的余孽，跑了一个。”"
+    },
+    {
+     "who": "",
+     "text": "你还没有答话，身后的树上落下来一个人。"
+    },
+    {
+     "who": "wounded",
+     "text": "“跑了两个。”"
+    }
+   ],
+   "text": "灰衣人的手按上了剑。\n\n柳寒舟没有看你，只往旁边让了半步，把路让了出来。意思是：你可以走。",
+   "choices": [
+    {
+     "id": "stand",
+     "label": "站到他旁边",
+     "effects": [
+      {
+       "flag": "liu_side"
+      },
+      {
+       "relation": [
+        "wounded",
+        18
+       ]
+      },
+      {
+       "battle": "huiyi_ren"
+      }
+     ],
+     "chronicle": "你没有走。柳寒舟看了一眼你站的地方，把断剑换到了另一只手，替你空出了右边。"
+    },
+    {
+     "id": "bluff",
+     "label": "“我数三声。数完，我去请封谷的执事来问问各位是哪一宗的。”",
+     "effects": [
+      {
+       "flag": "liu_side"
+      },
+      {
+       "relation": [
+        "wounded",
+        12
+       ]
+      },
+      {
+       "mind": 3
+      }
+     ],
+     "chronicle": "数到二，那三个人退了。他们退得很齐，像练过。柳寒舟说：“他们怕的不是你。是怕叫人知道来过。”"
+    },
+    {
+     "id": "leave",
+     "label": "从让出来的路走了",
+     "effects": [
+      {
+       "relation": [
+        "wounded",
+        -3
+       ]
+      },
+      {
+       "mind": -1
+      }
+     ],
+     "chronicle": "你走出半里地，身后的剑声停了。你站了一会儿，不知道是哪一边停的，也没有回去看。"
+    }
+   ],
+   "word": "采药人说，落霞谷口来了几个生人，逢人就问有没有见过背断剑的。",
+   "apart": {
+    "lu_debt": 40,
+    "lu_fail": 40,
+    "lu_brother": 40,
+    "lu_sword": 40,
+    "ye_dry": 40,
+    "ye_fever": 40,
+    "ye_wrong": 40,
+    "ye_notes": 40,
+    "wr_share": 40,
+    "wr_jar": 40,
+    "wr_maps": 40,
+    "wr_array": 40,
+    "liu_snow": 180,
+    "liu_inn": 180,
+    "liu_north": 180
+   }
+  },
+  "liu_north": {
+   "title": "半壶酒",
+   "trigger": "location",
+   "location": "ferry",
+   "group": "peers",
+   "priority": 4,
+   "art": "res://assets/art/scenes/ferry_dock.png",
+   "conditions": [
+    {
+     "story_state": [
+      "rushi",
+      "done"
+     ]
+    },
+    {
+     "year_at_least": 10
+    },
+    {
+     "not": {
+      "year_at_least": 15
+     }
+    },
+    {
+     "flag": "liu_s3"
+    }
+   ],
+   "effects": [
+    {
+     "meet": "wounded"
+    },
+    {
+     "flag": "liu_s4"
+    }
+   ],
+   "scene": [
+    {
+     "who": "",
+     "text": "柳寒舟在白鹭渡等船，要往北去。"
+    },
+    {
+     "who": "",
+     "text": "断剑插在那只乌木鞘里，鞘还是擦得很干净。",
+     "conditions": [
+      {
+       "flag": "liu_sheath"
+      }
+     ]
+    },
+    {
+     "who": "",
+     "text": "断剑有了一只新鞘，松木的，看得出是自己削的，削得不怎么好。",
+     "conditions": [
+      {
+       "not": {
+        "flag": "liu_sheath"
+       }
+      }
+     ]
+    },
+    {
+     "who": "wounded",
+     "text": "“那天你没走。”",
+     "conditions": [
+      {
+       "flag": "liu_side"
+      }
+     ]
+    },
+    {
+     "who": "wounded",
+     "text": "“那天的事，不怪你。换了我，也走。”",
+     "conditions": [
+      {
+       "not": {
+        "flag": "liu_side"
+       }
+      }
+     ]
+    },
+    {
+     "who": "wounded",
+     "text": "“北边有个人，见过我师门最后一晚。我去找他。”"
+    },
+    {
+     "who": "me",
+     "text": "“找到以后呢？”"
+    },
+    {
+     "who": "wounded",
+     "text": "“……没想过。”"
+    }
+   ],
+   "text": "船家在催了。他解下腰间那只酒壶晃了晃，里头还剩一半。\n\n“剩下的，回来喝。”",
+   "choices": [
+    {
+     "id": "keep",
+     "label": "收下酒壶",
+     "effects": [
+      {
+       "relation": [
+        "wounded",
+        10
+       ]
+      },
+      {
+       "mind": 2
+      }
+     ],
+     "chronicle": "酒壶一直放在你床头。有几回夜里醒来，你想喝一口，都没有喝。"
+    },
+    {
+     "id": "now",
+     "label": "“现在喝完。下回喝新的。”",
+     "effects": [
+      {
+       "relation": [
+        "wounded",
+        11
+       ]
+      },
+      {
+       "mind": 3
+      }
+     ],
+     "chronicle": "你们站在码头上，一人一口喝完了。还是那么烈，还是那么差。船开出去很远，他抬了一下手，你头一回见他这样。"
+    },
+    {
+     "id": "come",
+     "label": "“找不到，就回来。”",
+     "effects": [
+      {
+       "relation": [
+        "wounded",
+        9
+       ]
+      }
+     ],
+     "chronicle": "他没有答应，也没有说不。船走了以后，老艄公说，那位客官上船前问了他三遍，回来的船是几时。"
+    }
+   ],
+   "word": "白鹭渡的老艄公捎话：有位背断剑的客人在等船。他不说等谁，可已经放走两班船了。",
+   "apart": {
+    "lu_debt": 40,
+    "lu_fail": 40,
+    "lu_brother": 40,
+    "lu_sword": 40,
+    "ye_dry": 40,
+    "ye_fever": 40,
+    "ye_wrong": 40,
+    "ye_notes": 40,
+    "wr_share": 40,
+    "wr_jar": 40,
+    "wr_maps": 40,
+    "wr_array": 40,
+    "liu_snow": 180,
+    "liu_inn": 180,
+    "liu_ask": 180
+   }
+  }
+ }
+}

@@ -465,6 +465,34 @@ static func _mark_fired(s, event_id: String, window: Dictionary, day: int) -> vo
 	if not definition.has("periodic") and not definition.has("repeat"):
 		progress.state = "completed"
 
+## Events that keep a distance: "apart" names how many days must have passed since each of these others.
+static func _too_soon(s, apart: Dictionary, day: int) -> bool:
+	for other: String in apart:
+		var last := int(progress_of(s, other).last_day)
+		if last >= 0 and day < last + int(apart[other]):
+			return true
+	return false
+
+## Word of a scene waiting somewhere else ("word"): it reaches the player once, one at a time, once the
+## scene could be met. Returns what was heard, or "".
+static func hear_word(s) -> String:
+	if not s.ended.is_empty() or not s.battle.is_empty():
+		return ""
+	for event_id: String in s.content.worded_events:
+		var definition: Dictionary = s.content.events[event_id]
+		if s.world.flags.has(event_id + "_heard") or s.world.events.has(event_id) or str(definition.location) == str(s.player.location) or not s.location_visible(str(definition.location)) or s.content.location_sealed(str(definition.location), s.world.flags):
+			continue
+		if not all_met(s, definition.get("conditions", [])) or _too_soon(s, definition.get("apart", {}), int(s.world.day)):
+			continue
+		s.world.flags[event_id + "_heard"] = true
+		return s.log_event("event", {"event": event_id, "part": "word"})
+	return ""
+
+## The scenes the player has had word of and could still meet, each in its own place.
+static func awaited(s) -> Array[String]:
+	return s.content.worded_events.filter(func(event_id: String) -> bool:
+		return s.world.flags.has(event_id + "_heard") and not s.world.events.has(event_id) and all_met(s, s.content.events[event_id].get("conditions", [])))
+
 static func _sorted_ids(s) -> Array[String]:
 	return s.content.events_by_priority()
 
@@ -648,6 +676,8 @@ static func check_location(s, passing: bool = false) -> Array[String]:
 			continue
 		if definition.has("choices") and not s.pending_event.is_empty():
 			continue
+		if definition.has("apart") and _too_soon(s, definition.apart, day):
+			continue
 		if not group.is_empty():
 			used_groups[group] = true
 		_mark_fired(s, event_id, window, day)
@@ -668,6 +698,12 @@ static func check_location(s, passing: bool = false) -> Array[String]:
 		s.Guishi.check(s)
 		s.Wuxiang.check(s)
 	return messages
+
+## The lines of the pending event's scene that hold now, in order; [] when it has none.
+static func scene(s) -> Array:
+	if s.pending_event.is_empty():
+		return []
+	return s.pending_definition().get("scene", []).filter(func(beat: Dictionary) -> bool: return all_met(s, beat.get("conditions", [])))
 
 ## Whether the pending event offers a choice that would end the life (`final`), so the interface writes
 ## a 抉择前 save before it is made.

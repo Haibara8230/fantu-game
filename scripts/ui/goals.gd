@@ -43,6 +43,9 @@ static func current(session) -> Array[Dictionary]:
 		if applies(session, goal.id):
 			var filled: Dictionary = values(session, goal.id)
 			result.append({"id": goal.id, "title": str(goal.title).format(filled), "text": str(goal.text).format(filled)})
+	for event_id: String in session.Events.awaited(session):
+		var waiting: Dictionary = session.content.events[event_id]
+		result.append({"id": "scene:" + event_id, "title": "有人在等 · " + str(session.content.locations[waiting.location].name), "text": str(waiting.word), "place": str(waiting.location)})
 	return actionable(session, result)
 
 ## Tracking changes order only; all goals remain accessible and guidance remains first.
@@ -262,7 +265,7 @@ static func actionable(session, goals_list: Array[Dictionary]) -> Array[Dictiona
 	for goal: Dictionary in goals_list:
 		var reason := ""
 		var id := str(goal.id)
-		var place := ""
+		var place := str(goal.get("place", ""))
 		if id.begins_with("story:"):
 			place = str(described_step(session, session.story_step(id.trim_prefix("story:"))).get("place", ""))
 		elif id in ["ruin", "azhi_token", "serpent"]:

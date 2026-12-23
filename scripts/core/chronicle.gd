@@ -214,6 +214,8 @@ static func _event_text(args: Dictionary, content) -> String:
 			for choice: Dictionary in definition.get("choices", []):
 				if choice.id == args.get("choice", ""):
 					return choice.chronicle
+		"word":
+			return str(definition.get("word", "（失传的记载）"))
 		"remind":
 			return definition.get("remind", {}).get("chronicle", "（失传的记载）")
 		"expire":

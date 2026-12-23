@@ -271,7 +271,7 @@ func _seven() -> void:
 			waited += 1
 			# What else happens on the ridge (the storm's old shrine) is answered and passed by.
 			if not game.pending_event.is_empty():
-				game.choose_event(str(game.pending_definition().choices[0].id))
+				game.choose_event(str(game.pending_definition().choices.filter(func(choice: Dictionary) -> bool: return game.choice_available(choice))[0].id))
 			game.wait(1)
 		check(game.pending_event.get("id", "") == "baicao_choice", "a year on, at the temple, he asks what is to become of it")
 		var take: Dictionary = game.pending_definition().choices[0]

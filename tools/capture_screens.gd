@@ -107,8 +107,24 @@ func _run() -> void:
 	main.begin()
 	# The 入世 opening: the inn at 青石镇, then the gate of 云溪 and the city with its inn.
 	await _shot("02a_rushi_inn")
+	main.scene_on()
+	main.scene_on()
+	await create_timer(1.2).timeout
+	await _shot("02a2_rushi_inn_lu")
+	main.scene_skip()
+	await create_timer(1.2).timeout
+	await _shot("02a3_rushi_inn_choice")
 	main.choose("help")
 	main.set_guide_enabled(false)
+	for told: Array in [["ye_dry", 2, "market"], ["liu_snow", 3, "ridge"], ["wr_maps", 4, "ferry"]]:
+		main.session.pending_event = {"id": told[0], "day": int(main.session.world.day)}
+		main.render()
+		for step: int in int(told[1]):
+			main.scene_on()
+		await create_timer(1.2).timeout
+		await _shot("02h_scene_%s" % told[0])
+		main.session.pending_event = {}
+	main.render()
 	await _shot("02b_town")
 	main.select_spot("inn")
 	await _shot("02c_town_inn")
@@ -126,13 +142,13 @@ func _run() -> void:
 	main.session.world.flags.erase("yunxi_abode")
 	main.render()
 	while not main.session.pending_event.is_empty():
-		main.choose(str(main.session.pending_definition().choices[0].id))
+		main.choose(str(main.session.pending_definition().choices.filter(func(choice: Dictionary) -> bool: return main.session.choice_available(choice))[0].id))
 	main.story = {}
 	main.set_guide_enabled(true)
 	# The rest is a disciple of 青云: to the sect, where a wanderer sees only the recruiting terrace.
 	main.run(func() -> String: return main.session.travel("sect"))
 	while not main.session.pending_event.is_empty():
-		main.choose(str(main.session.pending_definition().choices[0].id))
+		main.choose(str(main.session.pending_definition().choices.filter(func(choice: Dictionary) -> bool: return main.session.choice_available(choice))[0].id))
 	main.story = {}
 	main.GainsCard.close(main)
 	main.set_guide_enabled(false)

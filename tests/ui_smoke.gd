@@ -153,7 +153,7 @@ func _guided() -> void:
 	main.welcome_born = {"talents": [], "flaws": []}
 	main.begin()
 	check(main.welcome_choice.is_empty(), "the next new journey is chosen afresh")
-	check(main.session.player.location == "town" and main.current_screen() == "full" and main.session.pending_event.get("id", "") == "rushi_inn" and _texts(main.center, "Label").contains("陆承舟"), "a new journey opens at the 青石镇 inn, where 陆承舟 cannot pay his rent")
+	check(main.session.player.location == "town" and main.current_screen() == "full" and main.session.pending_event.get("id", "") == "rushi_inn" and _texts(main.center, "Label").contains("玉扳指"), "a new journey opens at the 青石镇 inn, where 陆承舟 cannot pay his rent")
 	main.choose("watch")
 	check(main.session.pending_event.get("id", "") == "rushi_path" and _button("叠焰 · ") != null and _button("寒霜 · ") == null, "that night the old bookseller lays out the 流派 these roots can feed")
 	main.choose("flame")
@@ -274,7 +274,7 @@ func _run() -> void:
 	# The rest plays a disciple of 青云: to the sect and its recruiting terrace.
 	main.run(func() -> String: return main.session.travel("sect"))
 	while not main.session.pending_event.is_empty():
-		main.choose(str(main.session.pending_definition().choices[0].id))
+		main.choose(str(main.session.pending_definition().choices.filter(func(choice: Dictionary) -> bool: return main.session.choice_available(choice))[0].id))
 	main.story = {}
 	main.run(main.session.join_sect)
 	check(main.session.affiliation() == "qingyun" and main.session.story_state("lineage") == "active", "joining 青云 lets the sect's storylines follow")
@@ -826,6 +826,8 @@ func _run() -> void:
 	check(main.view == "alchemy" and main.session.item_count("liaoshang_pill") == pills_before + 1 and main.session.item_count("huichun_grass") == 0, "lighting the furnace brews and stays on the page")
 	await _capture("alchemy")
 	main.session.fortune = {}
+	# The brew took days: word may have come meanwhile.
+	main.story = {}
 	# 自家洞府 at 南明城: bought on its page, then rooms to open.
 	var home_from: String = main.session.player.location
 	var home_realm := int(main.session.player.realm)
@@ -868,7 +870,7 @@ func _run() -> void:
 	main.run(func() -> String: return main.session.travel("market"))
 	# 云溪's own occasions may meet the arrival: watch them first.
 	while not main.session.pending_event.is_empty():
-		main.choose("watch" if main.session.pending_definition().choices.any(func(choice: Dictionary) -> bool: return choice.id == "watch") else str(main.session.pending_definition().choices[0].id))
+		main.choose("watch" if main.session.pending_definition().choices.any(func(choice: Dictionary) -> bool: return choice.id == "watch") else str(main.session.pending_definition().choices.filter(func(choice: Dictionary) -> bool: return main.session.choice_available(choice))[0].id))
 	main.story = {}
 	main.session.player.stones = 500
 	main.session.Auctions.open(main.session, "night_market")

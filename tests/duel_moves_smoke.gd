@@ -557,7 +557,7 @@ func _feuds() -> void:
 	hunter.Events.check_location(hunter)
 	# A place's own occasion (潜龙会, the autumn auction at 云溪) may come first: watch it.
 	while not hunter.pending_event.is_empty() and str(hunter.pending_event.id) != "bounty_found":
-		hunter.choose_event("watch" if hunter.pending_definition().choices.any(func(choice: Dictionary) -> bool: return choice.id == "watch") else str(hunter.pending_definition().choices[0].id))
+		hunter.choose_event("watch" if hunter.pending_definition().choices.any(func(choice: Dictionary) -> bool: return choice.id == "watch") else str(hunter.pending_definition().choices.filter(func(choice: Dictionary) -> bool: return hunter.choice_available(choice))[0].id))
 		hunter.Events.check_location(hunter)
 	check(str(hunter.pending_event.get("id", "")) == "bounty_found" and str(hunter.pending_event.values.foe) == str(quest.wanted.name), "stopping where they hide finds them")
 	hunter.choose_event("wait")
@@ -585,7 +585,7 @@ func _feuds() -> void:
 	framed.player.location = str(lie.wanted.place)
 	framed.Events.check_location(framed)
 	while not framed.pending_event.is_empty() and str(framed.pending_event.id) != "bounty_twist":
-		framed.choose_event("watch" if framed.pending_definition().choices.any(func(choice: Dictionary) -> bool: return choice.id == "watch") else str(framed.pending_definition().choices[0].id))
+		framed.choose_event("watch" if framed.pending_definition().choices.any(func(choice: Dictionary) -> bool: return choice.id == "watch") else str(framed.pending_definition().choices.filter(func(choice: Dictionary) -> bool: return framed.choice_available(choice))[0].id))
 		framed.Events.check_location(framed)
 	var mind := int(framed.player.mind)
 	check(str(framed.pending_event.get("id", "")) == "bounty_twist", "sometimes the poster lied")

@@ -292,6 +292,9 @@ func conclude(text: String, passed: Dictionary = {}) -> String:
 	parts.append_array(Commissions.expire(self))
 	parts.append_array(Bonds.expire(self))
 	parts.append_array(Events.check_location(self))
+	# Word comes with the days, never on the heels of a purchase.
+	if int(passed.get("elapsed", 0)) > 0:
+		parts.append(Events.hear_word(self))
 	parts.append_array(Storylines.update(self))
 	Expedition.settle(self)
 	changed.emit()

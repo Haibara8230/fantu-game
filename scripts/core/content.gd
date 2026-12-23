@@ -135,6 +135,18 @@ func load_data() -> bool:
 		error_message = "事件配置格式错误。"
 		return false
 	events = event_data
+	# The peers' scenes and the dialogue of the opening (data/scenes.json) join the events.
+	var scene_data: Variant = _read_json("res://data/scenes.json")
+	if not scene_data is Dictionary or not scene_data.get("events") is Dictionary or not scene_data.get("told") is Dictionary or not scene_data.get("flags") is Array:
+		error_message = "对话场面配置格式错误。"
+		return false
+	for event_id: String in scene_data.told:
+		if not events.has(event_id):
+			error_message = "对话场面引用了未知事件：" + event_id
+			return false
+		events[event_id].merge(scene_data.told[event_id], true)
+	events.merge(scene_data.events)
+	worded_events.assign(events.keys().filter(func(event_id: String) -> bool: return events[event_id] is Dictionary and events[event_id].has("word")))
 	var npc_data: Variant = _read_json("res://data/npcs.json")
 	if not npc_data is Dictionary or npc_data.is_empty():
 		error_message = "人物配置格式错误。"
@@ -400,7 +412,7 @@ func load_data() -> bool:
 	realms = parsed.realms
 	routes = parsed.routes
 	actions = parsed.actions
-	world_flags = parsed.world_flags
+	world_flags = parsed.world_flags + scene_data.flags
 	chronicle = templates
 	error_message = _validate()
 	return error_message.is_empty()
@@ -2522,6 +2534,14 @@ func _validate_event(event_id: String, definition: Variant) -> String:
 			return "途中遭遇需要选项"
 	else:
 		return "未知触发方式"
+	if definition.has("word") and (not definition.word is String or definition.word.is_empty() or definition.get("trigger") != "location" or not world_flags.has(event_id + "_heard")):
+		return "口信需要文字、地点与记号"
+	if definition.has("apart"):
+		if not definition.apart is Dictionary:
+			return "相隔日数格式错误"
+		for other: String in definition.apart:
+			if not events.has(other) or not _whole(definition.apart[other]):
+				return "相隔日数无效：" + other
 	if definition.has("priority") and not _whole(definition.priority):
 		return "优先级必须是非负整数"
 	var timing := 0
@@ -2590,6 +2610,21 @@ func _validate_event(event_id: String, definition: Variant) -> String:
 		problem = _validate_conditions(definition[part].get("conditions", []))
 		if not problem.is_empty():
 			return problem
+	if definition.has("art") and not ResourceLoader.exists(str(definition.art)):
+		return "插画不存在"
+	# A scene told line by line before the choice (event_view.gd): people, named strangers, or the player.
+	if definition.has("scene"):
+		if not definition.scene is Array or definition.scene.is_empty() or not definition.has("choices"):
+			return "对话场面需要台词与选项"
+		for beat: Variant in definition.scene:
+			if not beat is Dictionary or not beat.get("text") is String or beat.text.is_empty():
+				return "对话场面缺少台词"
+			var who: Variant = beat.get("who", "")
+			if not who is String or not (who in ["", "me"] or people.has(who)) or not beat.get("name", "") is String:
+				return "对话场面的人物无效：" + str(who)
+			problem = _validate_conditions(beat.get("conditions", []))
+			if not problem.is_empty():
+				return problem
 	# Key events gate important resources and must offer more than one way in.
 	if definition.get("key", false) and _alternatives(definition.get("conditions", [])) < 2:
 		return "关键事件至少需要两条入场途径"
@@ -2851,6 +2886,8 @@ func person_named(person_id: String) -> Dictionary:
 ## Event ids by descending priority, then id. Cached; rebuilt if the event set changes size.
 var _by_priority: Array[String] = []
 var _by_priority_source := -1
+# Events of which word reaches a player who is elsewhere (events.gd hear_word).
+var worded_events: Array[String] = []
 
 func events_by_priority() -> Array[String]:
 	if _by_priority_source != events.size():

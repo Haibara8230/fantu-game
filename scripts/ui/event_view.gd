@@ -4,12 +4,19 @@ extends RefCounted
 const Calendar = preload("res://scripts/core/calendar.gd")
 const ConditionText = preload("res://scripts/ui/condition_text.gd")
 const PeopleView = preload("res://scripts/ui/people_view.gd")
+const ArtLibrary = preload("res://scripts/ui/art_library.gd")
 const Settings = preload("res://scripts/ui/settings.gd")
 
 static func render_event(ui) -> void:
 	var session = ui.session
 	var center: VBoxContainer = ui.center
 	var definition: Dictionary = session.pending_definition()
+	var beats: Array = session.Events.scene(session)
+	if not beats.is_empty():
+		_stand(ui, beats)
+		if ui.scene_step < beats.size():
+			_render_beat(ui, beats)
+			return
 	var title_row := HBoxContainer.new()
 	title_row.add_theme_constant_override("separation", 20)
 	center.add_child(title_row)
@@ -43,6 +50,72 @@ static func render_event(ui) -> void:
 		if option.disabled:
 			choices.add_child(ui.paragraph(ConditionText.missing(session, choice.get("conditions", [])), ui.MUTED))
 
+## One line of a scene: who says it, the words, and on. A click on 继续, Space or Enter goes on; Esc goes
+## straight to the choice.
+static func _render_beat(ui, beats: Array) -> void:
+	var beat: Dictionary = beats[ui.scene_step]
+	var who := str(beat.get("who", ""))
+	var speaker_name := str(beat.get("name", ""))
+	if who == "me":
+		speaker_name = str(ui.session.player.name)
+	elif not who.is_empty():
+		speaker_name = str(ui.session.person(who).name)
+	var heading: Label = ui.label(speaker_name if not speaker_name.is_empty() else str(ui.session.pending_definition().title), 24 if not speaker_name.is_empty() else 20, ui.GOLD if not speaker_name.is_empty() else ui.MUTED)
+	ui.center.add_child(heading)
+	var words: Label = ui.paragraph(str(beat.text), ui.INK)
+	words.add_theme_font_size_override("font_size", 21)
+	words.custom_minimum_size.y = 62
+	ui.center.add_child(words)
+	ui.type_out(words, "scene|%d|%d" % [ui.session.pending_event.hash(), ui.scene_step])
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	ui.center.add_child(row)
+	var on: Button = ui.button("继续", ui.scene_on, "空格或回车")
+	on.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(on)
+	row.add_child(ui.button("直接看抉择", ui.scene_skip, "Esc"))
+
+## Those of the scene who have spoken so far stand in it, the one speaking in full light; the last two at
+## most, the first to come on the right.
+static func _stand(ui, beats: Array) -> void:
+	var cast: Array[String] = []
+	var places := {}
+	for index: int in mini(ui.scene_step + 1, beats.size()):
+		var who := str(beats[index].get("who", ""))
+		if who.is_empty() or who == "me" or ArtLibrary.standing(who) == null:
+			continue
+		if not places.has(who):
+			places[who] = places.size() % 2
+		cast.erase(who)
+		cast.append(who)
+	# A stranger's words, or one's own, leave everybody standing in the shade.
+	var speaking := str(beats[ui.scene_step].get("name", beats[ui.scene_step].get("who", ""))) if ui.scene_step < beats.size() else ""
+	var shown := {}
+	for index: int in range(cast.size() - 1, -1, -1):
+		if not shown.has(places[cast[index]]):
+			shown[places[cast[index]]] = cast[index]
+	for side: int in shown:
+		_figure(ui, shown[side], side, speaking.is_empty() or speaking == shown[side])
+
+static func _figure(ui, person_id: String, side: int, lit: bool) -> void:
+	var picture := TextureRect.new()
+	picture.texture = ArtLibrary.standing(person_id)
+	picture.name = "Standing" + str(side)
+	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var middle := 0.75 if side == 0 else 0.25
+	picture.anchor_left = middle
+	picture.anchor_right = middle
+	picture.anchor_top = 0.12
+	picture.anchor_bottom = 0.86
+	picture.offset_left = -240.0
+	picture.offset_right = 240.0
+	# They face each other: the portraits look to the right.
+	picture.flip_h = side == 0
+	picture.modulate = Color.WHITE if lit else Color(0.5, 0.54, 0.58)
+	ui.scene_layer.add_child(picture)
+
 ## A moment that needed no choice but deserves a look (the serpent breaking out), until 继续.
 static func render_story(ui) -> void:
 	var center: VBoxContainer = ui.center
@@ -50,7 +123,11 @@ static func render_story(ui) -> void:
 	center.add_child(ui.label(str(story.title), 30, ui.GOLD))
 	var text: Label = ui.paragraph(str(story.text), ui.INK)
 	var person_id := speaker(ui)
-	if not person_id.is_empty():
+	if not person_id.is_empty() and ArtLibrary.standing(person_id) != null:
+		_figure(ui, person_id, 0, true)
+		center.add_child(ui.label(ui.session.person(person_id).name, 18, ui.GOLD))
+		center.add_child(text)
+	elif not person_id.is_empty():
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 20)
 		center.add_child(row)

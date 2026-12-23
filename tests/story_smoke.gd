@@ -121,15 +121,15 @@ func _opening() -> Session:
 	game.travel("ferry")
 	while not game.has_flag("tianhe_seen") and int(game.world.day) < 200:
 		if not game.pending_event.is_empty():
-			game.choose_event(str(game.pending_definition().choices[0].id))
+			game.choose_event(str(game.pending_definition().choices.filter(func(choice: Dictionary) -> bool: return game.choice_available(choice))[0].id))
 		else:
 			game.wait(1)
 	check(game.has_flag("tianhe_seen") and game.Calendar.day_of_month(int(game.world.day)) == 15 and game.story_at("mirror", "accounts"), "on the fifteenth the water shows the city, and its crest is to be asked about")
 	while not game.pending_event.is_empty():
-		game.choose_event(str(game.pending_definition().choices[0].id))
+		game.choose_event(str(game.pending_definition().choices.filter(func(choice: Dictionary) -> bool: return game.choice_available(choice))[0].id))
 	game.travel("sect")
 	while not game.pending_event.is_empty():
-		game.choose_event(str(game.pending_definition().choices[0].id))
+		game.choose_event(str(game.pending_definition().choices.filter(func(choice: Dictionary) -> bool: return game.choice_available(choice))[0].id))
 	check(not game.available_here("cultivate") and game.available_here("join_sect"), "a wanderer at 青云 sees only the recruiting terrace")
 	game.join_sect()
 	check(game.affiliation() == "qingyun" and game.available_here("cultivate") and game.available_here("commissions") and game.available_here("study") and not game.available_here("join_sect"), "joining opens the chamber, the board and the hall")

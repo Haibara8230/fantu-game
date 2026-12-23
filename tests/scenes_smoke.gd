@@ -1,0 +1,201 @@
+extends SceneTree
+## 对话场面 (data/scenes.json, event_view.gd): the four peers' scenes come in their order and years, one at
+## a time; what was chosen is remembered in later lines; every open choice can be taken; and on the screen
+## they are told line by line, the people standing in them.
+const Session = preload("res://scripts/core/session.gd")
+const Store = preload("res://scripts/core/save_store.gd")
+const ArtLibrary = preload("res://scripts/ui/art_library.gd")
+const Goals = preload("res://scripts/ui/goals.gd")
+const Calendar = preload("res://scripts/core/calendar.gd")
+var checks := 0
+var failures := 0
+var main: Control
+var data: Dictionary
+
+func check(condition: bool, message: String) -> void:
+	checks += 1
+	if not condition:
+		failures += 1
+		printerr("FAIL: " + message)
+
+func _initialize() -> void:
+	create_timer(100.0).timeout.connect(func() -> void: printerr("TIMEOUT: test did not finish (likely a script error)"); quit(1))
+	data = JSON.parse_string(FileAccess.get_file_as_string("res://data/scenes.json"))
+	_order()
+	_words()
+	_choices()
+	_memory()
+	await _screen()
+	print("SCENES: %d checks, %d failures" % [checks, failures])
+	quit(0 if failures == 0 else 1)
+
+func _game() -> Session:
+	var game := Session.new()
+	game.encounters_enabled = false
+	game.new_game("同辈", 21, ["metal", "wood", "fire"], "free")
+	game.pending_event = {}
+	game.player.stones = 500
+	return game
+
+func _at(game: Session, event_id: String) -> void:
+	var definition: Dictionary = game.content.events[event_id]
+	game.player.location = str(definition.location)
+	if definition.location == "ruin":
+		game.world.flags["found_ruin"] = true
+	for condition: Dictionary in definition.conditions:
+		if condition.has("year_at_least"):
+			game.world.day = maxi(int(game.world.day), Calendar.to_day(int(condition.year_at_least), 5, 5))
+		if condition.has("flag"):
+			game.world.flags[condition.flag] = true
+
+func _order() -> void:
+	check(data.events.size() == 16, "four scenes for each of the four")
+	for prefix: String in ["lu", "ye", "wr", "liu"]:
+		var years: Array = []
+		for step: int in range(1, 5):
+			for event_id: String in data.events:
+				if data.events[event_id].effects.any(func(effect: Dictionary) -> bool: return effect.get("flag", "") == "%s_s%d" % [prefix, step]):
+					for condition: Dictionary in data.events[event_id].conditions:
+						if condition.has("year_at_least"):
+							years.append(int(condition.year_at_least))
+		check(years.size() == 4 and years[0] < years[1] and years[1] < years[2] and years[2] < years[3] and years[3] <= 10, "%s: their years follow each other, within 炼气 (%s)" % [prefix, str(years)])
+	var game := _game()
+	game.player.location = "market"
+	game.Events.check_location(game)
+	check(not data.events.has(game.pending_event.get("id", "")), "none in the first year")
+	game.world.day = Calendar.to_day(9, 2, 2)
+	var seen: Array = []
+	var one_day := 0
+	for visit: int in 24:
+		if visit % 2 == 0:
+			game.world.day = int(game.world.day) + 40
+		game.pending_event = {}
+		game.Events.check_location(game)
+		if data.events.has(game.pending_event.get("id", "")):
+			seen.append(game.pending_event.id)
+			one_day += visit % 2
+	check(seen.size() == 3 and "lu_debt" in seen and "ye_dry" in seen and "wr_share" in seen, "at the market one a visit, and nothing before what it follows (%s)" % str(seen))
+	check(one_day == 0, "never two on one visit")
+	var late := _game()
+	late.world.day = Calendar.to_day(15, 1, 2)
+	late.player.location = "market"
+	late.Events.check_location(late)
+	check(not data.events.has(late.pending_event.get("id", "")), "past the fifteenth year they are no longer young together")
+	var fresh := Session.new()
+	fresh.new_game("在途", 21, ["metal"], "rushi")
+	fresh.world.day = Calendar.to_day(3, 2, 2)
+	fresh.player.location = "ridge"
+	fresh.pending_event = {}
+	fresh.Events.check_location(fresh)
+	check(fresh.pending_event.get("id", "") != "liu_snow", "not before the opening is behind one")
+
+func _words() -> void:
+	var game := _game()
+	game.world.day = Calendar.to_day(2, 6, 1)
+	game.player.location = "sect"
+	var heard: String = game.Events.hear_word(game)
+	check(not heard.is_empty() and data.events.values().any(func(definition: Dictionary) -> bool: return definition.word == heard), "word comes of a scene waiting elsewhere (%s)" % heard)
+	var more: Array = []
+	for time: int in 6:
+		more.append(game.Events.hear_word(game))
+	check(not heard in more and more.count("") == 3, "each only once (%s)" % str(more))
+	check(game.chronicle.format(game.chronicle.entries.back(), game.content).length() > 10, "and the chronicle keeps the words")
+	var near := _game()
+	near.world.day = Calendar.to_day(2, 6, 1)
+	near.player.location = "market"
+	for time: int in 6:
+		var word: String = near.Events.hear_word(near)
+		check(word.is_empty() or word == data.events.liu_snow.word, "nothing is sent of what waits where one stands (%s)" % word)
+	check(Session.new().restore(JSON.parse_string(JSON.stringify(game.snapshot()))), "heard words can be saved")
+	var goals: Array = Goals.current(game).filter(func(goal: Dictionary) -> bool: return str(goal.id).begins_with("scene:"))
+	check(goals.size() == 4 and str(goals[0].title).begins_with("有人在等"), "those who wait are among the goals (%d)" % goals.size())
+	game.Events.start(game, "liu_snow")
+	game.choose_event("drink")
+	check(Goals.current(game).filter(func(goal: Dictionary) -> bool: return str(goal.id).begins_with("scene:")).size() == 3, "and leave them once met")
+
+func _choices() -> void:
+	for event_id: String in data.events:
+		var definition: Dictionary = data.events[event_id]
+		for beat: Dictionary in definition.scene:
+			var who := str(beat.get("who", ""))
+			check(who in ["", "me"] or ArtLibrary.standing(who) != null, "%s: %s can stand in it" % [event_id, who])
+		for choice: Dictionary in definition.choices:
+			var game := _game()
+			for item_id: String in ["huichun_grass", "liaoshang_pill"]:
+				game.add_item(item_id, 6)
+			_at(game, event_id)
+			game.Events.start(game, event_id)
+			var person := ""
+			for effect: Dictionary in definition.effects:
+				if effect.has("meet"):
+					person = effect.meet
+			var before := game.favor(person)
+			check(game.choice_available(choice) and game.Events.scene(game).size() >= 3, "%s: %s is open" % [event_id, choice.id])
+			game.choose_event(str(choice.id))
+			check(game.pending_event.get("id", "") != event_id and game.favor(person) != before, "%s: %s settles it and moves them" % [event_id, choice.id])
+			var fights: bool = choice.effects.any(func(effect: Dictionary) -> bool: return effect.has("battle"))
+			check(fights == not game.battle.is_empty(), "%s: %s fights only if it says so" % [event_id, choice.id])
+			var other := Session.new()
+			check(other.restore(JSON.parse_string(JSON.stringify(game.snapshot()))), "%s: %s can be saved" % [event_id, choice.id])
+
+func _memory() -> void:
+	for pair: Array in [["lu_sword", "lu_told", "过年我回家"], ["lu_sword", "lu_hidden", "冬衣"], ["lu_sword", "lu_brothers", "瘦了"], ["ye_notes", "ye_truth", "头一页别撕"], ["liu_north", "liu_side", "那天你没走"], ["liu_north", "liu_sheath", "乌木鞘"]]:
+		for held: bool in [true, false]:
+			var game := _game()
+			_at(game, pair[0])
+			if held:
+				game.world.flags[pair[1]] = true
+			game.pending_event = {"id": pair[0], "day": int(game.world.day)}
+			var said := "\n".join(game.Events.scene(game).map(func(beat: Dictionary) -> String: return beat.text))
+			check(said.contains(pair[2]) == held, "%s remembers %s only if it was so" % [pair[0], pair[1]])
+
+func _texts() -> String:
+	return "\n".join(main.center.find_children("*", "Label", true, false).filter(func(label: Label) -> bool: return not label.is_queued_for_deletion()).map(func(label: Label) -> String: return label.text))
+
+func _standing() -> Array:
+	return main.scene_layer.get_children().filter(func(node: Node) -> bool: return node.name.begins_with("Standing") and not node.is_queued_for_deletion())
+
+func _press(key: Key) -> void:
+	var event := InputEventKey.new()
+	event.keycode = key
+	event.pressed = true
+	main._unhandled_key_input(event)
+
+func _screen() -> void:
+	root.size = Vector2i(1920, 1080)
+	main = load("res://scenes/main.tscn").instantiate()
+	var path := "res://.godot/scenes_test_%d" % Time.get_ticks_usec()
+	main.manual_store = Store.new(path + "/manual")
+	main.auto_store = Store.new(path + "/auto")
+	main.settings_path = path + "/settings.cfg"
+	main.guide_path = path + "/guide.cfg"
+	root.add_child(main)
+	await process_frame
+	main.guide_enabled = false
+	main.welcome_roots = ["metal", "wood", "fire"]
+	main.welcome_born = {"talents": [], "flaws": []}
+	main.begin()
+	main.story = {}
+	main.render()
+	check(main.session.pending_event.id == "rushi_inn" and _texts().contains("玉扳指") and _standing().is_empty(), "the opening is told from its first line, nobody there yet")
+	main.scene_on()
+	check(_texts().contains("掌柜") and _texts().contains("掉色"), "a stranger speaks under his name")
+	_press(KEY_SPACE)
+	check(_texts().contains("陆承舟") and _standing().size() == 1 and _standing()[0].modulate == Color.WHITE and main.scene_layer.visible, "陆承舟 stands in the inn as he speaks")
+	main.scene_on()
+	check(_standing().size() == 1 and _standing()[0].modulate != Color.WHITE, "and in the shade while another does")
+	check(not main.center.find_children("*", "Button", true, false).any(func(button: Button) -> bool: return button.text.contains("回房歇息")), "no choice before all is said")
+	_press(KEY_SPACE)
+	check(main.center.find_children("*", "Button", true, false).any(func(button: Button) -> bool: return button.text.contains("回房歇息")) and not main._telling_scene(), "then the choice")
+	main.choose("watch")
+	main.session.pending_event = {"id": "ye_dry", "day": int(main.session.world.day)}
+	main.render()
+	check(main.scene_step == 0 and main._telling_art().contains("market_pharmacy"), "the next scene starts from its beginning, in its own place")
+	main.scene_on()
+	main.scene_on()
+	main.scene_on()
+	check(_standing().size() == 2, "two who argue stand face to face")
+	_press(KEY_ESCAPE)
+	check(not main._telling_scene() and _texts().contains("你来说"), "Esc goes to the choice")
+	main.queue_free()
+	await process_frame
