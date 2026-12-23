@@ -6,6 +6,7 @@ const ConditionText = preload("res://scripts/ui/condition_text.gd")
 const PeopleView = preload("res://scripts/ui/people_view.gd")
 const ArtLibrary = preload("res://scripts/ui/art_library.gd")
 const Settings = preload("res://scripts/ui/settings.gd")
+const Mood = preload("res://scripts/ui/mood.gd")
 
 static func render_event(ui) -> void:
 	var session = ui.session
@@ -100,6 +101,20 @@ static func _stand(ui, beats: Array) -> void:
 			shown[places[cast[index]]] = cast[index]
 	for side: int in shown:
 		_figure(ui, shown[side], side, speaking.is_empty() or speaking == shown[side])
+		if speaking == shown[side]:
+			_feel(ui, ui.scene_layer.get_child(-1), shown[side], side, str(beats[ui.scene_step].get("mood", "")))
+
+## The one speaking stirs, with a mark of what they feel; the move is made once a line.
+static func _feel(ui, picture: Control, person_id: String, side: int, kind: String) -> void:
+	var mood := Mood.new()
+	mood.kind = kind
+	mood.head = ArtLibrary.standing_head(person_id)
+	mood.facing = -1 if side == 0 else 1
+	var line := "%d|%d" % [ui.session.pending_event.hash(), ui.scene_step]
+	if ui.get_meta("felt", "") == line:
+		mood.time = 5.0
+	ui.set_meta("felt", line)
+	picture.add_child(mood)
 
 ## The thing met on the way stands on the ground of its scene, right above the scroll. The ground is drawn
 ## larger and higher than elsewhere, for its horizon to show behind the thing and not behind the scroll.

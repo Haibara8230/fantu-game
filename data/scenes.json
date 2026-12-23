@@ -15,7 +15,7 @@
     },
     {
      "who": "lu_chengzhou",
-     "text": "“掉、掉色怎么了？我陆承舟会赖你这几块灵石？”"
+     "mood": "sweat", "text": "“掉、掉色怎么了？我陆承舟会赖你这几块灵石？”"
     },
     {
      "name": "掌柜",
@@ -33,7 +33,7 @@
     },
     {
      "who": "lu_chengzhou",
-     "text": "“你也到了！我跟你说，开春头拍就在后日，压轴的宝贝来头不小。三月初还有潜龙会！”"
+     "mood": "glad", "text": "“你也到了！我跟你说，开春头拍就在后日，压轴的宝贝来头不小。三月初还有潜龙会！”"
     },
     {
      "who": "",
@@ -41,11 +41,11 @@
     },
     {
      "who": "ye_zhiwei",
-     "text": "“回春草只能晒三成干。……别动，疼也别动。”"
+     "mood": "angry", "text": "“回春草只能晒三成干。……别动，疼也别动。”"
     },
     {
      "who": "shen_mo",
-     "text": "“姑娘，您先治人，还是先治我？”"
+     "mood": "sweat", "text": "“姑娘，您先治人，还是先治我？”"
     }
    ]
   },
@@ -66,11 +66,11 @@
     },
     {
      "who": "ye_zhiwei",
-     "text": "“这道药膳少了一味。……不对，是多了一味。你尝尝？”"
+     "mood": "think", "text": "“这道药膳少了一味。……不对，是多了一味。你尝尝？”"
     },
     {
      "who": "wenren_zhao",
-     "text": "“诸位，诸位！古海图，祖传的！先说好，九成是假的。”"
+     "mood": "laugh", "text": "“诸位，诸位！古海图，祖传的！先说好，九成是假的。”"
     }
    ]
   }
@@ -114,7 +114,7 @@
     },
     {
      "who": "lu_chengzhou",
-     "text": "“可算逮着你了！我在这儿蹲了三天，卖糖糕的大娘都认得我了。”"
+     "mood": "glad", "text": "“可算逮着你了！我在这儿蹲了三天，卖糖糕的大娘都认得我了。”"
     },
     {
      "who": "lu_chengzhou",
@@ -127,7 +127,7 @@
     },
     {
      "who": "lu_chengzhou",
-     "text": "“这个给你，我家铺子的疗伤丹。那天满屋子人看我笑话，你没有。”",
+     "mood": "shy", "text": "“这个给你，我家铺子的疗伤丹。那天满屋子人看我笑话，你没有。”",
      "conditions": [
       {
        "not": {
@@ -138,7 +138,7 @@
     },
     {
      "who": "lu_chengzhou",
-     "text": "“押出去的剑我也赎回来了，扛了一个月药包，没跟家里要一个子儿。如今每天早上练三百下。你看——”"
+     "mood": "glad", "text": "“押出去的剑我也赎回来了，扛了一个月药包，没跟家里要一个子儿。如今每天早上练三百下。你看——”"
     },
     {
      "who": "",
@@ -276,15 +276,15 @@
     },
     {
      "who": "lu_chengzhou",
-     "text": "“你别过来。……算了，你过来吧。”"
+     "mood": "shy", "text": "“你别过来。……算了，你过来吧。”"
     },
     {
      "who": "lu_chengzhou",
-     "text": "“青云剑宗，第三回了。头一回说我根骨浅，第二回说我心不静。”"
+     "mood": "down", "text": "“青云剑宗，第三回了。头一回说我根骨浅，第二回说我心不静。”"
     },
     {
      "who": "lu_chengzhou",
-     "text": "“今年是你同门考的我。人挺客气，还给我倒了杯茶。”",
+     "mood": "sigh", "text": "“今年是你同门考的我。人挺客气，还给我倒了杯茶。”",
      "conditions": [
       {
        "affiliation": "qingyun"
@@ -293,7 +293,7 @@
     },
     {
      "who": "lu_chengzhou",
-     "text": "“今年什么都没说，只把名牌还给我。我倒宁可他说点什么。”"
+     "mood": "down", "text": "“今年什么都没说，只把名牌还给我。我倒宁可他说点什么。”"
     },
     {
      "who": "me",
@@ -553,7 +553,7 @@
     },
     {
      "who": "lu_chengzhou",
-     "text": "“我大哥最近怪得很，老叫人给我送冬衣，还说是铺子里多出来的。你说他是不是做了亏心事？”",
+     "mood": "think", "text": "“我大哥最近怪得很，老叫人给我送冬衣，还说是铺子里多出来的。你说他是不是做了亏心事？”",
      "conditions": [
       {
        "flag": "lu_hidden"
@@ -562,7 +562,7 @@
     },
     {
      "who": "lu_chengzhou",
-     "text": "“大哥来找过我。在院子里站了半天，就说了句『瘦了』。我俩都挺尴尬的。”",
+     "mood": "sweat", "text": "“大哥来找过我。在院子里站了半天，就说了句『瘦了』。我俩都挺尴尬的。”",
      "conditions": [
       {
        "flag": "lu_brothers"
@@ -682,15 +682,15 @@
     },
     {
      "who": "ye_zhiwei",
-     "text": "“回春草晒三成干再入炉。您全晒透了，药性走一半，这是拿草纸卖钱。”"
+     "mood": "angry", "text": "“回春草晒三成干再入炉。您全晒透了，药性走一半，这是拿草纸卖钱。”"
     },
     {
      "who": "shen_mo",
-     "text": "“叶姑娘，我开了三十年铺子。”"
+     "mood": "sweat", "text": "“叶姑娘，我开了三十年铺子。”"
     },
     {
      "who": "ye_zhiwei",
-     "text": "“那就错了三十年。”"
+     "mood": "angry", "text": "“那就错了三十年。”"
     }
    ],
    "text": "围观的人“嚯”了一声。沈墨看见了你，叶知微也看见了你。两个人同时开口：“你来说！”",
@@ -838,7 +838,7 @@
     },
     {
      "who": "ye_zhiwei",
-     "text": "“第三天了。退烧的草还够两天，人手一天都不够。”"
+     "mood": "sigh", "text": "“第三天了。退烧的草还够两天，人手一天都不够。”"
     },
     {
      "who": "me",
@@ -846,7 +846,7 @@
     },
     {
      "who": "ye_zhiwei",
-     "text": "“睡过。前天。”"
+     "mood": "think", "text": "“睡过。前天。”"
     }
    ],
    "text": "她说话的时候手一直没停。只是那条绷带系了三回都没系上，她自己也没发觉。",
@@ -977,15 +977,15 @@
     },
     {
      "who": "ye_zhiwei",
-     "text": "“是个采药的孩子，十一岁。赤炎花，我开了两钱。”"
+     "mood": "down", "text": "“是个采药的孩子，十一岁。赤炎花，我开了两钱。”"
     },
     {
      "who": "ye_zhiwei",
-     "text": "“师父说一钱半。我嫌慢。”"
+     "mood": "down", "text": "“师父说一钱半。我嫌慢。”"
     },
     {
      "who": "ye_zhiwei",
-     "text": "“我翻了一夜，想找出哪本书上写着，两钱也行。”"
+     "mood": "down", "text": "“我翻了一夜，想找出哪本书上写着，两钱也行。”"
     },
     {
      "who": "",
@@ -1103,7 +1103,7 @@
     },
     {
      "who": "ye_zhiwei",
-     "text": "“我师父。……对，争起来就这样。我大概是跟他学的。”"
+     "mood": "laugh", "text": "“我师父。……对，争起来就这样。我大概是跟他学的。”"
     },
     {
      "who": "ye_zhiwei",
@@ -1111,7 +1111,7 @@
     },
     {
      "who": "ye_zhiwei",
-     "text": "“册子我抄了一份给你。头一页别撕，那是最要紧的一页。”",
+     "mood": "glad", "text": "“册子我抄了一份给你。头一页别撕，那是最要紧的一页。”",
      "conditions": [
       {
        "flag": "ye_truth"
@@ -1120,7 +1120,7 @@
     },
     {
      "who": "ye_zhiwei",
-     "text": "“册子我抄了一份给你。哪一味写错了，你告诉我，我们再争。”",
+     "mood": "laugh", "text": "“册子我抄了一份给你。哪一味写错了，你告诉我，我们再争。”",
      "conditions": [
       {
        "not": {
@@ -1263,7 +1263,7 @@
    "scene": [
     {
      "who": "wenren_zhao",
-     "text": "“留步留步！道友一看就是有仙缘的人。”"
+     "mood": "glad", "text": "“留步留步！道友一看就是有仙缘的人。”"
     },
     {
      "name": "卖糖糕的大娘",
@@ -1271,11 +1271,11 @@
     },
     {
      "who": "wenren_zhao",
-     "text": "“大娘，您别拆台。来，看看，松风岭藏宝图。先说好，九成是假的。”"
+     "mood": "sweat", "text": "“大娘，您别拆台。来，看看，松风岭藏宝图。先说好，九成是假的。”"
     },
     {
      "who": "wenren_zhao",
-     "text": "“可万一是那一成呢？八块灵石一股，挖出来对半分。”"
+     "mood": "think", "text": "“可万一是那一成呢？八块灵石一股，挖出来对半分。”"
     }
    ],
    "text": "图上画着松风岭，一棵歪脖子松，还有一个大大的叉。叉旁边写着四个字：此处有宝。字迹相当工整。",
@@ -1394,7 +1394,7 @@
     },
     {
      "who": "wenren_zhao",
-     "text": "“碰着硬的了！你听。当，当。”"
+     "mood": "startle", "text": "“碰着硬的了！你听。当，当。”"
     },
     {
      "who": "",
@@ -1402,7 +1402,7 @@
     },
     {
      "who": "wenren_zhao",
-     "text": "“……酸梅。得埋了二三十年。”"
+     "mood": "sweat", "text": "“……酸梅。得埋了二三十年。”"
     },
     {
      "who": "",
@@ -1528,15 +1528,15 @@
     },
     {
      "who": "wenren_zhao",
-     "text": "“潮了，不晒要长霉。”"
+     "mood": "sigh", "text": "“潮了，不晒要长霉。”"
     },
     {
      "who": "wenren_zhao",
-     "text": "“都是我爷爷画的。他在望海城卖了一辈子假海图，三十文一张，童叟无欺，张张是假的。”"
+     "mood": "laugh", "text": "“都是我爷爷画的。他在望海城卖了一辈子假海图，三十文一张，童叟无欺，张张是假的。”"
     },
     {
      "who": "wenren_zhao",
-     "text": "“他临走前跟我说，里头有一张是真的。没说是哪张。”"
+     "mood": "think", "text": "“他临走前跟我说，里头有一张是真的。没说是哪张。”"
     },
     {
      "who": "me",
@@ -1544,7 +1544,7 @@
     },
     {
      "who": "wenren_zhao",
-     "text": "“我也这么想过。可他骗了一辈子人，没骗过我。”"
+     "mood": "down", "text": "“我也这么想过。可他骗了一辈子人，没骗过我。”"
     }
    ],
    "text": "风把一张图掀了起来，他扑过去按住，膝盖磕在石板上也没顾得上疼。\n\n那张图的角上画着一枚小小的城徽。你在别处见过它。",
@@ -1663,7 +1663,7 @@
     },
     {
      "who": "wenren_zhao",
-     "text": "“别踩！……踩了也行，那圈是错的。”"
+     "mood": "startle", "text": "“别踩！……踩了也行，那圈是错的。”"
     },
     {
      "who": "wenren_zhao",
@@ -1671,7 +1671,7 @@
     },
     {
      "who": "wenren_zhao",
-     "text": "“门一开，守阵的东西也会醒。我手里有笔，腾不出剑。”"
+     "mood": "sweat", "text": "“门一开，守阵的东西也会醒。我手里有笔，腾不出剑。”"
     }
    ],
    "text": "他把笔咬在嘴里，说话含含糊糊的。\n\n“你信我一回？这回我有九成把握。”",
@@ -1792,7 +1792,7 @@
     },
     {
      "who": "wounded",
-     "text": "“……看够了？”"
+     "mood": "angry", "text": "“……看够了？”"
     },
     {
      "who": "me",
@@ -1929,7 +1929,7 @@
     },
     {
      "who": "wounded",
-     "text": "“抵三个馒头。”"
+     "mood": "shy", "text": "“抵三个馒头。”"
     },
     {
      "name": "掌柜",
@@ -2075,7 +2075,7 @@
     },
     {
      "who": "wounded",
-     "text": "“跑了两个。”"
+     "mood": "angry", "text": "“跑了两个。”"
     }
    ],
    "text": "灰衣人的手按上了剑。\n\n柳寒舟没有看你，只往旁边让了半步，把路让了出来。意思是：你可以走。",
@@ -2243,7 +2243,7 @@
     },
     {
      "who": "wounded",
-     "text": "“……没想过。”"
+     "mood": "think", "text": "“……没想过。”"
     }
    ],
    "text": "船家在催了。他解下腰间那只酒壶晃了晃，里头还剩一半。\n\n“剩下的，回来喝。”",
@@ -2313,10 +2313,10 @@
     "liu_ask": 180
    }
   },
-    "rushi_bench": {"title": "凳钱", "trigger": "location", "location": "ferry", "priority": 2, "halts": true, "conditions": [{"story_at": ["rushi", "road"]}, {"not": {"flag": "rushi_bench"}}], "effects": [{"meet": "boatman"}, {"flag": "rushi_bench"}], "scene": [{"who": "", "text": "白鹭渡的栈桥当中横着一条板凳，把路堵得刚刚好。凳上坐着个敞怀的汉子，脚边搁一把刀。"}, {"name": "敞怀的汉子", "text": "“过河，五块灵石。”"}, {"who": "lu_chengzhou", "text": "“船钱不是两文？”"}, {"name": "敞怀的汉子", "text": "“船钱归船家。这是凳钱。”他拍拍板凳，“它横在这儿，也累。”"}, {"who": "boatman", "text": "“前天收三块，昨天收四块。”老艄公蹲在船头抽烟，看着水说。"}, {"who": "lu_chengzhou", "text": "“我身上一个子儿也没有。房钱都是人家替我垫的。”陆承舟说着，往你身后挪了半步。", "conditions": [{"flag": "lu_owes"}]}, {"who": "lu_chengzhou", "text": "“……我的剑押在客栈了。”陆承舟小声说完，往你身后挪了半步。", "conditions": [{"not": {"flag": "lu_owes"}}]}, {"who": "", "text": "昨晚那几页残谱，还揣在你怀里。", "conditions": [{"not": {"flag": "path_declined"}}]}], "text": "汉子把那只豁了口的碗往你跟前推了推。碗里已经有两块了，不知道是谁的。\n\n陆承舟在你背后戳了你一下。", "choices": [{"id": "fight", "label": "“这凳子，我替你搬。”", "effects": [{"relation": ["lu_chengzhou", 6]}, {"battle": "hengdeng_han"}], "chronicle": "你把袖子挽了起来。汉子叹了口气，把刀从脚边捡起来，像是捡一件干了很多年的活。"}, {"id": "sit", "label": "在他对面坐下。“你坐着，我们等你起来。”", "effects": [{"mind": 2}, {"relation": ["lu_chengzhou", 4]}], "chronicle": "你和陆承舟在他对面坐了一下午。天快黑的时候，汉子憋得脸都青了，终于起身往林子里跑。等他回来，板凳已经在船上，船已经在河当中。"}, {"id": "pay", "label": "交五块灵石，过河。", "conditions": [{"stones_at_least": 5}], "effects": [{"stones": -5}], "chronicle": "你往碗里放了五块灵石。汉子数了两遍，很客气地站起来，把板凳挪开，等你们过去，又原样挪了回来。陆承舟一路上都没说话。"}]},
-    "eve_ground": {"title": "拿什么垫底", "trigger": "manual", "major": true, "art": "res://assets/art/scenes/ferry_crossing.png", "conditions": [{"story_at": ["eve", "ground"]}], "scene": [{"who": "", "text": "渡口没有风。温照衡旁边多放了一只小凳，凳脚垫着半块瓦，看样子早就垫好了。"}, {"who": "wen_zhaoheng", "text": "“坐。气满了，浑身不自在，是不是？”"}, {"who": "wen_zhaoheng", "text": "“炼气是往身上攒。筑基是把攒的全压下去，压成一块地。往后的日子，都盖在那上头。”"}, {"who": "boatman", "text": "“他跟谁都这么讲。三十年前也跟一个人讲过，那人回去就塌了。”"}, {"who": "wen_zhaoheng", "text": "“他底下没东西。”"}, {"who": "wen_zhaoheng", "text": "“你在这儿看过水里那座城。那座城底下，也压着东西。”", "conditions": [{"flag": "tianhe_seen"}]}], "text": "他把鱼篓翻过来，里头照旧是空的。\n\n“所以我只问一句：你拿什么垫底？”", "choices": [{"id": "sword", "label": "“手里的本事。”", "effects": [{"flag": "eve_sword"}, {"xp": 600}, {"mind": 2}], "chronicle": "温照衡点点头：“本事也有使不出来的一天。到了那天你还在不在，那天才知道。”老艄公说，这已经是他说过最好听的话了。"}, {"id": "people", "label": "“几个人。”", "effects": [{"flag": "eve_people"}, {"xp": 450}, {"mind": 6}], "chronicle": "“人会走。”温照衡看着水，过了很久才又开口，“可走了的，也压得住。”"}, {"id": "open", "label": "“还没想好。”", "effects": [{"flag": "eve_open"}, {"xp": 500}, {"mind": 4}], "chronicle": "“这话倒结实。”他把那半块瓦从凳脚下抽出来，塞进你手里，“拿着。垫桌脚也行。”"}]},
-    "eve_pei": {"title": "裴三回", "trigger": "manual", "major": true, "art": "res://assets/art/scenes/ridge_pines.png", "conditions": [{"story_at": ["eve", "pei"]}], "scene": [{"who": "", "text": "松林深处有一间石屋，门前的地被踩得像打谷场。一个老人坐在磨盘上补鞋，没有抬头。"}, {"name": "裴三回", "figure": "pei_sanhui", "text": "“圆满了。走路都压着声，生怕漏气。”"}, {"name": "裴三回", "figure": "pei_sanhui", "text": "“我也圆满。圆满了四十六年。”"}, {"name": "裴三回", "figure": "pei_sanhui", "text": "“头一回，丹是假的。第二回，护法的人喝醉了。第三回什么都齐了，是我自己，在最后一口气上想了一下：要是又不成呢？”"}, {"name": "裴三回", "figure": "pei_sanhui", "text": "“渡口那老头问过你了吧？拿本事垫底。哼，我当年也是这么答的。”", "conditions": [{"flag": "eve_sword"}]}, {"name": "裴三回", "figure": "pei_sanhui", "text": "“渡口那老头问过你了吧？几个人。……我当年答的也是人。就是喝醉那个。”", "conditions": [{"flag": "eve_people"}]}, {"name": "裴三回", "figure": "pei_sanhui", "text": "“渡口那老头问过你了吧？没想好。比我强，我答得可快了。”", "conditions": [{"flag": "eve_open"}]}], "text": "他把鞋穿上，跺了两下，从磨盘底下抽出一把剑。剑鞘是新的，剑很旧。\n\n“后来我就坐在这儿。打得过我的，我放心。打不过的，回去再练两年，总比塌了强。”", "choices": [{"id": "fight", "label": "“请。”（强敌，养足气血再来）", "effects": [{"battle": "pei_sanhui"}], "chronicle": "你们在石屋前的空地上互相行了礼。"}, {"id": "ask", "label": "“你那三回，细细讲给我听。”", "effects": [{"flag": "eve_listened"}, {"xp": 300}, {"mind": 5}], "chronicle": "他从中午讲到天黑。哪一夜下的雨，丹炉哪只脚是歪的，最后那一下心里想的是谁，全记得。讲完他把剑塞回磨盘底下：“四十六年了，头一个肯听完的。”"}, {"id": "later", "label": "“改日再来。”", "chronicle": "裴三回头也不抬：“鞋还没补完呢，不急。”"}]},
-    "eve_night": {"title": "房钱付过了", "trigger": "manual", "major": true, "art": "res://assets/art/scenes/town_inn.png", "conditions": [{"story_at": ["eve", "night"]}], "scene": [{"who": "", "text": "青石客栈的堂屋里还是那几张桌子。你头一回来的时候，有个少年在柜台前，拿一块染过色的石头抵房钱。"}, {"who": "lu_chengzhou", "text": "“坐坐坐。房钱我付了，酒钱也付了。掌柜的可以作证。”"}, {"who": "ye_zhiwei", "text": "“这三包，固气的，止血的，安神的。最好一包也别用上。”", "conditions": [{"flag": "ye_s1"}]}, {"who": "ye_zhiwei", "text": "“上头写的都是实话。会疼。”", "conditions": [{"flag": "ye_truth"}]}, {"who": "wenren_zhao", "text": "“我算过了，你入关那天宜动土。筑基嘛，跟动土差不多。”", "conditions": [{"flag": "wr_s1"}]}, {"who": "wounded", "text": "“我不会说话。”他把馒头掰成两半，推过来一半，“吃。”", "conditions": [{"flag": "liu_s1"}]}, {"who": "lu_chengzhou", "text": "“来个人，说句吉利的。谁会说吉利的？”"}, {"who": "", "text": "半天没有人说话。后来不知道是谁先笑的。"}], "text": "酒喝到后半夜，灯油添了两回。陆承舟趴在桌上，含含糊糊地说：“你上去了，可别装不认识我们。”", "choices": [{"id": "promise", "label": "“我出来的时候，你们还坐这儿。”", "effects": [{"flag": "eve_night"}, {"relation": ["lu_chengzhou", 10]}, {"xp": 600}, {"mind": 4}], "chronicle": "陆承舟闭着眼伸出一只手，要跟你击掌，拍了个空，拍在了桌子上。“说定了。”"}, {"id": "sleep", "label": "由着他们喝，上楼睡个整觉。", "effects": [{"flag": "eve_night"}, {"xp": 800}, {"mind": 2}], "chronicle": "你睡到日上三竿。下楼时桌子已经擦干净了，上头压着一枚染过色的石头，底下一张条子：“抵房钱。”"}, {"id": "bridge", "label": "一个人出门，去镇口的桥上站一会儿。", "effects": [{"flag": "eve_night"}, {"xp": 600}, {"mind": 6}], "chronicle": "桥很短，水很浅，映不出什么城，只映着客栈那盏灯。你站到灯灭，觉得脚底下踩着的地方，比从前实了一点。"}]},
-    "pei_fourth": {"title": "第四枚", "trigger": "location", "location": "ridge", "priority": 5, "major": true, "art": "res://assets/art/scenes/ridge_pines.png", "conditions": [{"flag": "eve_pei"}, {"realm_at_least": 1}, {"not": {"year_at_least": 40}}], "scene": [{"who": "", "text": "石屋的门开着。裴三回看见你走路的样子，手里的锥子停住了。"}, {"name": "裴三回", "figure": "pei_sanhui", "text": "“成了。”"}, {"name": "裴三回", "figure": "pei_sanhui", "text": "“……什么滋味？”"}], "text": "你还没答，他先摆手：“别说。说了我又要想。”\n\n过了一会儿，他从墙缝里摸出一只瓷瓶，蜡封得好好的。第四枚筑基丹，在那儿放了二十年。", "choices": [{"id": "guard", "label": "“吃。我给你护法，我不喝酒。”", "effects": [{"flag": "pei_done"}, {"mind": 6}], "chronicle": "你在石屋外坐了七天七夜。第七天清早门开了，裴三回站在门口，背挺得笔直，先骂了一句天气，然后蹲下去，哭得像个孩子。圆满了四十多年的人，筑基了。"}, {"id": "rest", "label": "“留着吧。这儿也得有人坐着。”", "effects": [{"flag": "pei_rest"}, {"mind": 4}], "chronicle": "裴三回把瓷瓶放回墙缝，长长出了一口气。“对。”后来上岭的人，还是会先听见一声：“走路都压着声，生怕漏气。”"}]}
+    "rushi_bench": {"title": "凳钱", "trigger": "location", "location": "ferry", "priority": 2, "halts": true, "conditions": [{"story_at": ["rushi", "road"]}, {"not": {"flag": "rushi_bench"}}], "effects": [{"meet": "boatman"}, {"flag": "rushi_bench"}], "scene": [{"who": "", "text": "白鹭渡的栈桥当中横着一条板凳，把路堵得刚刚好。凳上坐着个敞怀的汉子，脚边搁一把刀。"}, {"name": "敞怀的汉子", "text": "“过河，五块灵石。”"}, {"who": "lu_chengzhou", "mood": "startle", "text": "“船钱不是两文？”"}, {"name": "敞怀的汉子", "text": "“船钱归船家。这是凳钱。”他拍拍板凳，“它横在这儿，也累。”"}, {"who": "boatman", "mood": "sigh", "text": "“前天收三块，昨天收四块。”老艄公蹲在船头抽烟，看着水说。"}, {"who": "lu_chengzhou", "mood": "sweat", "text": "“我身上一个子儿也没有。房钱都是人家替我垫的。”陆承舟说着，往你身后挪了半步。", "conditions": [{"flag": "lu_owes"}]}, {"who": "lu_chengzhou", "mood": "shy", "text": "“……我的剑押在客栈了。”陆承舟小声说完，往你身后挪了半步。", "conditions": [{"not": {"flag": "lu_owes"}}]}, {"who": "", "text": "昨晚那几页残谱，还揣在你怀里。", "conditions": [{"not": {"flag": "path_declined"}}]}], "text": "汉子把那只豁了口的碗往你跟前推了推。碗里已经有两块了，不知道是谁的。\n\n陆承舟在你背后戳了你一下。", "choices": [{"id": "fight", "label": "“这凳子，我替你搬。”", "effects": [{"relation": ["lu_chengzhou", 6]}, {"battle": "hengdeng_han"}], "chronicle": "你把袖子挽了起来。汉子叹了口气，把刀从脚边捡起来，像是捡一件干了很多年的活。"}, {"id": "sit", "label": "在他对面坐下。“你坐着，我们等你起来。”", "effects": [{"mind": 2}, {"relation": ["lu_chengzhou", 4]}], "chronicle": "你和陆承舟在他对面坐了一下午。天快黑的时候，汉子憋得脸都青了，终于起身往林子里跑。等他回来，板凳已经在船上，船已经在河当中。"}, {"id": "pay", "label": "交五块灵石，过河。", "conditions": [{"stones_at_least": 5}], "effects": [{"stones": -5}], "chronicle": "你往碗里放了五块灵石。汉子数了两遍，很客气地站起来，把板凳挪开，等你们过去，又原样挪了回来。陆承舟一路上都没说话。"}]},
+    "eve_ground": {"title": "拿什么垫底", "trigger": "manual", "major": true, "art": "res://assets/art/scenes/ferry_crossing.png", "conditions": [{"story_at": ["eve", "ground"]}], "scene": [{"who": "", "text": "渡口没有风。温照衡旁边多放了一只小凳，凳脚垫着半块瓦，看样子早就垫好了。"}, {"who": "wen_zhaoheng", "mood": "laugh", "text": "“坐。气满了，浑身不自在，是不是？”"}, {"who": "wen_zhaoheng", "text": "“炼气是往身上攒。筑基是把攒的全压下去，压成一块地。往后的日子，都盖在那上头。”"}, {"who": "boatman", "mood": "sigh", "text": "“他跟谁都这么讲。三十年前也跟一个人讲过，那人回去就塌了。”"}, {"who": "wen_zhaoheng", "text": "“他底下没东西。”"}, {"who": "wen_zhaoheng", "text": "“你在这儿看过水里那座城。那座城底下，也压着东西。”", "conditions": [{"flag": "tianhe_seen"}]}], "text": "他把鱼篓翻过来，里头照旧是空的。\n\n“所以我只问一句：你拿什么垫底？”", "choices": [{"id": "sword", "label": "“手里的本事。”", "effects": [{"flag": "eve_sword"}, {"xp": 600}, {"mind": 2}], "chronicle": "温照衡点点头：“本事也有使不出来的一天。到了那天你还在不在，那天才知道。”老艄公说，这已经是他说过最好听的话了。"}, {"id": "people", "label": "“几个人。”", "effects": [{"flag": "eve_people"}, {"xp": 450}, {"mind": 6}], "chronicle": "“人会走。”温照衡看着水，过了很久才又开口，“可走了的，也压得住。”"}, {"id": "open", "label": "“还没想好。”", "effects": [{"flag": "eve_open"}, {"xp": 500}, {"mind": 4}], "chronicle": "“这话倒结实。”他把那半块瓦从凳脚下抽出来，塞进你手里，“拿着。垫桌脚也行。”"}]},
+    "eve_pei": {"title": "裴三回", "trigger": "manual", "major": true, "art": "res://assets/art/scenes/ridge_pines.png", "conditions": [{"story_at": ["eve", "pei"]}], "scene": [{"who": "", "text": "松林深处有一间石屋，门前的地被踩得像打谷场。一个老人坐在磨盘上补鞋，没有抬头。"}, {"name": "裴三回", "figure": "pei_sanhui", "mood": "laugh", "text": "“圆满了。走路都压着声，生怕漏气。”"}, {"name": "裴三回", "figure": "pei_sanhui", "mood": "sigh", "text": "“我也圆满。圆满了四十六年。”"}, {"name": "裴三回", "figure": "pei_sanhui", "mood": "down", "text": "“头一回，丹是假的。第二回，护法的人喝醉了。第三回什么都齐了，是我自己，在最后一口气上想了一下：要是又不成呢？”"}, {"name": "裴三回", "figure": "pei_sanhui", "mood": "angry", "text": "“渡口那老头问过你了吧？拿本事垫底。哼，我当年也是这么答的。”", "conditions": [{"flag": "eve_sword"}]}, {"name": "裴三回", "figure": "pei_sanhui", "mood": "sigh", "text": "“渡口那老头问过你了吧？几个人。……我当年答的也是人。就是喝醉那个。”", "conditions": [{"flag": "eve_people"}]}, {"name": "裴三回", "figure": "pei_sanhui", "mood": "laugh", "text": "“渡口那老头问过你了吧？没想好。比我强，我答得可快了。”", "conditions": [{"flag": "eve_open"}]}], "text": "他把鞋穿上，跺了两下，从磨盘底下抽出一把剑。剑鞘是新的，剑很旧。\n\n“后来我就坐在这儿。打得过我的，我放心。打不过的，回去再练两年，总比塌了强。”", "choices": [{"id": "fight", "label": "“请。”（强敌，养足气血再来）", "effects": [{"battle": "pei_sanhui"}], "chronicle": "你们在石屋前的空地上互相行了礼。"}, {"id": "ask", "label": "“你那三回，细细讲给我听。”", "effects": [{"flag": "eve_listened"}, {"xp": 300}, {"mind": 5}], "chronicle": "他从中午讲到天黑。哪一夜下的雨，丹炉哪只脚是歪的，最后那一下心里想的是谁，全记得。讲完他把剑塞回磨盘底下：“四十六年了，头一个肯听完的。”"}, {"id": "later", "label": "“改日再来。”", "chronicle": "裴三回头也不抬：“鞋还没补完呢，不急。”"}]},
+    "eve_night": {"title": "房钱付过了", "trigger": "manual", "major": true, "art": "res://assets/art/scenes/town_inn.png", "conditions": [{"story_at": ["eve", "night"]}], "scene": [{"who": "", "text": "青石客栈的堂屋里还是那几张桌子。你头一回来的时候，有个少年在柜台前，拿一块染过色的石头抵房钱。"}, {"who": "lu_chengzhou", "mood": "glad", "text": "“坐坐坐。房钱我付了，酒钱也付了。掌柜的可以作证。”"}, {"who": "ye_zhiwei", "text": "“这三包，固气的，止血的，安神的。最好一包也别用上。”", "conditions": [{"flag": "ye_s1"}]}, {"who": "ye_zhiwei", "mood": "think", "text": "“上头写的都是实话。会疼。”", "conditions": [{"flag": "ye_truth"}]}, {"who": "wenren_zhao", "mood": "glad", "text": "“我算过了，你入关那天宜动土。筑基嘛，跟动土差不多。”", "conditions": [{"flag": "wr_s1"}]}, {"who": "wounded", "text": "“我不会说话。”他把馒头掰成两半，推过来一半，“吃。”", "conditions": [{"flag": "liu_s1"}]}, {"who": "lu_chengzhou", "mood": "think", "text": "“来个人，说句吉利的。谁会说吉利的？”"}, {"who": "", "text": "半天没有人说话。后来不知道是谁先笑的。"}], "text": "酒喝到后半夜，灯油添了两回。陆承舟趴在桌上，含含糊糊地说：“你上去了，可别装不认识我们。”", "choices": [{"id": "promise", "label": "“我出来的时候，你们还坐这儿。”", "effects": [{"flag": "eve_night"}, {"relation": ["lu_chengzhou", 10]}, {"xp": 600}, {"mind": 4}], "chronicle": "陆承舟闭着眼伸出一只手，要跟你击掌，拍了个空，拍在了桌子上。“说定了。”"}, {"id": "sleep", "label": "由着他们喝，上楼睡个整觉。", "effects": [{"flag": "eve_night"}, {"xp": 800}, {"mind": 2}], "chronicle": "你睡到日上三竿。下楼时桌子已经擦干净了，上头压着一枚染过色的石头，底下一张条子：“抵房钱。”"}, {"id": "bridge", "label": "一个人出门，去镇口的桥上站一会儿。", "effects": [{"flag": "eve_night"}, {"xp": 600}, {"mind": 6}], "chronicle": "桥很短，水很浅，映不出什么城，只映着客栈那盏灯。你站到灯灭，觉得脚底下踩着的地方，比从前实了一点。"}]},
+    "pei_fourth": {"title": "第四枚", "trigger": "location", "location": "ridge", "priority": 5, "major": true, "art": "res://assets/art/scenes/ridge_pines.png", "conditions": [{"flag": "eve_pei"}, {"realm_at_least": 1}, {"not": {"year_at_least": 40}}], "scene": [{"who": "", "text": "石屋的门开着。裴三回看见你走路的样子，手里的锥子停住了。"}, {"name": "裴三回", "figure": "pei_sanhui", "mood": "startle", "text": "“成了。”"}, {"name": "裴三回", "figure": "pei_sanhui", "mood": "think", "text": "“……什么滋味？”"}], "text": "你还没答，他先摆手：“别说。说了我又要想。”\n\n过了一会儿，他从墙缝里摸出一只瓷瓶，蜡封得好好的。第四枚筑基丹，在那儿放了二十年。", "choices": [{"id": "guard", "label": "“吃。我给你护法，我不喝酒。”", "effects": [{"flag": "pei_done"}, {"mind": 6}], "chronicle": "你在石屋外坐了七天七夜。第七天清早门开了，裴三回站在门口，背挺得笔直，先骂了一句天气，然后蹲下去，哭得像个孩子。圆满了四十多年的人，筑基了。"}, {"id": "rest", "label": "“留着吧。这儿也得有人坐着。”", "effects": [{"flag": "pei_rest"}, {"mind": 4}], "chronicle": "裴三回把瓷瓶放回墙缝，长长出了一口气。“对。”后来上岭的人，还是会先听见一声：“走路都压着声，生怕漏气。”"}]}
   }
 }

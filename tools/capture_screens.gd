@@ -124,6 +124,18 @@ func _run() -> void:
 		await create_timer(1.2).timeout
 		await _shot("02h_scene_%s" % told[0])
 		main.session.pending_event = {}
+	# One line for each feeling drawn beside a speaker.
+	for told: Array in [["sweat", "ye_dry"], ["angry", "ye_dry"], ["shy", "lu_debt"], ["laugh", "wr_maps"], ["sigh", "eve_pei"], ["startle", "wr_jar"], ["think", "wr_maps"], ["glad", "lu_debt"], ["down", "lu_fail"]]:
+		main.session.pending_event = {"id": told[1], "day": int(main.session.world.day)}
+		main.render()
+		var lines: Array = main.session.Events.scene(main.session)
+		for step: int in lines.size():
+			if str(lines[main.scene_step].get("mood", "")) == told[0]:
+				break
+			main.scene_on()
+		await create_timer(1.2).timeout
+		await _shot("02m_mood_%s" % told[0])
+		main.session.pending_event = {}
 	for met: String in ["road_ox", "road_ox_again", "road_rain", "road_grave", "road_kids", "road_bridge", "road_voice", "road_field", "road_night_boat", "road_letter", "road_fortune", "road_bag", "road_tea", "rushi_inn", "rushi_path", "rushi_gate", "road_peddler", "demon_scout", "pursued_traveller", "road_robbers", "herb_shortage", "slope_caravan", "slope_common_return", "slope_leased_return", "river_steps", "qingdeng_choice", "truth_choice", "tianhe_reflection", "storm_shrine", "baicao_choice", "letter_given", "road_leopard", "stay_fire", "stay_monkey", "stay_board", "stay_board_pot", "stay_lamp", "stay_bear", "stay_notes"]:
 		main.session.pending_event = {"id": met, "day": int(main.session.world.day)}
 		main.render()

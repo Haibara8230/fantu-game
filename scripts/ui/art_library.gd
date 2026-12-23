@@ -211,6 +211,11 @@ static func placeholder_portrait(person_id: String, path: String) -> bool:
 	return not digest.is_empty() and not path.is_empty() and FileAccess.get_sha256(path) == digest
 
 ## A person cut out of their portrait's ground, to stand in a scene (tools/art/cut_portraits.py), or null.
+## Where the head is in someone's standing figure (data/art.json standing_heads).
+static func standing_head(person_id: String) -> Array:
+	var heads: Dictionary = _config().get("standing_heads", {})
+	return heads.get(person_id, heads.get(preferred_portrait_path(person_id).get_file().get_basename(), [0.48, 0.18, 0.03, 0.19]))
+
 static func standing(person_id: String) -> Texture2D:
 	var path := ROOT + "standing/%s.png" % person_id
 	if not ResourceLoader.exists(path):

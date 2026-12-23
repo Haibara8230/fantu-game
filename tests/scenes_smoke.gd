@@ -27,6 +27,7 @@ func _initialize() -> void:
 			data.events.erase(event_id)
 	_eve()
 	_order()
+	_moods()
 	_words()
 	_choices()
 	_memory()
@@ -161,6 +162,24 @@ func _eve() -> void:
 	past.Storylines.update(past)
 	check(past.story_state("eve") == "", "one already past 炼气 is not called back")
 
+func _moods() -> void:
+	# Every feeling written into a line can be drawn, and every figure's head is known.
+	var kinds: Array = preload("res://scripts/ui/mood.gd").KINDS
+	var all: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/scenes.json"))
+	var felt := {}
+	for event_id: String in all.told.keys() + all.events.keys():
+		var holder: Variant = all.told.get(event_id, all.events.get(event_id, {}))
+		for beat: Dictionary in (holder if holder is Array else holder.get("scene", [])):
+			if beat.has("mood"):
+				felt[beat.mood] = true
+				var who := str(beat.get("figure", beat.get("who", "")))
+				check(beat.mood in kinds and not who in ["", "me"] and ArtLibrary.standing(who) != null, "%s: %s can be shown (%s)" % [event_id, beat.mood, who])
+	check(felt.size() == kinds.size(), "each is used somewhere (%s)" % [felt.keys()])
+	var art: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/art.json"))
+	for file: String in DirAccess.get_files_at("res://assets/art/standing"):
+		if file.ends_with(".png"):
+			check(art.standing_heads.has(file.get_basename()), file + " has its head measured")
+
 func _words() -> void:
 	var game := _game()
 	game.world.day = Calendar.to_day(2, 6, 1)
@@ -266,6 +285,10 @@ func _screen() -> void:
 	check(_texts().contains("掌柜") and _texts().contains("掉色"), "a stranger speaks under his name")
 	_press(KEY_SPACE)
 	check(_texts().contains("陆承舟") and _standing().size() == 1 and _standing()[0].modulate == Color.WHITE and main.scene_layer.visible, "陆承舟 stands in the inn as he speaks")
+	var mood: Control = _standing()[0].get_node_or_null("Mood")
+	check(mood != null and mood.kind == "sweat" and mood.size.x > 100.0 and mood.size.y > 100.0 and mood.time < 1.0, "sweating, on a layer as large as he is (%s)" % [mood.size if mood else null])
+	main.render()
+	check(_standing()[0].get_node("Mood").time >= 5.0, "drawn again, the line does not make him start again")
 	main.scene_on()
 	check(_standing().size() == 1 and _standing()[0].modulate != Color.WHITE, "and in the shade while another does")
 	check(not main.center.find_children("*", "Button", true, false).any(func(button: Button) -> bool: return button.text.contains("回房歇息")), "no choice before all is said")
