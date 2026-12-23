@@ -129,6 +129,25 @@ func _opening() -> Session:
 	check(game.pending_event.get("id", "") == "rushi_banquet" and int(game.world.day) < 20, "the 陆府 banquet follows the auction, with no wait for the third month (day %d)" % int(game.world.day))
 	game.choose_event("ye")
 	check(game.world.people.wenren_zhao.met, "闻人照 is met at the banquet")
+	# 萧凌云 stops the player in the street: a scene to answer, once, and no paragraph besides.
+	check(game.pending_event.get("id", "") == "xiao_street" and game.world.people.xiao_lingyun.met, "萧凌云's entrance is a scene to answer (%s)" % str(game.pending_event))
+	check(game.Events.scene(game).any(func(beat: Dictionary) -> bool: return str(beat.who) == "lu_chengzhou"), "with 陆承舟 beside, after his banquet")
+	game.choose_event("dust")
+	game.Storylines.update(game)
+	check(game.pending_event.is_empty() and game.story_at("xiao_rival", "qianlong") and not game.world.storylines.xiao_rival.has("opening"), "played once, his story goes on")
+	var waiting: Dictionary = JSON.parse_string(JSON.stringify(game.snapshot()))
+	waiting.world.events.erase("xiao_street")
+	var told_before := Session.new()
+	check(told_before.restore(waiting), "a save from before the scene reads back")
+	told_before.Storylines.update(told_before)
+	check(told_before.pending_event.is_empty(), "and one who has heard him is not stopped again")
+	waiting.world.storylines.xiao_rival.opening = true
+	var unplayed := Session.new()
+	check(unplayed.restore(waiting), "a save with the scene still to come reads back")
+	unplayed.Storylines.update(unplayed)
+	check(unplayed.pending_event.get("id", "") == "xiao_street", "and it plays")
+	waiting.world.storylines.xiao_rival.opening = 3
+	check(not Session.new().restore(waiting), "a malformed one is refused")
 	var side := Session.new()
 	side.encounters_enabled = false
 	check(side.restore(JSON.parse_string(JSON.stringify(game.snapshot()))), "the journey reads back")
@@ -230,6 +249,8 @@ func _key_people() -> void:
 	game.interact("azhi", "talk")
 	game.world.people.shen_mo = {"met": true, "relation": 15, "last": {}, "absent_until": -1, "talks": 0, "met_day": 0, "met_place": "market"}
 	game.travel("market")
+	check(game.pending_event.get("id", "") == "xiao_street" and not game.Events.scene(game).any(func(beat: Dictionary) -> bool: return str(beat.who) == "lu_chengzhou"), "one who never went about with 陆承舟 meets 萧凌云 alone")
+	game.choose_event("walk_on")
 	game.interact("shen_mo", "ask_redscale")
 	check(game.story_at("shen_redscale", "brew") and _last(game).contains("破鳞散"), "沈墨 tells of the 赤鳞果 and offers the 破鳞散")
 	game.set_item_count("ninglu_grass", 3)

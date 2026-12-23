@@ -33,6 +33,8 @@ func _game(seed_value: int = 43) -> Session:
 	game.world.flags["tiannan_known"] = true
 	game.world.storylines["rushi"] = {"state": "done", "step": 0, "since": 0, "begun": true, "base": {}}
 	game.world.flags["rushi_done"] = true
+	# 萧凌云's stop in the street (tianji_smoke) is not what is tried here.
+	game.world.storylines["xiao_rival"] = {"state": "closed", "step": 0, "since": 0, "begun": true, "base": {}}
 	game.player.stones = 5000
 	game.player.location = "market"
 	return game

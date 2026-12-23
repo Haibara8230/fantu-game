@@ -186,7 +186,7 @@ func _run() -> void:
 	await _shot("02a3_rushi_inn_choice")
 	main.choose("help")
 	main.set_guide_enabled(false)
-	for told: Array in [["rushi_inn", 3, "town"], ["ye_dry", 2, "market"], ["liu_snow", 3, "ridge"], ["wr_maps", 4, "ferry"], ["eve_ground", 1, "ferry"], ["rushi_bench", 5, "ferry"], ["rushi_bench", 9, "ferry"], ["eve_pei", 2, "ridge"], ["eve_night", 1, "town"], ["crest_ferry", 1, "ferry"], ["crest_teahouse", 5, "town"], ["crest_street", 5, "market"], ["pines_wounded", 4, "ridge"], ["ruin_brother", 4, "ruin"], ["ask_shen_foundation", 4, "market"], ["ask_gu_foundation", 8, "sect"], ["tianhe_reflection", 6, "ferry"]]:
+	for told: Array in [["rushi_inn", 3, "town"], ["ye_dry", 2, "market"], ["liu_snow", 3, "ridge"], ["wr_maps", 4, "ferry"], ["eve_ground", 1, "ferry"], ["rushi_bench", 5, "ferry"], ["rushi_bench", 9, "ferry"], ["eve_pei", 2, "ridge"], ["eve_night", 1, "town"], ["crest_ferry", 1, "ferry"], ["crest_teahouse", 5, "town"], ["crest_street", 5, "market"], ["pines_wounded", 4, "ridge"], ["ruin_brother", 4, "ruin"], ["ask_shen_foundation", 4, "market"], ["ask_gu_foundation", 8, "sect"], ["tianhe_reflection", 6, "ferry"], ["xiao_street", 4, "market"]]:
 		main.session.pending_event = {"id": told[0], "day": int(main.session.world.day)}
 		main.render()
 		for step: int in int(told[1]):

@@ -2210,6 +2210,8 @@ func _validate_step(step: Dictionary) -> String:
 				return issue
 	if step.has("choice_event") and (not step.choice_event is String or not events.has(step.choice_event) or not events[step.choice_event].has("choices")):
 		return "剧情抉择引用了未知事件"
+	if step.has("scene") and (not step.scene is String or not step.has("say") or not events.get(step.scene, {}).has("choices") or str(events[step.scene].get("trigger", "")) != "manual"):
+		return "剧情场面须是带选项的手动事件"
 	if step.has("speaker") and not people.has(step.speaker):
 		return "未知人物"
 	for key: String in ["wait_days", "retreat_days"]:

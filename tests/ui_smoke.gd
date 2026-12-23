@@ -585,9 +585,11 @@ func _run() -> void:
 	check(main.session.player.location == "sect" and main.session.battle.is_empty(), "manual load restores the sect")
 	# People where the player stops: listed and opened on demand, never forced.
 	main.run(func() -> String: return main.session.travel("market"))
-	# The first stop at 云溪 after the opening is 萧凌云's (萧家麒麟子, rival.gd): his words, then the street.
-	check(str(main.story.get("text", "")).contains("萧凌云"), "萧凌云 stops the player in 云溪's street")
+	# The first stop at 云溪 after the opening is 萧凌云's (萧家麒麟子, rival.gd): his scene, then the street.
+	check(str(main.session.pending_event.get("id", "")) == "xiao_street", "萧凌云 stops the player in 云溪's street")
+	main.session.choose_event("dust")
 	main.close_story()
+	main.render()
 	check(main.session.pending_event.is_empty() and _button("沈墨 · 云溪药铺掌柜") != null, "people here listed without forcing anything")
 	main.set_view("people")
 	check(_texts(main.center, "Button").contains("沈墨 · 云溪坊市"), "the 相识 tab lists acquaintances with their whereabouts")

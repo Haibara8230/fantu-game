@@ -1,7 +1,8 @@
 extends RefCounted
 ## Storylines: the guided start and the stories of key people, after Mi Chang Sheng's 引导任务 and
 ## 师门任务. Operates on a Session. Definitions live in data/storylines.json; progress in
-## world.storylines[id] = {"state", "step", "since", "begun", "base"}.
+## world.storylines[id] = {"state", "step", "since", "begun", "base"}, and "opening": true while a begun
+## step's own scene has yet to play.
 ## A storyline runs its steps in order. A step begins once its `requires` hold: its words (`say`) are
 ## told then, in person or, with `letter`, as a 传音 that ends a retreat. It is done when its `done`
 ## conditions hold and its `deeds` have been done since it began, after `wait_days`, or when a person's
@@ -188,6 +189,14 @@ static func update(s) -> Array[String]:
 				texts.append_array(complete_step(s, story_id, not just_asked.has(story_id)))
 				moved = true
 				continue
+			# A step may open with a scene of its own, played once at its place (data/scenes.json).
+			if bool(saved.get("opening", false)) and s.pending_event.is_empty() and s.battle.is_empty() and str(step.get("place", s.player.location)) == str(s.player.location):
+				saved.erase("opening")
+				if step.has("scene") and Events.all_met(s, s.content.events[str(step.scene)].get("conditions", [])):
+					Events.start(s, str(step.scene))
+					continue
+				# Too late for the scene: its words after all.
+				texts.append(s.log_event("story", {"story": story_id, "step": str(step.id), "part": "say"}))
 			# A step decided by a choice asks it at the step's place, once a day: put off ("later"), it
 			# asks again on another day there. One already done another way (a fight its choice began,
 			# won) is not asked again.
@@ -224,7 +233,10 @@ static func _begin(s, story_id: String) -> Array[String]:
 	for deed: String in step.get("deeds", {}):
 		base[deed] = deed_count(s, deed)
 	saved.base = base
-	if step.has("say"):
+	# What opens as a scene (in update) is not also told in a paragraph.
+	if step.has("scene") and Events.all_met(s, s.content.events[str(step.scene)].get("conditions", [])):
+		saved.opening = true
+	elif step.has("say"):
 		if bool(step.get("letter", false)):
 			texts.append(send_letter(s, giver(s, story_id, step), {"story": story_id, "step": str(step.id)}))
 		else:
@@ -255,6 +267,7 @@ static func complete_step(s, story_id: String, taught := true) -> Array[String]:
 	var saved: Dictionary = s.world.storylines[story_id]
 	saved.step = int(saved.step) + 1
 	saved.begun = false
+	saved.erase("opening")
 	saved.base = {}
 	saved.since = int(s.world.day)
 	if step.has("after"):

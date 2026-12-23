@@ -1410,7 +1410,7 @@ static func _valid_storylines(content, data: Variant, day: int) -> Variant:
 		var saved: Variant = data[story_id]
 		if not story_id is String or not saved is Dictionary or not str(saved.get("state", "")) in ["active", "done", "closed"]:
 			return null
-		if not _whole_nonnegative(saved.get("step")) or not _whole_nonnegative(saved.get("since")) or int(saved.since) > day or not saved.get("begun") is bool:
+		if not _whole_nonnegative(saved.get("step")) or not _whole_nonnegative(saved.get("since")) or int(saved.since) > day or not saved.get("begun") is bool or not saved.get("opening", false) is bool:
 			return null
 		var base: Variant = _valid_counts(saved.get("base", {}))
 		if base == null:
@@ -1442,6 +1442,8 @@ static func _valid_storylines(content, data: Variant, day: int) -> Variant:
 		elif saved.state == "active" and step_id != null:
 			return null
 		result[story_id] = {"state": saved.state, "step": index, "since": int(saved.since), "begun": saved.begun, "base": base}
+		if bool(saved.get("opening", false)) and saved.state == "active" and saved.begun:
+			result[story_id].opening = true
 	return result
 
 ## Normalized 传音, or null when malformed. Letters about storylines no longer in the content are dropped.
