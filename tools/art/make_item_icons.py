@@ -3,7 +3,8 @@ frames by grade, backs by element, subjects by art kind x element and by treasur
 and one picture (back and subject) for each catalogue item of data/items.json, framed by its 品级.
 Square icons with an ornate frame and one subject in the middle, after 觅长生 and 鬼谷八荒, kept to the
 project's flat colors and dark outlines. Every part is a 64x64 SVG; the game stacks back, subject, frame.
-Usage: make_item_icons.py <project root>"""
+Usage: make_item_icons.py <project root> [item id ...] — with ids, only those items are written (the other
+parts have been finished by hand since: finish_vectors.py)."""
 import os, sys, math, json
 
 ROOT = sys.argv[1]
@@ -12,7 +13,11 @@ INK = '#26392f'
 O = 'stroke="%s" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"' % INK
 O2 = 'stroke="%s" stroke-width="0.85" stroke-linejoin="round" stroke-linecap="round"' % INK
 
+ONLY = sys.argv[2:]
+
 def write(rel, body):
+    if ONLY and rel not in ['items/%s.svg' % item_id for item_id in ONLY]:
+        return
     path = os.path.join(OUT, rel)
     os.makedirs(os.path.dirname(path), exist_ok=True)
     open(path, 'w', encoding='utf-8', newline='\n').write(
@@ -828,6 +833,58 @@ def dregs():
     return '<ellipse cx="32" cy="51" rx="22" ry="4" fill="#d6c2a0" %s/>' % O2 + pile + bits + '<path d="M24 32 C22 26 28 24 26 18 M36 32 C38 26 32 24 34 18" stroke="#c9c2b0" stroke-width="1.4" fill="none" stroke-opacity="0.7" stroke-linecap="round"/>'
 
 GOODS['feidan'] = ('none', pill('#8a8478', '#4a463e', '#c9c2b0', False, pill_crack('#4a463e')))
+# The pills one carries every day go by what they lie in, not by their colour alone: 疗伤丹 beside its bottle,
+# 回气丹 on a lotus leaf with its breath rising, 凝气丹 three in a dish, 破障丹 before a breached wall, 筑基丹 in
+# its brocade box, 解毒丹 beside a gourd.
+def ball(kind, x, y, r, mark=''):
+    main, deep, light = PILLS[kind]
+    k = r / 12.0
+    return ('<g transform="translate(%.2f %.2f) scale(%.3f) translate(-32 -34)">' % (x, y, k)
+            + '<circle cx="32" cy="34" r="12" fill="%s" %s/>' % (main, O)
+            + '<path d="M20.2 36 A12 12 0 0 0 43.8 36 A14 9 0 0 1 20.2 36 Z" fill="%s" fill-opacity="0.55"/>' % deep
+            + mark + shine(27, 29, 4, 2.4) + '</g>')
+
+FINE_MARK = '<path d="M24 33 C26 27 34 26 37 30 C40 34 36 39 31 37 C28 36 29 32 32 32" stroke="%s" stroke-width="1.8" fill="none" stroke-linecap="round"/>' % GOLD
+
+def vessel(kind, fine=False):
+    mark = FINE_MARK if fine else ''
+    if kind == 'liaoshang':
+        art = ('<path d="M17 24 C17 28 11 31 11 40 C11 48 15 52 22 52 C29 52 33 48 33 40 C33 31 27 28 27 24 Z" fill="#eef0e6" %s/>' % O
+               + '<path d="M27 24 C27 28 33 31 33 40 C33 48 29 52 22 52 C28 48 29 36 24 24 Z" fill="#b9c4bd" fill-opacity="0.7"/>'
+               + '<path d="M17 33 H27 V47 H17 Z" fill="#d8443a" %s/><path d="M22 35.5 V44.5 M19.5 38 H24.5 M19.8 42 H24.2" stroke="#f6ecd0" stroke-width="1.1" stroke-linecap="round"/>' % O2
+               + '<path d="M15.5 24 H28.5 V20.5 H15.5 Z" fill="#dfe3d6" %s/>' % O2
+               + '<path d="M17 20 C15 14 19 11 22 11 C25 11 29 14 27 20 Z" fill="#d8443a" %s/>' % O
+               + '<ellipse cx="44" cy="51.5" rx="11" ry="2.4" fill="#1d2822" fill-opacity="0.5"/>' + ball(kind, 44, 42, 9.5, mark))
+    elif kind == 'huiqi':
+        art = ('<path d="M10 46 C12 38 22 35 32 36 C44 35 53 39 54 46 C50 53 40 55 32 55 C22 55 13 52 10 46 Z" fill="#5f9a62" %s/>' % O
+               + '<path d="M32 46 L14 45 M32 46 L20 39 M32 46 L45 39 M32 46 L51 45 M32 46 L42 53 M32 46 L22 53" stroke="#3f7a4c" stroke-width="1.1" stroke-linecap="round"/>'
+               + ball(kind, 32, 38, 11, mark)
+               + '<path d="M24 23 C20 18 28 15 24 9 M33 22 C29 16 38 13 33 7 M42 23 C38 18 46 15 42 10" stroke="#d5f0fb" stroke-width="2" fill="none" stroke-linecap="round" stroke-opacity="0.9"/>')
+    elif kind == 'ningqi':
+        art = ('<path d="M10 42 C11 50 18 55 32 55 C46 55 53 50 54 42 Z" fill="#4f6f86" %s/>' % O + '<path d="M12 46.5 C20 50.5 44 50.5 52 46.5" stroke="#c9d6da" stroke-width="1.4" fill="none"/>'
+               + '<ellipse cx="32" cy="42" rx="22" ry="5" fill="#2f4656" %s/>' % O2
+               + ball(kind, 22.5, 35.5, 8.6) + ball(kind, 41.5, 35.5, 8.6) + ball(kind, 32, 22.5, 9.2, mark))
+    elif kind == 'pozhang':
+        stones = ''.join('<path d="%s" fill="%s" %s/>' % (d, c, O2) for d, c in [
+            ('M7 54 V41 H20 V54 Z', '#8b9189'), ('M7 41 V28 H15 L18 34 L16 41 Z', '#9ba198'), ('M7 28 V15 H20 L17 22 L20 28 Z', '#8b9189'), ('M20 15 H31 L28 20 L22 22 Z', '#9ba198'),
+            ('M57 54 V41 H45 V54 Z', '#9ba198'), ('M57 41 V28 H50 L47 35 L49 41 Z', '#8b9189'), ('M57 28 V15 H42 L46 21 L44 26 L50 28 Z', '#9ba198')])
+        art = stones + glow(32, 36, 15, '#ffe8b8', 0.35) + '<ellipse cx="32" cy="52" rx="12" ry="2.4" fill="#1d2822" fill-opacity="0.5"/>' + ball(kind, 32, 40, 11.5, pill_crack(PILLS[kind][1]) + mark)
+    elif kind == 'foundation':
+        art = ('<path d="M12 12 H52 L55 31 H9 Z" fill="#a8392e" %s/>' % O + '<path d="M16 15.5 H48 L50 28 H14 Z" fill="#d9584a"/>'
+               + '<path d="M32 15.5 C27 19 27 25 32 28 C37 25 37 19 32 15.5 Z" fill="none" stroke="%s" stroke-width="1.3"/>' % GOLD
+               + '<path d="M9 31 H55 V53 H9 Z" fill="#7a3a2e" %s/>' % O + '<path d="M12 31 H52 L49 41 H15 Z" fill="#5a1f1c"/>'
+               + ball(kind, 32, 33.5, 11.5, pill_band() + mark) + '<path d="M9 41 H55 V53 H9 Z" fill="#a8392e" %s/>' % O
+               + '<path d="M12 44 H52 M12 50 H52" stroke="%s" stroke-width="1.3"/>' % GOLD + '<circle cx="32" cy="47" r="2.6" fill="%s" %s/>' % (GOLD, O2))
+    else:
+        art = ('<path d="M22 14 C27 14 28 20 25.5 23.5 C31 27 35 33 34 41 C33 49 28 53 21 53 C14 53 9 49 8.500 41 C8 33 13 27 18.500 23.500 C16 20 17 14 22 14 Z" fill="#b9863f" %s/>' % O
+               + '<path d="M12 40 C12 47 17 50 23 49" stroke="#e8c88a" stroke-width="1.6" fill="none" stroke-linecap="round"/>' + '<path d="M17.500 24 C20 26 24 26 26.500 24" stroke="#d8443a" stroke-width="2.600" fill="none" stroke-linecap="round"/>'
+               + '<path d="M20 14 L20.500 9 L24 9.500 L24 14 Z" fill="#6b4a2a" %s/>' % O2 + '<ellipse cx="44" cy="51.5" rx="11" ry="2.4" fill="#1d2822" fill-opacity="0.5"/>' + ball(kind, 44, 42, 9.5, mark))
+    if fine:
+        art += sparkle(53, 12, 3.4) + sparkle(9.5, 9.5, 2.6) + sparkle(54, 34, 2.2)
+    return art
+
+for kind, item_id, key in (('liaoshang', 'liaoshang_pill', 'fire'), ('huiqi', 'huiqi_pill', 'water'), ('ningqi', 'ningqi_pill', 'none'), ('pozhang', 'pozhang_pill', 'fire'), ('foundation', 'foundation_pill', 'earth'), ('jiedu', 'jiedu_dan', 'wood')):
+    GOODS[item_id] = (key, vessel(kind)); GOODS[item_id + '_fine'] = (key, vessel(kind, True))
 GOODS['yaozha'] = ('earth', dregs())
 GOODS['furnace_dihuo'] = ('fire', furnace('#8a3a2a', '#4a1a14', '#ffb070', FURNACE_RUNE))
 GOODS['herbal_1'] = ('wood', recipe('#7fcf8a'))

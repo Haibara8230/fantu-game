@@ -2,7 +2,7 @@
 that people can stand in a scene. The ground is taken from the border inward: only what is connected to the
 edge and close to its colour goes, so the same green in a robe stays. A picture whose border is no plain
 ground is left alone. Run from the project root: python tools/art/cut_portraits.py [id ...]"""
-import os, sys
+import math, os, sys
 from PIL import Image, ImageDraw, ImageFilter, ImageChops
 
 SRC, OUT = "assets/art/portraits/", "assets/art/standing/"
@@ -47,6 +47,44 @@ def cut(path, near=NEAR, pocket=None):
     out.putalpha(mask)
     return out
 
+def hem(im):
+    """A sleeve that runs off the picture's side ends there in a straight cut: it gets an edge of its own, drawn
+    in a little and inked like the rest of the outline."""
+    w, h = im.size
+    k = w / 512
+    alpha = im.getchannel("A").load()
+    for side in (0, 1):
+        at = (lambda d: d) if side == 0 else (lambda d: w - 1 - d)
+        runs = []
+        for y in (y for y in range(h) if alpha[at(1), y] > 150):
+            if runs and y - runs[-1][1] <= int(6 * k):
+                runs[-1][1] = y
+            else:
+                runs.append([y, y])
+        for y0, y1 in runs:
+            if y1 - y0 < 26 * k:
+                continue
+            low = y1 >= h - 3
+            def inset(y):
+                ease = min((y - y0) / (34 * k), 1, 1 if low else (y1 - y) / (34 * k))
+                return k * (1 + 9 * math.sqrt(max(0, ease)) + 2.4 * math.sin((y - y0) / max(1, y1 - y0) * 5.2 + side))
+            ys = list(range(max(0, y0 - 1), y1 + 2, 3))
+            if ys[-1] < y1 + 1:
+                ys.append(y1 + 1)
+            line = [(inset(y) if side == 0 else w - 1 - inset(y), y) for y in ys]
+            out = -4 if side == 0 else w + 4
+            keep = Image.new("L", (w * 2, h * 2), 255)
+            ImageDraw.Draw(keep).polygon([(out * 2, line[0][1] * 2)] + [(x * 2, y * 2) for x, y in line] + [(out * 2, line[-1][1] * 2)], fill=0)
+            ink = Image.new("L", (w * 2, h * 2), 0)
+            nudge = 1.1 * k if side == 0 else -1.1 * k
+            ImageDraw.Draw(ink).line([((x + nudge) * 2, y * 2) for x, y in line], fill=235, width=max(3, int(4.2 * k)), joint="curve")
+            mask = im.getchannel("A")
+            inked = im.convert("RGB")
+            inked.paste((40, 34, 36), (0, 0), ImageChops.multiply(ink.resize((w, h), Image.LANCZOS), mask))
+            im = inked.convert("RGBA")
+            im.putalpha(ImageChops.multiply(mask, keep.resize((w, h), Image.LANCZOS)))
+    return im
+
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     names = sys.argv[1:] or sorted(f[:-4] for f in os.listdir(SRC) if f.endswith(".png"))
@@ -56,5 +94,5 @@ if __name__ == "__main__":
         if figure is None:
             left.append(name)
         else:
-            figure.save(OUT + name + ".png", optimize=True)
+            hem(figure).save(OUT + name + ".png", optimize=True)
     print("cut %d, left %d: %s" % (len(names) - len(left), len(left), " ".join(left)))
