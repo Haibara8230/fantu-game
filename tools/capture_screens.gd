@@ -283,7 +283,7 @@ func _run() -> void:
 	s.player.location = "sect"
 	main.set_view("place")
 	# The beasts drawn by code (tools/art/make_beasts.py), each on its own ground.
-	for pair: Array in [["ye_zhu", "ridge"], ["songwen_mang", "ridge"], ["ying_lang", "wild"], ["huo_yi", "wild"], ["chiban_bao", "wild"], ["yin_fu", "ruin"], ["xue_zhu", "ruin"], ["shi_kui", "ruin"], ["canzhen_kui", "ruin"], ["shouguan_kui", "ridge"], ["dongfu_canhun", "ruin"]]:
+	for pair: Array in [["ye_zhu", "ridge"], ["songwen_mang", "ridge"], ["ying_lang", "wild"], ["huo_yi", "wild"], ["chiban_bao", "wild"], ["yin_fu", "ruin"], ["xue_zhu", "ruin"], ["shi_kui", "ruin"], ["canzhen_kui", "ruin"], ["shouguan_kui", "ridge"], ["dongfu_canhun", "ruin"], ["zhui_bing", "town"], ["guzhong_jie", "wild"], ["caiyao_jie", "ridge"], ["pei_sanhui", "ridge"], ["huiyi_ren", "town"]]:
 		s.player.location = pair[1]
 		s.begin_battle(pair[0], "event")
 		main.render()
