@@ -17,6 +17,7 @@ func _initialize() -> void:
 	# A script error aborts this function before quit(); the watchdog turns that hang into a failure.
 	create_timer(240.0).timeout.connect(func() -> void: printerr("TIMEOUT: test did not finish (likely a script error)"); quit(1))
 	_data()
+	_welcome()
 	_joining()
 	_rooms()
 	_board()
@@ -37,7 +38,20 @@ func _game(seed_value: int = 43) -> Session:
 	game.world.storylines["xiao_rival"] = {"state": "closed", "step": 0, "since": 0, "begun": true, "base": {}}
 	game.player.stones = 5000
 	game.player.location = "market"
+	# Being taken in is a scene the first time (_welcome); elsewhere it has been.
+	game.world.events["league_lamp"] = {"state": "completed", "count": 1, "last_day": 0, "last_occurrence": 0, "reminded": -1, "applied": true}
 	return game
+
+## The first time under 云溪's lamp is a scene, once.
+func _welcome() -> void:
+	var game := _game()
+	game.world.events.erase("league_lamp")
+	check(game.league_join().contains("青灯") and game.pending_event.get("id", "") == "league_lamp", "the lamp takes a newcomer in with a scene")
+	check(not game.choice_available(game.pending_definition().choices.filter(func(choice: Dictionary) -> bool: return choice.id == "lu")[0]), "no word to one never befriended")
+	game.choose_event("none")
+	game.league_leave()
+	game.league_join()
+	check(game.League.member(game) and game.pending_event.is_empty(), "coming back is not asked twice")
 
 func _grow(game: Session, realm: int, stage: int) -> void:
 	game.player.realm = realm

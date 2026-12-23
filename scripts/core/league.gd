@@ -74,7 +74,13 @@ static func join(s) -> String:
 	held.since = int(s.world.day)
 	s.player["league"] = held
 	s.world.flags[FLAG] = true
-	return s.finish(s.log_event("league_join", {"branch": branch_name(s, str(held.branch))}, true))
+	var told: String = s.finish(s.log_event("league_join", {"branch": branch_name(s, str(held.branch))}, true))
+	# The first time a branch takes the player in is a scene, where it has one (data/league.json).
+	var welcome := str(data(s).get("welcome", {}).get(str(held.branch), ""))
+	if not welcome.is_empty() and not s.world.events.has(welcome) and s.pending_event.is_empty() and s.battle.is_empty():
+		s.Events.start(s, welcome)
+		s.changed.emit()
+	return told
 
 ## Leaves the alliance; its commissions go with it. `quiet` returns the chronicle text without ending
 ## the action (a sect joined leaves it).

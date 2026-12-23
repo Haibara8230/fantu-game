@@ -1350,6 +1350,11 @@ func _validate_league() -> String:
 	var data := league_data
 	if not data.get("name") is String or not people.has(data.get("head", "")) or not data.get("branches") is Dictionary or data.branches.is_empty():
 		return "散修盟配置无效。"
+	# The scene that takes a newcomer in, by the branch joined at.
+	for location_id: Variant in data.get("welcome", {}):
+		var welcome: Dictionary = events.get(data.welcome[location_id], {})
+		if not data.branches.has(location_id) or not welcome.has("choices") or str(welcome.get("trigger", "")) != "manual":
+			return "散修盟入盟的场面无效"
 	if not "league_member" in world_flags:
 		return "散修盟标记未登记：league_member"
 	for location_id: String in data.branches:

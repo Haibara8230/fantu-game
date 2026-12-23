@@ -140,7 +140,7 @@ static func _attach(ui, button: Button) -> void:
 	pointer.color = ui.GOLD
 	card.add_child(pointer)
 	var place := func() -> void:
-		if not is_instance_valid(button) or not button.is_inside_tree():
+		if not is_instance_valid(button) or not button.is_inside_tree() or not card.is_inside_tree():
 			return
 		# A control never shrinks by itself: once the words have wrapped, fit the card to them (resized
 		# then places it again).

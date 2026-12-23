@@ -1109,6 +1109,10 @@ func _run() -> void:
 	var sect_was: String = main.session.affiliation()
 	main.session.player.affiliation = ""
 	main.session.league_join()
+	check(main.session.pending_event.get("id", "") == "league_lamp", "云溪's lamp takes the newcomer in with a scene")
+	main.session.choose_event("none")
+	# Another occasion due here may follow at once; it is not what is tried.
+	main.session.pending_event = {}
 	main.set_view("sect")
 	check(_texts(main.center, "Label").contains("天南散修盟 · 云溪分舵入盟 · 声望 0"), "a member's 散修 page shows the branch and the standing")
 	main.session.league_leave()

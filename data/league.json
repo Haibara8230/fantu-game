@@ -1,6 +1,7 @@
 {
   "name": "天南散修盟",
   "head": "he_bugui",
+  "welcome": {"market": "league_lamp"},
   "branches": {
     "market": "云溪分舵",
     "nanming": "南明分舵",
