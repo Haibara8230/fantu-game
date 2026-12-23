@@ -296,6 +296,7 @@ func run() -> void:
 	check(main.tracked_goal == "story:mirror" and str(load("res://scripts/ui/goals.gd").displayed(main)[0].id) == "story:mirror", "a tracked goal comes first")
 	main.map_to("ferry")
 	check(main.view == "map" and main.map_target == "ferry" and button("启程前往白鹭渡") != null, "the way opens the map with the place chosen")
+	check(main.world_map.goals_at.get("ferry", []).has("镜中旧城") and main.world_map.first_goal == "ferry" and words().contains("此地目标 · 镜中旧城"), "the map marks where goals lie, the first apart")
 	main.tracked_goal = ""
 	main.session.player.location = "town"
 	main.render()

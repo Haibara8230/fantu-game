@@ -44,7 +44,7 @@ func _ready() -> void:
 		_motes.append({"angle": _rng.randf() * TAU, "far": _rng.randf_range(0.5, 1.0), "speed": _rng.randf_range(0.05, 0.13), "phase": _rng.randf(), "size": _rng.randf_range(2.0, 4.6)})
 	_figure = TextureRect.new()
 	_figure.name = "RoomFigure"
-	_figure.texture = ArtLibrary.texture(ArtLibrary.ui_art("rite_meditation" if kind == "retreat" else "rite_furnace"))
+	_figure.texture = ArtLibrary.texture(ArtLibrary.ui_art({"retreat": "rite_meditation", "forge": "anvil"}.get(kind, "rite_furnace")))
 	_figure.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_figure.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_figure.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
@@ -53,11 +53,12 @@ func _ready() -> void:
 	_figure.anchor_right = 0.185
 	_figure.anchor_top = 0.9
 	_figure.anchor_bottom = 0.9
-	var side := 380.0 if kind == "retreat" else 330.0
+	var side: float = {"retreat": 380.0, "forge": 400.0}.get(kind, 330.0)
 	_figure.offset_left = -side / 2.0
 	_figure.offset_right = side / 2.0
 	_figure.offset_top = -side
-	_figure.offset_bottom = 0.0
+	# Wider than high, the smith's corner sinks in its square to stand on the floor.
+	_figure.offset_bottom = 58.0 if kind == "forge" else 0.0
 	_figure.pivot_offset = Vector2(side / 2.0, side)
 	add_child(_figure)
 

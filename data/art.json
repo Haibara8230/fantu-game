@@ -177,7 +177,7 @@
     "alchemy": "res://assets/art/ui/alchemy_vignette.png",
     "spirit_field": "res://assets/art/ui/spirit_field_vignette.png",
     "rite_meditation": "res://assets/art/actors/hero_meditate.png",
-    "rite_furnace": "res://assets/art/ui/rite_furnace.png"
+    "rite_furnace": "res://assets/art/ui/rite_furnace.png", "anvil": "res://assets/art/ui/anvil.png"
   },
   "actors": {
     "hero": {

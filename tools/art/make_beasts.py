@@ -107,7 +107,8 @@ class Sheet:
         self.im.alpha_composite(layer)
     def line(self, pts, w=6, colour=INK, closed=False, taper=True):
         d = ImageDraw.Draw(self.im)
-        line = curve(pts, closed, 16); n = len(line)
+        longest = max(math.hypot(b[0] - a[0], b[1] - a[1]) for a, b in zip(pts, pts[1:]))
+        line = curve(pts, closed, max(16, int(longest / 2))); n = len(line)
         for i, p in enumerate(line):
             k = w / 2 * (math.sin(math.pi * (.12 + .76 * i / n)) if taper else 1)
             x, y = self.t(p); d.ellipse([x - k, y - k, x + k, y + k], fill=colour + (255,))
@@ -228,7 +229,7 @@ def boar(pose):
 
 # --- 阴蝠 ----------------------------------------------------------------------------------------------------
 def bat(pose):
-    s = {"idle": Sheet(), "attack": Sheet(-12, 1.05, (-70, 40)), "hit": Sheet(20, .96, (50, 30)), "guard": Sheet(0, 1, (0, 40))}[pose]
+    s = {"idle": Sheet(), "attack": Sheet(-12, .92, (30, 0)), "hit": Sheet(20, .96, (50, 30)), "guard": Sheet(0, 1, (0, 40))}[pose]
     skin, fur, far, bone = rgb("#6b5688"), rgb("#3b3558"), rgb("#4c3f68"), rgb("#8e78a8")
     cx, cy = 760, 540
     def wing(tips, root, colour, side):
@@ -387,7 +388,7 @@ def golem(pose):
     return s.im
 
 def puppet(pose):
-    s = {"idle": Sheet(), "attack": Sheet(-9, 1, (-60, 0)), "hit": Sheet(12, 1, (50, 0)), "guard": Sheet(0, (1, .97))}[pose]
+    s = {"idle": Sheet(), "attack": Sheet(-9, .92, (50, 0)), "hit": Sheet(12, .92, (0, 0)), "guard": Sheet(0, (1, .97))}[pose]
     bronze, far, wood, light, cloth = rgb("#a98a4e"), rgb("#6b5735"), rgb("#7b5140"), rgb("#b69cf0"), rgb("#8c3a35")
     # The broken ring it was made to keep, still turning behind it.
     cx, cy = 780, 430

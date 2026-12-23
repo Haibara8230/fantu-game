@@ -28,6 +28,9 @@ var journey_to := ""
 var preview_path: Array[String] = []
 # Acquaintances by location: location id -> names. Only people the player knows are shown.
 var people_at: Dictionary = {}
+## The goals to be met at each place (location -> titles), and the place of the first of them.
+var goals_at: Dictionary = {}
+var first_goal := ""
 var background: Texture2D
 # The region shown, and the one whose background is loaded.
 var region := ""
@@ -299,6 +302,16 @@ func _marker(location_id: String) -> Texture2D:
 		_markers[terrain] = ArtLibrary.ui_icon("map/" + terrain)
 	return _markers[terrain]
 
+## A pennant beside a place where a goal lies; the first goal's is gold.
+func _draw_pennant(center: Vector2, first: bool) -> void:
+	var foot := center + Vector2(NODE_RADIUS * 1.35, NODE_RADIUS * 0.2)
+	var top := foot + Vector2(0, -NODE_RADIUS * 2.7)
+	var cloth := PackedVector2Array([top, top + Vector2(27, 8), top + Vector2(0, 17)])
+	draw_line(foot, top + Vector2(0, -3), Color("#20160f"), 5.0, true)
+	draw_line(foot, top + Vector2(0, -3), Color("#c9a45c"), 2.5, true)
+	draw_colored_polygon(cloth, Color("#e3a72f") if first else Color("#b8402f"))
+	draw_polyline(cloth + PackedVector2Array([top]), Color("#20160f"), 1.8, true)
+
 func _draw_nodes() -> void:
 	for location_id: String in visible_ids():
 		var center := node_position(location_id)
@@ -324,6 +337,8 @@ func _draw_nodes() -> void:
 			draw_arc(center, NODE_RADIUS * 1.6 + 5, 0, TAU, 40, DANGER, 2.0, true)
 		if marker == null:
 			draw_circle(center, 4.5, GOLD if is_current else MUTED)
+		if goals_at.has(location_id):
+			_draw_pennant(center, location_id == first_goal)
 		# The name on its plate under the marker, large enough to read over the painting.
 		var name_top := NODE_RADIUS * 1.6 + 2.0
 		var name_width := font.get_string_size(str(definition.name), HORIZONTAL_ALIGNMENT_LEFT, -1, 19).x

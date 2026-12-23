@@ -3,6 +3,8 @@ extends RefCounted
 ## route, days and danger in the small window, then set out. With more than one region known, tabs
 ## above turn the map to another region (ui.map_region; empty is the one the player is in).
 
+const Goals = preload("res://scripts/ui/goals.gd")
+
 static func render(ui) -> void:
 	var session = ui.session
 	var center: VBoxContainer = ui.center
@@ -23,6 +25,18 @@ static func render(ui) -> void:
 				people_at[where] = []
 			people_at[where].append(session.person(person_id).name)
 	var shown := _shown_region(ui)
+	world_map.goals_at = {}
+	world_map.first_goal = ""
+	if ui.goals_enabled:
+		for goal: Dictionary in Goals.displayed(ui):
+			var lies := Goals.place_of(session, goal)
+			if lies.is_empty() or goal.get("state", "ready") == "waiting":
+				continue
+			if world_map.first_goal.is_empty():
+				world_map.first_goal = lies
+			if not world_map.goals_at.has(lies):
+				world_map.goals_at[lies] = []
+			world_map.goals_at[lies].append(str(goal.title))
 	world_map.configure(session.content, session.world.flags, session.player.location, map_target, path, str(session.player.journey.get("to", "")), people_at, shown)
 	_region_tabs(ui, shown)
 	if map_target.is_empty() or not session.location_visible(map_target):
@@ -33,6 +47,8 @@ static func render(ui) -> void:
 	var target: Dictionary = session.content.locations[map_target]
 	center.add_child(ui.label("%s  ·  %s" % [target.name, target.subtitle], 20, ui.GOLD))
 	center.add_child(ui.paragraph(target.description))
+	if world_map.goals_at.has(map_target):
+		center.add_child(ui.paragraph("此地目标 · " + "、".join(world_map.goals_at[map_target]), ui.GOLD))
 	if map_target == session.player.location:
 		center.add_child(ui.paragraph("你就在此地。", ui.INK))
 		return
