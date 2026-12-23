@@ -81,12 +81,31 @@ func _memory() -> void:
 	var seen := _met(game, ["ridge", "wild"], 2)
 	check(seen.has("road_torn_ear") and not seen.has("road_rain"), "the wolf from the rain is met again")
 	game = _game()
+	game.player.location = "sect"
 	Events.start(game, "road_letter")
 	game.choose_event("carry")
 	check(game.world.flags.get("road_letter", false), "the letter is carried along")
 	game.pending_event = {}
 	var copy := Session.new()
 	check(copy.restore(JSON.parse_string(JSON.stringify(game.snapshot()))) and copy.world.flags.get("road_letter", false), "a save keeps it")
+	# Passing through 青石镇 with it, one stops and hands it over, and then goes on.
+	copy.player.location = "sect"
+	copy.player.journey = {}
+	copy.encounters_enabled = true
+	for step: int in 12:
+		if str(copy.pending_event.get("id", "")) == "letter_given":
+			break
+		if not copy.pending_event.is_empty() or not copy.battle.is_empty():
+			copy.pending_event = {}
+			copy.battle = {}
+		if copy.player.journey.is_empty():
+			copy.travel("ferry" if copy.player.location == "sect" else "sect")
+		else:
+			copy.continue_journey()
+	check(str(copy.pending_event.get("id", "")) == "letter_given" and copy.player.location == "town" and not copy.player.journey.is_empty(), "the letter stops its bearer on the way through (%s at %s)" % [copy.pending_event.get("id", ""), copy.player.location])
+	copy.choose_event("wait")
+	copy.pending_event = {}
+	check(not copy.player.journey.is_empty(), "and the way goes on")
 
 ## 住下时的事: a long stay gathering may bring one small thing of that place, each once, and what the
 ## player left there is found again only after some months; a short round brings nothing.

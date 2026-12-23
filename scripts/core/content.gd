@@ -966,7 +966,7 @@ func _validate_sect() -> String:
 	if not data.get("sides") is Dictionary or not data.sides.has("righteous") or not data.sides.has("demonic") or not _signed(data.get("betray_favor")):
 		return "宗门正魔或叛出配置无效。"
 	var stipend: Variant = data.get("stipend")
-	if not stipend is Dictionary or not _whole(stipend.get("period_days")) or int(stipend.period_days) < 1 or not _whole(stipend.get("most_periods")):
+	if not stipend is Dictionary or not _whole(stipend.get("period_days")) or int(stipend.period_days) < 1 or not _whole(stipend.get("most_periods")) or not _whole(stipend.get("tell_months", 1)):
 		return "月俸配置无效。"
 	var donation: Variant = data.get("donation")
 	if not donation is Dictionary or not (donation.get("rate") is float or donation.get("rate") is int) or not _whole(donation.get("most")) or not _whole(donation.get("period_days")) or int(donation.period_days) < 1 or not donation.get("categories") is Array:

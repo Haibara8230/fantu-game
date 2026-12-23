@@ -341,7 +341,10 @@ static func pay_passive(s, from_day: int) -> String:
 	# player.sect selects a martial lineage; membership is player.affiliation, standing in it the rank.
 	var stones := paid * int(rank(s).stipend)
 	s.player.stones = int(s.player.stones) + stones
-	return "月俸自动入账：%d 个月，共 %d 灵石。" % [paid, stones] if stones > 0 else ""
+	# A month's few stones go into the purse without a word; what has piled up is told.
+	if stones <= 0 or paid < int(rule.get("tell_months", 1)):
+		return ""
+	return "这 %d 个月的月俸也攒下了，共 %d 灵石。" % [paid, stones]
 
 ## The stipend waiting to be collected: {"periods", "stones"}.
 static func stipend_due(s) -> Dictionary:

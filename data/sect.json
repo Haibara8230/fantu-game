@@ -16,7 +16,8 @@
   "betray_favor": -30,
   "stipend": {
     "period_days": 30,
-    "most_periods": 12
+    "most_periods": 12,
+    "tell_months": 3
   },
   "donation": {
     "rate": 0.5,
