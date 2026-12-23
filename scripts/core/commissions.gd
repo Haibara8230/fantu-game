@@ -151,6 +151,8 @@ static func whereabouts(s, quest: Dictionary) -> String:
 			if s.location_visible(location_id) and place.get("hunt", {}).get("table", []).any(func(entry: Dictionary) -> bool: return str(entry.enemy) == str(quest.enemy)):
 				places.append(str(place.name))
 		return "" if places.is_empty() else "历练可遇：%s。" % "、".join(places)
+	if quest.has("wanted") and int(quest.get("progress", 0)) < 1:
+		return "据说藏身%s一带，到了那里停下便能寻着。" % s.content.locations[str(quest.wanted.place)].name
 	return ""
 
 static func accept(s, key: String) -> String:

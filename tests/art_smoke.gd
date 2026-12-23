@@ -176,6 +176,19 @@ func _painted_actors() -> void:
 		check(stage.background.resource_path == "res://assets/art/battle/%s.png" % place, place + " selects its dedicated battle background")
 		stage.queue_free()
 		await process_frame
+	# A fellow disciple wears the sect's colours, the same all through one duel.
+	var kin: Dictionary = game.snapshot()
+	var drawn := []
+	for sect: String in ["qingyun", "chixiao", "chixiao"]:
+		kin.battle.opponent_sect = sect
+		kin.battle.hp = int(kin.battle.hp) - 1
+		var bout = Stage.new()
+		root.add_child(bout)
+		bout.configure(kin, game.content.enemies.disciple)
+		drawn.append(str(bout.enemy_art.texture))
+		bout.queue_free()
+		await process_frame
+	check(drawn[0].ends_with("actors/disciple.png") and drawn[1].contains("cultivator_chixiao_") and drawn[1] == drawn[2], "fellow disciples wear their sect's clothes (%s)" % [drawn])
 	# Contest stages win over the host city's own backdrop; places without one borrow a lent picture.
 	var staged := {"tournament": ["market", "", "tournament"], "summit:tiannan": ["nanming", "tiannan", "summit"], "summit:wuzong": ["canglan", "wuzong", "summit"]}
 	for key: String in staged:

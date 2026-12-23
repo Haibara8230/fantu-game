@@ -211,21 +211,7 @@
       "faces_right": true,
       "height_ratio": 0.85
     },
-    "disciple": {
-      "texture": "res://assets/art/rival_atlas_v2.png",
-      "columns": 3,
-      "rows": 2,
-      "frames": {
-        "idle": 0,
-        "prepare": 1,
-        "attack": 2,
-        "cast": 3,
-        "hit": 4,
-        "guard": 5
-      },
-      "faces_right": true,
-      "height_ratio": 0.85
-    },
+    "disciple": {"texture": "res://assets/art/rival_atlas_v2.png", "columns": 3, "rows": 2, "frames": {"idle": 0, "prepare": 1, "attack": 2, "cast": 3, "hit": 4, "guard": 5}, "faces_right": true, "height_ratio": 0.85, "preferred": "res://assets/art/actors/disciple.png", "sect_look": "res://assets/art/actors/cultivator_%s_%s.png"},
     "shui_fei": {
       "texture": "res://assets/art/rival_atlas_v2.png",
       "preferred": "res://assets/art/actors/rogue.png",
@@ -958,47 +944,7 @@
         ]
       }
     },
-    "den_wolf": {
-      "texture": "res://assets/art/beasts_atlas_v1.png",
-      "columns": 2,
-      "rows": 2,
-      "frames": {
-        "idle": 0,
-        "prepare": 0,
-        "attack": 1,
-        "cast": 0,
-        "hit": 0,
-        "guard": 0
-      },
-      "faces_right": false,
-      "height_ratio": 0.64,
-      "frame_regions": [
-        [
-          0,
-          0,
-          768,
-          464
-        ],
-        [
-          768,
-          0,
-          768,
-          464
-        ],
-        [
-          0,
-          472,
-          768,
-          552
-        ],
-        [
-          768,
-          472,
-          768,
-          552
-        ]
-      ]
-    },
+    "den_wolf": {"texture": "res://assets/art/beasts_atlas_v1.png", "columns": 2, "rows": 2, "frames": {"idle": 0, "prepare": 0, "attack": 1, "cast": 0, "hit": 0, "guard": 0}, "faces_right": false, "height_ratio": 0.64, "frame_regions": [[0, 0, 768, 464], [768, 0, 768, 464], [0, 472, 768, 552], [768, 472, 768, 552]], "preferred": "res://assets/art/battle/ying_lang.png", "preferred_layout": {"columns": 2, "rows": 2, "frames": {"idle": 0, "prepare": 0, "attack": 1, "cast": 1, "hit": 2, "guard": 3}}},
     "qinglin_snake": {
       "preferred": "res://assets/art/battle/qinglin_snake.png",
       "texture": "res://assets/art/beasts_atlas_v1.png",
@@ -1953,6 +1899,7 @@
     "res://assets/art/actors/cultivator_chixiao_male.png": [0.166, 0.92],
     "res://assets/art/actors/cultivator_qingyun_female.png": [0.166, 0.92],
     "res://assets/art/actors/cultivator_qingyun_male.png": [0.24, 0.92],
+    "res://assets/art/actors/disciple.png": [0.24, 0.92],
     "res://assets/art/actors/cultivator_wanderer_female.png": [0.178, 0.92],
     "res://assets/art/actors/cultivator_wanderer_male.png": [0.211, 0.92],
     "res://assets/art/actors/cultivator_xuanyue_female.png": [0.201, 0.92],

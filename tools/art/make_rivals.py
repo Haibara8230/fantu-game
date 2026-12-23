@@ -12,6 +12,7 @@ HEADS = {
     "rogue": [(290, 140, 0), (260, 164, 5), (258, 196, 10), (275, 150, 3), (315, 172, 6), (268, 178, 6)],
     "cultivator_wanderer_male": [(268, 132, 0), (242, 170, 3), (243, 200, 9), (254, 155, 3), (160, 188, -12), (256, 198, 5)],
     "cultivator_xuanyue_male": [(262, 130, 0), (262, 170, 4), (300, 178, 5), (260, 127, 2), (155, 154, -9), (258, 160, 3)],
+    "cultivator_qingyun_male": [(268, 138, 0), (252, 176, 3), (244, 236, 8), (268, 136, 0), (166, 188, -14), (266, 206, 4)],
     "ruin_rogue": [(265, 125, 0), (233, 142, 3), (245, 152, 5), (260, 122, 2), (162, 142, -9), (237, 154, 3)]}
 
 def rgb(h): return tuple(int(h[i:i + 2], 16) for i in (1, 3, 5))
@@ -109,7 +110,19 @@ def grey_man(h, s, v):
     if h < 50 and s > .38 and .35 < v < .72: return 220, .12, v * .62
     if v < .5 and s < .4: return 225, .1, v * .98
 
+def hemp(h, s, v):
+    """The white coat turned coarse blue cloth, the skirts under it plain hemp."""
+    if 196 <= h < 262 and s >= .03 and v > .2: return 36, .27, min(1, v * 1.25)
+    if v > .3 and s < .14 and (26 <= h < 196 or (s >= .03 and h < 26)): return 212, .32, v * (.66 + .1 * max(0, min(1, (v - .4) / .3)))
+
+def bun_cloth(b, cloth, dark):
+    """A square of cloth knotted about the topknot."""
+    b.shape([(-24, 2), (-21, -11), (-8, -17), (4, -11), (6, 0), (-8, 6)], cloth, [([(-26, 2), (-22, -10), (-15, -14), (-13, 5)], dark)])
+    b.shape([(-22, 4), (-44, 12), (-54, 34), (-38, 29), (-18, 12)], cloth, [([(-42, 14), (-54, 36), (-34, 25)], dark)])
+    b.line([(-22, -1), (-8, 2), (5, -3)], 1.4)
+
 RIVALS = {
+    "disciple": ("cultivator_qingyun_male", hemp, lambda b, c, x, y: bun_cloth(b, rgb("#7d8fa6"), rgb("#566679"))),
     "zhui_bing": ("rogue", reds_to(212, .82, .95), lambda b, c, x, y: straw_hat(b, rgb("#5a5148"), rgb("#3f3833"), rgb("#7b7064"))),
     "guzhong_jie": ("rogue", valley, lambda b, c, x, y: wolf_pelt(b)),
     "chixia_robber": ("rogue", reds_to(158, .62, .86), lambda b, c, x, y: head_cloth(b, rgb("#4d7a63"), rgb("#365848"))),

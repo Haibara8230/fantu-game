@@ -41,6 +41,7 @@ var enemy_names := {}
 var enemy_max_hps := {}
 var enemy_id := ""
 var enemy_art: Dictionary = {}
+var met_on := 0 # the day of the duel: settles which fellow disciple is met
 var human_enemy := false
 var tier_layers: Array = []
 # Each sect's signature motif for its own arts (data/vfx_tiers.json "legacy").
@@ -142,6 +143,7 @@ func configure(snapshot: Dictionary, enemy_definition: Dictionary) -> void:
 	hero.configure(ArtLibrary.with_figure(art.actors.hero), true)
 	world.add_child(hero)
 	enemy = Actor.new()
+	met_on = int(snapshot.get("world", {}).get("day", 0))
 	enemy_art = _enemy_art(enemy_id, snapshot.battle)
 	enemy.configure(enemy_art, false)
 	# A shape made of something else (the dream's, of water) wears its colour all over.
@@ -202,6 +204,10 @@ func _enemy_art(id: String, battle: Dictionary) -> Dictionary:
 	var candidates: Array = []
 	if definition.has("look") and foe.has("sect") and foe.has("gender"):
 		candidates.append(str(definition.look) % [foe.sect, foe.gender])
+	# A fellow disciple wears the colours of the sect whose arts are met (青云's own is `preferred`).
+	var kin := str(battle.get("opponent_sect", "qingyun"))
+	if definition.has("sect_look") and kin != "qingyun":
+		candidates.append(str(definition.sect_look) % [kin, "female" if met_on % 2 == 0 else "male"])
 	if definition.has("preferred"):
 		candidates.append(definition.preferred)
 	candidates.append(definition.texture)

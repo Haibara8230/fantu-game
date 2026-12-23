@@ -157,7 +157,7 @@ static func render_quests(ui) -> void:
 		note.words.add_child(ui.label(session.commission_text(quest).title + progress, 20, UiSkin.PAPER_TITLE))
 		var board: Dictionary = session.content.commission_data.boards[quest.board]
 		var left := int(quest.deadline) - int(session.world.day)
-		note.words.add_child(ui.paragraph("限 %s（还有 %d 日）· 交付于%s" % [Calendar.short_text(int(quest.deadline)), maxi(0, left), board.name], Color("#8a3b2c") if left <= 15 else UiSkin.PAPER_INK))
+		note.words.add_child(ui.paragraph("限 %s（还有 %d 日）· 交付于%s · 赏灵石 %d" % [Calendar.short_text(int(quest.deadline)), maxi(0, left), board.name, int(quest.reward.stones)], Color("#8a3b2c") if left <= 15 else UiSkin.PAPER_INK))
 		var where: String = session.Commissions.whereabouts(session, quest)
 		if not where.is_empty():
 			note.words.add_child(ui.paragraph(where, UiSkin.PAPER_INK))
