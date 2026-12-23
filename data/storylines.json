@@ -469,12 +469,18 @@
         "id": "consult",
         "goal": "到云溪药铺，问沈墨怎样把采来的草配成药。",
         "place": "market",
-        "speaker": "shen_mo"
+        "speaker": "shen_mo",
+        "skip_if": [
+          {
+            "flag": "rushi_done"
+          }
+        ]
       },
       {
         "id": "choose",
-        "goal": "回松风岭，选择请阿芷同行认药，或带回一份疗伤丹方。",
-        "place": "ridge"
+        "goal": "在松风岭选一样：请阿芷同行认药，或带回一份疗伤丹方。",
+        "place": "ridge",
+        "say": "阿芷拍掉手上的泥：“说到底，得上坡。要么我陪你走一趟，只一趟；要么我把沈掌柜抄给我的方子给你，你自己琢磨。”"
       },
       {
         "id": "practice",
@@ -534,12 +540,21 @@
       {
         "id": "visit",
         "goal": "到松风岭问阿芷，两头的后续怎样了。",
-        "place": "ridge"
+        "place": "ridge",
+        "skip_if": [
+          {
+            "flag": "medicine_relief"
+          },
+          {
+            "flag": "medicine_order"
+          }
+        ]
       },
       {
         "id": "settle",
-        "goal": "回云溪药铺与沈墨结清这一单，领回气方与三十灵石。",
+        "goal": "在云溪药铺与沈墨结清这一单，领回气方与三十灵石。",
         "place": "market",
+        "say": "沈墨把两头的话都说完了，回来翻开账册，一笔一笔写给你看：“谁先谁后，都记在这儿。没有哪一笔是白等的。来，按个手印。”",
         "effects": [
           {
             "stones": 30

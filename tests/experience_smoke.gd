@@ -77,9 +77,14 @@ func new_stories() -> void:
 		s.set_item_count("huichun_grass", 2)
 		s.set_item_count("ninglu_grass", 2)
 		s.interact("azhi", "route_herbs")
-		check(s.herb_count()==0 and s.story_at("azhi_route","consult"),"route herbs consumed once")
-		s.player.location = "market"
-		s.interact("shen_mo", "route_consult")
+		check(s.herb_count()==0 and s.story_at("azhi_route","choose"),"route herbs consumed once, and the choice is offered on the spot")
+		if choice=="recipe":
+			# A journey saved while it still sent the player to 沈墨 goes on from there.
+			s.world.storylines.azhi_route.merge({"step":1,"begun":true}, true)
+			check(s.story_at("azhi_route","consult"),"an older journey waits for 沈墨")
+			s.player.location = "market"
+			s.interact("shen_mo", "route_consult")
+			check(s.story_at("azhi_route","choose"),"and goes on after him")
 		s.player.location = "ridge"
 		s.interact("azhi", "route_"+choice)
 		var before := s.herb_count()
@@ -105,9 +110,13 @@ func new_stories() -> void:
 		check(s.item_count(fine)==2,"fine delivery pills survive bulk sale")
 		s.interact("shen_mo","order_"+choice)
 		check(s.item_count(fine)==0 and s.has_flag("medicine_"+choice),"choice consumes fine family and records outcome")
-		s.player.location="ridge"
-		s.interact("azhi","order_visit")
-		s.player.location="market"
+		if choice=="order":
+			s.world.storylines.shen_order.merge({"step":2,"begun":true}, true)
+			check(s.story_at("shen_order","visit"),"an older journey still asks 阿芷")
+			s.player.location="ridge"
+			s.interact("azhi","order_visit")
+			s.player.location="market"
+		check(s.story_at("shen_order","settle"),"the order is settled at the shop")
 		var money:=int(s.player.stones)
 		s.interact("shen_mo","order_settle")
 		check(s.story_state("shen_order")=="done" and int(s.player.stones)==money+30 and s.Alchemy.knows(s,"huiqi"),"order rewards and recipe once")
