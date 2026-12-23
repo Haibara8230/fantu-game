@@ -329,7 +329,7 @@ static func reflect(s, path: String, days: int = 30) -> String:
 	if not s.ended.is_empty():
 		return s.conclude("", passed)
 	gain(s, path, amount)
-	return s.conclude(s.log_event("dao_reflect", {"dao_name": s.content.dao_data.paths[path], "amount": amount}), passed)
+	return s.conclude(s.log_event("dao_reflect", {"dao_name": s.content.dao_data.paths[path], "amount": amount}) + s.mended(int(passed.elapsed)), passed)
 
 static func valid_data(content) -> bool:
 	var data: Dictionary = content.dao_data

@@ -169,7 +169,7 @@ static func comprehend(s, technique_id: String) -> String:
 	var passed := _study(s, technique_id)
 	if not s.ended.is_empty():
 		return s.conclude("", passed)
-	return s.conclude(s.log_event("comprehend", {"technique": technique_id, "layer": layer_of(s, technique_id), "days": passed.elapsed}, _crowned(s, technique_id)), passed)
+	return s.conclude(s.log_event("comprehend", {"technique": technique_id, "layer": layer_of(s, technique_id), "days": passed.elapsed}, _crowned(s, technique_id)) + str(passed.get("mended", "")), passed)
 
 ## The days, the stones and the rent of one layer, and the layer reached; what the days brought.
 static func _study(s, technique_id: String) -> Dictionary:
@@ -182,6 +182,7 @@ static func _study(s, technique_id: String) -> Dictionary:
 		entry.layer = int(entry.layer) + 1
 		entry.practice = 0
 		s.refresh_realm_stats()
+		passed["mended"] = s.mended(int(passed.elapsed))
 	return passed
 
 ## A technique of the 玄阶 or better brought to its last layer is worth remembering.

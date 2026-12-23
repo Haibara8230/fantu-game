@@ -555,6 +555,8 @@ func _gather(rounds: int) -> String:
 	var lines: Array[String] = [log_event("gather_month" if long_stay else "gather_items", {"days": spent.elapsed, "location": here, "loot": loot_code(sum)})]
 	if not outing.is_empty():
 		lines.append(Bonds.finish_outing(self, outing))
+	if long_stay and battle.is_empty():
+		mend(int(spent.elapsed), float(content.rules.get("field_rest", 0.0)))
 	if long_stay and str(player.location) == here:
 		Events.roll_stay(self, int(spent.elapsed))
 	return conclude(" ".join(lines + told), spent)
@@ -725,7 +727,7 @@ func cultivate(days: int, door: String = "plain") -> String:
 	player.fatigue_day = int(world.day)
 	player.qi = player.max_qi
 	record_deed("retreat_days", int(passed.elapsed))
-	var text := log_event("cultivate", {"days": passed.elapsed, "xp": int(done.xp)})
+	var text := log_event("cultivate", {"days": passed.elapsed, "xp": int(done.xp)}) + mended(int(passed.elapsed))
 	if int(done.vigor_spent) > 0:
 		text += " " + log_event("vigor_spent", {"days": int(done.vigor_spent), "left": int(done.vigor)})
 	var paid := Cultivation.pay_rent(self, int(passed.elapsed))
@@ -782,13 +784,28 @@ func wait(days: int) -> String:
 	meet_during(start + 1, int(world.day))
 	var text := log_event("wait", {"days": passed.elapsed, "location": player.location})
 	# Sitting still is 调息: health comes back at `rules.field_rest` of a quiet room's pace, anywhere.
-	var healed := mini(int(player.max_hp) - int(player.hp), int(round(float(player.max_hp) * float(passed.elapsed) * float(content.rules.get("field_rest", 0.0)) / float(content.rules.rest_full_days))))
+	var healed := mend(int(passed.elapsed), float(content.rules.get("field_rest", 0.0)))
 	if healed > 0:
-		player.hp = int(player.hp) + healed
 		player.qi = player.max_qi
 		text += " 调息间气血恢复 %d。" % healed
 	Fortune.after_wait(self, int(passed.elapsed))
 	return conclude(text, passed)
+
+## Quiet days mend: `pace` of a quiet room's recovery (rest_full_days brings all of it back). A shut door
+## is a quiet room, camping `rules.field_rest` of one; days on the road or at a fight mend nothing.
+func mend(days: int, pace: float = 1.0) -> int:
+	var healed := mini(int(player.max_hp) - int(player.hp), int(round(float(player.max_hp) * float(days) * pace / float(content.rules.rest_full_days))))
+	if healed <= 0:
+		return 0
+	player.hp = int(player.hp) + healed
+	return healed
+
+## What a time behind a shut door did for the health, in words ("" when it was whole).
+func mended(days: int) -> String:
+	var healed := mend(days)
+	if healed <= 0:
+		return ""
+	return " 伤也养好了。" if int(player.hp) >= int(player.max_hp) else " 气血也养回 %d。" % healed
 
 ## The stays offered at a place: longer ones open with the realm, when a season is a short while.
 func wait_options() -> Array:

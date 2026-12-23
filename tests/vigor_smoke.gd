@@ -20,6 +20,7 @@ func _initialize() -> void:
 	_rule()
 	_wins()
 	_retreats()
+	_mending()
 	_hunts()
 	_pages()
 	_grounds()
@@ -41,6 +42,40 @@ func _at(game: Session, stage: int) -> void:
 	game.player.mind = int(game.content.realm(0).stages[stage].mind)
 	game.refresh_realm_stats()
 	game.player.hp = game.player.max_hp
+
+## Quiet days mend: behind a shut door at a quiet room's pace, camping at half of it, the road not at all.
+func _mending() -> void:
+	var full := int(_game().content.rules.rest_full_days)
+	for shut: String in ["retreat", "layer"]:
+		var game := _game()
+		_at(game, 1)
+		game.player.location = "sect"
+		game.player.stones = 5000
+		game.world.flags["sect_joined"] = true
+		game.player.hp = 1
+		var from := int(game.world.day)
+		var text: String = game.cultivate(3) if shut == "retreat" else game.comprehend(str(game.player.arts[0]))
+		var days := int(game.world.day) - from
+		var due := mini(int(game.player.max_hp), 1 + int(round(float(game.player.max_hp) * days / full)))
+		check(days > 0 and int(game.player.hp) == due, "%s: %d days behind a door mend (%d of %d) %s" % [shut, days, int(game.player.hp), due, text])
+		check(text.contains("伤也养好了") if due == int(game.player.max_hp) else text.contains("气血也养回"), "%s: and it is told: %s" % [shut, text])
+		var whole: String = game.cultivate(3)
+		game.player.hp = game.player.max_hp
+		whole = game.cultivate(3)
+		check(not whole.contains("养"), "%s: nothing is said when nothing was wrong: %s" % [shut, whole])
+	var camp := _game()
+	camp.player.location = "ridge"
+	camp.player.hp = 1
+	var start := int(camp.world.day)
+	camp.gather_long()
+	var camped := int(camp.world.day) - start
+	if camp.battle.is_empty():
+		check(int(camp.player.hp) == mini(int(camp.player.max_hp), 1 + int(round(float(camp.player.max_hp) * camped * float(camp.content.rules.field_rest) / full))), "%d days among the herbs mend by half" % camped)
+	var road := _game()
+	road.player.location = "market"
+	road.player.hp = 1
+	road.travel("ferry")
+	check(road.player.location == "ferry" and int(road.player.hp) == 1, "the road mends nothing")
 
 ## Fights `enemy_id` as an encounter and wins; returns what the win told.
 func _win(game: Session, enemy_id: String) -> String:

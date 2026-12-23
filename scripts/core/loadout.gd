@@ -152,7 +152,7 @@ static func _study(s, technique_id: String) -> Dictionary:
 	if slots.size() < int(s.content.rules.art_slots if t.slot == "art" else s.content.rules.method_slots):
 		slots.append(technique_id)
 	s.refresh_realm_stats()
-	passed.text = s.log_event("learn", {"technique": technique_id, "days": passed.elapsed}, int(t.tier) >= 3)
+	passed.text = s.log_event("learn", {"technique": technique_id, "days": passed.elapsed}, int(t.tier) >= 3) + s.mended(int(passed.elapsed))
 	return passed
 
 ## Studies the technique written in a jade slip from the 行囊.
