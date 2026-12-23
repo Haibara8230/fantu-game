@@ -363,6 +363,9 @@ func _step() -> void:
 	# Cultivation first, as the game means it: out of the room (commissions, hunting, gathering) only
 	# when the retreat has grown stale or the xp waits at the stage's cap.
 	if s.retreat_efficiency() >= 70 and s.mind_percent() >= 60 and not s.at_xp_cap():
+		# Out where the beasts of a commission live, it is finished before going home.
+		if s.available_here("hunt") and _still_hunting() and _check("commission", _commissions):
+			return
 		if _check("vigor", _vigor):
 			return
 		_retreat()
@@ -1048,6 +1051,11 @@ func _retreat() -> void:
 	# A room paid by the month: out to earn when the purse covers less than a month.
 	_charge("retreat")
 	_say("RETREAT", s.cultivate(s.retreat_most()))
+
+func _still_hunting() -> bool:
+	if int(s.player.hp) * 2 < int(s.player.max_hp):
+		_rest()
+	return s.player.quests.any(func(quest: Dictionary) -> bool: return str(quest.kind) in ["hunt", "beast_parts"] and int(quest.deadline) > int(s.world.day) + 8 and not (quest.has("item") and s.pill_count(str(quest.item)) >= int(quest.count)) and not (quest.has("enemy") and int(quest.progress) >= int(quest.count)))
 
 ## 历练精进 (cultivation.gd): with under a month of it left, out to hunt foes still worth the fight until
 ## half the most is stored, then back to the room to spend it.

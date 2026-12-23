@@ -8,7 +8,7 @@ const Autoplay = preload("res://scripts/core/autoplay.gd")
 # How much more readily a hunt meets a beast still worth the fight than one the realm has outgrown.
 const WORTHY_WEIGHT := 3
 ## 历练: a beast a commission names is this much likelier; the kind met last time falls to 1/HUNT_SCALE.
-const SOUGHT_WEIGHT := 3
+const SOUGHT_WEIGHT := 8
 const HUNT_SCALE := 5
 
 static func start_battle(s, enemy_id: String, opponent_sect: String = "") -> String:
