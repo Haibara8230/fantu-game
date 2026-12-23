@@ -677,9 +677,9 @@
       {
         "id": "buy_pill",
         "monthly_stock": "foundation_pill",
-        "label": "买一枚筑基丹（70 灵石，每月共限一枚）",
-        "conditions": [{"not": {"flag": "peddler_friend"}}, {"stones_at_least": 70}],
-        "effects": [{"stones": -70}, {"item": ["foundation_pill", 1]}],
+        "label": "买一枚筑基丹（250 灵石，每月共限一枚）",
+        "conditions": [{"not": {"flag": "peddler_friend"}}, {"stones_at_least": 250}],
+        "effects": [{"stones": -250}, {"item": ["foundation_pill", 1]}],
         "chronicle": "你从行脚药贩手中买下一枚筑基丹。"
       },
       {
@@ -692,9 +692,9 @@
       {
         "id": "buy_pill_friend",
         "monthly_stock": "foundation_pill",
-        "label": "买一枚筑基丹（熟客价 55 灵石，每月共限一枚）",
-        "conditions": [{"flag": "peddler_friend"}, {"stones_at_least": 55}],
-        "effects": [{"stones": -55}, {"item": ["foundation_pill", 1]}],
+        "label": "买一枚筑基丹（熟客价 200 灵石，每月共限一枚）",
+        "conditions": [{"flag": "peddler_friend"}, {"stones_at_least": 200}],
+        "effects": [{"stones": -200}, {"item": ["foundation_pill", 1]}],
         "chronicle": "钱货郎按熟客价卖给你一枚筑基丹。"
       },
       {

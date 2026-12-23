@@ -456,8 +456,8 @@ func _people() -> void:
 	trader.interact("peddler", "talk")
 	check(trader.favor("peddler") == 2 and _texts(trader).contains("钱货郎：“小本买卖"), "talking raises favor and is recorded")
 	check(_option(trader, "peddler", "talk").reason.contains("后再来"), "talking again has to wait")
-	check(not _option(trader, "peddler", "buy_pill").available, "a pill needs seventy stones")
-	trader.player.stones = 80
+	check(not _option(trader, "peddler", "buy_pill").available, "a pill needs two hundred and fifty stones")
+	trader.player.stones = 260
 	trader.interact("peddler", "buy_pill")
 	check(int(trader.item_count("foundation_pill")) == 1 and int(trader.player.stones) == 10 and _option(trader, "peddler", "buy_pill").reason.contains("本月这一份已售出"), "discounted pills share limited monthly stock")
 	trader.set_item_count("huichun_grass", 1)

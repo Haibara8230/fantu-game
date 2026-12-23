@@ -183,7 +183,7 @@ static func deliver(s, key: String) -> String:
 		s.player.quests.erase(quest)
 		s.player.stones += int(quest.reward.stones)
 		s.record_deed("commission")
-		var done: String = s.log_event("quest_done", {"quest_title": text(s, quest).title, "stones": int(quest.reward.stones), "xp": int(quest.reward.xp)})
+		var done: String = s.log_event("quest_done" if int(quest.reward.xp) > 0 else "quest_paid", {"quest_title": text(s, quest).title, "stones": int(quest.reward.stones), "xp": int(quest.reward.xp)})
 		# The well-known are paid more (renown.gd), and a job done well is told of.
 		var extra: int = int(quest.reward.stones) * int(s.Renown.reward_percent(s)) / 100
 		if extra > 0:

@@ -2964,6 +2964,16 @@ func person_places(person_id: String) -> Array:
 	_places_cache[person_id] = places
 	return places
 
+## The handwritten people who may ever be found at a place, in the order of the table (kept once worked out).
+var _about_cache := {}
+
+func people_about(place: String) -> Array:
+	if int(_about_cache.get("size", -1)) != people.size():
+		_about_cache = {"size": people.size(), "at": {}}
+	if not _about_cache.at.has(place):
+		_about_cache.at[place] = people.keys().filter(func(person_id: String) -> bool: return place in person_places(person_id))
+	return _about_cache.at[place]
+
 func _validate_person(person: Variant) -> String:
 	if not person is Dictionary:
 		return "定义必须是对象"

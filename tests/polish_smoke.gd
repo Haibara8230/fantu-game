@@ -234,7 +234,7 @@ func economy_and_deliveries() -> void:
 	var funds := int(s.player.stones)
 	var resale: int = s.sell_price("foundation_pill")
 	s.sell("foundation_pill", 1)
-	check(resale > 0 and int(s.player.stones) == funds + resale and resale < 280, "an ordinary 筑基丹 resells at its price, below what shops ask (%d)" % resale)
+	check(resale > 0 and int(s.player.stones) == funds + resale and resale < 200, "an ordinary 筑基丹 resells at its price, below what the peddler asks even a friend (%d)" % resale)
 	s.advance_days(30)
 	s.player.location = s.npc_location("peddler")
 	count = s.item_count("foundation_pill")
@@ -396,7 +396,7 @@ func history_and_comparisons() -> void:
 	check(not sources.of(herbal,"foundation_pill").any(func(source: Dictionary) -> bool: return source.kind=="person" and str(source.text).contains("钱货郎")), "unknown merchant discounts are not spoiled")
 	herbal.mark_met("peddler")
 	herbal.player.stones = 0
-	check(sources.of(herbal,"foundation_pill").any(func(source: Dictionary) -> bool: return source.kind=="person" and str(source.text).contains("70") and not bool(source.ready)), "known unaffordable offers still explain where to buy")
+	check(sources.of(herbal,"foundation_pill").any(func(source: Dictionary) -> bool: return source.kind=="person" and str(source.text).contains("250") and not bool(source.ready)), "known unaffordable offers still explain where to buy")
 	var robe_wearer := game()
 	robe_wearer.gain_talent("fanqu_bailian")
 	var robe: String = robe_wearer.Arsenal.generate_equipment(robe_wearer.content, robe_wearer.world_rng, 1, "robe")

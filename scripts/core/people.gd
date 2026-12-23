@@ -296,10 +296,8 @@ static func living_people(s) -> Array[String]:
 ## meets the same people as many short ones.
 static func meet_during(s, first_day: int, last_day: int) -> void:
 	var here: String = s.player.location
-	for person_id: String in s.content.people:
+	for person_id: String in s.content.people_about(here):
 		if bool(s.world.people.get(person_id, NO_RECORD).get("met", false)):
-			continue
-		if not here in s.content.person_places(person_id):
 			continue
 		# Who they are (their 年表) changes only with the year, so a year they are gone from the world
 		# is passed over whole rather than day by day.
@@ -353,8 +351,8 @@ static func meet_present(s) -> void:
 	# handwritten people are left to look for (much cheaper than everyone's whereabouts).
 	var covered: bool = s._met_through.get("location", "") == s.player.location and int(s._met_through.get("day", -1)) == int(s.world.day)
 	if covered:
-		for person_id: String in s.content.people:
-			if not bool(s.world.people.get(person_id, NO_RECORD).get("met", false)) and s.player.location in s.content.person_places(person_id) and npc_location(s, person_id) == s.player.location:
+		for person_id: String in s.content.people_about(str(s.player.location)):
+			if not bool(s.world.people.get(person_id, NO_RECORD).get("met", false)) and npc_location(s, person_id) == s.player.location:
 				mark_met(s, person_id)
 		return
 	for person_id: String in present_npcs(s):

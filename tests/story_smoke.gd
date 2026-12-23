@@ -264,7 +264,7 @@ func _key_people() -> void:
 	while road.npc_location("peddler") != road.player.location:
 		road.wait(1)
 	road.interact("peddler", "return_pack")
-	road.player.stones = 60
+	road.player.stones = 220
 	var offers := road.npc_options("peddler")
 	check(road.has_flag("peddler_friend") and offers.any(func(option: Dictionary) -> bool: return option.id == "buy_pill_friend" and option.available) and offers.any(func(option: Dictionary) -> bool: return option.id == "buy_pill" and not option.available), "returning it earns the friend's price")
 	# 老艄公's sword mark needs foundation.
