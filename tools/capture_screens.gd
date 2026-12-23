@@ -260,6 +260,18 @@ func _run() -> void:
 	if not fellows.is_empty():
 		main.open_person(str(fellows[0]))
 		await _shot("05c_person_generated")
+	# The five sects' disciples in their colours, laid out side by side.
+	var wall := GridContainer.new()
+	wall.columns = 10
+	main.add_child(wall)
+	for sect: String in ["qingyun", "changqing", "canglan", "chixiao", "xuanyue"]:
+		for index: int in 10:
+			var fellow_id := "g:%d" % (9000 + index * 37 + sect.length() * 400)
+			var fellow := {"name": "样", "generated": true, "kind": "disciple", "sect": sect, "gender": "male" if index % 2 == 0 else "female", "age": 20 + index * 5}
+			main._pool_assignments[fellow_id] = main.ArtLibrary.pick_portrait(fellow_id, fellow, 1, main.ArtLibrary.pool_index(main.portrait_root))
+			wall.add_child(main.PeopleView.portrait(main, fellow_id, fellow, Vector2(112, 140)))
+	await _shot("05d_robes")
+	wall.queue_free()
 	main.close_spot()
 	main.notice("闭关 3 个月，修为增加 360，灵力恢复。云溪斗法台贴出告示：潜龙会于三月一日至十五日报名，限四十岁以下的炼气修士，三轮斗法，点到为止；魁首得筑基丹一枚与功法玉简。沈墨传音：药铺新到了一批凝露草，道友若要炼回气丹，可来取用。")
 	await _shot("06_long_notice")

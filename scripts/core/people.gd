@@ -469,7 +469,7 @@ static func npc_options(s, person_id: String) -> Array[Dictionary]:
 			options.append({"id": "trade", "label": "与之交易"})
 		# 威胁 and 劫杀 (renown.gd): never one's own people.
 		if s.Renown.target_block(s, person_id).is_empty():
-			options.append({"id": "threaten", "label": "威胁（约 %d 成把握，逼他交出随身之物，名声变坏）" % int(round(s.Renown.threaten_chance(s, person_id) * 10.0)), "cooldown_days": int(s.Renown.data(s).threaten.cooldown_days)})
+			options.append({"id": "threaten", "label": "威胁（约 %d 成把握，逼其交出随身之物，名声变坏）" % int(round(s.Renown.threaten_chance(s, person_id) * 10.0)), "cooldown_days": int(s.Renown.data(s).threaten.cooldown_days)})
 			options.append({"id": "rob", "label": "劫杀（死斗：夺其所有，名声大坏）"})
 	# 秘术 (spells.gd): a 化神 person, asked by a 化神.
 	if int(s.player.realm) >= s.content.realms.size() - 1 and is_generated(s, person_id) and is_near(s, person_id) and int(life_state(s, person_id).realm) >= s.content.realms.size() - 1:

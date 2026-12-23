@@ -1729,6 +1729,14 @@
     "tianhe_reflection": {"texture": "res://assets/art/props/tianhe_reflection.png", "ground": "ferry", "tint": "#5f76a8", "floats": true, "horizon": 0.56, "height": 0.46}
   },
   "shop_keepers": {"market": "shen_mo"},
+  "_sect_robes": "五宗弟子的袍色：立绘上的蓝色镶边换成的颜色（色相 0-360、浓淡与明暗的倍数），assets/shaders/robe.gdshader 用。",
+  "sect_robes": {
+    "qingyun": {"hue": 164, "saturation": 1.05, "value": 0.92},
+    "changqing": {"hue": 108, "saturation": 0.95, "value": 0.98},
+    "canglan": {"hue": 211, "saturation": 1.15, "value": 1.05},
+    "chixiao": {"hue": 2, "saturation": 1.45, "value": 0.98},
+    "xuanyue": {"hue": 31, "saturation": 1.25, "value": 0.92}
+  },
   "portrait_taken": ["disciple_female_young_ethereal_01", "disciple_female_young_high_b03_05", "gatherer_female_young_high_b03_04", "gatherer_male_old_01", "gatherer_male_old_05", "trader_female_old_04", "trader_male_old_02", "trader_male_old_05", "trader_male_young_03", "trader_male_young_handsome_01", "trader_male_young_high_b03_03", "visitor_female_young_beautiful_01", "visitor_male_young_high_b03_02", "wanderer_female_middle_03", "wanderer_female_young_04", "wanderer_male_middle_06", "wanderer_male_old_04", "wanderer_male_old_06", "wanderer_male_old_08", "wanderer_male_old_09"],
   "portrait_placeholders": {
     "xu_qinghe": "cb526c796da7883cb3399960d2800e89f5a452b1449e2fe032f9005fddef9fef",

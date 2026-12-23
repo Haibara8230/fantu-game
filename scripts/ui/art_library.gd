@@ -343,6 +343,8 @@ static func local_texture(path: String) -> Texture2D:
 	var image := Image.load_from_file(ProjectSettings.globalize_path(path))
 	if image == null or image.is_empty():
 		return null
+	# Shown from the size of a card down to a thumbnail: the smaller levels keep the lines whole.
+	image.generate_mipmaps()
 	var texture := ImageTexture.create_from_image(image)
 	_local_cache[path] = texture
 	return texture
@@ -393,6 +395,25 @@ static func pick_portrait(person_id: String, person: Dictionary, world_seed: int
 		if not found.get_file().get_basename() in taken:
 			return found
 	return choices[at]
+
+static var _robes := {}
+
+## The dye of a disciple's robe: their sect's colour (data/art.json sect_robes), a little lighter or darker,
+## a little warmer or cooler from one person to the next. Null for anyone who wears none.
+static func robe(person_id: String, person: Dictionary, file: String) -> ShaderMaterial:
+	var dye: Variant = _config().get("sect_robes", {}).get(str(person.get("sect", "")))
+	if not dye is Dictionary or not file.get_file().begins_with("disciple_"):
+		return null
+	var shade := absi(hash("robe:" + person_id)) % 9
+	var key := "%s:%d" % [person.sect, shade]
+	if not _robes.has(key):
+		var material := ShaderMaterial.new()
+		material.shader = load("res://assets/shaders/robe.gdshader")
+		material.set_shader_parameter("hue", fposmod(float(dye.hue) + (shade % 3 - 1) * 5.0, 360.0) / 360.0)
+		material.set_shader_parameter("saturation", float(dye.saturation))
+		material.set_shader_parameter("value", float(dye.value) * (0.88 + 0.12 * float(shade / 3)))
+		_robes[key] = material
+	return _robes[key]
 
 ## Pool images for several people at once (tools and tests).
 static func assign_pool(people: Dictionary, world_seed: int, index: Dictionary) -> Dictionary:

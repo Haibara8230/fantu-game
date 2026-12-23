@@ -17,7 +17,7 @@
     "text": "路边的树影里走出一个人，手里捏着一张凶人榜的抄页，上面是你的画像：“{bounty} 灵石。对不住了。”",
     "choices": [
       {"id": "fight", "label": "应战（死斗：落败即身死，开打时自动留下劫前存档）", "effects": [{"hunter_fight": true}], "chronicle": "{foe}拦路，要拿你的人头换赏格，你与之以命相搏。"},
-      {"id": "pay", "label": "塞给他 {pay} 灵石，让他当没见过你", "conditions": [{"hunter_pay": true}], "effects": [{"hunter_pay": true}], "chronicle": "你塞给{foe} {pay} 灵石，他收了钱，转身走了。赏格还挂着。"},
+      {"id": "pay", "label": "塞给他 {pay} 灵石，让他当没见过你", "conditions": [{"hunter_pay": true}], "effects": [{"hunter_pay": true}], "chronicle": "你塞给{foe} {pay} 灵石。钱收下了，人转身走了。赏格还挂着。"},
       {"id": "slip", "label": "绕路遁走（气血 -20）", "effects": [{"hp": -20}, {"hunter_evade": true}], "chronicle": "你硬受一击，抽身遁走。赏格还挂着，还会有人来。"}
     ]
   },
@@ -43,7 +43,7 @@
   "bounty_twist": {
     "title": "另有隐情",
     "trigger": "manual",
-    "text": "你堵住了{board_name}通缉的{foe}。那人却不逃，只苦笑道：“悬赏是仇家出钱贴的。我不过是不肯把祖传的药方卖给他。”他袖中露出的，确是一卷泛黄的药方。",
+    "text": "你堵住了{board_name}通缉的{foe}。那人却不逃，只苦笑道：“悬赏是仇家出钱贴的。我不过是不肯把祖传的药方卖给他。”那人袖中露出的，确是一卷泛黄的药方。",
     "choices": [
       {"id": "fight", "label": "照样拿人", "effects": [{"bounty_fight": true}], "chronicle": "你没有理会{foe}的辩解，动手拿人。"},
       {"id": "spare", "label": "放他走，撕了这张悬赏", "effects": [{"bounty_drop": true}, {"mind": 3}], "chronicle": "你放{foe}走了，回头撕了那张悬赏。"},
@@ -2652,7 +2652,7 @@
   "wanjian_meet": {
     "title": "万剑冢 · 剑修",
     "trigger": "manual",
-    "text": "古剑堆里站起一个人，是{title}{foe}。他手按剑柄：“冢里的剑，只认打得赢的人。”",
+    "text": "古剑堆里站起一个人，是{title}{foe}，手按剑柄：“冢里的剑，只认打得赢的人。”",
     "choices": [
       {"id": "fight", "label": "拔剑", "effects": [{"mijing": "fight"}], "chronicle": "你和{foe}在古剑堆里过起招来。"},
       {"id": "share", "label": "分他一块玄铁，各走各路", "conditions": [{"item_at_least": ["ore_xuantie", 1]}], "effects": [{"mijing": "share"}], "chronicle": "你分了{foe}一块玄铁，两人各走各路。"},

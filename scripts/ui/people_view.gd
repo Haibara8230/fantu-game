@@ -188,17 +188,42 @@ static func render_drawer(ui, layer: Control) -> void:
 		var mark := "⚔ " if hostile else ("❗ " if beckons(ui, person_id) else "")
 		var chip: Button = ui.button(mark + person.name + " · " + person.title, func() -> void: ui.open_person(person_id), "%s · 好感 %s" % [person.realm_text, session.content.favor_stage(session.favor(person_id))])
 		chip.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		chip.custom_minimum_size.y = 34
+		chip.custom_minimum_size.y = 44
 		chip.add_theme_font_size_override("font_size", 14)
 		if hostile:
 			chip.add_theme_color_override("font_color", Color("#e39a82"))
 		ui.mark_chosen(chip, person_id == ui.selected_npc)
+		var head := _head(ui, person_id, person)
+		if head != null:
+			head.position = Vector2(4, 3)
+			head.size = Vector2(36, 38)
+			chip.add_child(head)
+			for state: String in ["normal", "hover", "pressed", "focus", "disabled"]:
+				var box: StyleBox = chip.get_theme_stylebox(state).duplicate()
+				box.content_margin_left = 48
+				chip.add_theme_stylebox_override(state, box)
 		list.add_child(chip)
 	var hidden: int = here.filter(func(person_id: String) -> bool: return session.is_generated(person_id)).size() - shown
 	if hidden > 0:
 		list.add_child(ui.button("更多 · %d 人" % hidden, func() -> void:
 			ui.show_everyone_here = true
 			ui.render(), "显示此地的所有人"))
+
+## A small head for a line of the drawer: the upper part of the portrait. Null while they have none.
+static func _head(ui, person_id: String, person: Dictionary) -> TextureRect:
+	var whole := portrait(ui, person_id, person, Vector2(36, 38))
+	if not whole is TextureRect:
+		whole.free()
+		return null
+	var picture: TextureRect = whole
+	var size: Vector2 = picture.texture.get_size()
+	var upper := AtlasTexture.new()
+	upper.atlas = picture.texture
+	upper.region = Rect2(size.x * 0.22, size.y * 0.02, size.x * 0.56, size.x * 0.56 * 38.0 / 36.0)
+	picture.texture = upper
+	picture.clip_contents = true
+	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return picture
 
 ## One face in the drawer: the portrait to press, a mark for an errand or an enemy, the name under it.
 static func _face(ui, person_id: String) -> Control:
@@ -625,6 +650,9 @@ static func portrait(ui, person_id: String, person: Dictionary, size: Vector2 = 
 		image.custom_minimum_size = size
 		image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		image.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		if person_id.begins_with("g:"):
+			image.material = ArtLibrary.robe(person_id, person, local_path)
 		return image
 	# Placeholder: an ink seal with the person's first character until portrait art exists.
 	var seal := PanelContainer.new()

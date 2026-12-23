@@ -84,6 +84,15 @@ func _run() -> void:
 	var face := Image.create(16, 20, false, Image.FORMAT_RGB8)
 	face.save_png(custom_root.path_join("xu_qinghe.png"))
 	main.portrait_root = custom_root
+	# A sect's disciples wear its colours; nobody else is dyed.
+	var hues := {}
+	for sect: String in main.session.content.sects:
+		var dyed: ShaderMaterial = main.ArtLibrary.robe("g:7", {"sect": sect}, "pool/male_young/disciple_male_young_01.png")
+		check((dyed == null) == (sect == "wanderer"), "the robe of " + sect)
+		if dyed != null:
+			hues[snappedf(float(dyed.get_shader_parameter("hue")), 0.01)] = true
+	check(hues.size() == 5, "five sects, five colours: %s" % [hues.keys()])
+	check(main.ArtLibrary.robe("g:7", {"sect": "chixiao"}, "pool/male_young/trader_male_young_01.png") == null, "only a disciple's robe is dyed")
 	var custom := PeopleView.portrait(main, "xu_qinghe", main.session.person("xu_qinghe"))
 	check(custom is TextureRect and custom.texture.get_width() == 16, "a custom portrait still overrides the curated core portrait")
 	custom.free()
