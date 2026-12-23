@@ -9,6 +9,7 @@ extends SceneTree
 ## Usage: godot --headless --path . --script res://tools/playtest.gd [-- <seed> <years> [random|poor|ordinary|good] [cultivate|social|explore] [sect|wanderer]]
 ## The route: join 青云 after the opening (sect), or stay a 散修 who joins 天南散修盟, lives by 云溪's branch room
 ## and rents a lodge, and at 金丹 with standing retreats in 北岳's 灵窟 (wanderer).
+const Sources = preload("res://scripts/core/sources.gd")
 const Session = preload("res://scripts/core/session.gd")
 const Goals = preload("res://scripts/ui/goals.gd")
 const Calendar = preload("res://scripts/core/calendar.gd")
@@ -378,7 +379,7 @@ func _event() -> void:
 			pick = str(choice.id)
 	if pick.is_empty():
 		pick = fallback
-	_say("EVENT", "%s：%s ｜ 选项：%s" % [str(definition.get("title", s.pending_event.id)), str(definition.get("text", "")), "、".join(shown)])
+	_say("EVENT", "%s：%s ｜ 选项：%s" % [str(definition.get("title", s.pending_event.id)), s.Events.telling(s), "、".join(shown)])
 	var key := "%s:%s" % [s.pending_event.id, pick]
 	fights[key] = int(fights.get(key, 0)) + 1
 	_do("event", "CHOSE", s.choose_event(pick))
@@ -627,7 +628,14 @@ func _story_option(option: Dictionary) -> bool:
 		return false
 	return not (label.begins_with("约斗") or label.begins_with("切磋"))
 
-func _gather() -> void:
+func _gather(item: String = "") -> void:
+	# A herb asked for by name is looked for where it grows.
+	if not item.is_empty():
+		var grows := func(place: String) -> bool: return s.content.locations[place].get("gather", {}).get("table", []).any(func(row: Dictionary) -> bool: return str(row.item) == item)
+		if not grows.call(str(s.player.location)):
+			for place: String in ["ridge", "wild"]:
+				if grows.call(place) and not _sealed(place) and _go(place):
+					return
 	if not s.available_here("gather"):
 		_go("ridge" if str(s.player.location) != "wild" else "wild")
 		return
@@ -661,14 +669,23 @@ func _commissions() -> bool:
 				return true
 		return false
 	for quest: Dictionary in s.player.quests:
+		# Done but for handing it in: back to its board.
+		var held: bool = quest.has("item") and s.pill_count(str(quest.item)) >= int(quest.count)
+		var beaten: bool = quest.has("enemy") and int(quest.progress) >= int(quest.count)
+		if (held or beaten) and _go(str(s.content.commission_data.boards[quest.board].location)):
+			return true
 		match str(quest.kind):
 			"gather", "beast_parts":
 				if str(quest.kind) == "beast_parts":
-					if _go("ridge" if _sealed("wild") else "wild"):
-						return true
-					_do("act", "HUNT", s.act("hunt"))
+					var here := func(place: String) -> bool: return not _sealed(place) and s.content.locations[place].hunt.table.any(func(row: Dictionary) -> bool: return Sources.leaves(s, str(row.enemy), str(quest.item)) and s.Combat.huntable(s, s.content.enemies[str(row.enemy)]))
+					for place: String in [str(s.player.location), "wild", "ridge", "ruin"]:
+						if s.content.locations[place].has("hunt") and s.location_visible(place) and here.call(place):
+							if not _go(place):
+								_do("act", "HUNT", s.act("hunt"))
+							return true
+					_do("act", "WAIT", s.wait(10))
 					return true
-				_gather()
+				_gather(str(quest.item))
 				return true
 			"hunt", "league_wolves":
 				if _go("ridge" if _sealed("wild") else "wild"):

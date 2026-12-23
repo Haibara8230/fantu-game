@@ -158,6 +158,9 @@ static func render_quests(ui) -> void:
 		var board: Dictionary = session.content.commission_data.boards[quest.board]
 		var left := int(quest.deadline) - int(session.world.day)
 		note.words.add_child(ui.paragraph("限 %s（还有 %d 日）· 交付于%s" % [Calendar.short_text(int(quest.deadline)), maxi(0, left), board.name], Color("#8a3b2c") if left <= 15 else UiSkin.PAPER_INK))
+		var where: String = session.Commissions.whereabouts(session, quest)
+		if not where.is_empty():
+			note.words.add_child(ui.paragraph(where, UiSkin.PAPER_INK))
 		_way(ui, note.side, str(quest.place) if quest.has("place") and int(quest.progress) == 0 else str(board.location))
 
 ## 剧情: the storylines under way with the step at hand (or what they wait for), then those finished.

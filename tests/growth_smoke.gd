@@ -220,8 +220,17 @@ func _pacing() -> void:
 	long.gather_long()
 	check(int(long.world.day) == int(one.world.day) + 30 and long.herb_count() >= before + 6, "a month at the herbs is six rounds (%d herbs)" % (long.herb_count() - before))
 	check(long.chronicle.entries.slice(lines).filter(func(entry: Dictionary) -> bool: return str(entry.id) == "gather_month").size() == 1, "and is told as one sum")
+	# What a commission wants ends the stay once there is enough of it.
+	long.player.location = "ridge"
+	long.set_item_count("ninglu_grass", 0)
+	long.player.quests = [{"key": "market:0:0", "kind": "gather", "board": "market", "item": "ninglu_grass", "count": 1, "days": 600, "deadline": int(long.world.day) + 600, "progress": 0, "reward": {"stones": 30, "xp": 0, "contribution": 0}}]
+	var stay_from := int(long.world.day)
+	var stay_told: String = long.gather_long()
+	check(long.item_count("ninglu_grass") >= 1 and stay_told.contains("已经够数") and int(long.world.day) < stay_from + 30, "enough for the commission ends the stay (%s)" % stay_told)
+	long.player.quests = []
+	stay_from = int(long.world.day)
 	long.player.location = "market"
-	check(not long.gather_long().is_empty() and int(long.world.day) == int(one.world.day) + 30, "nowhere to gather, no days lost")
+	check(not long.gather_long().is_empty() and int(long.world.day) == stay_from, "nowhere to gather, no days lost")
 	check(int(game.content.locations.market.shop[0].price) == 280 and int(game.content.items.huichun_grass.price) == 4, "prices follow the slower economy: the 筑基丹 is something to save for")
 	# Waiting anywhere is 调息: half the quiet room's pace, so a hurt player need not walk home.
 	game.player.hp = 45

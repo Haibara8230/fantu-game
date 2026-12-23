@@ -1,4 +1,5 @@
 extends RefCounted
+const Sources = preload("res://scripts/core/sources.gd")
 ## Commission boards. Operates on a Session.
 ## Boards post a few offers per period (deterministic per world, board and period). Accepted ones live
 ## in player.quests with a deadline; world.quests_taken keeps an offer from being posted twice.
@@ -99,7 +100,11 @@ static func make_offer(s, kind: String, board: String, key: String, rng: RandomN
 		offer.wanted = {"name": s.Feuds.outlaw_name(s, rng), "enemy": str(entry.enemy), "place": str(places[rng.randi_range(0, places.size() - 1)]), "twist": rng.randf() < float(template.twist)}
 		offer.reward = {"stones": int(enemy.reward_stones) * int(template.reward_scale), "xp": int(enemy.reward_xp) * 2}
 	elif template.has("items"):
-		offer.item = template.items[rng.randi_range(0, template.items.size() - 1)]
+		# Never goods the player could not come by yet; one draw either way, so the rest of the board stays.
+		var asked: Array = template.items.filter(func(item_id: String) -> bool: return Sources.within_reach(s, item_id))
+		if asked.is_empty():
+			asked = template.items
+		offer.item = asked[rng.randi_range(0, asked.size() - 1)]
 		offer.reward = {"stones": int(round(float(s.content.item(offer.item).price) * float(offer.count) * float(template.reward_scale))), "xp": 0}
 	elif template.has("places"):
 		offer.place = template.places[rng.randi_range(0, template.places.size() - 1)]
@@ -134,6 +139,19 @@ static func text(s, quest: Dictionary) -> Dictionary:
 		values.enemy_name = s.content.enemies[str(quest.wanted.enemy)].name
 		values.place_name = s.content.locations[str(quest.wanted.place)].name
 	return {"title": str(template.title).format(values), "text": str(template.text).format(values)}
+
+## Where what a commission still lacks is known to be had, or where its beast roams; "" when it lacks nothing.
+static func whereabouts(s, quest: Dictionary) -> String:
+	if quest.has("item") and s.pill_count(str(quest.item)) < int(quest.count):
+		return Sources.line(s, str(quest.item))
+	if quest.has("enemy") and int(quest.get("progress", 0)) < int(quest.count):
+		var places: Array[String] = []
+		for location_id: String in s.content.locations:
+			var place: Dictionary = s.content.locations[location_id]
+			if s.location_visible(location_id) and place.get("hunt", {}).get("table", []).any(func(entry: Dictionary) -> bool: return str(entry.enemy) == str(quest.enemy)):
+				places.append(str(place.name))
+		return "" if places.is_empty() else "历练可遇：%s。" % "、".join(places)
+	return ""
 
 static func accept(s, key: String) -> String:
 	var blocked: String = s.blocked()
@@ -209,6 +227,20 @@ static func deliver(s, key: String) -> String:
 			done += " " + " ".join(milestones)
 		return s.conclude(done)
 	return "没有这件委托。"
+
+## The accepted commissions still short of the goods they ask for: key -> item.
+static func short_of_goods(s) -> Dictionary:
+	var short := {}
+	for quest: Dictionary in s.player.get("quests", []):
+		if quest.has("item") and s.pill_count(str(quest.item)) < int(quest.count):
+			short[str(quest.key)] = str(quest.item)
+	return short
+
+## Whether a commission in hand still wants this enemy beaten, or something only such beasts leave.
+static func sought(s, enemy_id: String) -> bool:
+	if s.player.get("quests", []).any(func(quest: Dictionary) -> bool: return str(quest.get("enemy", "")) == enemy_id and int(quest.progress) < int(quest.count)):
+		return true
+	return short_of_goods(s).values().any(func(item_id: String) -> bool: return s.content.hunted_goods().has(item_id) and Sources.leaves(s, enemy_id, item_id))
 
 ## Counts a defeated enemy toward hunting commissions.
 static func record_kill(s, enemy_id: String) -> void:

@@ -497,7 +497,7 @@ func blocked(in_field: bool = false) -> String:
 	return ""
 
 ## A month at the herbs: the same rounds as 采集灵草 one after another, told as one sum. Anything that
-## asks for the player (a fight, a choice) ends it there.
+## asks for the player (a fight, a choice) ends it there, and so does filling what a commission wants.
 func gather_long() -> String:
 	var reason := blocked()
 	if not reason.is_empty():
@@ -508,10 +508,12 @@ func gather_long() -> String:
 
 func _gather(rounds: int) -> String:
 	var here := str(player.location)
+	var long_stay := rounds > 1
 	var sum := {}
 	var told: Array[String] = []
 	var outing := {}
 	var spent := {"elapsed": 0, "interrupted": false, "by": "", "messages": []}
+	var wanting := Commissions.short_of_goods(self)
 	for turn: int in rounds:
 		var passed := advance_days(content.action_days("gather"))
 		spent.elapsed = int(spent.elapsed) + int(passed.elapsed)
@@ -535,9 +537,15 @@ func _gather(rounds: int) -> String:
 			sum[item_id] = int(sum.get(item_id, 0)) + int(found[item_id])
 		record_deed("gather")
 		told.append_array(Fortune.after_gather(self))
-		if not pending_event.is_empty() or not battle.is_empty() or str(player.location) != here:
+		var still := Commissions.short_of_goods(self)
+		for key: String in wanting:
+			if long_stay and not still.has(key) and player.quests.any(func(quest: Dictionary) -> bool: return str(quest.key) == key):
+				told.append(log_event("gather_enough", {"item": str(wanting[key])}))
+				rounds = turn + 1
+		wanting = still
+		if turn + 1 >= rounds or not pending_event.is_empty() or not battle.is_empty() or str(player.location) != here:
 			break
-	var lines: Array[String] = [log_event("gather_items" if rounds == 1 else "gather_month", {"days": spent.elapsed, "location": here, "loot": loot_code(sum)})]
+	var lines: Array[String] = [log_event("gather_month" if long_stay else "gather_items", {"days": spent.elapsed, "location": here, "loot": loot_code(sum)})]
 	if not outing.is_empty():
 		lines.append(Bonds.finish_outing(self, outing))
 	return conclude(" ".join(lines + told), spent)

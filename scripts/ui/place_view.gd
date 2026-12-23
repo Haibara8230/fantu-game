@@ -382,7 +382,7 @@ static func _spot_action(ui, grid: GridContainer, action: String) -> void:
 				var key: String = offer.key
 				var merit := int(offer.reward.get("contribution", 0))
 				var standing := int(offer.reward.get("standing", 0))
-				_timed(ui, grid, "接下：%s（灵石 %d%s%s%s）" % [shown.title, int(offer.reward.stones), "、修为 %d" % int(offer.reward.xp) if int(offer.reward.xp) > 0 else "", "、贡献 %d" % merit if merit > 0 else "", "、声望 %d" % standing if standing > 0 else ""], func() -> String: return session.accept_commission(key), shown.text)
+				_timed(ui, grid, "接下：%s（灵石 %d%s%s%s）" % [shown.title, int(offer.reward.stones), "、修为 %d" % int(offer.reward.xp) if int(offer.reward.xp) > 0 else "", "、贡献 %d" % merit if merit > 0 else "", "、声望 %d" % standing if standing > 0 else ""], func() -> String: return session.accept_commission(key), (str(shown.text) + "\n" + session.Commissions.whereabouts(session, offer)).strip_edges())
 			for quest: Dictionary in session.player.quests:
 				if not session.Commissions.readable(session, str(quest.board)):
 					continue

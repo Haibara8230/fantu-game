@@ -5,7 +5,7 @@ extends RefCounted
 ## First version of the material tracking in docs/WORLD_EXPANSION.md 7.6 (item 41): the realm's
 ## breakthrough pills, read from the same data the shop, the exchange and the furnace use.
 
-## [{"kind": "shop" | "exchange" | "recipe", "text": String, "ready": bool}], in that order. "ready" is
+## [{"kind": "shop" | "gather" | "hunt" | "person" | "exchange" | "recipe", "text": String, "ready": bool}], in that order. "ready" is
 ## whether the player could take it now (stones, contribution and rank, or every herb in hand).
 static func of(s, item_id: String) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
@@ -24,6 +24,7 @@ static func of(s, item_id: String) -> Array[Dictionary]:
 			if str(drop.item) == item_id:
 				var sealed: bool = s.content.location_sealed(location_id, s.world.flags)
 				result.append({"kind":"gather", "text":"%s采集%s" % [place.name, "（暂时封锁）" if sealed else ""], "ready":not sealed})
+	result.append_array(hunted(s, item_id))
 	for person_id: String in s.content.people:
 		if not bool(s.world.people.get(person_id, {}).get("met", false)):
 			continue
@@ -70,6 +71,33 @@ static func of(s, item_id: String) -> Array[Dictionary]:
 			parts.append("%s %d/%d" % [s.content.item(herb_id).name, held, int(wanted[herb_id])])
 		result.append({"kind": "recipe", "text": "自炼：" + "、".join(parts), "ready": ready})
 	return result
+
+## Where 历练 can win it now: known places whose beasts the player can face leave it behind.
+static func hunted(s, item_id: String) -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	for location_id: String in s.content.locations:
+		var place: Dictionary = s.content.locations[location_id]
+		if not place.has("hunt") or not s.location_visible(location_id):
+			continue
+		var names: Array[String] = []
+		for entry: Dictionary in place.hunt.table:
+			var foe: Dictionary = s.content.enemies[str(entry.enemy)]
+			if leaves(s, str(entry.enemy), item_id) and s.Combat.huntable(s, foe):
+				names.append(str(foe.name))
+		if not names.is_empty():
+			var sealed: bool = s.content.location_sealed(location_id, s.world.flags)
+			result.append({"kind": "hunt", "text": "%s历练，得自%s%s" % [place.name, "、".join(names), "（暂时封锁）" if sealed else ""], "ready": not sealed})
+	return result
+
+## Whether a beast may leave this item behind.
+static func leaves(s, enemy_id: String, item_id: String) -> bool:
+	return s.content.enemies[enemy_id].get("parts", []).any(func(part: Dictionary) -> bool: return str(part.item) == item_id)
+
+## Whether a board may ask the player for this item: beast goods only once some known place yields them.
+static func within_reach(s, item_id: String) -> bool:
+	if not s.content.hunted_goods().has(item_id):
+		return true
+	return not hunted(s, item_id).is_empty()
 
 ## The known sources as one line for a goal's text: "可得于：…；…". Empty when none is known.
 static func line(s, item_id: String) -> String:

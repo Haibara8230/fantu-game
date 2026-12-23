@@ -125,6 +125,42 @@ func _hunts() -> void:
 			game.battle.clear()
 		game.pending_event = {}
 	check(not met.is_empty() and not met.has("ying_lang") and not met.has("chiban_bao") and not met.has("chilian_snake"), "a beginner's hunt meets nothing two sub-stages above (%s)" % str(met.keys()))
+	# The same kind seldom comes twice running, unless a commission has the player looking for it.
+	var fresh := _game()
+	fresh.player.location = "wild"
+	var row: Array[String] = []
+	var sought := 0
+	for round: int in 80:
+		if round == 40:
+			fresh.player.quests = [{"id": "q", "enemy": "wolf_pack", "count": 99, "progress": 0, "deadline": 99999, "template": "hunt", "board": "market", "reward": {"stones": 1, "xp": 1}}]
+		fresh.player.hp = fresh.player.max_hp
+		fresh.act("hunt")
+		if not fresh.battle.is_empty():
+			if round < 40:
+				row.append(str(fresh.battle.enemy_id))
+			elif str(fresh.battle.enemy_id) == "wolf_pack":
+				sought += 1
+			fresh.battle.clear()
+		fresh.pending_event = {}
+	var again := 0
+	for index: int in range(1, row.size()):
+		again += int(row[index] == row[index - 1])
+	check(row.size() >= 30 and again * 5 <= row.size(), "the kind met last time seldom comes again at once (%d of %d)" % [again, row.size()])
+	check(sought >= 16, "one a commission names is found the sooner (%d of 40)" % sought)
+	# Goods only a hunt yields: said where, asked for only when within reach, and their beasts met the sooner.
+	var Sources = load("res://scripts/core/sources.gd")
+	var line: String = Sources.line(fresh, "shanxiao_pelt")
+	check(line.contains("松风岭历练") and line.contains("偷药山魈"), "山魈皮's source names the place and the beast (%s)" % line)
+	check(not Sources.within_reach(fresh, "fu_yi") and Sources.line(fresh, "fu_yi").is_empty(), "蝠翼 is neither asked for nor told of before the 古修洞府 is found")
+	check(Sources.within_reach(fresh, "huichun_grass") and Sources.within_reach(fresh, "wolf_fang"), "what the valley and the ridge yield may be asked for")
+	fresh.player.quests = [{"key": "q", "item": "wolf_fang", "count": 2, "progress": 0}]
+	check(fresh.Commissions.sought(fresh, "wolf") and not fresh.Commissions.sought(fresh, "qinglin_snake"), "a commission for fangs has the player looking for wolves")
+	fresh.player.quests = [{"key": "q", "item": "huichun_grass", "count": 2, "progress": 0}]
+	check(not fresh.Commissions.sought(fresh, "wolf"), "one for herbs does not")
+	fresh.player.quests = []
+	for day: int in [70, 200, 400, 800]:
+		fresh.world.day = day
+		check(not fresh.Commissions.offers(fresh, "market").any(func(offer: Dictionary) -> bool: return str(offer.get("item", "")) == "fu_yi"), "the board on day %d asks for nothing out of reach" % day)
 	# 一招了结 (combat.gd): a nameless foe the realm has outgrown falls without a duel, and pays all the same.
 	var quick := _game()
 	_at(quick, 3)

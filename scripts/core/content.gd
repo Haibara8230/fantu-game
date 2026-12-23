@@ -2964,6 +2964,20 @@ func person_places(person_id: String) -> Array:
 	_places_cache[person_id] = places
 	return places
 
+## Goods only 历练 yields: left by a beast of some place's table, and neither gathered nor sold in a shop.
+var _hunted_goods := {}
+
+func hunted_goods() -> Dictionary:
+	if _hunted_goods.is_empty():
+		for place: Dictionary in locations.values():
+			for entry: Dictionary in place.get("hunt", {}).get("table", []):
+				for part: Dictionary in enemies[str(entry.enemy)].get("parts", []):
+					_hunted_goods[str(part.item)] = true
+		for place: Dictionary in locations.values():
+			for row: Dictionary in place.get("gather", {}).get("table", []) + place.get("shop", []):
+				_hunted_goods.erase(str(row.item))
+	return _hunted_goods
+
 ## The handwritten people who may ever be found at a place, in the order of the table (kept once worked out).
 var _about_cache := {}
 

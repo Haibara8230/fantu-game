@@ -7,6 +7,9 @@ const Autoplay = preload("res://scripts/core/autoplay.gd")
 ## Turn-based duel rules. Operates on a Session; only the combat random stream is used here.
 # How much more readily a hunt meets a beast still worth the fight than one the realm has outgrown.
 const WORTHY_WEIGHT := 3
+## 历练: a beast a commission names is this much likelier; the kind met last time falls to 1/HUNT_SCALE.
+const SOUGHT_WEIGHT := 3
+const HUNT_SCALE := 5
 
 static func start_battle(s, enemy_id: String, opponent_sect: String = "") -> String:
 	if not s.blocked().is_empty() or not s.content.enemies.has(enemy_id):
@@ -32,16 +35,21 @@ static func hunt(s) -> String:
 	var hunting: Dictionary = s.content.locations[str(s.player.location)].get("hunt", {})
 	# Beasts the realm can face, none more than a sub-stage above the player. Those still worth the fight
 	# (cultivation.gd 精进) are met three times as readily as the ones the realm has outgrown, which stay
-	# in the table: a commission or a story may still ask for them.
+	# in the table: a commission or a story may still ask for them. One a commission has the player looking
+	# for is found the sooner; else the kind met last time seldom comes twice running.
 	var open: Array = hunting.get("table", []).filter(func(entry: Dictionary) -> bool:
-		var beast: Dictionary = s.content.enemies[entry.enemy]
-		return int(beast.min_realm) <= int(s.player.realm) and s.Cultivation.foe_gap(s, int(beast.min_realm), int(beast.get("stage", -1))) <= 1)
+		return huntable(s, s.content.enemies[entry.enemy]))
 	if open.is_empty():
 		return "此地没有你应付得来的妖兽。"
 	var weights: Array[int] = []
+	var last := _last_hunted(s)
 	for entry: Dictionary in open:
 		var beast: Dictionary = s.content.enemies[entry.enemy]
-		weights.append(int(entry.weight) * (1 if s.Cultivation.outgrown(s, int(beast.min_realm), int(beast.get("stage", -1))) else WORTHY_WEIGHT))
+		weights.append(int(entry.weight) * (1 if s.Cultivation.outgrown(s, int(beast.min_realm), int(beast.get("stage", -1))) else WORTHY_WEIGHT) * HUNT_SCALE)
+		if s.Commissions.sought(s, str(entry.enemy)):
+			weights[-1] *= SOUGHT_WEIGHT
+		elif str(entry.enemy) == last:
+			weights[-1] = weights[-1] / HUNT_SCALE
 	var passed: Dictionary = s.advance_days(int(hunting.days))
 	if not s.ended.is_empty() or not s.pending_event.is_empty():
 		return s.conclude("", passed)
@@ -59,6 +67,18 @@ static func hunt(s) -> String:
 	var text: String = s.log_event("hunt_start", {"days": passed.elapsed, "location": s.player.location, "enemy": pick})
 	begin_battle(s, pick, "event")
 	return s.conclude(text, passed)
+
+## Whether 历练 may run into this beast now: none more than a sub-stage above the player.
+static func huntable(s, beast: Dictionary) -> bool:
+	return int(beast.min_realm) <= int(s.player.realm) and s.Cultivation.foe_gap(s, int(beast.min_realm), int(beast.get("stage", -1))) <= 1
+
+## What the last 历练 anywhere ran into, by the chronicle; "" when none is remembered.
+static func _last_hunted(s) -> String:
+	for index: int in range(s.chronicle.entries.size() - 1, -1, -1):
+		var entry: Dictionary = s.chronicle.entries[index]
+		if str(entry.id) == "hunt_start":
+			return str(entry.args.get("enemy", ""))
+	return ""
 
 ## Whether the duel just begun is with a nameless foe the realm has outgrown (cultivation.gd): one met by
 ## the way, alone, that no story, grudge, den or wave hangs on, and the player in fair health.
