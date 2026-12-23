@@ -26,8 +26,13 @@ func configure(art: Dictionary, faces_right: bool) -> void:
 	if art.has("tint"):
 		sprite.self_modulate = Color(str(art.tint))
 	var material := ShaderMaterial.new()
-	material.shader = load("res://assets/shaders/hit_flash.gdshader")
+	material.shader = load("res://assets/shaders/actor.gdshader")
 	sprite.material = material
+	var figure: Array = art.get("figure", [0.18, 0.92])
+	material.set_shader_parameter("head", float(figure[0]))
+	material.set_shader_parameter("feet", float(figure[1]))
+	material.set_shader_parameter("behind", -1.0 if bool(art.faces_right) else 1.0)
+	material.set_shader_parameter("offbeat", 0.0 if faces_right else 2.3)
 	add_child(sprite)
 	set_pose("idle")
 
@@ -43,8 +48,15 @@ func set_height(height: float) -> void:
 	sprite.position.y = -ground
 	sprite.scale = Vector2.ONE * base_scale
 
+## Hair and hems stir while a figure in robes stands (0 keeps it still: beasts, or motion turned off).
+func set_sway(amount: float) -> void:
+	sprite.material.set_shader_parameter("sway", 0.0 if definition.has("frame_regions") else amount)
+
 func set_pose(pose_name: String) -> void:
 	var frame_index := int(definition.frames.get(pose_name, definition.frames.idle))
+	if not definition.has("frame_regions"):
+		var grid := Vector2(1.0 / int(definition.columns), 1.0 / int(definition.rows))
+		sprite.material.set_shader_parameter("cell", Vector4((frame_index % int(definition.columns)) * grid.x, (frame_index / int(definition.columns)) * grid.y, grid.x, grid.y))
 	if definition.has("frame_regions"):
 		var region: Array = definition.frame_regions[frame_index]
 		sprite.region_rect = Rect2(region[0], region[1], region[2], region[3])

@@ -34,6 +34,8 @@ var enemy_sect: String = "qingyun"
 var world := Node2D.new()
 var hero
 var enemy
+# The rest of a pack, standing behind the lead.
+var others: Array = []
 var background: Texture2D
 var enemy_names := {}
 var enemy_max_hps := {}
@@ -67,6 +69,14 @@ var qi_view: Control
 var hero_qi := 0
 var enemy_qi := 0
 var qi_cap := 4
+# 破绽 (tempo.gd) as the opponent's row of beads shows it, when the last one lit, and 失衡.
+var poise := 0
+var poise_most := 0
+var poise_lit := -10.0
+var staggered := false
+# Shields as they stand on the stage, drawn as a dome about each figure.
+var hero_shield := 0
+var enemy_shield := 0
 var hero_element := "fire"
 var enemy_element := "fire"
 var busy := false
@@ -112,6 +122,11 @@ func configure(snapshot: Dictionary, enemy_definition: Dictionary) -> void:
 	enemy_element = str(snapshot.battle.get("foe", {}).get("element", enemy_definition.get("element", "fire")))
 	if not enemy_element in ["metal", "water", "wood", "fire", "earth"]:
 		enemy_element = "fire"
+	poise = int(snapshot.battle.get("poise", 0))
+	hero_shield = int(snapshot.battle.get("shield", 0))
+	enemy_shield = int(snapshot.battle.get("foe_shield", 0))
+	staggered = bool(snapshot.battle.get("staggered", false))
+	poise_most = 0 if str(snapshot.battle.get("context", "")) == "tribulation" else int(enemy_definition.get("poise", definitions.rules.duel.tempo.poise))
 	hero_max_hp = int(snapshot.player.max_hp)
 	enemy_hp = int(snapshot.battle.hp)
 	enemy_max_hp = int(enemy_definition.hp)
@@ -128,6 +143,20 @@ func configure(snapshot: Dictionary, enemy_definition: Dictionary) -> void:
 	enemy_art = _enemy_art(enemy_id, snapshot.battle)
 	enemy.configure(enemy_art, false)
 	world.add_child(enemy)
+	if staggered:
+		enemy.set_pose("hit")
+	# 群敌: the others stand behind the lead, a little smaller and in its shade.
+	for member: Dictionary in snapshot.battle.get("pack", []).slice(0, 4):
+		var other = Actor.new()
+		var look := _enemy_art(str(member.enemy_id), {})
+		other.configure(look, false)
+		other.set_meta("human", bool(definitions.enemies[str(member.enemy_id)].get("human", false)))
+		other.set_meta("ratio", float(look.get("height_ratio", 0.64)))
+		other.modulate = Color(0.86, 0.88, 0.92)
+		other.phase = 1.3 * (others.size() + 1)
+		world.add_child(other)
+		world.move_child(other, 0)
+		others.append(other)
 	if enemy_id.begins_with("tribulation"):
 		storm = Storm.new()
 		add_child(storm)
@@ -180,9 +209,19 @@ func _layout() -> void:
 	enemy.set_height(size.y * (0.30 if human_enemy else minf(0.4, float(enemy_art.height_ratio) * 0.5)))
 	hero.position = Vector2(size.x * 0.24, size.y * 0.66)
 	enemy.position = Vector2(size.x * 0.76, size.y * 0.66)
+	for index: int in others.size():
+		others[index].set_height(size.y * (0.27 if bool(others[index].get_meta("human")) else minf(0.32, float(others[index].get_meta("ratio")) * 0.4)))
+		others[index].position = foe_feet(index + 1)
 	if storm != null:
 		storm.fit(size)
 	queue_redraw()
+
+## Where a foe stands: 0 the lead, the others of its pack behind and to the right of it.
+func foe_feet(index: int) -> Vector2:
+	if index == 0:
+		return enemy.position
+	var step := minf(0.086, 0.19 / maxi(1, others.size()))
+	return Vector2(size.x * (0.76 + step * index), size.y * (0.66 - 0.022 * index))
 
 func _process(delta: float) -> void:
 	phase += delta
@@ -192,6 +231,8 @@ func _process(delta: float) -> void:
 	var offset := Vector2(sin(phase * 83.0) + sin(phase * 37.0) * 0.5, cos(phase * 71.0) * 0.6 + sin(phase * 29.0) * 0.3) * amount + kick if motion_enabled else Vector2.ZERO
 	world.scale = Vector2.ONE * (1.0 + zoom)
 	world.position = offset - zoom_focus * zoom
+	for actor in [hero, enemy] + others:
+		actor.set_sway(1.0 if motion_enabled else 0.0)
 	flash_alpha = maxf(0.0, flash_alpha - delta * 2.4)
 	chip_hold = maxf(0.0, chip_hold - delta)
 	if chip_hold <= 0.0:
@@ -222,6 +263,11 @@ func _exit_tree() -> void:
 ## The impact frame over everything: the screen darkened for an instant, and lines bursting from where
 ## a heavy blow landed.
 func _draw_overlay() -> void:
+	for entry: Array in [[hero, hero_shield], [enemy, enemy_shield]]:
+		if int(entry[1]) > 0 and is_instance_valid(entry[0]) and entry[0].modulate.a > 0.5:
+			_draw_dome(entry[0], int(entry[1]))
+	if staggered and is_instance_valid(enemy) and enemy.modulate.a > 0.5:
+		_draw_daze(world.position + (enemy.position + Vector2(0, -enemy.visual_height * 1.0)) * world.scale)
 	if Time.get_ticks_msec() >= impact_until:
 		return
 	overlay.draw_rect(Rect2(Vector2.ZERO, size), Color(0.02, 0.02, 0.03, 0.55))
@@ -231,6 +277,45 @@ func _draw_overlay() -> void:
 		var near := 40.0 + float(i % 4) * 22.0
 		overlay.draw_line(center + axis * near, center + axis * (near + 160.0 + float(i % 3) * 90.0), Color(1, 1, 1, 0.85), 2.0 + float(i % 3), true)
 	overlay.draw_circle(center, 26.0, Color(1, 1, 1, 0.9))
+
+## A shield that stands: a pale dome about the figure, and what it still stops.
+func _draw_dome(actor, amount: int) -> void:
+	var tall: float = actor.visual_height * 0.62 * world.scale.y
+	var center: Vector2 = world.position + (actor.position + Vector2(0, -actor.visual_height * 0.5)) * world.scale
+	var hue := Color("#a9e2ff")
+	var outline := PackedVector2Array()
+	for step: int in 41:
+		outline.append(center + Vector2(cos(TAU * step / 40.0) * 0.86, sin(TAU * step / 40.0)) * tall)
+	overlay.draw_colored_polygon(outline.slice(0, 40), Color(hue, 0.07 + 0.02 * sin(phase * 2.0)))
+	overlay.draw_polyline(outline, Color(hue, 0.55), 2.5, true)
+	# A gleam that slides round the rim.
+	var from := int(fmod(phase * 6.0, 40.0)) if motion_enabled else 26
+	for step: int in 9:
+		overlay.draw_line(outline[(from + step) % 40], outline[(from + step + 1) % 40], Color(1, 1, 1, 0.75 * (1.0 - absf(step - 4.0) / 5.0)), 3.5, true)
+	var scale_by := size.x / 1280.0
+	var badge := ArtLibrary.ui_icon("intent/guard")
+	var at := center + Vector2(-0.70, 0.62) * tall
+	var side := 30.0 * scale_by
+	if badge != null:
+		overlay.draw_texture_rect(badge, Rect2(at - Vector2(side, side * 0.5), Vector2(side, side)), false)
+	var words := str(amount)
+	var font_size := int(22 * scale_by)
+	overlay.draw_string_outline(UiSkin.title_font(), at + Vector2(4, font_size * 0.36), words, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, int(6 * scale_by), Color("#10202b"))
+	overlay.draw_string(UiSkin.title_font(), at + Vector2(4, font_size * 0.36), words, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color("#d9f2ff"))
+
+## 失衡: stars wheeling round the head.
+func _draw_daze(center: Vector2) -> void:
+	var span: float = enemy.visual_height * 0.2
+	for index: int in 5:
+		var angle := phase * (3.2 if motion_enabled else 0.0) + TAU * index / 5.0
+		var at := center + Vector2(cos(angle) * span, sin(angle) * span * 0.3)
+		var near := 0.72 + 0.28 * sin(angle)
+		var points := PackedVector2Array()
+		for corner: int in 10:
+			points.append(at + Vector2.from_angle(-PI / 2 + PI * corner / 5.0) * (9.0 if corner % 2 == 0 else 4.0) * near * size.x / 1280.0)
+		overlay.draw_colored_polygon(points, Color("#ffe08a"))
+		points.append(points[0])
+		overlay.draw_polyline(points, Color("#4a3312"), 1.6, true)
 
 func _draw() -> void:
 	if background == null:
@@ -245,10 +330,10 @@ func _draw() -> void:
 			var x := fmod(phase * 900.0 + i * 197.0, size.x + 240.0) - 120.0
 			draw_line(Vector2(x, y), Vector2(x + 120 + (i % 3) * 40, y), Color(tint_color, backdrop_alpha * 0.5), 2)
 	# Ground shadows remain separate from sprite art.
-	for actor in [hero, enemy]:
-		if actor == null:
+	for actor in [hero, enemy] + others:
+		if actor == null or actor.modulate.a < 0.5:
 			continue
-		var width: float = actor.visual_height * (0.18 if actor == hero or human_enemy else 0.35)
+		var width: float = actor.visual_height * (0.18 if actor == hero or (actor == enemy and human_enemy) or bool(actor.get_meta("human", false)) else 0.35)
 		draw_set_transform(actor.position + Vector2(0, -5), 0, Vector2(1, 0.22))
 		draw_circle(Vector2.ZERO, width, Color(0.1, 0.18, 0.14, 0.22))
 	draw_set_transform(Vector2.ZERO)
@@ -256,6 +341,7 @@ func _draw() -> void:
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE * header_scale)
 	_draw_health(Vector2(12, 4), 410, hero_name, hero_hp, hero_max_hp, Color("#bd3320"), hero_chip)
 	_draw_health(Vector2(858, 4), 410, enemy_name, enemy_hp, enemy_max_hp, Color("#bd3320"), enemy_chip, true)
+	_draw_poise(Vector2(1210, 62))
 	draw_set_transform(Vector2.ZERO)
 	if not banner.is_empty():
 		var text_size := effect_font.get_string_size(banner, HORIZONTAL_ALIGNMENT_LEFT, -1, 18)
@@ -301,6 +387,58 @@ func _draw_health(origin: Vector2, width: float, title: String, hp: int, maximum
 	var hp_text := "%d/%d" % [hp, maximum]
 	var text_width := effect_font.get_string_size(hp_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
 	draw_string(effect_font, Vector2(bar.get_center().x - text_width * 0.5, bar.position.y + 12), hp_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("#fff0cc"))
+
+## 破绽: beads under the opponent's health, filling from the right; all lit, it loses its footing.
+func _draw_poise(right: Vector2) -> void:
+	if poise_most <= 0:
+		return
+	draw_rect(Rect2(right + Vector2(-poise_most * 17.0 - 34.0, -11), Vector2(poise_most * 17.0 + 46.0, 22)), Color(0.05, 0.1, 0.09, 0.55))
+	var lit := poise_most if staggered else mini(poise, poise_most)
+	var pop := clampf(1.0 - (phase - poise_lit) * 2.6, 0.0, 1.0)
+	for index: int in poise_most:
+		var at := right - Vector2(index * 17.0, 0)
+		var on := index < lit
+		var reach := 6.2 + (4.5 * pop if on and index == lit - 1 else 0.0)
+		if staggered:
+			reach += 1.2 * sin(phase * 6.0 + index)
+		var diamond := PackedVector2Array([at + Vector2(0, -reach), at + Vector2(reach, 0), at + Vector2(0, reach), at + Vector2(-reach, 0)])
+		draw_colored_polygon(diamond, (Color("#d8a2ff") if staggered else Color("#ffb547").lerp(Color.WHITE, pop)) if on else Color(0.12, 0.15, 0.13, 0.8))
+		diamond.append(diamond[0])
+		draw_polyline(diamond, Color("#3a2a14") if on else Color("#c8b27a", 0.8), 1.6, true)
+	var words := "失衡" if staggered else "破绽"
+	_draw_plate(right + Vector2(-poise_most * 17.0 - 28.0, 6), words, 60.0, 15, Color("#e9c8ff") if staggered else Color("#f6e0ae"))
+
+## A word over an actor, larger than the numbers: 打断, 挡下, 失衡.
+func _shout(actor, words: String, color: Color) -> void:
+	var label := Label.new()
+	label.text = words
+	label.add_theme_font_override("font", UiSkin.title_font())
+	label.add_theme_font_size_override("font_size", 46)
+	label.add_theme_color_override("font_color", color)
+	label.add_theme_color_override("font_outline_color", Color("#2a1d18"))
+	label.add_theme_constant_override("outline_size", 10)
+	label.z_index = 9
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	world.add_child(label)
+	label.reset_size()
+	label.pivot_offset = label.size * 0.5
+	label.position = actor.position + Vector2(0, -actor.visual_height * 1.12) - label.size * 0.5
+	label.scale = Vector2.ONE * 2.1
+	label.rotation = -0.05
+	var settle := create_tween()
+	settle.tween_property(label, "scale", Vector2.ONE, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	var fade := create_tween().set_parallel(true)
+	fade.tween_property(label, "position:y", label.position.y - 26, 0.9).set_delay(0.25)
+	fade.tween_property(label, "modulate:a", 0.0, 0.35).set_delay(0.75)
+	fade.chain().tween_callback(label.queue_free)
+
+## Shards flying out of what was broken.
+func _shatter(at: Vector2, color: Color) -> void:
+	SpriteFx.play(world, at, SpriteFx.recipes().get("heavy", []), color, Vector2.RIGHT, 1.0)
+	SpriteFx.play(world, at, SpriteFx.recipe("impact", "ice_shatter"), color, Vector2.RIGHT, 1.3)
+	if motion_enabled:
+		impact_point = at
+		impact_until = Time.get_ticks_msec() + 60
 
 ## A nameplate's words, outlined so that they read over any sky.
 func _draw_plate(at: Vector2, words: String, width: float, font_size: int, color: Color) -> void:
@@ -391,6 +529,45 @@ func play(events: Array[Dictionary]) -> void:
 				banner = str(event.name)
 				if motion_enabled:
 					await _pause(0.2)
+			"poise":
+				poise = int(event.poise)
+				poise_most = int(event.most)
+				poise_lit = phase
+				sound.emit("chain")
+				if motion_enabled:
+					await _pause(0.12)
+			"break":
+				banner = "%s · 破去%s" % [str(event.name), str(event.broken)]
+				_shout(enemy, "打断！" if str(event.broken) != "护罩" else "破盾！", Color("#ffdf8a"))
+				enemy_shield = 0
+				_shatter(enemy.chest(), Color("#ffe9b0"))
+				enemy.squash(Vector2(1.14, 0.88), 0.4)
+				add_trauma(0.4, Vector2.RIGHT)
+				_emit_cue("impact", "impact_ice")
+				await _freeze(0.09)
+				await _pause(0.4)
+			"parry":
+				_shout(hero, "挡下！", Color("#bfe9ff"))
+				_effect(sects[hero_sect].guard_vfx, hero.chest(), hero.chest(), 0.6, Color("#bfe9ff"))
+				hero.set_pose("guard")
+				hero.squash(Vector2(1.06, 0.95), 0.3)
+				add_trauma(0.2, Vector2.LEFT)
+				_emit_cue("guard")
+				await _pause(0.4)
+				hero.set_pose("idle")
+			"stagger":
+				staggered = true
+				banner = "%s失衡" % enemy_name.get_slice(" · ", 0)
+				_shout(enemy, "失衡！", Color("#e3bcff"))
+				_shatter(enemy.chest(), Color("#d8a2ff"))
+				enemy.set_pose("hit")
+				enemy.squash(Vector2(1.2, 0.8), 0.6)
+				SpriteFx.play(world, enemy.position, SpriteFx.recipes().get("dust", []), Color.WHITE, Vector2.UP, 1.2)
+				add_trauma(0.7, Vector2.RIGHT)
+				_emit_cue("impact")
+				sound.emit("impact_heavy")
+				await _freeze(0.14)
+				await _pause(0.65)
 			"phase":
 				# A boss changes its ways (combat.gd phases): its name over the stage and a shudder.
 				banner = str(event.get("name", ""))
@@ -429,6 +606,10 @@ func play(events: Array[Dictionary]) -> void:
 				guarding.squash(Vector2(1.06, 0.95), 0.3)
 				if int(event.get("shield", 0)) > 0:
 					_number(guarding, int(event.shield), true, false, "护盾 %d" % int(event.shield))
+					if foe_guard:
+						enemy_shield = int(event.shield)
+					else:
+						hero_shield = int(event.shield)
 				_emit_cue("guard")
 				await _pause(0.25)
 				guarding.set_pose("idle")
@@ -440,11 +621,17 @@ func play(events: Array[Dictionary]) -> void:
 			"next_foe":
 				var fade := create_tween()
 				fade.tween_property(enemy, "modulate:a", 0.0, 0.2)
+				if not others.is_empty():
+					fade.parallel().tween_property(others.pop_front(), "modulate:a", 0.0, 0.2)
 				await fade.finished
 				enemy_name = enemy_names.get(str(event.enemy_id), enemy_name)
 				enemy_max_hp = int(enemy_max_hps.get(str(event.enemy_id), enemy_max_hp))
 				enemy_hp = int(event.hp_after)
 				enemy_chip = enemy_hp
+				poise = 0
+				enemy_shield = 0
+				staggered = false
+				enemy.set_pose("idle")
 				banner = "%s 顶了上来" % enemy_name
 				var back := create_tween()
 				back.tween_property(enemy, "modulate:a", 1.0, 0.25)
@@ -486,7 +673,7 @@ func play(events: Array[Dictionary]) -> void:
 				await _pause(0.55)
 	banner = ""
 	hero.set_pose("idle")
-	enemy.set_pose("idle")
+	enemy.set_pose("hit" if staggered else "idle")
 	busy = false
 
 func _attack(event: Dictionary) -> void:
@@ -505,7 +692,7 @@ func _attack(event: Dictionary) -> void:
 	var hit_count: int = int(event.get("hits", skill.get("hits", 1)))
 	var art_name: String = str(event.get("name", skill.get("name", enemy_name)))
 	var lineage: String = str(event.get("legacy", ""))
-	banner = art_name + (" · 传承" if not lineage.is_empty() else "") + (" · 反击" if event.actor == "enemy" else "") + {"克": " · 克制", "被克": " · 被克"}.get(str(event.get("counter", "")), "")
+	banner = art_name + (" · 传承" if not lineage.is_empty() else "") + (" · 反击" if event.actor == "enemy" else "") + {"克": " · 克制", "被克": " · 被克"}.get(str(event.get("counter", "")), "") + (" · 重复，半效" if bool(event.get("repeated", false)) else "")
 	# From 玄阶 an art gathers before it is released; from 地阶 a rune circle opens under the caster and
 	# the stage takes the art's color; at 天阶 the duel darkens, slows and the camera pushes in.
 	var charge := float(layers.get("charge", 0.0))
@@ -581,6 +768,10 @@ func _attack(event: Dictionary) -> void:
 		var displayed_hp: int = int(event.hp_after) if hit_index == hit_count - 1 else before_hp
 		if hit_index == 0 and int(event.get("absorbed", 0)) > 0:
 			_number(target, int(event.absorbed), false, false, "护盾 −%d" % int(event.absorbed))
+			if target == enemy:
+				enemy_shield = maxi(0, enemy_shield - int(event.absorbed))
+			else:
+				hero_shield = maxi(0, hero_shield - int(event.absorbed))
 		await _hit(target, target_home, event.actor == "player", portion, displayed_hp, push_direction, profile, color, layers, str(event.get("element", "")), visual_id, tier)
 		if hit_index < hit_count - 1:
 			await _pause(0.08)
@@ -595,7 +786,7 @@ func _attack(event: Dictionary) -> void:
 	target.position = target_home
 	attacking.set_pose("idle")
 	attacking.idle_enabled = true
-	target.set_pose("idle")
+	target.set_pose("hit" if staggered and target == enemy else "idle")
 	target.flash(0)
 	await _pause(0.08)
 

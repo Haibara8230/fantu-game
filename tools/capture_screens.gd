@@ -223,6 +223,20 @@ func _run() -> void:
 	main.set_view("place")
 	s.start_battle("disciple")
 	await _shot("18_battle")
+	# 应对 (tempo.gd): a wound-up blow about to land with a repeated art, then an opponent off its feet.
+	s.battle.intent = [{"kind": "attack", "move": "x", "name": "断江一剑", "min": 26, "max": 32, "landing": true}]
+	s.battle.poise = 4
+	s.battle.turn_casts = {"qi_strike": 1}
+	main.set_view("place")
+	await _shot("18d_landing")
+	s.battle.intent = [{"kind": "charge", "move": "x", "name": "断江一剑", "min": 26, "max": 32}, {"kind": "guard", "move": "x", "name": "剑幕", "amount": 14}]
+	s.battle.shield = 20
+	main.set_view("place")
+	await _shot("18e_preparing")
+	s.battle.staggered = true
+	s.battle.intent = [{"kind": "staggered", "name": "失衡，出不了手"}]
+	main.set_view("place")
+	await _shot("18f_staggered")
 	# The duel's teaching card as a bubble beside 结束回合.
 	main.set_guide_enabled(true)
 	await _shot("18a_battle_card")

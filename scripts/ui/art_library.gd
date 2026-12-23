@@ -113,9 +113,15 @@ static func technique_icon(t: Dictionary) -> Texture2D:
 	if t.is_empty():
 		return null
 	var element := str(t.get("element", "metal"))
-	var kind := technique_kind(t)
 	var grade := clampi(int(t.get("tier", 1)) - 1, 0, 5)
-	return _composed("t:%s:%s:%d" % [kind, element, grade], ["backs/" + element, "arts/%s_%s" % [kind, element], "frames/grade_%d" % grade])
+	return _composed("t:%s:%d" % [_art_part(t), grade], ["backs/" + element, _art_part(t), "frames/grade_%d" % grade])
+
+## The figure of an art: its own (`arts/own_<id>.svg`) when it is a named one, else its kind's in its element.
+static func _art_part(t: Dictionary) -> String:
+	var own := "arts/own_" + str(t.get("id", ""))
+	if not str(t.get("id", "")).contains(":") and FileAccess.file_exists(ICONS + own + ".svg"):
+		return own
+	return "arts/%s_%s" % [technique_kind(t), str(t.get("element", "metal"))]
 
 ## A 宝物's icon: its element's back (plain without one), its base in the tier's material, the tier's frame.
 static func gear_icon(item: Dictionary) -> Texture2D:
@@ -133,9 +139,8 @@ static func manual_icon(content, item: Dictionary) -> Texture2D:
 	if taught.is_empty():
 		return null
 	var element := str(taught.get("element", "metal"))
-	var kind := technique_kind(taught)
 	var grade := clampi(int(taught.get("tier", 1)) - 1, 0, 5)
-	return _composed("j:%s:%s:%d" % [kind, element, grade], ["backs/" + element, "arts/%s_%s" % [kind, element], "frames/grade_%d" % grade, "slip"])
+	return _composed("j:%s:%d" % [_art_part(taught), grade], ["backs/" + element, _art_part(taught), "frames/grade_%d" % grade, "slip"])
 
 ## A catalogue item's icon (data/items.json): its own drawing with its back, in the frame of its 品级.
 ## null for an item nobody drew yet.

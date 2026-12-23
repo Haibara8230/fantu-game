@@ -456,7 +456,7 @@ func _run() -> void:
 	await process_frame
 	while main.presenting:
 		await process_frame
-	check(_screen("Label").contains("教学 · 斗法  1 / 3") and _screen("Label").contains("或点图标选择神通") and _button("[1] ") != null, "the first duel explains the controls with the bound keys")
+	check(_screen("Label").contains("教学 · 斗法 · 看招应对  1 / 4") and _screen("Label").contains("破气指") and _button("[1] ") != null, "the first duel explains the controls with the bound keys")
 	check(_button("结束回合") != null and _button("结束回合").has_theme_stylebox_override("normal") and _button("守御") == null, "and points at the button it speaks of")
 	for frame: int in 3:
 		await process_frame
@@ -471,7 +471,7 @@ func _run() -> void:
 	check(_button("速战") != null, "the dock offers to finish the duel quickly")
 	_button("记录").pressed.emit()
 	check(main.battle_record_open and _texts(main.center, "Label").contains("展开斗法"), "记录 shows the duel's latest entries")
-	check(_button("结束回合") != null and _texts(main.center, "Label").contains("对手下一回合：") and _button("[2] ").tooltip_text.contains("火"), "the dock shows 结束回合, the arts' orb costs, and the stage the opponent's intent")
+	check(_button("结束回合") != null and main.center.find_child("IntentView", true, false) != null and _button("[2] ").tooltip_text.contains("火"), "the dock shows 结束回合, the arts' orb costs, and the stage the opponent's intent")
 	main.toggle_battle_record()
 	main.session.battle.orbs = ["fire", "fire", "wood", "wood"]
 	main.render()

@@ -27,6 +27,8 @@ var cancel: Button
 var turn_label: Label
 var count_label: Label
 var payment_hint: Label
+# Next turn's qi (tempo.gd forecast), shown one turn ahead beside the pool.
+var coming_row := HBoxContainer.new()
 var selected := ""
 var busy := false
 var pulse := 0.0
@@ -131,6 +133,16 @@ func _build() -> void:
 			key.position = Vector2(3, 0)
 			key.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			button.add_child(key)
+			# 半效: already cast this turn, so a second cast does half (tempo.gd).
+			var half: Label = ui.label("半", 14, Color("#fff0d0"))
+			half.name = "Half"
+			half.position = Vector2(40, 38)
+			half.add_theme_font_override("font", UiSkin.title_font())
+			half.add_theme_color_override("font_outline_color", Color("#8c2f1c"))
+			half.add_theme_constant_override("outline_size", 8)
+			half.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			half.visible = false
+			button.add_child(half)
 		art_buttons.append(button)
 	var release: Dictionary = session.Combat.release_of(session)
 	var weapon := _button("", Vector2(113, 111), Vector2(59, 59), func() -> void: ui.battle_action("release"), "兵刃 · 祭出（D）")
@@ -203,9 +215,39 @@ func _build() -> void:
 	count_label.position = Vector2(982, 72)
 	count_label.tooltip_text = "回合末最多保留 %d 颗灵气" % session.Combat.hand_cap(session)
 	controls.add_child(count_label)
+	var coming_words: Label = ui.label("下回合", 14, Color("#e5d49d"))
+	coming_words.add_theme_font_override("font", UiSkin.title_font())
+	coming_words.add_theme_color_override("font_outline_color", Color("#0d211d"))
+	coming_words.add_theme_constant_override("outline_size", 6)
+	coming_words.position = Vector2(1000, 102)
+	coming_words.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	controls.add_child(coming_words)
+	coming_row.name = "ComingQi"
+	coming_row.position = Vector2(1000, 124)
+	coming_row.add_theme_constant_override("separation", 1)
+	coming_row.mouse_filter = Control.MOUSE_FILTER_PASS
+	controls.add_child(coming_row)
 	_button("记录", Vector2(993, 185), Vector2(44, 30), ui.toggle_battle_record, "查看斗法记录")
 	_button("探查", Vector2(1043, 185), Vector2(44, 30), ui.toggle_battle_scout, "神识探查")
 	_button("更多", Vector2(1093, 185), Vector2(44, 30), ui.toggle_battle_more, "撤离、符箓、求援和特殊招式")
+
+## The qi the next turn brings, already drawn: what to keep and what to spend can be planned with it.
+func _show_coming() -> void:
+	for bead: Node in coming_row.get_children():
+		coming_row.remove_child(bead)
+		bead.queue_free()
+	var forecast: Dictionary = ui.session.Combat.Tempo.forecast(ui.session)
+	var names: Array[String] = []
+	for element: String in forecast.orbs:
+		var bead := Art.icon_rect("orbs/" + element, 23)
+		bead.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		coming_row.add_child(bead)
+		names.append(str(ui.session.content.element_info(element).name))
+	if int(forecast.more) > 0:
+		coming_row.add_child(ui.label("+%d" % int(forecast.more), 15, Color("#f5edcf")))
+	if forecast.orbs.is_empty():
+		coming_row.add_child(ui.label("无", 15, Color("#f5edcf")))
+	coming_row.tooltip_text = "下回合吸收的灵气：%s%s" % ["、".join(names) if not names.is_empty() else "无", "，另有 %d 颗未知" % int(forecast.more) if int(forecast.more) > 0 else ""]
 
 func refresh() -> void:
 	var session = ui.session
@@ -217,6 +259,8 @@ func refresh() -> void:
 			button.disabled = true
 		return
 	var locked: bool = busy or ui.presenting
+	if not locked or coming_row.get_child_count() == 0:
+		_show_coming()
 	var skills: Array[String] = session.active_skills()
 	for index: int in art_buttons.size():
 		var id: String = skills[index] if index < skills.size() else ""
@@ -227,7 +271,9 @@ func refresh() -> void:
 			var reason: String = session.Combat.skill_block(session, art)
 			var affordable: bool = session.Combat.affordable(held, art.cost) and reason.is_empty()
 			button.disabled = button.disabled or not affordable
-			button.tooltip_text = "%s\n%s%s" % [art.name, art.description, "\n" + reason if not reason.is_empty() else ""]
+			var again: bool = session.Combat.Tempo.casts(session, id) > 0
+			button.tooltip_text = "%s\n%s%s%s" % [art.name, art.description, "\n本回合已施展过：再用只有一半效果，也不露破绽。" if again else "", "\n" + reason if not reason.is_empty() else ""]
+			button.get_node("Half").visible = again
 			button.get_child(0).modulate = Color(1, 1, 1, 1) if affordable else Color(0.38, 0.43, 0.4, 1)
 			button.modulate = Color("#ffe5a4") if id == selected else Color.WHITE
 	var groups: Array = ELEMENTS.filter(func(e: String) -> bool: return reserved.count(e) > 0)

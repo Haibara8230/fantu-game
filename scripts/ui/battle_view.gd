@@ -3,6 +3,7 @@ extends RefCounted
 const BattleStage = preload("res://scripts/presentation/battle_stage.gd")
 const PlaceView = preload("res://scripts/ui/place_view.gd")
 const ArtLibrary = preload("res://scripts/ui/art_library.gd")
+const IntentView = preload("res://scripts/ui/intent_view.gd")
 const RECORD_LINES := 6
 const STATUS_NAMES := {"burn": "灼烧", "weaken": "寒蚀", "sunder": "破甲", "slow": "冰封", "bleed": "流血", "entangle": "缠绕", "wound": "禁疗", "focus": "蓄势", "minions": "帮手", "fervor": "秘术", "frozen": "冻结"}
 const FOE_COLOR := Color("#f0b49a")
@@ -26,6 +27,9 @@ static func render(ui) -> void:
 	center.add_child(battle_stage)
 	battle_stage.sound.connect(ui.audio.cue)
 	_corners(ui, battle_stage)
+	var intents := IntentView.new()
+	battle_stage.add_child(intents)
+	intents.configure(ui, battle_stage)
 	var dock = preload("res://scripts/ui/battle_dock.gd").new()
 	ui.battle_dock = dock
 	dock.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -34,8 +38,8 @@ static func render(ui) -> void:
 	battle_stage.qi_view = dock
 	if ui.battle_record_open:
 		var record := PanelContainer.new()
-		record.position = Vector2(24, 165)
-		record.custom_minimum_size = Vector2(540, 160)
+		record.position = Vector2(24, 100)
+		record.custom_minimum_size = Vector2(540, 60)
 		record.add_theme_stylebox_override("panel", ui.style(Color(0.03, 0.07, 0.08, 0.94), Color("#8d915d"), 10))
 		if ui.battle_secret_open:
 			var rows := VBoxContainer.new()
@@ -51,7 +55,8 @@ static func render(ui) -> void:
 			lines.custom_minimum_size.x = 500
 			record.add_child(lines)
 		battle_stage.add_child(record)
-	if not ui.battle_more_open and b.get("pack", []).is_empty():
+	_pack_plates(ui, battle_stage)
+	if not ui.battle_more_open:
 		return
 	var panel := PanelContainer.new()
 	panel.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
@@ -121,18 +126,6 @@ static func render(ui) -> void:
 		thrown.disabled = not reason.is_empty()
 		_small(thrown)
 		side.add_child(thrown)
-	# 群敌: whom the arts strike (连击 catch the others for a third).
-	var pack: Array = session.battle.get("pack", [])
-	if not pack.is_empty():
-		var aimed := int(session.battle.get("target", 0))
-		var foes: Array = [{"enemy_id": session.battle.enemy_id, "hp": session.battle.hp}] + pack
-		for foe_index: int in foes.size():
-			var member: Dictionary = session.content.enemies[str(foes[foe_index].enemy_id)]
-			var mark := "◆ " if foe_index == aimed else ""
-			var pick: Button = ui.button("%s%s %d/%d" % [mark, member.name, int(foes[foe_index].hp), int(member.hp)], func() -> void: ui.battle_action("target:%d" % foe_index), "以神通攻击%s（不占回合）。%s" % [member.name, "领头的按意图出手，其余每回合各扑一次；连击神通会波及其余对手。" if foe_index == 0 else "围攻者：每回合各扑一次。打倒领头的，下一个顶上来。"])
-			pick.disabled = foe_index == aimed
-			_small(pick)
-			side.add_child(pick)
 	var allies: Array[String] = session.duel_allies()
 	if bool(session.battle.get("array", false)) and session.Dao.value(session, "array_drive") > 0:
 		var drive: Button = ui.button("驱阵", func() -> void: ui.battle_action("drive_array"), "本回合驱动一次现有阵法，触发护罩。")
@@ -198,6 +191,42 @@ static func _small(target: Button) -> void:
 static func _number(value: float) -> String:
 	return str(snappedf(value, 0.01))
 
+## 群敌: a plate at each foe's feet: a click turns the arts on it (连击 catch the others for a third).
+static func _pack_plates(ui, stage: Control) -> void:
+	var session = ui.session
+	var pack: Array = session.battle.get("pack", [])
+	if pack.is_empty():
+		return
+	var layer := Control.new()
+	layer.name = "PackPlates"
+	layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	stage.add_child(layer)
+	var aimed := int(session.battle.get("target", 0))
+	var foes: Array = [{"enemy_id": session.battle.enemy_id, "hp": session.battle.hp}] + pack
+	var plates: Array[Button] = []
+	for index: int in foes.size():
+		var member: Dictionary = session.content.enemies[str(foes[index].enemy_id)]
+		var most := int(session.battle.foe.hp) if index == 0 and session.battle.has("foe") else int(member.hp)
+		var pick: Button = ui.button("%s%s\n%d/%d" % ["◆ " if index == aimed else "", member.name, int(foes[index].hp), most], func() -> void: ui.battle_action("target:%d" % index), "以神通攻击%s（不占回合）。%s" % [member.name, "领头的按意图出手，其余每回合各扑一次；连击神通会波及其余对手。" if index == 0 else "围攻者：每回合各扑一次。打倒领头的，下一个顶上来。"])
+		pick.disabled = index == aimed
+		pick.custom_minimum_size = Vector2(100, 46)
+		pick.add_theme_font_size_override("font_size", 13)
+		pick.add_theme_stylebox_override("disabled", ui.style(Color(0.3, 0.12, 0.08, 0.82), Color("#ffce7a"), 4))
+		pick.add_theme_stylebox_override("normal", ui.style(Color(0.05, 0.1, 0.09, 0.78), Color("#8d915d"), 4))
+		pick.add_theme_color_override("font_disabled_color", Color("#ffe6b4"))
+		layer.add_child(pick)
+		plates.append(pick)
+	var place := func() -> void:
+		for index: int in plates.size():
+			var factor: float = stage.size.x / 1280.0
+			plates[index].scale = Vector2.ONE * factor
+			plates[index].reset_size()
+			var feet: Vector2 = stage.foe_feet(index)
+			plates[index].position = Vector2(minf(feet.x - plates[index].size.x * factor * 0.5, stage.size.x - (plates[index].size.x + 4.0) * factor), stage.size.y * 0.67 + 6.0 * factor)
+	stage.resized.connect(place)
+	place.call_deferred()
+
 ## Over the stage: the player's shield and lingering effects at the top left, the opponent's intent,
 ## shield, effects and orbs at the top right.
 static func _corners(ui, stage: Control) -> void:
@@ -219,7 +248,8 @@ static func _corners(ui, stage: Control) -> void:
 		var left := _corner(ui, stage, "", Color("#cfe9e1"), mine)
 		left.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
 		left.position = Vector2(16, 60)
-	var lines: Array[String] = ["对手下一回合：" + intent_text(session)]
+	# What it means to do next stands over its head (intent_view.gd); here only what no badge tells.
+	var lines: Array[String] = extra_lines(session)
 	# 遁速: the quicker moves first and gets away more readily.
 	lines.append("遁速 · 你 %d / 对手 %d%s" % [session.Combat.speed(session), session.Combat.foe_speed(session), "（对手抢得先手）" if bool(b.get("foe_led", false)) and int(b.turn) == 1 else ""])
 	# 死斗: lost, the life ends (a save from its start is kept).
@@ -241,7 +271,8 @@ static func _corners(ui, stage: Control) -> void:
 	right.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 	right.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	right.offset_right = -16
-	right.offset_top = 60
+	right.offset_top = 80
+	right.name = "FoeCorner"
 
 ## A panel over a corner of the stage: lines of text, then the lingering effects as badges
 ## (assets/art/ui/status), each with its figure and turns, the full words when the pointer rests on it.
@@ -293,6 +324,24 @@ static func _corner(ui, stage: Control, text: String, color: Color, effects: Arr
 	stage.add_child(box)
 	return box
 
+## 天劫's bolts left and the others of a pack, who strike beside the lead.
+static func extra_lines(session) -> Array[String]:
+	var parts: Array[String] = []
+	# 天劫: the bolts left, and how much of the next one is dispersed.
+	if session.battle.get("context", "") == "tribulation":
+		parts.append("余 %d 道天雷；攻击神通的三成化作散雷（已散 %d）" % [int(session.battle.hp), int(session.battle.get("dispel", 0)) * session.Combat.DISPEL_PERCENT / 100])
+	# 群敌: the others strike too, each once a turn.
+	var pack: Array = session.battle.get("pack", [])
+	if not pack.is_empty():
+		var low := 0
+		var high := 0
+		for member: Dictionary in pack:
+			var enemy: Dictionary = session.content.enemies[str(member.enemy_id)]
+			low += int(round(float(enemy.damage_min) * session.Combat.PACK_BLOW))
+			high += int(round(float(enemy.damage_max) * session.Combat.PACK_BLOW))
+		parts.append("另有 %d 个围攻（合计约 %d–%d）" % [pack.size(), low, high])
+	return parts
+
 ## "赤焰诀 12–15 · 金钟罩 护盾 18": what the opponent means to do next.
 static func intent_text(session) -> String:
 	var parts: Array[String] = []
@@ -313,19 +362,7 @@ static func intent_text(session) -> String:
 				parts.append("%s 护盾 %d" % [entry.name, int(entry.amount)])
 			_:
 				parts.append(str(entry.name))
-	# 天劫: the bolts left, and how much of the next one is dispersed.
-	if session.battle.get("context", "") == "tribulation":
-		parts.append("余 %d 道天雷；攻击神通的三成化作散雷（已散 %d）" % [int(session.battle.hp), int(session.battle.get("dispel", 0)) * session.Combat.DISPEL_PERCENT / 100])
-	# 群敌: the others strike too, each once a turn.
-	var pack: Array = session.battle.get("pack", [])
-	if not pack.is_empty():
-		var low := 0
-		var high := 0
-		for member: Dictionary in pack:
-			var enemy: Dictionary = session.content.enemies[str(member.enemy_id)]
-			low += int(round(float(enemy.damage_min) * session.Combat.PACK_BLOW))
-			high += int(round(float(enemy.damage_max) * session.Combat.PACK_BLOW))
-		parts.append("另有 %d 个围攻（合计约 %d–%d）" % [pack.size(), low, high])
+	parts.append_array(extra_lines(session))
 	return " · ".join(parts) if not parts.is_empty() else "不明"
 
 ## "护盾 18  ·  灼烧 4（余 2 回合）".
