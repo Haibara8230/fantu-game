@@ -1,10 +1,12 @@
 extends RefCounted
-## The title screen over the interface: a new journey in three steps (opening.gd) — 灵根, 来历 (a
-## ready-made life), 道号 with the difficulty — or, under 自定义, page by page: the points, the roots and
-## one entry on each page of talents; or continuing a saved one.
+## The start screen over the interface: the title (title_view.gd), then a new journey in three steps
+## (opening.gd) — 灵根 on a ring of the five elements, 来历 (a ready-made life), 道号 with the difficulty —
+## or, under 自定义, page by page: the points, the roots and one entry on each page of talents.
 const ArtLibrary = preload("res://scripts/ui/art_library.gd")
 const Talents = preload("res://scripts/core/talents.gd")
 const TalentCards = preload("res://scripts/ui/talent_cards.gd")
+const TitleView = preload("res://scripts/ui/title_view.gd")
+const RootWheel = preload("res://scripts/ui/root_wheel.gd")
 const Opening = preload("res://scripts/core/opening.gd")
 ## The kinds of effect a talent page can be filtered by, each by the modifiers that make it.
 const EFFECTS := {
@@ -26,18 +28,18 @@ static func build(ui) -> void:
 	welcome_layer.color = Color(0.025, 0.045, 0.055, 0.97)
 	welcome_layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	ui.add_child(welcome_layer)
-	# The title stands before the mountains, darkened so that the scroll stays the brightest thing.
-	var scenery := TextureRect.new()
-	scenery.texture = ArtLibrary.texture(ArtLibrary.fullscreen_location_path("sect"))
-	scenery.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	scenery.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	scenery.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	scenery.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	scenery.modulate = Color(0.62, 0.68, 0.7)
-	welcome_layer.add_child(scenery)
+	TitleView.backdrop(ui, welcome_layer)
+	# Over the choosing the mountains darken, so that the scroll stays the brightest thing.
+	var veil := ColorRect.new()
+	veil.name = "Veil"
+	veil.color = Color(0.03, 0.07, 0.09, 0.42)
+	veil.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	welcome_layer.add_child(veil)
 	# The skip box lives on the overview page; none until it is drawn.
 	ui.skip_intro = null
 	var scroll := ScrollContainer.new()
+	scroll.name = "Choosing"
 	scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	scroll.offset_top = 14
 	scroll.offset_bottom = -14
@@ -48,7 +50,7 @@ static func build(ui) -> void:
 	centered.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.add_child(centered)
 	var panel: PanelContainer = ui.panel()
-	panel.custom_minimum_size.x = 940
+	panel.custom_minimum_size.x = 1000
 	centered.add_child(panel)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 10)
@@ -56,11 +58,11 @@ static func build(ui) -> void:
 	var heading := HBoxContainer.new()
 	heading.add_theme_constant_override("separation", 22)
 	box.add_child(heading)
-	heading.add_child(ui.label("凡 途", 48, ui.GOLD))
-	var motto: Label = ui.label("一介凡身，问道长生。", 22)
-	motto.tooltip_text = "开发版 · Windows 单机 · 本地存档"
-	motto.size_flags_vertical = Control.SIZE_SHRINK_END
-	heading.add_child(motto)
+	heading.add_child(ui.label("新的旅程", 34, ui.GOLD))
+	var space := Control.new()
+	space.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	heading.add_child(space)
+	heading.add_child(ui.button("返回", func() -> void: show_title(ui), "回到开始画面"))
 	var name_input := LineEdit.new()
 	ui.name_input = name_input
 	name_input.placeholder_text = "道号（最多 16 字）"
@@ -82,12 +84,31 @@ static func build(ui) -> void:
 	ui.welcome_body = body
 	box.add_child(body)
 	_render(ui)
-	var continue_button: Button = ui.button("继续旅程", ui.continue_saved)
-	continue_button.disabled = not (ui.auto_store.has_save() or ui.manual_store.has_save())
-	box.add_child(continue_button)
+	TitleView.build(ui, welcome_layer)
+	# From within a journey 新旅程 has been asked for already.
 	if ui.started:
-		box.add_child(ui.button("返回当前旅程", ui.close_welcome))
-	name_input.grab_focus()
+		choose(ui)
+	else:
+		show_title(ui)
+
+static func show_title(ui) -> void:
+	_front(ui, true)
+
+## 新的旅程: the choosing opens over the mountains.
+static func choose(ui) -> void:
+	_front(ui, false)
+
+static func _front(ui, title: bool) -> void:
+	ui.welcome_layer.get_node("TitleFront").visible = title
+	ui.welcome_layer.get_node("Choosing").visible = not title
+	ui.welcome_layer.get_node("Veil").visible = not title
+	if title:
+		for slip: Button in ui.welcome_layer.get_node("TitleFront/TitleSlips").get_children():
+			if not slip.disabled:
+				slip.grab_focus()
+				return
+	elif ui.name_input.visible:
+		ui.name_input.grab_focus()
 
 ## The three steps of a new journey, unless 自定义 is chosen.
 const STEPS: Array[Dictionary] = [{"id": "roots", "name": "一 · 灵根"}, {"id": "life", "name": "二 · 来历"}, {"id": "name", "name": "三 · 道号"}]
@@ -166,8 +187,13 @@ static func _render(ui) -> void:
 	body.add_child(nav)
 	if int(ui.welcome_page) > 0:
 		nav.add_child(ui.button("上一页", func() -> void: goto(ui, int(ui.welcome_page) - 1)))
+	var push := Control.new()
+	push.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	nav.add_child(push)
 	if int(ui.welcome_page) < all.size() - 1:
-		nav.add_child(ui.button("下一页", func() -> void: goto(ui, int(ui.welcome_page) + 1)))
+		var next: Button = ui.button("下一页", func() -> void: goto(ui, int(ui.welcome_page) + 1))
+		next.custom_minimum_size = Vector2(180, 46)
+		nav.add_child(next)
 
 ## 来历: a ready-made life, each a few talents that go together; none is a fair start too.
 static func _lives(ui, body: VBoxContainer) -> void:
@@ -181,14 +207,13 @@ static func _lives(ui, body: VBoxContainer) -> void:
 	var taken: String = Opening.life_of(content, ui.welcome_choice)
 	for life: Dictionary in Opening.data(content).lives:
 		var id := str(life.id)
-		var card: Button = ui.button("%s\n%s\n%s" % [life.name, life.text, life.line], func() -> void:
+		var card: Button = ui.button(str(life.name), func() -> void:
 			Opening.take_life(content, ui.welcome_choice, id)
 			_render(ui), "\n".join(life.picks.values().map(func(talent: Variant) -> String: return TalentCards.tooltip(content, str(talent)))))
 		card.toggle_mode = true
 		card.button_pressed = id == taken
-		card.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		card.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		card.custom_minimum_size = Vector2(270, 132)
+		card.custom_minimum_size = Vector2(300, 158)
+		_life_face(ui, card, life)
 		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		grid.add_child(card)
 	var plain: Button = ui.button("寻常人家，什么都不带", func() -> void:
@@ -198,9 +223,59 @@ static func _lives(ui, body: VBoxContainer) -> void:
 	plain.button_pressed = ui.welcome_choice.get("picks", {}).is_empty()
 	body.add_child(plain)
 
+## A life's card: the thing it is known by, its name, where one comes from and what that is good for.
+static func _life_face(ui, card: Button, life: Dictionary) -> void:
+	# The button's own words give way to the ones laid out on it.
+	for part: String in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color", "font_focus_color"]:
+		card.add_theme_color_override(part, Color.TRANSPARENT)
+	var face := HBoxContainer.new()
+	face.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 10)
+	face.add_theme_constant_override("separation", 10)
+	face.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	card.add_child(face)
+	var picture := TextureRect.new()
+	picture.texture = ArtLibrary.texture("res://assets/art/lives/%s.png" % life.id)
+	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	picture.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	picture.custom_minimum_size.x = 92
+	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	face.add_child(picture)
+	var words := VBoxContainer.new()
+	words.add_theme_constant_override("separation", 3)
+	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	words.alignment = BoxContainer.ALIGNMENT_CENTER
+	words.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	face.add_child(words)
+	words.add_child(ui.label(str(life.name), 21, ui.GOLD))
+	for line: Array in [[life.text, ui.INK], [life.line, Color("#9cc9a4")]]:
+		var told: Label = ui.paragraph(str(line[0]), line[1])
+		told.add_theme_font_size_override("font_size", 14)
+		words.add_child(told)
+
 ## The last step: how hard duels are, what one is and brings, and off.
-static func _name_step(ui, body: VBoxContainer) -> void:
+static func _name_step(ui, outer: VBoxContainer) -> void:
 	var content = ui.session.content
+	var beside := HBoxContainer.new()
+	beside.add_theme_constant_override("separation", 26)
+	outer.add_child(beside)
+	var frame: Dictionary = ArtLibrary.actor_frame("hero", "idle")
+	if not frame.is_empty():
+		var atlas := AtlasTexture.new()
+		atlas.atlas = frame.texture
+		atlas.region = frame.region
+		var figure := TextureRect.new()
+		figure.texture = atlas
+		figure.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		figure.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		figure.custom_minimum_size = Vector2(270, 340)
+		figure.flip_h = not bool(frame.faces_right)
+		beside.add_child(figure)
+	var body := VBoxContainer.new()
+	body.add_theme_constant_override("separation", 12)
+	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	body.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	beside.add_child(body)
 	body.add_child(ui.paragraph("斗法的难易，一局定下便不能改。"))
 	var row := HFlowContainer.new()
 	row.add_theme_constant_override("h_separation", 8)
@@ -246,14 +321,23 @@ static func _challenge(ui, body: VBoxContainer) -> void:
 		choice.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		body.add_child(choice)
 
+## What a number of roots is like to live with.
+const GRADE_WORDS := {1: "一条路走到黑，也走得最快", 2: "快，也还有个转圜", 3: "不快不慢，路子不缺", 4: "样样都沾，样样都慢", 5: "人都说修不成，偏有人不信"}
+
 static func _roots(ui, body: VBoxContainer) -> void:
 	var content = ui.session.content
 	var spec: Dictionary = content.rules.spirit_roots
 	var custom := bool(ui.welcome_choice.get("custom", false))
 	body.add_child(ui.paragraph("先选品类，再点选对应个数的五行。灵根越少修炼越快，花的点数也越多；四灵根、伪灵根反倒返还点数。" if custom else "灵根越少，修炼越快，能用的灵气也越专一；灵根多，路子就宽。先选几行，再点选是哪几行。"))
-	var kinds := HFlowContainer.new()
-	kinds.add_theme_constant_override("h_separation", 8)
-	body.add_child(kinds)
+	# The grades down the left, the ring of the elements beside them.
+	var side := HBoxContainer.new()
+	side.add_theme_constant_override("separation", 46)
+	body.add_child(side)
+	var kinds := VBoxContainer.new()
+	kinds.add_theme_constant_override("separation", 6 if custom else 10)
+	kinds.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	kinds.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	side.add_child(kinds)
 	for grade: Dictionary in spec.grades:
 		var count := int(grade.count)
 		var price: int = Opening.root_cost(content, count)
@@ -262,11 +346,14 @@ static func _roots(ui, body: VBoxContainer) -> void:
 			_render(ui))
 		kind.toggle_mode = true
 		kind.button_pressed = int(ui.welcome_choice.root_count) == count
+		kind.text += "　" + str(GRADE_WORDS.get(count, ""))
+		kind.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		kind.custom_minimum_size.y = 42 if custom else 50
 		kinds.add_child(kind)
-	var elements := HBoxContainer.new()
-	elements.add_theme_constant_override("separation", 8)
-	body.add_child(elements)
 	var roots: Array = ui.welcome_choice.get("roots", [])
+	var wheel := RootWheel.new(custom)
+	wheel.roots = roots
+	side.add_child(wheel)
 	for element: String in spec.elements:
 		var picked := element
 		var toggle: Button = ui.button(str(spec.names[element]), func() -> void:
@@ -275,8 +362,7 @@ static func _roots(ui, body: VBoxContainer) -> void:
 		toggle.toggle_mode = true
 		toggle.button_pressed = element in roots
 		toggle.disabled = int(ui.welcome_choice.root_count) >= 5
-		toggle.custom_minimum_size.x = 64
-		elements.add_child(toggle)
+		wheel.add(toggle, element)
 	var count := int(ui.welcome_choice.root_count)
 	if roots.size() == count:
 		body.add_child(ui.label("灵根 · %s" % content.root_title(roots), 18, ui.GOLD))

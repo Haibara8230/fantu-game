@@ -1950,6 +1950,10 @@ func continue_saved() -> void:
 func _unhandled_key_input(event: InputEvent) -> void:
 	if not event is InputEventKey or not event.pressed or event.echo:
 		return
+	# Esc in the choosing goes back to the title.
+	if is_instance_valid(welcome_layer) and event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE and not started and not settings_dialog.visible:
+		WelcomeScreen.show_title(self)
+		return
 	if presenting or is_instance_valid(welcome_layer) or new_game_dialog.visible or settings_dialog.visible:
 		return
 	if not session.battle.is_empty():

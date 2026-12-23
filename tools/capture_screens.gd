@@ -58,6 +58,9 @@ func _run() -> void:
 	main.session.encounters_enabled = false
 	# Cards switched off by an earlier run would stay off in the capture's own user dir.
 	main.set_guide_enabled(true)
+	await create_timer(1.0).timeout
+	await _shot("01_title")
+	main.WelcomeScreen.choose(main)
 	await _shot("01_welcome")
 	_press("金")
 	_press("木")

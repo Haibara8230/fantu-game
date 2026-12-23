@@ -152,7 +152,8 @@ class Route extends Control:
 	## Walks the figure from where it was last drawn to where the player now is.
 	func arrive(from_node: String) -> void:
 		var target := at(str(session.world.trip.at)) + STANCE
-		if from_node.is_empty() or from_node == str(session.world.trip.at):
+		# Nor from a spot of some other walk.
+		if from_node.is_empty() or from_node == str(session.world.trip.at) or session.Expedition.spec(session, id, from_node).is_empty():
 			walker = target
 			queue_redraw()
 			return

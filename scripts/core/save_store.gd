@@ -68,6 +68,14 @@ func save_game(session) -> bool:
 	generation = next_generation
 	return true
 
+## Who the newest valid save is about: {"name", "realm", "stage", "day"}, or {} without one.
+func brief() -> Dictionary:
+	var candidates := _candidates()
+	if candidates.is_empty():
+		return {}
+	var saved: Dictionary = candidates[0].session
+	return {"name": str(saved.player.get("name", "")), "realm": int(saved.player.get("realm", 0)), "stage": int(saved.player.get("stage", 0)), "day": int(saved.world.get("day", 0))}
+
 func load_game(session) -> bool:
 	last_error = ""
 	var candidates := _candidates()

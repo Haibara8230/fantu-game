@@ -79,6 +79,19 @@ func _screen() -> void:
 	await process_frame
 	main.guide_enabled = false
 	main.autosave_enabled = true
+	# The title first (title_view.gd): nothing to go on with yet; 新的旅程 opens the choosing, 返回 and Esc close it.
+	var front: Control = main.welcome_layer.get_node("TitleFront")
+	var choosing: Control = main.welcome_layer.get_node("Choosing")
+	var slips: Node = front.get_node("TitleSlips")
+	check(front.visible and not choosing.visible and slips.get_node("Slip_继续旅程").disabled and slips.has_node("Slip_离开"), "the title stands alone, with no journey to go on with")
+	slips.get_node("Slip_新的旅程").pressed.emit()
+	check(choosing.visible and not front.visible, "a new journey opens the choosing")
+	var escape := InputEventKey.new()
+	escape.keycode = KEY_ESCAPE
+	escape.pressed = true
+	main._unhandled_key_input(escape)
+	check(front.visible and not choosing.visible, "Esc goes back to the title")
+	slips.get_node("Slip_新的旅程").pressed.emit()
 	check(_button(main.welcome_layer, "一 · 灵根") != null and _button(main.welcome_layer, "出身") == null and _button(main.welcome_layer, "修士 · 20 点") == null, "a new journey is three steps, no pages of talents")
 	for element: String in ["金", "木", "火"]:
 		_button(main.welcome_layer, element).pressed.emit()
@@ -112,6 +125,11 @@ func _screen() -> void:
 	check(main.session.pending_event.get("id", "") == "rushi_inn", "and the quarrel downstairs is 陆承舟's")
 	check(main.auto_store.has_save(), "the journey itself is saved")
 	main._show_welcome()
+	check(main.welcome_layer.get_node("Choosing").visible and main.welcome_layer.get_node("TitleFront/TitleSlips").has_node("Slip_返回旅程"), "asked for within a journey, the choosing opens at once")
+	var saved: Dictionary = load("res://scripts/ui/title_view.gd").brief(main)
+	check(saved.get("name", "") == "守桥人" and saved.get("realm", "") == "炼气初期" and str(saved.get("date", "")).contains("历元"), "the title tells whose journey is saved (%s)" % [saved])
+	for life: Dictionary in main.session.content.opening_data.lives:
+		check(ResourceLoader.exists("res://assets/art/lives/%s.png" % life.id), str(life.name) + " has its picture")
 	for element: String in ["金", "木", "火"]:
 		_button(main.welcome_layer, element).pressed.emit()
 	main.name_input.text = "再来"
