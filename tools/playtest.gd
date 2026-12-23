@@ -759,7 +759,7 @@ func _learn() -> bool:
 	for art_id: String in s.active_skills():
 		if s.comprehend_block(art_id).is_empty() and int(s.Layers.comprehend_cost(s, art_id).days) <= 36 and int(s.Layers.comprehend_cost(s, art_id).stones) == 0:
 			_charge("study")
-			_say("COMPREHEND", s.comprehend(art_id))
+			_say("COMPREHEND", s.behind_door(s.comprehend.bind(art_id), "功法"))
 			return true
 	return false
 

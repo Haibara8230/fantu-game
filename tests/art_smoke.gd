@@ -32,11 +32,13 @@ func _run() -> void:
 			var drawn: bool = ArtLibrary.texture(ArtLibrary.scene_path(location_id, spot.id)) != null
 			check(drawn, location_id + "/" + str(spot.id) + " has dedicated art")
 	var roads: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/roads.json"))
+	var homes: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/homes.json"))
+	check(homes.events.keys().all(func(event_id: String) -> bool: return not ArtLibrary.event_prop(event_id).is_empty()), "every small thing at home has its picture")
 	var scenes: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/scenes.json"))
 	for event_id: String in art.event_props:
 		var prop := ArtLibrary.event_prop(event_id)
 		if not prop.is_empty():
-			check((roads.events.has(event_id) or events.has(event_id) or scenes.events.has(event_id)) and ResourceLoader.exists(str(prop.texture)) and ResourceLoader.exists(ArtLibrary.prop_ground(prop)) and float(prop.height) > 0.1 and float(prop.height) < 0.8, event_id + " has its thing and its ground")
+			check((roads.events.has(event_id) or homes.events.has(event_id) or events.has(event_id) or scenes.events.has(event_id)) and ResourceLoader.exists(str(prop.texture)) and ResourceLoader.exists(ArtLibrary.prop_ground(prop)) and float(prop.height) > 0.1 and float(prop.height) < 0.8, event_id + " has its thing and its ground")
 	for event_id: String in art.event_art:
 		check(events.has(event_id) and ArtLibrary.texture(ArtLibrary.event_art(event_id)) != null, event_id + " points to a loadable illustration")
 	var main = load("res://scenes/main.tscn").instantiate()

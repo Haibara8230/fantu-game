@@ -1,0 +1,1256 @@
+{
+ "_note": "住处的小事：在宗门静室或云来客栈闭关、参悟满些日子，出来时撞见一件（events.gd roll_home，规则 rules.home_event）。只在炼气期，各来一次；content.gd 载入时并入 events.json 与 world_flags。",
+ "flags": [
+  "home_cat_came",
+  "home_ladle_known",
+  "home_letter_fly",
+  "home_letter_true",
+  "home_snore_met"
+ ],
+ "events": {
+  "home_bell": {
+   "title": "少了一下",
+   "trigger": "home",
+   "location": "sect",
+   "weight": 4,
+   "conditions": [
+    {
+     "affiliation": "qingyun"
+    },
+    {
+     "not": {
+      "realm_at_least": 1
+     }
+    }
+   ],
+   "text": "青云山早上敲钟，一百零八下。你闭关这些日子，天天听，听得骨头里都有数了。\n\n今天是一百零七下。\n\n出了静室，钟楼底下蹲着敲钟的小弟子，两手拢在袖子里，脸比钟还青：“师兄，你数了没有？”",
+   "choices": [
+    {
+     "id": "no",
+     "label": "“没数。”",
+     "effects": [
+      {
+       "mind": 2
+      }
+     ],
+     "chronicle": "小弟子松了一口气，松到一半又提了起来：“那你怎么知道我问的是什么？”"
+    },
+    {
+     "id": "tell",
+     "label": "“一百零七。”",
+     "effects": [
+      {
+       "mind": 1
+      },
+      {
+       "xp": 25
+      }
+     ],
+     "chronicle": "小弟子点点头，爬上楼，补了一下。那天满山的人都抬起头，互相看了看，谁也没说什么。"
+    },
+    {
+     "id": "climb",
+     "label": "陪他上去，补最后那一下。",
+     "effects": [
+      {
+       "mind": 4
+      }
+     ],
+     "chronicle": "钟槌比看着沉。你撞上去，半座山的鸟都飞了起来。小弟子在旁边小声说：“撞重了。”"
+    }
+   ]
+  },
+  "home_steps": {
+   "title": "三千级",
+   "trigger": "home",
+   "location": "sect",
+   "weight": 4,
+   "conditions": [
+    {
+     "affiliation": "qingyun"
+    },
+    {
+     "not": {
+      "realm_at_least": 1
+     }
+    }
+   ],
+   "text": "轮到你扫山门。三千级台阶，从上往下扫。\n\n扫到一半，你碰见一个老杂役，从下往上扫。他扫得很慢，扫过的地方，叶子比没扫的还多。\n\n他看见你在看，把扫帚往身后藏了藏：“扫干净了，他们就叫我去挑水。”",
+   "choices": [
+    {
+     "id": "leave",
+     "label": "把自己那半边也留几片。",
+     "effects": [
+      {
+       "mind": 3
+      }
+     ],
+     "chronicle": "第二天管事的来查，看了半天台阶，说今年的叶子落得真匀。"
+    },
+    {
+     "id": "carry",
+     "label": "“水我替你挑。”",
+     "effects": [
+      {
+       "hp": -8
+      },
+      {
+       "contribution": 6
+      },
+      {
+       "mind": 2
+      }
+     ],
+     "chronicle": "你挑了一上午的水。下山时三千级台阶干干净净，一片叶子也没有。老杂役坐在最底下那级，扫帚放在膝盖上，像是抱着个孩子。"
+    },
+    {
+     "id": "sweep",
+     "label": "不说话，把整条都扫了。",
+     "effects": [
+      {
+       "contribution": 8
+      }
+     ],
+     "chronicle": "你扫完最后一级，抬头一看，最上头又落了一层。扫帚靠在墙上，老杂役已经挑水去了。"
+    }
+   ]
+  },
+  "home_ladle": {
+   "title": "手抖",
+   "trigger": "home",
+   "location": "sect",
+   "weight": 4,
+   "conditions": [
+    {
+     "affiliation": "qingyun"
+    },
+    {
+     "not": {
+      "realm_at_least": 1
+     }
+    }
+   ],
+   "text": "饭堂打菜的大娘，手抖。\n\n内门弟子来，手不抖。外门弟子来，勺子里的肉一块一块地往回掉，掉到只剩汤。\n\n今天轮到你。勺子悬在半空，肉已经掉了两块。大娘看着你，你看着勺子。",
+   "choices": [
+    {
+     "id": "steady",
+     "label": "伸手扶住她的手腕：“您老当心。”",
+     "effects": [
+      {
+       "mind": 2
+      },
+      {
+       "flag": "home_ladle_known"
+      }
+     ],
+     "chronicle": "勺子稳了。大娘愣了一下，把那勺菜连肉带汤扣进你碗里，低声说：“三年了，头一个扶的。”"
+    },
+    {
+     "id": "bowl",
+     "label": "把碗举高，贴着勺子底。",
+     "effects": [
+      {
+       "mind": 1
+      },
+      {
+       "hp": 10
+      },
+      {
+       "flag": "home_ladle_known"
+      }
+     ],
+     "chronicle": "掉下来的都掉进了你碗里。后头排队的人看见了，第二天，一整排的碗都举得老高。"
+    },
+    {
+     "id": "greens",
+     "label": "“我爱吃菜。”",
+     "effects": [
+      {
+       "mind": 3
+      },
+      {
+       "flag": "home_ladle_known"
+      }
+     ],
+     "chronicle": "大娘的手停住了。从那天起，你的碗里菜比谁都多。肉还是没有。"
+    }
+   ]
+  },
+  "home_snore": {
+   "title": "龟息",
+   "trigger": "home",
+   "location": "sect",
+   "weight": 4,
+   "conditions": [
+    {
+     "affiliation": "qingyun"
+    },
+    {
+     "not": {
+      "realm_at_least": 1
+     }
+    }
+   ],
+   "text": "隔壁屋住着个姓牛的师兄，夜里打呼噜。墙是木头的，你那碗水放在桌上，水面一圈一圈地动。\n\n你去敲门。牛师兄披着衣服出来，很严肃：“这不是呼噜，是龟息功。”",
+   "choices": [
+    {
+     "id": "learn",
+     "label": "“那请师兄教我。”",
+     "effects": [
+      {
+       "xp": 30
+      },
+      {
+       "mind": 1
+      },
+      {
+       "flag": "home_snore_met"
+      }
+     ],
+     "chronicle": "你学了三晚，也打起来了。两边的呼噜合在一处，中间那堵墙安静了，轮到对门来敲门。"
+    },
+    {
+     "id": "wall",
+     "label": "把床搬到另一头去。",
+     "effects": [
+      {
+       "mind": 2
+      },
+      {
+       "flag": "home_snore_met"
+      }
+     ],
+     "chronicle": "你搬床的时候，听见隔壁也在搬。第二天一问，牛师兄说：“我怕吵着你。”两张床还是隔着一堵墙。"
+    },
+    {
+     "id": "count",
+     "label": "不敲了，听着入定。",
+     "effects": [
+      {
+       "mind": 4
+      },
+      {
+       "flag": "home_snore_met"
+      }
+     ],
+     "chronicle": "三长一短，三长一短。听到第七夜，你忽然发觉自己的气也跟着走了三长一短。说不上是谁的功夫。"
+    }
+   ]
+  },
+  "home_snore_again": {
+   "title": "静了",
+   "trigger": "home",
+   "location": "sect",
+   "weight": 9,
+   "conditions": [
+    {
+     "affiliation": "qingyun"
+    },
+    {
+     "not": {
+      "realm_at_least": 1
+     }
+    },
+    {
+     "flag": "home_snore_met"
+    }
+   ],
+   "text": "夜里太静，你反倒醒了。\n\n隔壁没有声音。你躺着等了半个时辰，还是没有。你爬起来去敲门，门没闩。牛师兄盘腿坐在床上，头顶冒着白气，睁开一只眼睛：“别吵，在突破。”",
+   "choices": [
+    {
+     "id": "guard",
+     "label": "在门口坐下，替他守着。",
+     "effects": [
+      {
+       "mind": 4
+      },
+      {
+       "xp": 30
+      }
+     ],
+     "chronicle": "天亮时屋里“咚”的一声。牛师兄从床上滚了下来，抱着你的腿喊：“成了！”喊完就睡着了。三长一短。"
+    },
+    {
+     "id": "shut",
+     "label": "把门带上，回去睡。",
+     "effects": [
+      {
+       "mind": 2
+      }
+     ],
+     "chronicle": "后半夜，呼噜又响了。比从前低了半个调，听着像是进了一层。你翻了个身，睡得很沉。"
+    }
+   ],
+   "apart": {
+    "home_snore": 150
+   }
+  },
+  "home_letter": {
+   "title": "会飞了",
+   "trigger": "home",
+   "location": "sect",
+   "weight": 4,
+   "conditions": [
+    {
+     "affiliation": "qingyun"
+    },
+    {
+     "not": {
+      "realm_at_least": 1
+     }
+    }
+   ],
+   "text": "新来的小师弟不识字，拿着纸笔来找你，请你替他写封家书。\n\n“就写我一切都好。”他想了想，“写我会飞了。”\n\n你看着他。他上个月才学会不把灵气从鼻子里漏出去。",
+   "choices": [
+    {
+     "id": "fly",
+     "label": "照写：“娘，我会飞了。”",
+     "effects": [
+      {
+       "mind": 2
+      },
+      {
+       "flag": "home_letter_fly"
+      }
+     ],
+     "chronicle": "他把信看了好几遍，其实一个字也不认得。末了指着一处问：“这个字是飞吗？”那是个“娘”字。"
+    },
+    {
+     "id": "true",
+     "label": "写：“还不会飞，快了。”",
+     "effects": [
+      {
+       "mind": 3
+      },
+      {
+       "flag": "home_letter_true"
+      }
+     ],
+     "chronicle": "你念给他听。他脸红了，过了一会儿又说：“那再添一句，说我吃得饱。”"
+    },
+    {
+     "id": "teach",
+     "label": "教他自己写那个“飞”字。",
+     "effects": [
+      {
+       "mind": 4
+      },
+      {
+       "flag": "home_letter_fly"
+      }
+     ],
+     "chronicle": "他写了一下午，写得满纸都是翅膀。信寄出去的时候，只有那一个字是他自己写的，比别的字大三倍。"
+    }
+   ]
+  },
+  "home_letter_fly_back": {
+   "title": "穿厚些",
+   "trigger": "home",
+   "location": "sect",
+   "weight": 9,
+   "conditions": [
+    {
+     "affiliation": "qingyun"
+    },
+    {
+     "not": {
+      "realm_at_least": 1
+     }
+    },
+    {
+     "flag": "home_letter_fly"
+    }
+   ],
+   "text": "小师弟的家书回来了。他攥着信跑来找你，路上摔了一跤，信举得高高的，没脏。\n\n你念给他听：\n\n“儿：听说你会飞了，娘跟村里人都说了。天上风大，飞的时候穿厚些。别飞太高，早些下来吃饭。”\n\n他听完，站着没动。",
+   "choices": [
+    {
+     "id": "again",
+     "label": "把最后一句再念一遍。",
+     "effects": [
+      {
+       "mind": 5
+      }
+     ],
+     "chronicle": "你念了三遍。那天夜里后山有个影子从台阶上往下跳，跳了一整夜，最远的一回，跳过了七级。"
+    },
+    {
+     "id": "coat",
+     "label": "下山替他买件厚衣裳。",
+     "effects": [
+      {
+       "mind": 4
+      },
+      {
+       "stones": -3
+      }
+     ],
+     "chronicle": "衣裳大了两号，袖子盖过了手。他说不碍事，飞起来鼓风。",
+     "conditions": [
+      {
+       "stones_at_least": 3
+      }
+     ]
+    }
+   ],
+   "apart": {
+    "home_letter": 120
+   }
+  },
+  "home_letter_true_back": {
+   "title": "会走路",
+   "trigger": "home",
+   "location": "sect",
+   "weight": 9,
+   "conditions": [
+    {
+     "affiliation": "qingyun"
+    },
+    {
+     "not": {
+      "realm_at_least": 1
+     }
+    },
+    {
+     "flag": "home_letter_true"
+    }
+   ],
+   "text": "小师弟的家书回来了，请你念。\n\n“儿：不会飞不要紧，你爹活了五十年也不会。会走路就行，会走路就能回家。”\n\n信里还夹着一双鞋垫，针脚很密。",
+   "choices": [
+    {
+     "id": "read",
+     "label": "念慢些。",
+     "effects": [
+      {
+       "mind": 5
+      }
+     ],
+     "chronicle": "他把鞋垫垫进鞋里，在屋里走了两圈，又走了两圈。你没有催他。"
+    },
+    {
+     "id": "reply",
+     "label": "铺开纸：“回信写什么？”",
+     "effects": [
+      {
+       "mind": 4
+      },
+      {
+       "xp": 25
+      }
+     ],
+     "chronicle": "他想了很久，说：“就写，会走路。”"
+    }
+   ],
+   "apart": {
+    "home_letter": 120
+   }
+  },
+  "home_crane": {
+   "title": "仙鹤",
+   "trigger": "home",
+   "location": "sect",
+   "weight": 4,
+   "conditions": [
+    {
+     "affiliation": "qingyun"
+    },
+    {
+     "not": {
+      "realm_at_least": 1
+     }
+    }
+   ],
+   "text": "山门养着一只仙鹤，据说有灵性，只认有缘人。\n\n你打它旁边过，它歪着头看了你一会儿，走上前来，庄重地、缓缓地，把你腰上的钱袋叼走了。",
+   "choices": [
+    {
+     "id": "chase",
+     "label": "追。",
+     "effects": [
+      {
+       "hp": -6
+      },
+      {
+       "stones": 3
+      },
+      {
+       "mind": 1
+      }
+     ],
+     "chronicle": "你追了半座山。鹤窝里有七只钱袋，一只鞋，一块长老的腰牌。你把自己的拿了回来，顺手多拿了三块灵石的辛苦费。"
+    },
+    {
+     "id": "bow",
+     "label": "朝它拱拱手，等着。",
+     "effects": [
+      {
+       "stones": -4
+      },
+      {
+       "mind": 5
+      }
+     ],
+     "chronicle": "它也朝你点了点头。钱袋第二天挂在你门上，少了四块灵石，多了一根白羽。"
+    },
+    {
+     "id": "fish",
+     "label": "拿条小鱼跟它换。",
+     "effects": [
+      {
+       "mind": 3
+      }
+     ],
+     "chronicle": "它把鱼吃了，把钱袋还了，然后跟着你走了一路。往后你每回路过，它都看你的手。"
+    }
+   ]
+  },
+  "home_margin": {
+   "title": "此处不通",
+   "trigger": "home",
+   "location": "sect",
+   "weight": 4,
+   "conditions": [
+    {
+     "affiliation": "qingyun"
+    },
+    {
+     "not": {
+      "realm_at_least": 1
+     }
+    }
+   ],
+   "text": "藏经阁的《青木吐纳法》，借的人多，页边写满了字。\n\n“此处不通。”下头添着：“通了。”再下头，同一个人的字：“又不通了。”\n\n字迹很年轻，落款是顾长庚，日子是六十年前。",
+   "choices": [
+    {
+     "id": "ask",
+     "label": "拿着书去问顾长老。",
+     "effects": [
+      {
+       "xp": 40
+      },
+      {
+       "relation": [
+        "gu_changgeng",
+        3
+       ]
+      }
+     ],
+     "chronicle": "顾长庚看了半天那三行字，胡子动了动：“这是谁写的。”他合上书，又翻开，指着那一段给你讲了一个时辰。讲完说：“现在也还是时通时不通。”"
+    },
+    {
+     "id": "add",
+     "label": "在底下添一行：“我也不通。”",
+     "effects": [
+      {
+       "mind": 4
+      },
+      {
+       "xp": 20
+      }
+     ],
+     "chronicle": "过了些日子你再借这本书，底下又多了四行，四个人的字，写的都是：“我也是。”"
+    },
+    {
+     "id": "follow",
+     "label": "照着他不通的地方，往下练。",
+     "effects": [
+      {
+       "xp": 60
+      },
+      {
+       "hp": -10
+      }
+     ],
+     "chronicle": "果然不通。你岔了一口气，咳了半天，倒咳明白了：六十年前他是在这儿咳的。"
+    }
+   ]
+  },
+  "home_drill": {
+   "title": "前头那位",
+   "trigger": "home",
+   "location": "sect",
+   "weight": 4,
+   "conditions": [
+    {
+     "affiliation": "qingyun"
+    },
+    {
+     "not": {
+      "realm_at_least": 1
+     }
+    }
+   ],
+   "text": "月初演剑，外门弟子都站在坪上，一齐出剑。\n\n你前头那位使错了一式，该往左，他往右。他后头的人跟着往右，再后头也往右。整整一列人，朝着错的那边刺了出去。\n\n下一式就到你了。",
+   "choices": [
+    {
+     "id": "right",
+     "label": "往左。",
+     "effects": [
+      {
+       "xp": 45
+      },
+      {
+       "mind": 1
+      }
+     ],
+     "chronicle": "就你一个人往左。台上的长老看了过来。收剑之后他把那一列人都留下重练，也留了你，叫你站在头里。"
+    },
+    {
+     "id": "along",
+     "label": "跟着往右。",
+     "effects": [
+      {
+       "mind": 3
+      },
+      {
+       "contribution": 4
+      }
+     ],
+     "chronicle": "一列人错得整整齐齐。台上的长老看了很久，对旁边的人说：“这个变招，是谁改的？挺好。”"
+    },
+    {
+     "id": "cough",
+     "label": "咳一声。",
+     "effects": [
+      {
+       "mind": 2
+      },
+      {
+       "contribution": 6
+      }
+     ],
+     "chronicle": "前头那位肩膀一抖，剑从右边硬拐到了左边，画了个很大的圈。散了之后他来问你，那个圈好不好看。"
+    }
+   ]
+  },
+  "home_well": {
+   "title": "后山的井",
+   "trigger": "home",
+   "location": "sect",
+   "weight": 4,
+   "conditions": [
+    {
+     "affiliation": "qingyun"
+    },
+    {
+     "not": {
+      "realm_at_least": 1
+     }
+    }
+   ],
+   "text": "夜里口渴，你去后山打水。\n\n桶放下去，月亮在井里碎了，又慢慢拼起来。拼好之后，月亮旁边多了一扇窗，窗里亮着灯。\n\n你抬头。天上只有月亮。",
+   "choices": [
+    {
+     "id": "wait",
+     "label": "趴在井沿上，等着看。",
+     "effects": [
+      {
+       "mind": 4
+      },
+      {
+       "xp": 20
+      }
+     ],
+     "chronicle": "窗里有个影子走过去，又走回来，像是在找什么东西。云过来把月亮遮了。再亮起来的时候，井里只有你自己的脸。"
+    },
+    {
+     "id": "pebble",
+     "label": "丢一颗石子下去。",
+     "effects": [
+      {
+       "mind": 2
+      }
+     ],
+     "chronicle": "水花落定，窗还在，灯灭了。你站了很久，总觉得是自己把人家吵醒了。"
+    },
+    {
+     "id": "draw",
+     "label": "照常把水打上来。",
+     "effects": [
+      {
+       "mind": 3
+      },
+      {
+       "qi": 20
+      }
+     ],
+     "chronicle": "水很甜。你喝到桶底，桶底有一点光，晃了晃，也喝下去了。"
+    }
+   ]
+  },
+  "home_sword_names": {
+   "title": "起个名",
+   "trigger": "home",
+   "location": "sect",
+   "weight": 4,
+   "conditions": [
+    {
+     "affiliation": "qingyun"
+    },
+    {
+     "not": {
+      "realm_at_least": 1
+     }
+    }
+   ],
+   "text": "几个外门弟子围在树下，给自己的剑起名。\n\n一把叫“断岳”。一把叫“惊鸿”。一把叫“三年没回家”。\n\n最边上那个憋了半天，说他那把就叫“剑”。大伙笑起来。他急了，抬头看见你：“你评评理！”",
+   "choices": [
+    {
+     "id": "sword",
+     "label": "“这个好。省得别人问。”",
+     "effects": [
+      {
+       "mind": 4
+      }
+     ],
+     "chronicle": "他把剑举起来，举得很高。后来全山的人都认得那把剑，因为别的剑名字都记不住。"
+    },
+    {
+     "id": "home",
+     "label": "“我喜欢三年没回家。”",
+     "effects": [
+      {
+       "mind": 4
+      }
+     ],
+     "chronicle": "那人低头看了看自己的剑：“其实是四年。起名的时候是三年。”"
+    },
+    {
+     "id": "own",
+     "label": "把自己的剑也递过去：“替我起一个。”",
+     "effects": [
+      {
+       "mind": 3
+      },
+      {
+       "xp": 20
+      }
+     ],
+     "chronicle": "他们吵了一个时辰，吵出十七个名字，没有一个你好意思说出口。你谢过他们，记住了最短的那个。"
+    }
+   ]
+  },
+  "home_newcomer": {
+   "title": "饭堂在哪儿",
+   "trigger": "home",
+   "location": "sect",
+   "weight": 6,
+   "conditions": [
+    {
+     "affiliation": "qingyun"
+    },
+    {
+     "not": {
+      "realm_at_least": 1
+     }
+    },
+    {
+     "stage_at_least": [
+      0,
+      1
+     ]
+    }
+   ],
+   "text": "山门口站着个新来的，背着个比人还大的包袱，见了你就鞠躬，包袱从头顶翻过去，砸在地上。\n\n“师、师兄，饭堂在哪儿？”\n\n你也问过这句话。那天是谁给你指的路，你已经想不起来了。",
+   "choices": [
+    {
+     "id": "ladle",
+     "label": "带他去，路上告诉他：“打菜的时候，扶着点大娘的手。”",
+     "effects": [
+      {
+       "mind": 5
+      },
+      {
+       "contribution": 5
+      }
+     ],
+     "chronicle": "他认认真真记在了手心里。第二天大娘跟你说，今年新来的这个，懂事。",
+     "conditions": [
+      {
+       "flag": "home_ladle_known"
+      }
+     ],
+     "quiet": true
+    },
+    {
+     "id": "lead",
+     "label": "替他拎着包袱，领他走一遍山。",
+     "effects": [
+      {
+       "mind": 4
+      },
+      {
+       "hp": -5
+      }
+     ],
+     "chronicle": "包袱里是一口锅。他说，娘怕山上没有锅。你拎着那口锅走完了三千级台阶。"
+    },
+    {
+     "id": "point",
+     "label": "给他指路。",
+     "effects": [
+      {
+       "mind": 1
+      }
+     ],
+     "chronicle": "“往上，看见鹤就捂住钱袋，再往左。”他谢了你，走出老远，你听见一声惨叫，和一声鹤鸣。"
+    }
+   ]
+  },
+  "home_line": {
+   "title": "晾衣绳",
+   "trigger": "home",
+   "location": "market",
+   "weight": 4,
+   "conditions": [
+    {
+     "not": {
+      "affiliation": "qingyun"
+     }
+    },
+    {
+     "not": {
+      "realm_at_least": 1
+     }
+    }
+   ],
+   "text": "住在隔壁的修士洗了衣裳，绳子拴在他门上，另一头拴在你门上。\n\n你闭关出来，一推门，门上挂着两件道袍、三只袜子，滴了你一头水。\n\n他从隔壁探出头：“道友出关了？正好，劳驾把门开大些，那件晒不着。”",
+   "choices": [
+    {
+     "id": "wide",
+     "label": "把门开到底。",
+     "effects": [
+      {
+       "mind": 3
+      }
+     ],
+     "chronicle": "那天太阳很好，两件道袍鼓起来，像有人站在那儿。傍晚他送来一碗面，算是绳子钱。"
+    },
+    {
+     "id": "own",
+     "label": "把自己的也洗了，挂上去。",
+     "effects": [
+      {
+       "mind": 4
+      }
+     ],
+     "chronicle": "绳子往下坠了一大截。后来楼上的也挂，对门的也挂，掌柜的进来找了半天，没找着哪间是你的房。"
+    },
+    {
+     "id": "sock",
+     "label": "“少了一只袜子。”",
+     "effects": [
+      {
+       "mind": 2
+      }
+     ],
+     "chronicle": "他数了三遍，脸色变了。你们俩顺着溪找了一里地，在一块石头上找着了，里头钻着一只虾。"
+    }
+   ]
+  },
+  "home_cat": {
+   "title": "占了",
+   "trigger": "home",
+   "location": "market",
+   "weight": 4,
+   "conditions": [
+    {
+     "not": {
+      "affiliation": "qingyun"
+     }
+    },
+    {
+     "not": {
+      "realm_at_least": 1
+     }
+    }
+   ],
+   "text": "你打坐打到一半，腿上一沉。没睁眼。\n\n等你出定，腿上趴着一只猫，花的，睡得比你入定还深。你一动，它伸出一只爪子按住你，意思是还早。",
+   "choices": [
+    {
+     "id": "sit",
+     "label": "那就再坐一会儿。",
+     "effects": [
+      {
+       "xp": 50
+      },
+      {
+       "flag": "home_cat_came"
+      }
+     ],
+     "chronicle": "你又坐了两个时辰。这两个时辰，气走得比哪天都稳。猫走的时候没有回头。"
+    },
+    {
+     "id": "fish",
+     "label": "把它抱下来，给它半条鱼干。",
+     "effects": [
+      {
+       "mind": 3
+      },
+      {
+       "flag": "home_cat_came"
+      }
+     ],
+     "chronicle": "它吃完，又回到了你腿上。你低头看了看自己这双腿，头一回觉得它们有点用。"
+    },
+    {
+     "id": "door",
+     "label": "把它放到门外。",
+     "effects": [
+      {
+       "mind": 1
+      }
+     ],
+     "chronicle": "它坐在门外，不叫。你隔着门打坐，坐了一下午，一口气也没走顺。"
+    }
+   ]
+  },
+  "home_cat_again": {
+   "title": "一窝",
+   "trigger": "home",
+   "location": "market",
+   "weight": 9,
+   "conditions": [
+    {
+     "not": {
+      "affiliation": "qingyun"
+     }
+    },
+    {
+     "not": {
+      "realm_at_least": 1
+     }
+    },
+    {
+     "flag": "home_cat_came"
+    }
+   ],
+   "text": "你的包袱在动。\n\n解开一看，那只花猫躺在你的换洗衣裳上，旁边挤着四只小的，眼睛还没睁开。花猫抬头看着你，神情很平静，像是在等你给它们起名字。",
+   "choices": [
+    {
+     "id": "robe",
+     "label": "那件衣裳归它们了。",
+     "effects": [
+      {
+       "mind": 6
+      }
+     ],
+     "chronicle": "你穿着同一身衣裳过了一个月。掌柜的问起来，你说在修苦行。"
+    },
+    {
+     "id": "keeper",
+     "label": "抱去问掌柜，厨房里缺不缺猫。",
+     "effects": [
+      {
+       "mind": 3
+      },
+      {
+       "stones": 6
+      }
+     ],
+     "chronicle": "掌柜的说缺，还给了你六块灵石的“聘礼”。后来厨房的鱼一条也没剩下，掌柜的见了你就叹气。"
+    },
+    {
+     "id": "elements",
+     "label": "起名：金、木、水、火。",
+     "effects": [
+      {
+       "mind": 5
+      }
+     ],
+     "chronicle": "“土呢？”掌柜的问。花猫打了个哈欠，躺着没动。你说：“这不是吗。”"
+    }
+   ],
+   "apart": {
+    "home_cat": 120
+   }
+  },
+  "home_scratches": {
+   "title": "墙上的道",
+   "trigger": "home",
+   "location": "market",
+   "weight": 4,
+   "conditions": [
+    {
+     "not": {
+      "affiliation": "qingyun"
+     }
+    },
+    {
+     "not": {
+      "realm_at_least": 1
+     }
+    }
+   ],
+   "text": "静房的墙上，床头那一块，有人拿指甲划了一道一道的印子，五道一捆，一共二十四捆。\n\n最后写着：“第一百二十日。悟了。”\n\n底下是另一个人的字，写得很工整：“没悟。第一百二十一日走的，欠三日房钱。”",
+   "choices": [
+    {
+     "id": "pay",
+     "label": "去柜上，把那三日房钱结了。",
+     "effects": [
+      {
+       "stones": -6
+      },
+      {
+       "mind": 6
+      }
+     ],
+     "chronicle": "掌柜的翻了半天旧账，翻出来，拿笔勾了。勾完问你：“你认得他？”你说不认得。",
+     "conditions": [
+      {
+       "stones_at_least": 6
+      }
+     ]
+    },
+    {
+     "id": "add",
+     "label": "在底下划上自己的第一道。",
+     "effects": [
+      {
+       "mind": 3
+      },
+      {
+       "xp": 20
+      }
+     ],
+     "chronicle": "划完你就后悔了。往后每天早上，你都忍不住要看那一道，它孤零零的，像是在等第二道。"
+    },
+    {
+     "id": "think",
+     "label": "坐在那面墙前头，想他悟了什么。",
+     "effects": [
+      {
+       "xp": 50
+      }
+     ],
+     "chronicle": "你想到天黑，也没想出来。倒是把自己这些天的事想明白了一件。"
+    }
+   ]
+  },
+  "home_flute": {
+   "title": "同一支曲",
+   "trigger": "home",
+   "location": "market",
+   "weight": 4,
+   "conditions": [
+    {
+     "not": {
+      "affiliation": "qingyun"
+     }
+    },
+    {
+     "not": {
+      "realm_at_least": 1
+     }
+    }
+   ],
+   "text": "溪对面有人吹笛子，天天吹，同一支曲子，天天在同一个地方吹错。\n\n你闭关这些日子，每回听到那儿，心里都替他提着一口气。\n\n今天他没吹错。整支曲子顺顺当当地吹完了。溪这边静了好一会儿。",
+   "choices": [
+    {
+     "id": "clap",
+     "label": "推开窗，拍了两下手。",
+     "effects": [
+      {
+       "mind": 4
+      }
+     ],
+     "chronicle": "对面也静了一会儿，接着又吹起来，这回从头错到尾。"
+    },
+    {
+     "id": "hum",
+     "label": "把他从前吹错的那句，哼了一遍。",
+     "effects": [
+      {
+       "mind": 5
+      }
+     ],
+     "chronicle": "对面的笛子停住了，然后照着你哼的，把那句错的又吹了一遍。你们俩都笑了，谁也没看见谁。"
+    },
+    {
+     "id": "sit",
+     "label": "关上窗，接着打坐。",
+     "effects": [
+      {
+       "xp": 40
+      }
+     ],
+     "chronicle": "那口提了许多天的气，自己落了下去，落得很深。"
+    }
+   ]
+  },
+  "home_fish": {
+   "title": "借光",
+   "trigger": "home",
+   "location": "market",
+   "weight": 4,
+   "conditions": [
+    {
+     "not": {
+      "affiliation": "qingyun"
+     }
+    },
+    {
+     "not": {
+      "realm_at_least": 1
+     }
+    }
+   ],
+   "text": "你在竹舍打坐，灵气顺着地脉往溪里漏了一点。漏得不多，鱼知道了。\n\n出关这天，窗外溪边坐了一排人，都拿着钓竿，都对着你的窗。领头的老汉站起来，朝你拱手：“小师父，往后常来坐啊。”",
+   "choices": [
+    {
+     "id": "sit",
+     "label": "“今日再坐一个时辰。”",
+     "effects": [
+      {
+       "mind": 4
+      },
+      {
+       "hp": 15
+      }
+     ],
+     "chronicle": "那一个时辰，溪边没有一个人说话。你收功的时候，窗台上放了三条鱼，还在跳。"
+    },
+    {
+     "id": "fee",
+     "label": "“一竿一块灵石。”",
+     "effects": [
+      {
+       "stones": 7
+      },
+      {
+       "mind": -1
+      }
+     ],
+     "chronicle": "他们凑了七块灵石给你，规规矩矩排成一排。第二天你开窗，溪边一个人也没有。鱼倒是都在。"
+    },
+    {
+     "id": "rod",
+     "label": "出去，借一根竿子坐在边上。",
+     "effects": [
+      {
+       "mind": 5
+      }
+     ],
+     "chronicle": "你一条也没钓着。老汉说，对了，鱼认得你，你一出来，它们就都回屋找你去了。"
+    }
+   ]
+  },
+  "home_wall_talk": {
+   "title": "隔壁有人",
+   "trigger": "home",
+   "location": "market",
+   "weight": 4,
+   "conditions": [
+    {
+     "not": {
+      "affiliation": "qingyun"
+     }
+    },
+    {
+     "not": {
+      "realm_at_least": 1
+     }
+    }
+   ],
+   "text": "静房的墙薄。夜里你听见隔壁有人小声说话：\n\n“筑基不难。筑基不难。筑基不难。”\n\n停了停。\n\n“筑基真难啊。”",
+   "choices": [
+    {
+     "id": "knock",
+     "label": "在墙上轻轻敲两下。",
+     "effects": [
+      {
+       "mind": 5
+      }
+     ],
+     "chronicle": "那边一下子没声了。过了很久，墙上也响了两下。第二天你们在堂屋碰见，都装作不认得。"
+    },
+    {
+     "id": "along",
+     "label": "跟着小声念：“筑基不难。”",
+     "effects": [
+      {
+       "mind": 4
+      },
+      {
+       "xp": 20
+      }
+     ],
+     "chronicle": "“谁？”“隔壁的。”“你筑了？”“没有。”“……那一起念吧。”"
+    },
+    {
+     "id": "sleep",
+     "label": "翻个身，睡觉。",
+     "effects": [
+      {
+       "mind": 2
+      }
+     ],
+     "chronicle": "睡着之前，你听见那边又起了个头。这回念的是：“吃了再说。”"
+    }
+   ]
+  },
+  "home_bill": {
+   "title": "磨损",
+   "trigger": "home",
+   "location": "market",
+   "weight": 4,
+   "conditions": [
+    {
+     "not": {
+      "affiliation": "qingyun"
+     }
+    },
+    {
+     "not": {
+      "realm_at_least": 1
+     }
+    }
+   ],
+   "text": "掌柜的拿着算盘来收房钱，进门先看席子。\n\n“坐穿了。”他把席子举起来，对着光，中间两个洞，一左一右，正好是两瓣，“旁人住店，磨的是鞋底。”",
+   "choices": [
+    {
+     "id": "mend",
+     "label": "“我补。”",
+     "effects": [
+      {
+       "mind": 3
+      },
+      {
+       "hp": -2
+      }
+     ],
+     "chronicle": "你补了一夜，补出来的席子中间高、两边低。坐上去，倒比从前稳当。"
+    },
+    {
+     "id": "frame",
+     "label": "“这叫道痕。留着，往后值钱。”",
+     "effects": [
+      {
+       "mind": 2
+      },
+      {
+       "stones": 5
+      }
+     ],
+     "chronicle": "掌柜的想了想，把席子挂在了堂屋，底下贴了张红纸：某仙师坐处。过了几天，他退了你五块灵石。"
+    },
+    {
+     "id": "pay",
+     "label": "照价赔。",
+     "effects": [
+      {
+       "stones": -3
+      },
+      {
+       "mind": 2
+      }
+     ],
+     "chronicle": "新席子有一股草香。你盯着它看了半天，没舍得坐，坐在了旁边的地上。",
+     "conditions": [
+      {
+       "stones_at_least": 3
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

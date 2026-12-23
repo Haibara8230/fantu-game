@@ -21,6 +21,7 @@ func _initialize() -> void:
 	_memory()
 	_tellings()
 	_stays()
+	_homes()
 	print("ROADS: %d checks, %d failures" % [checks, failures])
 	quit(0 if failures == 0 else 1)
 
@@ -124,6 +125,47 @@ func _stays() -> void:
 	month.gather_long()
 	check(str(month.pending_event.get("id", "")).begins_with("stay_"), "a month on the slope brings one (%s)" % month.pending_event.get("id", ""))
 	check(Session.new().restore(JSON.parse_string(JSON.stringify(month.snapshot()))), "and it can be saved open")
+
+## 住处的小事: out of the quiet room after weeks, something small of the place one lives in — the gate's for
+## its disciples, the inn's for the rest; each once, days apart, and what was begun is met again later.
+func _homes() -> void:
+	var content = _game().content
+	for home: Array in [["sect", "qingyun", 13], ["market", "", 8]]:
+		var game := _game()
+		game.player.location = home[0]
+		game.player.affiliation = home[1]
+		game.player.stage = 1
+		game.player.stones = 50
+		Events.roll_home(game, 60)
+		check(game.pending_event.is_empty(), "nothing with encounters off")
+		game.encounters_enabled = true
+		Events.roll_home(game, 5)
+		check(game.pending_event.is_empty(), "nothing after a few days")
+		var seen: Array[String] = []
+		var last := -1000
+		var near := 1000
+		for stay: int in 400:
+			game.world.day = int(game.world.day) + 10
+			Events.roll_home(game, 30)
+			if game.pending_event.is_empty():
+				continue
+			var id := str(game.pending_event.id)
+			if not id.begins_with("home_"):
+				# The place has business of its own.
+				game.pending_event = {}
+				continue
+			near = mini(near, int(game.world.day) - last)
+			last = int(game.world.day)
+			check(id not in seen and content.events[id].location == home[0], "%s, once and at home" % id)
+			seen.append(id)
+			if seen.size() == 1:
+				check(Session.new().restore(JSON.parse_string(JSON.stringify(game.snapshot()))), "it can be saved open (%s)" % id)
+			check(not game.choose_event("fish" if id == "home_cat" else str(content.events[id].choices[-1].id)).is_empty() and str(game.pending_event.get("id", "")) != id, id + " is answered")
+			game.pending_event = {}
+		# One of the two replies to the letter home never comes: it follows what was written.
+		check(seen.size() == home[2], "%s has its own (%d: %s)" % [home[0], seen.size(), seen])
+		check(near >= int(content.rules.home_event.gap), "never two close together (%d days)" % near)
+	check(content.events.keys().filter(func(id: String) -> bool: return content.events[id] is Dictionary and content.events[id].get("trigger", "") == "home").size() == 22, "all of them are there")
 
 ## What is met again and again is told in several ways, each whole, and stays the same while it stands open.
 func _tellings() -> void:

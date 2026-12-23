@@ -683,6 +683,7 @@ func behind_door(work: Callable, studied: String) -> String:
 	if int(world.day) > int(behind.from) and ended.is_empty():
 		last_retreat = Seclusion.after(self, behind)
 		last_retreat["studied"] = studied
+		Events.roll_home(self, int(world.day) - int(behind.from))
 		changed.emit()
 	return text
 
@@ -764,6 +765,7 @@ func cultivate(days: int, door: String = "plain") -> String:
 	var news := People.brief(self, watched)
 	if not news.is_empty():
 		text = news + " " + text
+	Events.roll_home(self, int(passed.elapsed))
 	return conclude(text, passed)
 
 ## Stays where the player is. Interruptible like a retreat, but without cultivation.

@@ -813,6 +813,39 @@ static func roll_stay(s, days: int) -> void:
 		total += int(definition.weight)
 	_start_one(s, candidates, total)
 
+## 住处的小事 (data/homes.json): out of the quiet room after days of retreat or study (`rules.home_event`: the
+## least days, the days between two, the chance), something small of the place one lives in; it becomes the
+## pending event. Drawn from the seed and the day, so that no other draw shifts.
+static func roll_home(s, days: int) -> void:
+	var rule: Dictionary = s.content.rules.get("home_event", {})
+	if rule.is_empty() or not s.encounters_enabled or days < int(rule.days) or not s.pending_event.is_empty() or not s.battle.is_empty() or not s.ended.is_empty():
+		return
+	var day := int(s.world.day)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([int(s.world.seed), day, "home"])
+	if rng.randf() >= float(rule.chance):
+		return
+	var candidates: Array[String] = []
+	var total := 0
+	for event_id: String in _sorted_ids(s):
+		var definition: Dictionary = s.content.events[event_id]
+		if definition.trigger != "home":
+			continue
+		var last := int(progress_of(s, event_id).last_day)
+		if last >= 0 and day < last + int(rule.gap):
+			return
+		if str(definition.location) == str(s.player.location) and open_for(s, event_id, {"occurrence": 0}, day) and all_met(s, definition.get("conditions", [])) and not _too_soon(s, definition.get("apart", {}), day):
+			candidates.append(event_id)
+			total += int(definition.weight)
+	if total < 1:
+		return
+	var pick := rng.randi_range(1, total)
+	for event_id: String in candidates:
+		pick -= int(s.content.events[event_id].weight)
+		if pick <= 0:
+			start(s, event_id)
+			return
+
 static func _start_one(s, candidates: Array[String], total: int) -> String:
 	if candidates.is_empty():
 		return ""

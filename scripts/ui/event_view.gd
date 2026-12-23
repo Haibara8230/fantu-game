@@ -42,7 +42,8 @@ static func render_event(ui) -> void:
 	center.add_child(choices)
 	for choice: Dictionary in definition.choices:
 		# A school the player's roots cannot feed (paths.gd) is not a choice at all.
-		if choice.get("conditions", []).any(func(condition: Dictionary) -> bool: return condition.has("path_open")) and not session.choice_available(choice):
+		# Nor is what only a memory of the player's makes possible ("quiet") spoken of without it.
+		if (bool(choice.get("quiet", false)) or choice.get("conditions", []).any(func(condition: Dictionary) -> bool: return condition.has("path_open"))) and not session.choice_available(choice):
 			continue
 		var choice_id: String = choice.id
 		var label := str(choice.label).format(values) + ("（此选将结束这一生）" if bool(choice.get("final", false)) else "")

@@ -167,6 +167,13 @@ func load_data() -> bool:
 		return false
 	events.merge(road_data.events)
 	scene_data.flags.append_array(road_data.flags)
+	# And where one lives (data/homes.json).
+	var home_data: Variant = _read_json("res://data/homes.json")
+	if not home_data is Dictionary or not home_data.get("events") is Dictionary or not home_data.get("flags") is Array:
+		error_message = "住处小事配置格式错误。"
+		return false
+	events.merge(home_data.events)
+	scene_data.flags.append_array(home_data.flags)
 	# Things met again and again are told in more than one way (data/tellings.json).
 	var telling_data: Variant = _read_json("res://data/tellings.json")
 	if not telling_data is Dictionary:
@@ -662,6 +669,9 @@ func _validate() -> String:
 	var stay: Variant = rules.get("stay_event", {"days": 1, "chance": 0.0})
 	if not stay is Dictionary or not _whole(stay.get("days")) or not (stay.get("chance") is float or stay.get("chance") is int) or float(stay.chance) < 0.0 or float(stay.chance) > 1.0:
 		return "住下时遇事的规则无效。"
+	var home: Variant = rules.get("home_event", {"days": 1, "gap": 0, "chance": 0.0})
+	if not home is Dictionary or not _whole(home.get("days")) or not _whole(home.get("gap")) or not (home.get("chance") is float or home.get("chance") is int) or float(home.chance) < 0.0 or float(home.chance) > 1.0:
+		return "住处遇事的规则无效。"
 	var chance: Variant = rules.get("encounter_chance")
 	if not chance is Array or chance.size() != DANGER_LEVELS:
 		return "遭遇几率需要按危险度给出 %d 档。" % DANGER_LEVELS
@@ -2594,8 +2604,8 @@ func _validate_event(event_id: String, definition: Variant) -> String:
 		# People are met where the player stops, never forced on the road; road encounters are beasts and the like.
 		if not definition.has("choices"):
 			return "途中遭遇需要选项"
-	elif trigger == "stay":
-		# Met while camped somewhere for days on end (session.gd _gather).
+	elif trigger in ["stay", "home"]:
+		# Met while camped somewhere for days on end (session.gd _gather), or on coming out of the quiet room.
 		if not locations.has(definition.get("location", "")) or not _whole(definition.get("weight")) or int(definition.weight) < 1:
 			return "住下时的事需要地点与权重"
 		if not definition.has("choices"):
