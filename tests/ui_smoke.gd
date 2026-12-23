@@ -715,6 +715,8 @@ func _run() -> void:
 	# The panel's 系统 tab: saving, loading, a new journey and the settings.
 	main.set_view("system")
 	check(main.save_button.text == "保存 F5" and _button("新旅程") != null and _button("设置") != null, "the 系统 tab holds saving, loading, a new journey and the settings")
+	var sheet: Control = main.find_child("LifeSheet", true, false)
+	check(sheet != null and _texts(sheet, "Label").contains(str(main.session.player.name)) and _texts(sheet, "Label").contains("此生大事") and main.SystemView.tally(main.session).size() == 8, "and this life on a sheet of paper")
 	_button("设置").pressed.emit()
 	check(main.settings_dialog.visible, "the settings open from the 系统 tab")
 	main.settings_dialog.hide()
