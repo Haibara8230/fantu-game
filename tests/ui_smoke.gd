@@ -998,7 +998,9 @@ func _run() -> void:
 	main.set_view("breakthrough")
 	check(_texts(main.center, "Label").contains("前车之鉴") and _texts(main.center, "Label").contains("心魔"), "a lesson learned and the threat of 心魔 show in the odds")
 	_button("开始突破").pressed.emit()
-	check(main.current_screen() == "full" and not main.session.pending_event.is_empty() and _button("紧守灵台") != null, "心魔 comes as a choice")
+	check(main.current_screen() == "full" and main.session.pending_event.get("id", "") == "heart_demon" and _button("继续") != null, "心魔 has something to say first")
+	main.scene_skip()
+	check(_button("紧守灵台") != null, "心魔 comes as a choice")
 	_button("紧守灵台").pressed.emit()
 	while not main.story.is_empty():
 		main.close_story()

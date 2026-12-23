@@ -2871,6 +2871,8 @@ func _validate_effects(effects: Variant) -> String:
 				ok = value is Array and value.size() == 2 and people.has(value[0]) and (value[1] is int or value[1] is float)
 			"battle":
 				ok = enemies.has(value)
+			"next":
+				ok = events.has(value) and str(events[value].get("trigger", "")) == "manual" and events[value].has("choices")
 			"pack":
 				ok = value is Array and not value.is_empty() and value.all(func(enemy_id: Variant) -> bool: return enemies.has(enemy_id))
 			"series":

@@ -102,6 +102,19 @@ func _order() -> void:
 		second.player.location = "ridge"
 		second.Events.check_location(second)
 		check((second.pending_event.get("id", "") == "liu_snow") == helped, "in the second year he shows his sword only to who healed him (%s)" % helped)
+	# One scene opens on the next, also from a save made between them.
+	for pair: Array in [["storm_shrine", "look", "storm_smith", "ridge"], ["river_steps", "wade", "river_niche", "wild"]]:
+		for choice: Dictionary in _game().content.events[pair[2]].choices:
+			var walked := _game()
+			walked.player.location = pair[3]
+			walked.Events.start(walked, pair[0])
+			walked.choose_event(pair[1])
+			check(walked.pending_event.get("id", "") == pair[2] and walked.Events.scene(walked).size() >= 4, "%s leads into %s" % [pair[0], pair[2]])
+			var kept := Session.new()
+			check(kept.restore(JSON.parse_string(JSON.stringify(walked.snapshot()))) and kept.pending_event.get("id", "") == pair[2], "%s waits in a save" % pair[2])
+			kept.player.hp = 1
+			kept.choose_event(str(choice.id))
+			check(kept.pending_event.is_empty() and kept.ended.is_empty() and int(kept.player.hp) >= 1, "%s: %s settles it and kills nobody" % [pair[2], choice.id])
 	# What comes up again and again is opened every way it can be before one comes back.
 	var wolves := _game()
 	var ways: int = 1 + wolves.content.events.road_wolf.tellings.any.size()

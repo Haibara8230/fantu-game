@@ -348,6 +348,9 @@ static func apply(s, effects: Array) -> void:
 				s.npc_depart(value if value is String else s.acting_npc)
 			"battle":
 				s.begin_battle(value, "event")
+			# One scene opens on the next (the temple one runs to, the steps one climbs down).
+			"next":
+				start(s, value)
 			"pack":
 				if not s.battle.is_empty():
 					s.Combat.add_pack(s, value)
