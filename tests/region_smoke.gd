@@ -31,6 +31,7 @@ func _run() -> void:
 	_people()
 	_masked()
 	_ways()
+	_quest_ways()
 	_saves()
 	_tiannan()
 	_tiannan_market()
@@ -519,6 +520,26 @@ func _masked() -> void:
 		check(saved.person("rogue").title == ending[3] and saved.person("rogue").attitude == "friendly" and _ids(saved, "rogue").has(ending[2]), ending[0] + ": he turns up again")
 		saved.interact("rogue", ending[2])
 		check(not _texts(saved).contains("失传的记载") and not _option(saved, "rogue", ending[2]).available, "what he says is told once and written down")
+
+## A commission in hand says where to go for it: to the beasts, to the herbs, and back once it is done.
+func _quest_ways() -> void:
+	var hunter := _game(15)
+	hunter.travel("market")
+	hunter.pending_event = {}
+	var wolves := {"key": "market:0:0", "kind": "hunt", "board": "market", "enemy": "wolf_pack", "count": 1, "days": 60, "deadline": int(hunter.world.day) + 60, "progress": 0, "reward": {"stones": 1, "xp": 1}}
+	var ways: Array = hunter.Commissions.grounds(hunter, wolves)
+	check(not ways.is_empty() and ways.all(func(place: String) -> bool: return hunter.content.locations[place].has("hunt")), "a hunt points to where the beast roams (%s)" % str(ways))
+	var days: Array = ways.map(func(place: String) -> int: return hunter.path_days(hunter.Journey.preview(hunter, place).path))
+	var ordered := days.duplicate()
+	ordered.sort()
+	check(days == ordered, "the nearest first")
+	wolves.progress = 1
+	check(hunter.Commissions.grounds(hunter, wolves).is_empty(), "done, and at the board: nowhere to go")
+	hunter.travel("ferry")
+	hunter.pending_event = {}
+	check(hunter.Commissions.grounds(hunter, wolves) == ["market"], "done, elsewhere: back to the board")
+	var herbs := {"key": "market:0:1", "kind": "gather", "board": "market", "item": "huichun_grass", "count": 99, "days": 60, "deadline": int(hunter.world.day) + 60, "progress": 0, "reward": {"stones": 1, "xp": 0}}
+	check(hunter.Commissions.grounds(hunter, herbs).all(func(place: String) -> bool: return hunter.content.locations[place].has("gather") or hunter.content.locations[place].has("hunt")), "herbs wanting: where they grow")
 
 ## A thing done with someone over and over is told in more than one way, the first time in its own.
 func _ways() -> void:

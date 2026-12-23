@@ -66,6 +66,7 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	z_index = 40
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	figure = ArtLibrary.texture(ArtLibrary.ui_art("rite_meditation"))
 	cards = chosen(record.entries)
 	body = Control.new()
@@ -139,7 +140,7 @@ func _lay() -> void:
 	var ages: Array = record.ages
 	if studied.is_empty() or int(numbers.xp[1]) != int(numbers.xp[0]):
 		foot.add_child(_paper_label("修为  %d → %d" % numbers.xp, 20, INK))
-	foot.add_child(_paper_label("心境  %d → %d" % numbers.mind, 20, INK))
+	foot.add_child(_paper_label("心境  %d → %d" % numbers.mind if int(numbers.mind[1]) != int(numbers.mind[0]) else "心境  %d" % int(numbers.mind[1]), 20, INK))
 	foot.add_child(_paper_label("%d 岁 → %d 岁" % ages if int(ages[1]) > int(ages[0]) else "%d 岁" % int(ages[1]), 20, SEAL if int(ages[1]) > int(ages[0]) else INK))
 	button = ui.button("收起画卷", close, "Esc")
 	button.custom_minimum_size = Vector2(150, 42)

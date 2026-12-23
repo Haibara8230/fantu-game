@@ -6,7 +6,8 @@ extends RefCounted
 ## breakthrough pills, read from the same data the shop, the exchange and the furnace use.
 
 ## [{"kind": "shop" | "gather" | "hunt" | "person" | "exchange" | "recipe", "text": String, "ready": bool}], in that order. "ready" is
-## whether the player could take it now (stones, contribution and rank, or every herb in hand).
+## whether the player could take it now (stones, contribution and rank, or every herb in hand). What is had
+## at a place (shop, gather, hunt) names it in "place".
 static func of(s, item_id: String) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	for location_id: String in s.content.locations:
@@ -15,7 +16,7 @@ static func of(s, item_id: String) -> Array[Dictionary]:
 			continue
 		for line: Dictionary in location.get("shop", []):
 			if line.item == item_id:
-				result.append({"kind": "shop", "text": "%s商铺 %d 灵石" % [location.name, int(line.price)], "ready": int(s.player.stones) >= int(line.price)})
+				result.append({"kind": "shop", "text": "%s商铺 %d 灵石" % [location.name, int(line.price)], "ready": int(s.player.stones) >= int(line.price), "place": location_id})
 	for location_id: String in s.content.locations:
 		if not s.location_visible(location_id):
 			continue
@@ -23,7 +24,7 @@ static func of(s, item_id: String) -> Array[Dictionary]:
 		for drop: Dictionary in place.get("gather", {}).get("table", []):
 			if str(drop.item) == item_id:
 				var sealed: bool = s.content.location_sealed(location_id, s.world.flags)
-				result.append({"kind":"gather", "text":"%s采集%s" % [place.name, "（暂时封锁）" if sealed else ""], "ready":not sealed})
+				result.append({"kind":"gather", "text":"%s采集%s" % [place.name, "（暂时封锁）" if sealed else ""], "ready":not sealed, "place": location_id})
 	result.append_array(hunted(s, item_id))
 	for person_id: String in s.content.people:
 		if not bool(s.world.people.get(person_id, {}).get("met", false)):
@@ -86,7 +87,7 @@ static func hunted(s, item_id: String) -> Array[Dictionary]:
 				names.append(str(foe.name))
 		if not names.is_empty():
 			var sealed: bool = s.content.location_sealed(location_id, s.world.flags)
-			result.append({"kind": "hunt", "text": "%s历练，得自%s%s" % [place.name, "、".join(names), "（暂时封锁）" if sealed else ""], "ready": not sealed})
+			result.append({"kind": "hunt", "text": "%s历练，得自%s%s" % [place.name, "、".join(names), "（暂时封锁）" if sealed else ""], "ready": not sealed, "place": location_id})
 	return result
 
 ## Whether a beast may leave this item behind.

@@ -6,6 +6,7 @@ const Calendar = preload("res://scripts/core/calendar.gd")
 const UiSkin = preload("res://scripts/ui/ui_skin.gd")
 const Goals = preload("res://scripts/ui/goals.gd")
 const Chronicle = preload("res://scripts/core/chronicle.gd")
+const ArtLibrary = preload("res://scripts/ui/art_library.gd")
 const PeopleView = preload("res://scripts/ui/people_view.gd")
 
 # Turn-by-turn duel records stay in the 编年史; 消息 keeps what happened.
@@ -125,6 +126,30 @@ static func _way(ui, side: Control, place: String) -> void:
 	go.custom_minimum_size.x = 172
 	side.add_child(go)
 
+## What a commission is about, at the head of its slip: the goods asked for, or the one to be fought.
+static func _picture(row: Control, session, quest: Dictionary) -> void:
+	var picture: Texture2D = null
+	if quest.has("item"):
+		picture = ArtLibrary.item_icon(session.content, session.content.item(str(quest.item)))
+	elif quest.has("enemy") or quest.has("wanted"):
+		var frame: Dictionary = ArtLibrary.actor_frame(str(quest.enemy if quest.has("enemy") else quest.wanted.enemy), "idle")
+		if not frame.is_empty():
+			var cut := AtlasTexture.new()
+			cut.atlas = frame.texture
+			cut.region = frame.region
+			picture = cut
+	if picture == null:
+		return
+	var image := TextureRect.new()
+	image.texture = picture
+	image.custom_minimum_size = Vector2(72, 72)
+	image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	image.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	image.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(image)
+	row.move_child(image, 0)
+
 ## How far along a storyline is: a bead for each of its steps, those behind filled in.
 static func _beads(done: int, count: int) -> Control:
 	var beads := Control.new()
@@ -154,6 +179,7 @@ static func render_quests(ui) -> void:
 			progress = " · 已巡视" if int(quest.progress) > 0 else " · 未去"
 		var note := _note(ui)
 		center.add_child(note.slip)
+		_picture(note.words.get_parent(), session, quest)
 		note.words.add_child(ui.label(session.commission_text(quest).title + progress, 20, UiSkin.PAPER_TITLE))
 		var board: Dictionary = session.content.commission_data.boards[quest.board]
 		var left := int(quest.deadline) - int(session.world.day)
@@ -161,7 +187,8 @@ static func render_quests(ui) -> void:
 		var where: String = session.Commissions.whereabouts(session, quest)
 		if not where.is_empty():
 			note.words.add_child(ui.paragraph(where, UiSkin.PAPER_INK))
-		_way(ui, note.side, str(quest.place) if quest.has("place") and int(quest.progress) == 0 else str(board.location))
+		for place: String in session.Commissions.grounds(session, quest).slice(0, 2):
+			_way(ui, note.side, place)
 
 ## 剧情: the storylines under way with the step at hand (or what they wait for), then those finished.
 static func render_stories(ui) -> void:

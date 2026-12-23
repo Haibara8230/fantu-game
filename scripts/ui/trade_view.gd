@@ -245,10 +245,12 @@ static func _foot(grid: GridContainer) -> VBoxContainer:
 
 ## A good on its tile: the picture, the name over the price.
 static func _tile(ui, grid: GridContainer, item: Dictionary, words: String, pressed: Callable, tip: String) -> Button:
+	# The picture already says it is a 玉简; a long name is written smaller rather than cut off.
+	words = words.replace("》玉简", "》").replace("》 ×1\n", "》\n")
 	var tile: Button = ui.button(words, pressed, str(item.name) + "\n" + tip)
 	tile.custom_minimum_size = Vector2(0, 58)
 	tile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	tile.add_theme_font_size_override("font_size", 15)
+	tile.add_theme_font_size_override("font_size", 15 if words.get_slice("\n", 0).length() <= 6 else 13)
 	tile.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	tile.clip_text = true
 	ui.tint(tile, ui.grade_color(item))

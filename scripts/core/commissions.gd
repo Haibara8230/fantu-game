@@ -164,6 +164,39 @@ static func whereabouts(s, quest: Dictionary) -> String:
 		return "据说藏身%s一带，到了那里停下便能寻着。" % s.content.locations[str(quest.wanted.place)].name
 	return ""
 
+## The places to go to for it next, nearest first: where its beast roams, its herb grows or its quarry hides,
+## the board once all is in hand. [] when nowhere known will do, or one of them is right here.
+static func grounds(s, quest: Dictionary) -> Array[String]:
+	var places: Array[String] = []
+	if quest.has("place") and int(quest.get("progress", 0)) == 0:
+		places.append(str(quest.place))
+	elif quest.has("wanted") and int(quest.get("progress", 0)) < 1:
+		places.append(str(quest.wanted.place))
+	elif quest.has("enemy") and int(quest.get("progress", 0)) < int(quest.count):
+		for location_id: String in s.content.locations:
+			if s.location_visible(location_id) and not s.content.location_sealed(location_id, s.world.flags) and s.content.locations[location_id].get("hunt", {}).get("table", []).any(func(entry: Dictionary) -> bool: return str(entry.enemy) == str(quest.enemy)):
+				places.append(location_id)
+	elif quest.has("item") and s.pill_count(str(quest.item)) < int(quest.count):
+		var sources: Array = Sources.of(s, str(quest.item)).filter(func(source: Dictionary) -> bool: return source.has("place") and source.ready)
+		# Picked or hunted for before it is paid for.
+		var free: Array = sources.filter(func(source: Dictionary) -> bool: return source.kind != "shop")
+		for source: Dictionary in free if not free.is_empty() else sources:
+			if not str(source.place) in places:
+				places.append(str(source.place))
+	else:
+		places.append(str(s.content.commission_data.boards[quest.board].location))
+	if str(s.player.location) in places:
+		return []
+	var far := {}
+	for location_id: String in places:
+		var path: Array[String] = []
+		path.assign(s.Journey.preview(s, location_id).path)
+		if not path.is_empty():
+			far[location_id] = s.path_days(path)
+	places = places.filter(func(location_id: String) -> bool: return far.has(location_id))
+	places.sort_custom(func(a: String, b: String) -> bool: return int(far[a]) < int(far[b]))
+	return places
+
 static func accept(s, key: String) -> String:
 	var blocked: String = s.blocked()
 	if not blocked.is_empty():
