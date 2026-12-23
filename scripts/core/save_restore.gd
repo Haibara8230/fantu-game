@@ -417,6 +417,8 @@ static func restore(s, data: Variant) -> bool:
 				move_ids.append(move.id)
 		if saved_battle.has("charged") and not saved_battle.charged in move_ids:
 			return false
+		if saved_battle.has("last_move") and not saved_battle.last_move in move_ids:
+			return false
 		if not _whole_nonnegative(saved_battle.get("phase", 0)) or int(saved_battle.get("phase", 0)) > enemy_def.get("phases", []).size():
 			return false
 		var used: Variant = saved_battle.get("used", [])
@@ -461,6 +463,9 @@ static func restore(s, data: Variant) -> bool:
 			if not _whole_nonnegative(saved_battle.get(count_key, 0)):
 				return false
 		if int(saved_battle.get("opening_percent", 100)) > 100:
+			return false
+		# 应对 (optional: duels saved before it go on from no 破绽).
+		if not s.Combat.Tempo.valid_state(content, saved_battle):
 			return false
 		var intent: Variant = saved_battle.get("intent", [])
 		if not intent is Array or intent.any(func(entry: Variant) -> bool: return not entry is Dictionary or not entry.get("kind") is String or not entry.get("name") is String or (entry.has("art") and content.technique(str(entry.art)).is_empty()) or (entry.has("move") and not entry.move in move_ids) or (entry.has("landing") and not entry.landing is bool) or ["min", "max", "amount", "hits"].any(func(key: String) -> bool: return entry.has(key) and not _whole_nonnegative(entry[key]))):
@@ -680,6 +685,7 @@ static func restore(s, data: Variant) -> bool:
 		for skill_id: String in battle.cooldowns:
 			battle.cooldowns[skill_id] = int(battle.cooldowns[skill_id])
 		fresh_hand = not battle.has("orbs")
+		s.Combat.Tempo.normalize(battle)
 		for member: Dictionary in battle.get("pack", []):
 			member.hp = int(member.hp)
 		# 连击 reads the art cast last; a duel saved before kept it as "chain".

@@ -421,6 +421,8 @@ func _validate() -> String:
 		return "产地与求购配置无效。"
 	if not Spells.valid_data(self):
 		return "仙术配置无效。"
+	if not Combat.Tempo.valid_data(rules):
+		return "应对配置无效。"
 	if not Difficulty.valid_data(self):
 		return "难度配置无效。"
 	if not Standing.valid_data(self):
@@ -482,7 +484,7 @@ func _validate() -> String:
 			return "连战所在地点没有可接下它的去处：" + series_id
 	for sect_id: String in sects:
 		var definition: Dictionary = sects[sect_id]
-		if not definition.get("skills") is Array or definition.skills.size() != 3:
+		if not definition.get("skills") is Array or definition.skills.size() != (4 if sect_id == "wanderer" else 3):
 			return "门派神通配置错误：" + sect_id
 		for skill_id: Variant in definition.skills:
 			if not skill_id is String or not skills.has(skill_id):
@@ -953,6 +955,8 @@ func _validate_one_sect(sect_id: String, table: Variant) -> String:
 ## A handwritten opponent's move table and phases (combat.gd _plan_move): optional; when present each
 ## move has a unique id, a name, a known kind and the numbers its kind needs; phases fall in order.
 func _validate_moves(enemy: Dictionary) -> String:
+	if enemy.has("poise") and (not _whole(enemy.poise) or int(enemy.poise) < 1 or int(enemy.poise) > 99):
+		return "破绽格数无效"
 	if not enemy.has("moves"):
 		return "有阶段须先有招式表" if enemy.has("phases") else ""
 	var ids := {}
@@ -3247,7 +3251,7 @@ func _validate_arsenal() -> String:
 			return "传承神通的吸收灵气无效：" + skill_id
 		if skill.has("gather") and (not _whole(skill.gather) or int(skill.gather) < 1):
 			return "传承神通的聚气无效：" + skill_id
-		if ["through", "shatter"].any(func(key: String) -> bool: return skill.has(key) and not skill[key] is bool):
+		if ["through", "shatter", "breaks"].any(func(key: String) -> bool: return skill.has(key) and not skill[key] is bool):
 			return "传承神通的破盾配置无效：" + skill_id
 		if skill.has("weapon") and str(equipment_data.get("bases", {}).get(str(skill.weapon), {}).get("art", "")) != skill_id:
 			return "兵刃神通须由那种兵刃带出：" + skill_id

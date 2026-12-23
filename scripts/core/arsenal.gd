@@ -169,7 +169,7 @@ static func _handwritten(content, id: String, layer: int = 0) -> Dictionary:
 		if skill.has(lingering):
 			result[lingering] = skill[lingering].duplicate()
 	# A weapon's own art (破阵枪): through the shield, or breaking it first; cast only with that weapon.
-	for key: String in ["through", "shatter", "weapon"]:
+	for key: String in ["through", "shatter", "breaks", "weapon"]:
 		if skill.has(key):
 			result[key] = skill[key]
 	for key: String in ["combo", "absorb", "on_payment", "dust_flow", "flow"]:

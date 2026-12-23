@@ -2,6 +2,8 @@ extends RefCounted
 const QiRelations = preload("res://scripts/core/qi_relations.gd")
 const DustFlow = preload("res://scripts/core/dust_flow.gd")
 const Flows = preload("res://scripts/core/flows.gd")
+const Tempo = preload("res://scripts/core/tempo.gd")
+const Autoplay = preload("res://scripts/core/autoplay.gd")
 ## Turn-based duel rules. Operates on a Session; only the combat random stream is used here.
 # How much more readily a hunt meets a beast still worth the fight than one the realm has outgrown.
 const WORTHY_WEIGHT := 3
@@ -265,6 +267,8 @@ static func open_hand(s) -> void:
 	s.battle.player_status = {}
 	s.battle.pills = 0
 	s.battle.cooldowns = {}
+	Tempo.renew(s)
+	s.battle.erase("turn_casts")
 	# A swallowed preparation belongs to the next battle only, regardless of its entry/context.
 	var preparation: Dictionary = s.Prebattle.consume(s)
 	s.battle.shield = int(preparation.get("opening_shield", 0))
@@ -296,6 +300,7 @@ static func open_hand(s) -> void:
 	drawn.append_array(core_orbs)
 	s.battle.orbs = drawn
 	s.combat_events.append({"type": "draw", "actor": "player", "orbs": drawn.duplicate()})
+	Tempo.foretell(s)
 	_foe_prepare(s)
 
 ## 听潮 (orb_tide on a piece): on ground that carries water (a 临水 or 临海 field), the duel opens with
@@ -635,6 +640,13 @@ static func use_skill(s, skill_id: String, payment: Variant = null) -> String:
 		boost = 1.0 + bonus
 	if t.has("flow") and not (flowed.has("damage") or flowed.has("shield") or flowed.has("heal")):
 		boost *= Flows.power(s.content, int(s.player.realm))
+	# 重复 (tempo.gd): the same art again in one turn does less and opens nothing.
+	var fresh: bool = Tempo.casts(s, skill_id) == 0
+	var again: float = Tempo.share(s, skill_id)
+	boost *= again
+	Tempo.note(s, skill_id)
+	if not fresh:
+		look.repeated = true
 	_soul_strike(s)
 	# A sect's own art cast by its disciple carries the lineage's signature layer.
 	var lineage: String = s.content.legacy_sect(skill_id, str(s.player.get("sect", "wanderer")))
@@ -653,14 +665,15 @@ static func use_skill(s, skill_id: String, payment: Variant = null) -> String:
 				s.battle.shield = int(s.battle.get("shield", 0)) + healing - recovered
 				s.combat_events.append(_event({"type": "guard", "amount": 0, "shield": int(s.battle.shield)}, look))
 		"guard":
-			var shield := int(round(float(t.shield + int(paid.get("shield", 0))) * boost))
+			# The realm's bonus steadies a shield as it does a blow: half for each orb spent.
+			var shield := int(round((float(t.shield + int(paid.get("shield", 0))) + float(s.attack_bonus()) * spent.size() / 2.0) * boost))
 			s.battle.shield = int(s.battle.get("shield", 0)) + shield
 			s.combat_events.append(_event({"type": "guard", "amount": 0, "shield": int(s.battle.shield)}, look))
 			text = s.log_event("skill_shield", {"skill": skill_id, "amount": shield})
 		"spirit":
 			# 印 and 聚气 deal nothing: they turn qi (absorb, below) or bring more of it next turn.
 			if t.has("gather"):
-				s.battle.next_draw = int(s.battle.get("next_draw", 0)) + int(t.gather)
+				s.battle.next_draw = int(s.battle.get("next_draw", 0)) + int(ceil(float(t.gather) * again))
 			s.combat_events.append(_event({"type": "spirit", "amount": int(t.get("gather", 0))}, look))
 			text = s.log_event("skill_spirit", {"skill": skill_id})
 		_:
@@ -683,13 +696,19 @@ static func use_skill(s, skill_id: String, payment: Variant = null) -> String:
 				if int(s.battle.hp) * 10 < most * 3:
 					factor *= 1.0 + float(t.execute)
 			# A hammer's blow breaks the opponent's shield before it lands.
+			var broken := Tempo.break_open(s, str(t.name)) if bool(t.get("breaks", false)) else ""
 			if bool(t.get("shatter", false)):
 				s.battle.foe_shield = 0
+			factor *= Tempo.force(s)
 			var dealt := _strike_foe(s, maxi(1, int(round(float(roll) * factor))), bool(t.get("through", false)))
 			if int(t.hits) > 1:
 				_sweep(s, int(round(float(roll) * factor * PACK_SPLASH)))
 			s.combat_events.append(_event({"type": "attack", "actor": "player", "hits": int(t.hits), "amount": dealt, "hp_after": int(s.battle.hp)}, look))
 			text = s.log_event("skill_attack", {"skill": skill_id, "amount": dealt})
+			if not broken.is_empty():
+				text += " " + broken
+			if fresh:
+				Tempo.add(s, int(Tempo.data(s).attack), "attack")
 			if t.has("lifesteal"):
 				var healed := mini(_player_healing(s, int(round(dealt * float(t.lifesteal)))), int(s.player.max_hp) - int(s.player.hp))
 				if healed > 0:
@@ -1242,8 +1261,9 @@ static func _next_foe(s) -> String:
 	s.battle.erase("foe_flow_used")
 	s.battle.foe_shield = 0
 	s.battle.target = 0
-	for key: String in ["phase", "used", "charged"]:
+	for key: String in ["phase", "used", "charged", "last_move"]:
 		s.battle.erase(key)
+	Tempo.renew(s)
 	s.combat_events.append({"type": "fell", "enemy_id": fallen})
 	s.combat_events.append({"type": "next_foe", "enemy_id": str(next.enemy_id), "hp_after": int(s.battle.hp)})
 	var text: String = s.log_event("pack_fell", {"enemy": fallen}) + " " + s.log_event("pack_next", {"enemy": str(next.enemy_id)})
@@ -1366,7 +1386,7 @@ static func _use_talisman(s, item_id: String, item: Dictionary) -> String:
 	if bool(effect.get("escape", false)):
 		return _escape(s, text)
 	if effect.has("damage"):
-		var dealt := _strike_foe(s, int(effect.damage))
+		var dealt := _strike_foe(s, int(round(float(effect.damage) * Tempo.force(s))))
 		s.combat_events.append(_event({"type": "attack", "actor": "player", "hits": 1, "amount": dealt, "hp_after": int(s.battle.hp)}, look))
 		if int(s.battle.hp) <= 0:
 			return _win(s)
@@ -1526,7 +1546,7 @@ static func release(s) -> String:
 	# 开山一锤 breaks the shield first; 穿云一枪 goes past it.
 	if bool(release.move.get("shatter", false)):
 		s.battle.foe_shield = 0
-	var dealt := _strike_foe(s, maxi(1, int(round(float(release.damage) * ground(s, element, false)))), bool(release.move.get("through", false)))
+	var dealt := _strike_foe(s, maxi(1, int(round(float(release.damage) * Tempo.force(s) * ground(s, element, false)))), bool(release.move.get("through", false)))
 	var look := {"style": "release", "name": str(release.name), "vfx": str(release.move.get("vfx", "sword")), "tier": int(gear.tier), "element": "metal" if element == "none" else element}
 	s.combat_events.append(_event({"type": "attack", "actor": "player", "hits": int(release.move.get("hits", 1)), "amount": dealt, "hp_after": int(s.battle.hp)}, look))
 	var sigil: Dictionary = s.content.formulation_data.sigils.get(str(gear.get("sigil", "")), {})
@@ -1558,6 +1578,9 @@ static func _recovery_days(s, action: String) -> int:
 ## up to three arts from them (healing when hurt, else its strongest, a shield when nothing else fits);
 ## others strike once.
 static func _foe_prepare(s) -> void:
+	if Tempo.staggered(s):
+		s.battle.intent = Tempo.intent()
+		return
 	var foe: Dictionary = s.battle.get("foe", {})
 	if foe.get("arts", []).is_empty():
 		if foe.is_empty() and s.content.enemies[s.battle.enemy_id].has("moves"):
@@ -1683,6 +1706,10 @@ static func _plan_move(s) -> void:
 			break
 	if pick.is_empty():
 		var open: Array = moves.filter(func(move: Dictionary) -> bool: return _move_open(s, enemy, move))
+		# It does not make the same preparation twice running.
+		var varied: Array = open.filter(func(move: Dictionary) -> bool: return str(move.get("kind", "attack")) == "attack" or str(move.id) != str(s.battle.get("last_move", "")))
+		if not varied.is_empty():
+			open = varied
 		var total := 0
 		for move: Dictionary in open:
 			total += int(move.get("weight", 1))
@@ -1694,6 +1721,7 @@ static func _plan_move(s) -> void:
 				break
 	if pick.is_empty():
 		pick = moves[0]
+	s.battle.last_move = str(pick.id)
 	s.battle.intent = [_intent(s, enemy, pick, false)]
 
 ## The moves open to the opponent now: its own and those of the phases it has entered.
@@ -1802,7 +1830,7 @@ static func _do_move(s, planned: Dictionary, factor: float) -> bool:
 			if status.has("focus"):
 				strength *= 1.0 + float(status.focus[0])
 				status.erase("focus")
-			var blow := {"style": "enemy" if not bool(enemy.get("human", false)) else _counter_style(s), "name": str(move.name), "wound_up": bool(planned.get("landing", false))}
+			var blow := {"style": "enemy" if not bool(enemy.get("human", false)) else _counter_style(s), "name": str(move.name), "wound_up": bool(planned.get("landing", false)), "flurry": int(planned.get("hits", 1)) > 1}
 			for hit: int in int(planned.get("hits", 1)):
 				var before := int(s.player.hp)
 				if _hurt_player(s, s.combat_rng.randi_range(int(planned.min), int(planned.max)), strength, blow):
@@ -1862,7 +1890,10 @@ static func _enemy_turn(s) -> String:
 		if _hurt_player(s, int(status.minions[0]), factor, {"style": "enemy", "name": "%s的帮手" % s.content.enemies[enemy_id].name}):
 			return _lose(s)
 		_count_down(status, "minions")
-	for planned: Dictionary in (s.battle.get("intent", []) if not arrived else []):
+	var plan: Array = s.battle.get("intent", []) if not arrived else []
+	var hp_before := int(s.player.hp)
+	var shield_before := int(s.battle.get("shield", 0))
+	for planned: Dictionary in plan:
 		if planned.has("move"):
 			if _do_move(s, planned, factor):
 				return _lose(s)
@@ -1949,6 +1980,7 @@ static func _enemy_turn(s) -> String:
 			s.combat_events.append({"type": "qi_trigger", "actor": "enemy", "name": str(art.name), "triggers": triggers})
 		_after_cast(s, art, true, art.has("combo") and str(s.battle.get("foe_last", "")) == str(art.combo.get("after", "")))
 		s.battle.foe_last = str(art.element)
+	Tempo.judge(s, plan, hp_before, shield_before)
 	if _pack_strikes(s):
 		return _lose(s)
 	# The player's turn: the shield has done its work, burning bites, new orbs come and the opponent
@@ -1956,6 +1988,7 @@ static func _enemy_turn(s) -> String:
 	s.battle.shield = 0
 	s.battle.turn += 1
 	s.battle.erase("sword_streak")
+	Tempo.turn(s)
 	var formation := 0
 	if bool(s.battle.get("array", false)):
 		formation = int(s.Schools.value(s, "array", "orbs"))
@@ -1991,7 +2024,7 @@ static func _enemy_turn(s) -> String:
 	var short := (int(burning.slow[0]) if burning.has("slow") else 0) + (int(burning.entangle[0]) if burning.has("entangle") else 0)
 	var gathered := int(s.battle.get("next_draw", 0))
 	s.battle.erase("next_draw")
-	var hand := _draw(s, maxi(1, draw_count(s) - short + formation + gathered), player_weights(s))
+	var hand := Tempo.hand(s, maxi(1, draw_count(s) - short + formation + gathered))
 	# 冻结: frozen, the player draws nothing this turn.
 	if burning.has("frozen"):
 		hand.clear()
@@ -2004,6 +2037,7 @@ static func _enemy_turn(s) -> String:
 	hand.append_array(s.battle.get("core_orbs", []))
 	s.battle.erase("core_orbs")
 	_gain(s, hand)
+	Tempo.foretell(s)
 	_foe_prepare(s)
 	# The opponent's sunder, slow, entangle, wound and focus last through its turns.
 	for lingering: String in ["sunder", "slow", "entangle", "wound", "focus"]:
@@ -2036,7 +2070,9 @@ static func _hurt_player(s, roll: int, factor: float, look: Dictionary) -> bool:
 		s.battle.dao_hit_turn = int(s.battle.turn)
 		damage = int(round(damage * (1.0 - s.Dao.value(s, "first_hit_cut"))))
 	damage = _gear_traits(s, damage, look)
-	var absorbed := mini(int(s.battle.get("shield", 0)), damage)
+	# 连击 finds its way round a shield: of each blow of a flurry it stops only a share (tempo.gd).
+	var stopped := damage if not bool(look.get("flurry", false)) else int(floor(float(damage) * float(Tempo.data(s).flurry)))
+	var absorbed := mini(int(s.battle.get("shield", 0)), stopped)
 	s.battle.shield = int(s.battle.get("shield", 0)) - absorbed
 	damage -= absorbed
 	if bool(s.battle.get("leading", false)):
@@ -2214,36 +2250,9 @@ static func _lose(s) -> String:
 		message += " " + s.log_event("battle_advice", {"advice": advice})
 	return s.conclude(message, passed)
 
-## A plain full turn (simulations, tests): heal when low, otherwise cast the strongest affordable arts
-## while orbs last, 相生 when three orbs of an element sit idle, then end the turn.
+## A plain full turn (速战, simulations, tests): answers what the opponent shows, then strikes (autoplay.gd).
 static func plain_turn(s) -> String:
-	var text := ""
-	# The 领域 first, while the qi allows it.
-	if domain_block(s).is_empty():
-		text = open_domain(s)
-	for step: int in 8:
-		if s.battle.is_empty():
-			return text
-		var best := ""
-		var best_worth := -1
-		for art_id: String in s.active_skills():
-			var t: Dictionary = s.held_technique(art_id)
-			if t.is_empty() or not affordable(s.battle.orbs, t.cost) or not skill_block(s, t).is_empty():
-				continue
-			var worth := int(t.get("damage_max", 0)) * (2 if combo_holds(s, t) else 1)
-			if t.kind == "heal":
-				worth = 500 if int(s.player.hp) * 5 < int(s.player.max_hp) * 2 else -1
-			elif t.kind in ["guard", "spirit"]:
-				worth = 0
-			if worth > best_worth:
-				best_worth = worth
-				best = art_id
-		if best.is_empty():
-			break
-		text = use_skill(s, best)
-	if s.battle.is_empty():
-		return text
-	return end_turn(s)
+	return Autoplay.turn(s)
 
 ## 速战: the plain turn again and again until the duel ends (at most `most` turns); returns the last
 ## turn's text. The turn's events are those of the last turn, ending with the outcome.

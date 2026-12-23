@@ -335,7 +335,7 @@ func _run() -> void:
 	main.set_view("arts")
 	await _capture("arts")
 	var arts_text := _screen("Label") + _texts(main.center, "Button")
-	check(arts_text.contains("主动神通  5 / 10") and arts_text.contains("[1]") and arts_text.contains("御剑诀"), "the 神通 page: slots with their keys, the arts learned")
+	check(arts_text.contains("主动神通  6 / 10") and arts_text.contains("[1]") and arts_text.contains("御剑诀"), "the 神通 page: slots with their keys, the arts learned")
 	main.set_view("methods")
 	check(_screen("Label").contains("心法  0 / 2"), "the 功法 page: the 心法 slots")
 	main.set_arts_filter("fire")

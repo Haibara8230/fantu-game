@@ -73,7 +73,7 @@ func _content() -> void:
 
 func _charge() -> void:
 	var game := _duel("wolf", "pounce")
-	check(game.battle.intent[0].kind == "charge" and int(game.battle.intent[0].min) == int(round(9 * 1.6)), "the intent shows the blow being wound up and how hard it will land")
+	check(game.battle.intent[0].kind == "charge" and int(game.battle.intent[0].min) == int(round(float(game.content.enemies.wolf.damage_min) * float(game.content.enemies.wolf.moves.filter(func(move: Dictionary) -> bool: return move.id == "pounce")[0].power))), "the intent shows the blow being wound up and how hard it will land")
 	var hp := int(game.player.hp)
 	game.end_turn()
 	check(int(game.player.hp) == hp, "winding up does no harm this turn (%d → %d)" % [hp, int(game.player.hp)])
@@ -91,7 +91,7 @@ func _charge() -> void:
 func _bleed_and_wound() -> void:
 	var game := _duel("wolf", "rend")
 	game.end_turn()
-	check(game.battle.player_status.has("bleed") and game.battle.player_status.bleed == [2, 2], "撕咬 leaves 流血, already biting once (%s)" % [game.battle.player_status.get("bleed")])
+	check(game.battle.player_status.has("bleed") and game.battle.player_status.bleed == [2, 1], "撕咬 leaves 流血, already biting once (%s)" % [game.battle.player_status.get("bleed")])
 	_set_move(game, "rend")
 	game.end_turn()
 	check(int(game.battle.player_status.bleed[0]) == 4, "流血 piles up (%s)" % [game.battle.player_status.bleed])

@@ -121,7 +121,7 @@ func _seeded(value: int) -> RandomNumberGenerator:
 
 func _learning() -> void:
 	var game := _game()
-	check(game.active_skills() == ["qi_strike", "qi_shield", "qi_gather", "sword", "seal_metal"], "a journey starts with the wanderer's three 气 arts, and the first root's small art and 印")
+	check(game.active_skills() == ["qi_strike", "qi_shield", "qi_break", "qi_gather", "sword", "seal_metal"], "a journey starts with the wanderer's four 气 arts, and the first root's small art and 印")
 	var low := "j:t:breath:wood:1::0"
 	game.add_item(low, 1)
 	var day := int(game.world.day)
@@ -133,10 +133,10 @@ func _learning() -> void:
 	check(game.study_manual("j:t:burst:fire:5::0").contains("筑基初期"), "a 天阶 art is three realms beyond 炼气: it waits for 筑基")
 	game.add_item("j:t:bolt:water:1::0", 1)
 	game.study_manual("j:t:bolt:water:1::0")
-	check(game.active_skills().size() == 6, "the sixth art slot fills")
+	check(game.active_skills().size() == 7, "the seventh art slot fills")
 	game.add_item("j:t:bolt:earth:1::0", 1)
 	game.study_manual("j:t:bolt:earth:1::0")
-	check(game.active_skills().size() == 7 and "t:bolt:earth:1::0" in game.player.learned, "the approved second row now permits a seventh art")
+	check(game.active_skills().size() == 8 and "t:bolt:earth:1::0" in game.player.learned, "the approved second row now permits an eighth art")
 	for salt: int in range(1, 4):
 		var extra := "t:bolt:wood:1::%d" % salt
 		game.player.learned.append(extra)
@@ -261,6 +261,7 @@ func _effects() -> void:
 	var hit := _fight("t:bolt:metal:1::0")
 	hit.battle.player_status["sunder"] = [0.5, 2]
 	hit.battle.orbs = []
+	hit.battle.intent = [{"kind": "attack", "move": "cut", "name": "剑招", "min": 11, "max": 15}]
 	var hp_before_hit := int(hit.player.hp)
 	hit.end_turn()
 	var taken := hp_before_hit - int(hit.player.hp)
@@ -281,6 +282,7 @@ func _effects() -> void:
 	guarded.use_skill("t:ward:earth:1::0")
 	check(guarded.combat_events.filter(func(e: Dictionary) -> bool: return not e.type in ["spend", "draw", "discard"])[0].type == "guard" and int(guarded.battle.shield) == int(round(float(guarded.content.technique("t:ward:earth:1::0").shield) * guarded.Combat.realm_power(guarded, 0) * (1.3 if guarded.combat_events.any(func(event: Dictionary) -> bool: return event.type == "combo") else 1.0))), "a ward raises a shield")
 	var hp_before := int(guarded.player.hp)
+	guarded.battle.intent = [{"kind": "attack", "move": "cut", "name": "剑招", "min": 11, "max": 15}]
 	guarded.end_turn()
 	var soaked: int = guarded.combat_events.filter(func(event: Dictionary) -> bool: return event.get("actor", "") == "enemy").reduce(func(sum: int, event: Dictionary) -> int: return sum + int(event.get("absorbed", 0)), 0)
 	check(soaked > 0 and int(guarded.player.hp) == hp_before - guarded.combat_events.filter(func(event: Dictionary) -> bool: return event.get("actor", "") == "enemy").reduce(func(sum: int, event: Dictionary) -> int: return sum + int(event.get("amount", 0)), 0), "the shield takes the blows before health")
@@ -353,7 +355,7 @@ func _drops() -> void:
 func _saves() -> void:
 	var lineage := Session.new()
 	check(lineage.restore(JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/v7_chixiao.json"))), "v7 save migrates")
-	check(lineage.active_skills() == ["flame_bolt", "fire", "fire_burst", "qi_strike", "qi_shield", "qi_gather"] and lineage.player.methods.is_empty() and int(lineage.world.seed) > 0, "an old 赤霄门 journey keeps its lineage arts, and learns the 气 arts into its free slots")
+	check(lineage.active_skills() == ["flame_bolt", "fire", "fire_burst", "qi_strike", "qi_shield", "qi_break", "qi_gather"] and lineage.player.methods.is_empty() and int(lineage.world.seed) > 0, "an old 赤霄门 journey keeps its lineage arts, and learns the 气 arts into its free slots")
 	var fighting := Session.new()
 	check(fighting.restore(JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/v7_battle.json"))) and fighting.battle.status.is_empty() and fighting.battle.orbs.size() > 0 and not fighting.battle.intent.is_empty(), "a v7 duel resumes with a fresh hand of qi orbs")
 	var game := _game()

@@ -48,7 +48,7 @@
     },
     "ward": {
       "slot": "art", "kind": "guard", "label": "护体", "nouns": ["护体", "金钟罩", "玄甲", "宝光"],
-      "shield": 18, "cost": {"element": 1, "any": 1}, "combo": {"after": "same", "bonus": 0.3},
+      "shield": 28, "cost": {"element": 1, "any": 1}, "combo": {"after": "same", "bonus": 0.3},
       "vfx": {"metal": "earth_guard", "wood": "earth_guard", "water": "earth_guard", "fire": "earth_guard", "earth": "earth_guard"}
     },
     "breath": {"slot": "method", "kind": "passive", "label": "吐纳", "nouns": ["吐纳法", "养气篇", "周天诀"], "passive": {"cultivation": 0.1}},
