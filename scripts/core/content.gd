@@ -709,6 +709,9 @@ func _validate() -> String:
 	var problem := _validate_map()
 	if not problem.is_empty():
 		return problem
+	var story_xp: Variant = rules.get("story_xp", [])
+	if not story_xp is Array or story_xp.size() > 4 or story_xp.any(func(amount: Variant) -> bool: return not _whole(amount)):
+		return "剧情所得修为无效。"
 	for rule: String in ["cultivate_options", "wait_options"]:
 		if not rules.get(rule) is Array or rules[rule].is_empty():
 			return "规则缺少：" + rule

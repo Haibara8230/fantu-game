@@ -14,6 +14,7 @@ extends RefCounted
 # What a storyline not yet begun reads as, without making a record for it.
 const NOT_BEGUN := {}
 const Events = preload("res://scripts/core/events.gd")
+const Cultivation = preload("res://scripts/core/cultivation.gd")
 const STATES := ["active", "done", "closed"]
 # Updates that keep finding something to do are cut off here; content checks keep real chains short.
 const MAX_ROUNDS := 64
@@ -148,6 +149,8 @@ static func update(s) -> Array[String]:
 	var texts: Array[String] = []
 	if s.player.is_empty() or not s.ended.is_empty():
 		return texts
+	# Steps asked for in this very pass: one already met when asked took no doing, and teaches nothing.
+	var just_asked := {}
 	for round: int in MAX_ROUNDS:
 		var moved := false
 		var stories := definitions(s)
@@ -178,10 +181,11 @@ static func update(s) -> Array[String]:
 					moved = true
 				elif Events.all_met(s, step.get("requires", [])):
 					texts.append_array(_begin(s, story_id))
+					just_asked[story_id] = true
 					moved = true
 				continue
 			if _finished(s, story_id, step):
-				texts.append_array(complete_step(s, story_id))
+				texts.append_array(complete_step(s, story_id, not just_asked.has(story_id)))
 				moved = true
 				continue
 			# A step decided by a choice asks it at the step's place, once a day: put off ("later"), it
@@ -243,7 +247,7 @@ static func _finished(s, story_id: String, step: Dictionary) -> bool:
 	return true
 
 ## Completes the current step: its effects, its closing words, and on to the next step (or the end).
-static func complete_step(s, story_id: String) -> Array[String]:
+static func complete_step(s, story_id: String, taught := true) -> Array[String]:
 	var texts: Array[String] = []
 	var step := current_step(s, story_id)
 	if step.is_empty():
@@ -259,6 +263,8 @@ static func complete_step(s, story_id: String) -> Array[String]:
 	if int(saved.step) >= definitions(s)[story_id].steps.size():
 		saved.state = "done"
 	Events.apply(s, step.get("effects", []))
+	if taught:
+		texts.append_array(Cultivation.gain_story(s))
 	return texts
 
 ## Advances a storyline whose current step has begun (effect story_advance, from an interaction).

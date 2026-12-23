@@ -258,6 +258,24 @@ static func gain_xp(s, amount: int) -> Array[String]:
 		texts.append(s.log_event("xp_held", {"xp": left}))
 	return texts
 
+## What a step of a storyline teaches (rules.story_xp, one amount for each of 炼气's sub-stages; nothing
+## later on). Never more than there is room for before the bottleneck.
+static func gain_story(s) -> Array[String]:
+	var amounts: Array = s.content.rules.get("story_xp", [])
+	if int(s.player.realm) > 0 or int(s.player.stage) >= amounts.size():
+		return [] as Array[String]
+	var limit := xp_limit(s)
+	if limit < 0:
+		limit = xp_cap(s)
+	var amount := int(amounts[int(s.player.stage)])
+	if limit >= 0 and int(s.player.insight) < insight_needed(s):
+		amount = mini(amount, limit - int(s.player.xp))
+	if amount <= 0:
+		return [] as Array[String]
+	var texts: Array[String] = [s.log_event("story_xp", {"xp": amount})]
+	texts.append_array(gain_xp(s, amount))
+	return texts
+
 ## Enters every sub-stage that is reached and unlocked by insight; xp waiting at a bottleneck is held at
 ## its threshold. Returns the milestone texts.
 static func settle_stage(s) -> Array[String]:

@@ -250,6 +250,7 @@
   "vigor_spent": "借着历练所得的精进，其中 {days} 日修为格外顺畅（精进还剩 {left} 日）。",
   "fragment_found": "从对手身上搜出一张{item_name}（{count} / {need}）。",
   "fragment_whole": "残页凑齐了，拼成一枚{item_name}。",
+  "story_xp": "经此一事，修行上也有所悟：修为 +{xp}。",
   "xp_held": "修为卡在瓶颈，其中 {xp} 点未能化入。",
   "gather_items": "在{location_name}采得{loot_text}。",
   "sell_all": "售出{loot_text}，得灵石 {revenue}。",

@@ -27,6 +27,7 @@ func _initialize() -> void:
 	_furnace_bounty()
 	_older_journeys()
 	_qi_years()
+	_taught()
 	print("STORIES: %d checks, %d failures" % [checks, failures])
 	quit(0 if failures == 0 else 1)
 
@@ -571,6 +572,37 @@ func _qi_years() -> void:
 		if met.is_empty():
 			slope.wait(1)
 	check(met == "slope_leased_return" and slope.has_flag("slope_common") and slope.has_flag("slope_settled"), "the caravan's posts come back after the seal; pulling them returns the slope to the gatherers")
+
+## A step of a storyline teaches a little in 炼气: never past a bottleneck, nothing once past the realm,
+## nothing for what was already so when it was asked.
+func _taught() -> void:
+	var amounts: Array = _game("free").content.rules.story_xp
+	for stage: int in amounts.size():
+		var game := _game("free")
+		game.pending_event = {}
+		game.player.stage = stage
+		game.player.xp = int(game.content.realms[0].stages[stage].xp)
+		var before := int(game.player.xp)
+		game.world.flags["tianhe_seen"] = true
+		var told := " ".join(game.Storylines.update(game))
+		check(int(game.player.xp) == before + int(amounts[stage]) and told.contains("修为 +%d" % int(amounts[stage])), "a step walked at stage %d teaches %d" % [stage, int(amounts[stage])])
+	var held := _game("free")
+	held.pending_event = {}
+	held.player.xp = int(held.content.realms[0].stages[1].xp) - 5
+	held.player.insight = 0
+	held.Storylines.complete_step(held, "mirror")
+	check(int(held.player.xp) == int(held.content.realms[0].stages[1].xp) and held.player.stage == 0, "no more than the bottleneck leaves room for")
+	var known := _game("free")
+	known.pending_event = {}
+	known.Storylines.complete_step(known, "mirror", false)
+	check(int(known.player.xp) == 0, "what was so already teaches nothing")
+	var later := _game("free")
+	later.pending_event = {}
+	later.player.realm = 1
+	later.player.xp = 0
+	later.player.stage = 0
+	later.Storylines.complete_step(later, "mirror")
+	check(int(later.player.xp) == 0, "past 炼气 a step is only a step")
 
 func _older_journeys() -> void:
 	var old := Session.new()
