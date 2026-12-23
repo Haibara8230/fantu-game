@@ -283,7 +283,7 @@ func _run() -> void:
 	s.player.location = "sect"
 	main.set_view("place")
 	# The beasts drawn by code (tools/art/make_beasts.py), each on its own ground.
-	for pair: Array in [["ye_zhu", "ridge"], ["songwen_mang", "ridge"], ["ying_lang", "wild"], ["huo_yi", "wild"], ["chiban_bao", "wild"], ["yin_fu", "ruin"], ["xue_zhu", "ruin"], ["shi_kui", "ruin"], ["canzhen_kui", "ruin"], ["shouguan_kui", "ridge"]]:
+	for pair: Array in [["ye_zhu", "ridge"], ["songwen_mang", "ridge"], ["ying_lang", "wild"], ["huo_yi", "wild"], ["chiban_bao", "wild"], ["yin_fu", "ruin"], ["xue_zhu", "ruin"], ["shi_kui", "ruin"], ["canzhen_kui", "ruin"], ["shouguan_kui", "ridge"], ["dongfu_canhun", "ruin"]]:
 		s.player.location = pair[1]
 		s.begin_battle(pair[0], "event")
 		main.render()
@@ -481,6 +481,8 @@ func _run() -> void:
 	s.player.hp = s.player.max_hp
 	main.trip_go(func() -> String: return s.Expedition.begin(s, "pinewood"))
 	main.GainsCard.close(main)
+	# Moved here without arriving: an outlaw hunted on the ridge would otherwise be found only now.
+	s.pending_event = {}
 	if s.Expedition.active(s):
 		for place: Dictionary in s.content.expedition_data.pinewood.nodes:
 			if not str(place.id) in s.world.expeditions.pinewood.known:

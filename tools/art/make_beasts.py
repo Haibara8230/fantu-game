@@ -485,6 +485,70 @@ def keeper(pose):
         for i, (x, y) in enumerate(((150, 720), (250, 640), (330, 720), (90, 850))): s.group([curve([(x - 20, y), (x, y - 13), (x + 22, y + 2), (x, y + 12)])], rgb(("#c98a3f", "#8f9f55")[i % 2]), w=5, drop=5)
     return s.im
 
+# --- 洞府残魂 -----------------------------------------------------------------------------------------------------
+def lingering(pose):
+    """The cave's old master: robe and court cap still in order, everything below the sash gone to mist."""
+    s = {"idle": Sheet(), "attack": Sheet(-10, .94, (40, 0)), "hit": Sheet(13, .92, (20, 0)), "guard": Sheet(0, (1.02, .96))}[pose]
+    robe, robe_d, skin, trim, cap = rgb("#4f6f8c"), rgb("#33495f"), rgb("#b9d3d0"), rgb("#a9c7c4"), rgb("#26303f")
+    fire = rgb("#7fe3d2")
+    s.glow(770, 520, 380, fire, 40)
+    hands = {"idle": ((540, 560), (990, 640)), "attack": ((330, 400), (560, 560)), "hit": ((470, 300), (1080, 330)), "guard": ((600, 500), (760, 560))}[pose]
+    def sleeve(shoulder, hand, colour, sway):
+        mid = ((shoulder[0] + hand[0]) / 2 + sway, (shoulder[1] + hand[1]) / 2 + 34)
+        x, y = hand
+        s.group([tube([shoulder, mid, hand], [52, 62, 46]), curve([(mid[0] - 56, mid[1] + 6), (x - 34, y), (x + 36, y + 8), (x + 46, y + 120), (x + 14, y + 190), (x - 6, y + 142), (x - 34, y + 210), (mid[0] + 30, mid[1] + 130)])], colour, marks=[([curve([(x - 52, y - 40), (x - 18, y - 36), (x + 10, y + 110), (x - 30, y + 214), (x - 66, y + 120)])], trim)])
+    def hand_at(q, claw):
+        s.group([oval(q[0], q[1], 25, 22)], skin, w=7, drop=8)
+        for k in (-1, 0, 1):
+            tip = (q[0] - 46 if claw else q[0] - 24, q[1] + k * (22 if claw else 11) + (0 if claw else 24))
+            s.group([tube([(q[0] - 8, q[1] + k * 11), tip], [9, 5])], skin, w=6, drop=5)
+    def flame(x, y, k):
+        s.glow(x, y, 120 * k, fire, 150)
+        s.group([curve([(x, y - 118 * k), (x + 30 * k, y - 46 * k), (x + 46 * k, y + 6 * k), (x, y + 44 * k), (x - 46 * k, y + 6 * k), (x - 20 * k, y - 34 * k)])], fire, w=7, drop=10)
+        s.group([curve([(x + 4, y - 52 * k), (x + 20 * k, y), (x, y + 28 * k), (x - 20 * k, y + 2)])], rgb("#eafff6"), w=0, dark=0, light=0)
+    sleeve((900, 420), hands[1], robe_d, 34)
+    if pose != "guard": hand_at(hands[1], False)
+    # The robe, its skirts already mist.
+    s.group([curve([(640, 390), (770, 340), (900, 390), (936, 560), (960, 730), (1010, 880), (930, 852), (890, 960), (820, 868), (760, 984), (700, 866), (620, 950), (610, 850), (540, 880), (600, 720), (616, 550)])], robe, drop=46,
+        marks=[([[(712, 340), (764, 356), (700, 640), (650, 620)]], trim), ([[(780, 356), (828, 344), (740, 640), (694, 640)]], rgb("#e2ecdf"))])
+    s.group([[(612, 600), (942, 590), (948, 642), (608, 654)]], rgb("#6f5a37"), drop=12); s.group([oval(706, 624, 27, 27)], rgb("#d8efe0"), w=7, drop=8)
+    for q in (((690, 690), (672, 780), (690, 880)), ((820, 690), (838, 780), (822, 870)), ((890, 690), (912, 780), (930, 840))): s.line(list(q), 7, robe_d)
+    hx, hy = 762, 238 + (26 if pose == "guard" else 0)
+    # Hair adrift behind, then the long hollow face.
+    for k, sway in ((0, 0), (1, 34), (2, 66)): s.group([tube([(hx + 60, hy - 40 + k * 26), (hx + 150 + sway, hy + 10 + k * 40), (hx + 200 + sway, hy - 20 + k * 66)], [24, 17, 4])], rgb("#7d8f9b"), w=7)
+    s.group([tube([(hx + 12, hy + 128), (hx + 10, hy + 76)], [30, 28])], rgb("#8fb0b0"))
+    s.group([curve([(hx - 88, hy - 34), (hx - 40, hy - 94), (hx + 48, hy - 94), (hx + 88, hy - 30), (hx + 72, hy + 46), (hx + 18, hy + 112), (hx - 28, hy + 110), (hx - 72, hy + 44)])], skin, drop=26)
+    s.group([curve([(hx - 100, hy - 46), (hx - 72, hy - 104), (hx + 60, hy - 108), (hx + 100, hy - 44), (hx + 40, hy - 66), (hx - 44, hy - 68)])], cap, drop=10)
+    s.group([[(hx - 44, hy - 98), (hx - 34, hy - 196), (hx + 46, hy - 200), (hx + 56, hy - 100)]], cap, drop=12); s.line([(hx - 92, hy - 138), (hx + 6, hy - 142), (hx + 112, hy - 150)], 13, rgb("#d6b56a"), taper=False)
+    for x in (hx - 52, hx + 10):
+        if pose == "hit": s.line([(x - 20, hy - 14), (x + 2, hy + 2), (x + 22, hy - 16)], 9)
+        else: s.group([curve([(x - 26, hy - 8), (x, hy - 26), (x + 26, hy - 4), (x + 2, hy + 18)])], INK, w=0, dark=0, light=0); s.glow(x, hy - 2, 30, fire, 150); s.group([oval(x, hy - 2, 9, 9)], rgb("#eafff6"), w=0, dark=0, light=0)
+    s.line([(hx - 84, hy - 34), (hx - 54, hy - 46), (hx - 30, hy - 34)], 11, rgb("#dfe9e6")); s.line([(hx - 6, hy - 36), (hx + 22, hy - 48), (hx + 46, hy - 32)], 11, rgb("#dfe9e6"))
+    s.line([(hx - 68, hy + 26), (hx - 52, hy + 50), (hx - 58, hy + 66)], 5, rgb("#7fa0a2")); s.line([(hx + 44, hy + 22), (hx + 34, hy + 50), (hx + 40, hy + 66)], 5, rgb("#7fa0a2"))
+    if pose in ("attack", "hit"): s.group([oval(hx - 14, hy + 66, 22, 28 if pose == "attack" else 15)], INK, w=0, dark=0, light=0)
+    else: s.line([(hx - 38, hy + 64), (hx - 12, hy + 60), (hx + 14, hy + 68)], 7)
+    # The crack that will let the dark out, and the thin beard.
+    s.line([(hx + 40, hy - 74), (hx + 58, hy - 30), (hx + 44, hy + 2), (hx + 62, hy + 40)], 6); s.line([(hx + 58, hy - 30), (hx + 76, hy - 18)], 5)
+    for k in (-1, 0, 1): s.line([(hx - 8 + k * 14, hy + 104), (hx - 12 + k * 20, hy + 160), (hx - 2 + k * 14, hy + 220 - abs(k) * 36)], 9, rgb("#dfe9e6"))
+    if pose == "guard":
+        sleeve((668, 424), (520, 600), robe, 10)
+        # His own tablet, held before him; the name on it worn flat.
+        s.group([[(540, 392), (560, 350), (680, 350), (700, 392), (700, 700), (540, 700)]], rgb("#5c3b30"), drop=20); s.group([[(572, 404), (668, 404), (668, 660), (572, 660)]], rgb("#c9a765"), w=7, drop=10)
+        for y in (446, 506, 566, 620): s.line([(602, y), (622, y + 8), (642, y - 2)], 7, rgb("#8d6f3c"))
+        s.group([[(516, 700), (724, 700), (738, 744), (502, 744)]], rgb("#5c3b30"), drop=10)
+        hand_at((712, 560), False); hand_at((546, 610), False)
+    else: sleeve((668, 424), hands[0], robe, 10); hand_at(hands[0], True)
+    if pose == "idle": flame(hands[0][0] - 56, hands[0][1] - 66, .8)
+    if pose == "attack":
+        flame(190, 400, 1.15)
+        for k in (0, 1, 2): s.line([(300, 300 + k * 100), (190, 270 + k * 120), (60, 300 + k * 110)], 13, fire)
+    for x, y, r in ((560, 930, 15), (1040, 800, 12), (1080, 700, 8), (640, 1000, 10), (940, 990, 13)): s.glow(x, y, r * 4, fire, 150); s.group([oval(x, y, r, r)], rgb("#d5fff2"), w=0, dark=0, light=0)
+    # Solid at the head, thinning to nothing at the hem.
+    im, h = s.im, s.im.height
+    fade = Image.new("L", (1, h)); fade.putdata([int(238 if y < h * .6 else 238 - 206 * min(1, (y / h - .6) / .34)) for y in range(h)])
+    im.putalpha(ImageChops.multiply(im.getchannel("A"), fade.resize(im.size)))
+    return im
+
 # --- the painted ones, in other colours --------------------------------------------------------------------------
 def recolour(path, crop, keep, ramp):
     im = Image.open(path).convert("RGBA").crop(crop)
@@ -515,7 +579,7 @@ def shadow_wolf():
 def pine_snake():
     return recolour("assets/art/battle/qinglin_snake.png", (0, 0, 1536, 1024), .8, ["#1c1512", "#4a3320", "#80603a", "#b9945c", "#f0e0b4"])
 
-BEASTS = {"chiban_bao": leopard, "ye_zhu": boar, "yin_fu": bat, "xue_zhu": spider, "huo_yi": ants, "shi_kui": golem, "canzhen_kui": puppet, "shouguan_kui": keeper}
+BEASTS = {"chiban_bao": leopard, "ye_zhu": boar, "yin_fu": bat, "xue_zhu": spider, "huo_yi": ants, "shi_kui": golem, "canzhen_kui": puppet, "shouguan_kui": keeper, "dongfu_canhun": lingering}
 if __name__ == "__main__":
     for name in sys.argv[1:] or list(BEASTS) + ["ying_lang", "songwen_mang"]:
         if name in BEASTS:
