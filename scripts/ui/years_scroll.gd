@@ -155,7 +155,7 @@ func _card(entry: Dictionary) -> Control:
 	var tone: Color = TONES.get(str(entry.kind), INK)
 	column.add_child(_paper_label(Calendar.short_text(int(entry.day)), 15, tone))
 	if str(entry.kind) == "caller":
-		var face: Control = PeopleView._portrait(ui, str(entry.person), ui.session.person(str(entry.person)), Vector2(54, 64))
+		var face: Control = PeopleView.portrait(ui, str(entry.person), ui.session.person(str(entry.person)), Vector2(54, 64))
 		face.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 		column.add_child(face)
 	var words := _paper_label(str(entry.text), 16, INK)

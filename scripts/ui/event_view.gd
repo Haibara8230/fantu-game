@@ -138,7 +138,7 @@ static func render_story(ui) -> void:
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 20)
 		center.add_child(row)
-		row.add_child(PeopleView._portrait(ui, person_id, ui.session.person(person_id), Vector2(128, 160)))
+		row.add_child(PeopleView.portrait(ui, person_id, ui.session.person(person_id), Vector2(128, 160)))
 		var words := VBoxContainer.new()
 		words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(words)

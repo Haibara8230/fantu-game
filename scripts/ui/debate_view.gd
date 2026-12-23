@@ -15,7 +15,7 @@ static func _head(ui, opponent_id: String, title: String) -> void:
 	head.add_theme_constant_override("separation", 14)
 	ui.center.add_child(head)
 	if not opponent_id.begins_with(debate.ELDER):
-		head.add_child(PeopleView._portrait(ui, opponent_id, session.person(opponent_id), Vector2(72, 88)))
+		head.add_child(PeopleView.portrait(ui, opponent_id, session.person(opponent_id), Vector2(72, 88)))
 	var words := VBoxContainer.new()
 	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(words)

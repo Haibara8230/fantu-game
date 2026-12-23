@@ -94,7 +94,7 @@ func _market() -> void:
 	main.open_trade()
 	await process_frame
 	await process_frame
-	check(words().contains("本月收药材、材料与丹药的灵石还剩"), "the trading table says what the place can still pay for goods")
+	check(words().contains("此地本月还收"), "the trading table says what the place can still pay for goods")
 	var offer: Button = button("玄铁锭")
 	check(offer != null and offer.tooltip_text.contains("天南产"), "a good from afar says where it comes from")
 	check(main.center.get_combined_minimum_size().x <= main.window.size.x + 1, "trade content stays within window width")
@@ -284,6 +284,19 @@ func run() -> void:
 	main.forge_plan.materials = {"ore_qinggang": 2, "silk_qing": 1}
 	main.render()
 	check(words().contains("青钢锭 ×2") and words().contains("青丝 ×1"), "forge preview lists each selected material count")
+	# The goals' slips: the way to one elsewhere opens the map with it chosen; tracking puts it first.
+	main.session.player.location = "sect"
+	main.session.world.storylines["mirror"] = {"state": "active", "step": 0, "since": int(main.session.world.day), "begun": true, "base": {}}
+	await settled("goals")
+	var slip: Control = main.center.find_child("Goal_story_mirror", true, false)
+	check(slip != null and words().contains("还有"), "a goal waiting for a night says how long")
+	var way: Array = slip.find_children("*", "Button", true, false).filter(func(b: Button) -> bool: return b.text.begins_with("去白鹭渡"))
+	check(way.size() == 1, "and offers the way there")
+	slip.find_children("*", "Button", true, false).back().pressed.emit()
+	check(main.tracked_goal == "story:mirror" and str(load("res://scripts/ui/goals.gd").displayed(main)[0].id) == "story:mirror", "a tracked goal comes first")
+	main.map_to("ferry")
+	check(main.view == "map" and main.map_target == "ferry" and button("启程前往白鹭渡") != null, "the way opens the map with the place chosen")
+	main.tracked_goal = ""
 	main.session.player.location = "town"
 	main.render()
 	for person: String in main.session.present_npcs():

@@ -42,7 +42,7 @@ static func render(ui) -> void:
 		var seat := VBoxContainer.new()
 		seat.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		seats.add_child(seat)
-		var face: Control = PeopleView._portrait(ui, person_id, someone, Vector2(84, 104))
+		var face: Control = PeopleView.portrait(ui, person_id, someone, Vector2(84, 104))
 		face.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		# The one holding the price glows a little.
 		if person_id == leader:

@@ -70,7 +70,7 @@ func _run() -> void:
 		check(main._telling_art().is_empty() and not main.backdrop.visible, "other endings do not inherit the ascension picture")
 		main.session.ended = {}
 	for person_id: String in art.portrait_art:
-		var portrait := PeopleView._portrait(main, person_id, main.session.person(person_id))
+		var portrait := PeopleView.portrait(main, person_id, main.session.person(person_id))
 		check(portrait is TextureRect and portrait.texture.resource_path == art.portrait_art[person_id], person_id + " uses the dedicated portrait ahead of the old pool copy")
 		portrait.free()
 	var custom_root := isolated + "/custom_portraits"
@@ -78,7 +78,7 @@ func _run() -> void:
 	var face := Image.create(16, 20, false, Image.FORMAT_RGB8)
 	face.save_png(custom_root.path_join("xu_qinghe.png"))
 	main.portrait_root = custom_root
-	var custom := PeopleView._portrait(main, "xu_qinghe", main.session.person("xu_qinghe"))
+	var custom := PeopleView.portrait(main, "xu_qinghe", main.session.person("xu_qinghe"))
 	check(custom is TextureRect and custom.texture.get_width() == 16, "a custom portrait still overrides the curated core portrait")
 	custom.free()
 	main.story = {}

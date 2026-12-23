@@ -261,6 +261,15 @@ static func _price(session, item_id: String) -> int:
 			return int(line.price)
 	return int(session.content.item(item_id).get("price", 0))
 
+## Where a goal is to be done, or "".
+static func place_of(session, goal: Dictionary) -> String:
+	var id := str(goal.id)
+	if id.begins_with("story:"):
+		return str(described_step(session, session.story_step(id.trim_prefix("story:"))).get("place", ""))
+	if id in ["ruin", "azhi_token", "serpent"]:
+		return "wild"
+	return str(goal.get("place", ""))
+
 ## Keep discovered but blocked goals; show another activity before them.
 static func actionable(session, goals_list: Array[Dictionary]) -> Array[Dictionary]:
 	var ready: Array[Dictionary] = []
@@ -268,11 +277,7 @@ static func actionable(session, goals_list: Array[Dictionary]) -> Array[Dictiona
 	for goal: Dictionary in goals_list:
 		var reason := ""
 		var id := str(goal.id)
-		var place := str(goal.get("place", ""))
-		if id.begins_with("story:"):
-			place = str(described_step(session, session.story_step(id.trim_prefix("story:"))).get("place", ""))
-		elif id in ["ruin", "azhi_token", "serpent"]:
-			place = "wild"
+		var place := place_of(session, goal)
 		if not place.is_empty() and session.content.location_sealed(place, session.world.flags):
 			reason = "%s暂时封锁，可先在松风岭采药、处理别处托付。" % session.content.locations[place].name
 		elif id == "serpent" and int(session.player.realm) < 1:

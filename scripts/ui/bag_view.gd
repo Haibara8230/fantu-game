@@ -3,16 +3,21 @@ extends RefCounted
 ## they add), everything carried on the right, filtered by category, each with what can be done with it.
 const ArtLibrary = preload("res://scripts/ui/art_library.gd")
 
+const COLUMNS := 10
+const CELL := 62.0
+const LEAST_ROWS := 4
+const MOST_ROWS := 4
+
 static func render(ui) -> void:
 	var session = ui.session
 	var columns := HBoxContainer.new()
 	columns.add_theme_constant_override("separation", 24)
 	ui.center.add_child(columns)
 	var worn := VBoxContainer.new()
-	worn.custom_minimum_size.x = 300
-	worn.add_theme_constant_override("separation", 8)
+	worn.custom_minimum_size.x = 292
+	worn.add_theme_constant_override("separation", 6)
 	columns.add_child(worn)
-	worn.add_child(ui.label("宝 物", 18, ui.GOLD))
+	worn.add_child(_hero(Vector2(292, 216)))
 	var medicines: Array = session.Prebattle.pending(session)
 	if not medicines.is_empty():
 		var prepared: Label = ui.paragraph("战前药力 · " + "、".join(medicines.map(func(id: String) -> String: return session.content.item(id).name)) + "\n下一场斗法生效", ui.GOLD)
@@ -25,14 +30,15 @@ static func render(ui) -> void:
 		row.add_theme_constant_override("separation", 8)
 		worn.add_child(row)
 		var slot_label: Label = ui.label(session.content.equipment_data.slots[slot], 15, ui.MUTED)
-		slot_label.custom_minimum_size.x = 48
+		slot_label.custom_minimum_size.x = 36
 		row.add_child(slot_label)
 		if item_id.is_empty():
+			row.add_child(_frame(ui, null, 40))
 			row.add_child(ui.label("未佩戴", 15, ui.MUTED))
 			continue
 		var gear: Dictionary = session.gear_item(item_id)
 		var worn_icon: Texture2D = ArtLibrary.gear_icon(gear)
-		row.add_child(_icon(worn_icon, 36) if worn_icon != null else ArtLibrary.icon_rect("grades/grade_%d" % session.content.rarity_of(gear), 16))
+		row.add_child(_frame(ui, worn_icon if worn_icon != null else ui.grade_icon(gear), 40))
 		var name: Label = ui.label(gear.name, 15, ui.grade_color(gear))
 		name.tooltip_text = (gear.description + "\n" + session.Gear.refine_text(gear) + "\n" + session.Arsenal.mastery_text(session.content, gear, int(session.player.realm))).strip_edges()
 		name.mouse_filter = Control.MOUSE_FILTER_PASS
@@ -67,9 +73,11 @@ static func render(ui) -> void:
 		var category_id: String = pair[0]
 		var tab: Button = ui.button(pair[1], func() -> void: ui.set_bag_filter(category_id))
 		tab.disabled = ui.bag_filter == category_id
-		tab.custom_minimum_size = Vector2(56, 34)
+		tab.custom_minimum_size = Vector2(52, 32)
+		tab.add_theme_font_size_override("font_size", 15)
 		filters.add_child(tab)
 	if session.player.items.is_empty() and instances.is_empty():
+		carried.add_child(_empties(ui, _cells(), COLUMNS * LEAST_ROWS))
 		carried.add_child(ui.paragraph("行囊空空如也。", ui.MUTED))
 		return
 	var ids: Array = session.player.items.keys().filter(func(item_id: String) -> bool: return ui.bag_filter == "all" or session.content.item(item_id).get("category", "") == ui.bag_filter)
@@ -88,58 +96,132 @@ static func _item_grid(ui, parent: VBoxContainer, ids: Array) -> void:
 		return
 	if not ui.bag_selected in ids:
 		ui.bag_selected = str(ids[0])
-	var grid := GridContainer.new()
-	grid.columns = 6
-	grid.add_theme_constant_override("h_separation", 7)
-	grid.add_theme_constant_override("v_separation", 7)
-	parent.add_child(grid)
+	var grid := _cells()
+	var rows := maxi(LEAST_ROWS, ceili(float(ids.size()) / COLUMNS))
+	if rows > MOST_ROWS:
+		# A full bag scrolls by itself, so that what is chosen stays in sight below it.
+		var scroll := ScrollContainer.new()
+		scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		scroll.custom_minimum_size.y = MOST_ROWS * (CELL + 6.0) - 6.0
+		parent.add_child(scroll)
+		scroll.add_child(grid)
+	else:
+		parent.add_child(grid)
 	for id: String in ids:
 		var item: Dictionary = session.gear_item(id) if session.Gear.is_instance(id) else session.content.item(id)
 		var cell: Button = ui.button("", func() -> void: ui.bag_selected = id; ui.render(), str(item.name) + "\n" + str(item.description))
-		cell.custom_minimum_size = Vector2(64, 66)
+		cell.custom_minimum_size = Vector2(CELL, CELL)
 		cell.name = "BagCell_" + id.validate_node_name()
-		if id == ui.bag_selected:
-			ui.tint(cell, ui.GOLD)
+		cell.add_theme_stylebox_override("normal", _cell_style(ui, id == ui.bag_selected))
 		grid.add_child(cell)
 		var texture: Texture2D = ArtLibrary.item_icon(session.content, item)
 		if texture != null:
-			var picture := _icon(texture, 46)
-			picture.position = Vector2(9, 6)
+			var picture := _icon(texture, CELL - 14)
+			picture.position = Vector2(7, 7)
 			picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			cell.add_child(picture)
-		var count: Label = ui.label(str(session.item_count(id)), 13, ui.GOLD)
-		count.position = Vector2(39, 45)
+		if session.item_count(id) < 2:
+			continue
+		var count: Label = ui.label(str(session.item_count(id)), 14, Color("#fff3cf"))
+		count.add_theme_color_override("font_outline_color", Color("#1a2322"))
+		count.add_theme_constant_override("outline_size", 5)
+		count.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+		count.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+		count.grow_vertical = Control.GROW_DIRECTION_BEGIN
+		count.offset_right = -5.0
+		count.offset_bottom = -1.0
 		count.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		cell.add_child(count)
-	parent.add_child(HSeparator.new())
+	_empties(ui, grid, rows * COLUMNS - ids.size())
 	_item_row(ui, parent, ui.bag_selected)
+
+static func _cells() -> GridContainer:
+	var grid := GridContainer.new()
+	grid.columns = COLUMNS
+	grid.add_theme_constant_override("h_separation", 6)
+	grid.add_theme_constant_override("v_separation", 6)
+	return grid
+
+## The bag's empty places.
+static func _empties(ui, grid: GridContainer, count: int) -> GridContainer:
+	for index: int in count:
+		var empty := Panel.new()
+		empty.custom_minimum_size = Vector2(CELL, CELL)
+		empty.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		empty.add_theme_stylebox_override("panel", ui.style(Color(0.02, 0.07, 0.08, 0.42), Color("#2d4a49"), 0))
+		grid.add_child(empty)
+	return grid
+
+static func _cell_style(ui, chosen: bool) -> StyleBoxFlat:
+	var box: StyleBoxFlat = ui.style(Color(0.22, 0.2, 0.12, 0.9) if chosen else Color(0.04, 0.12, 0.13, 0.9), ui.GOLD if chosen else Color("#4c716d"), 0)
+	box.set_border_width_all(2 if chosen else 1)
+	return box
+
+## A picture in a small frame; the frame alone when there is none.
+static func _frame(ui, picture: Texture2D, side: float) -> PanelContainer:
+	var frame := PanelContainer.new()
+	frame.custom_minimum_size = Vector2(side, side)
+	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	frame.add_theme_stylebox_override("panel", ui.style(Color(0.02, 0.07, 0.08, 0.5), Color("#4c716d"), 2))
+	if picture != null:
+		frame.add_child(_icon(picture, side - 4))
+	return frame
+
+## The player standing, over the pieces worn.
+static func _hero(room: Vector2) -> Control:
+	var figure := TextureRect.new()
+	figure.custom_minimum_size = room
+	figure.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	figure.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	var frame: Dictionary = ArtLibrary.actor_frame("hero", "idle")
+	if not frame.is_empty():
+		var atlas := AtlasTexture.new()
+		atlas.atlas = frame.texture
+		atlas.region = frame.region
+		figure.texture = atlas
+		figure.flip_h = not bool(frame.faces_right)
+	return figure
 
 static func _item_row(ui, parent: VBoxContainer, item_id: String) -> void:
 	var session = ui.session
 	var item: Dictionary = session.gear_item(item_id) if session.Gear.is_instance(item_id) else session.content.item(item_id)
+	# A card under the grid: the picture, the words, and at the right what can be done with it.
+	var card := PanelContainer.new()
+	card.add_theme_stylebox_override("panel", ui.style(Color(0.02, 0.08, 0.09, 0.55), Color("#41615e"), 12))
+	parent.add_child(card)
+	var body := HBoxContainer.new()
+	body.add_theme_constant_override("separation", 14)
+	card.add_child(body)
+	var shown := VBoxContainer.new()
+	body.add_child(shown)
+	var words := VBoxContainer.new()
+	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	words.add_theme_constant_override("separation", 4)
+	body.add_child(words)
 	var row := VBoxContainer.new()
+	row.custom_minimum_size.x = 150
 	row.add_theme_constant_override("separation", 8)
-	parent.add_child(row)
+	body.add_child(row)
 	# The item's picture (art_library.gd item_icon): painted art, or the composed icon of a 宝物 or 玉简,
 	# whose frame tells the grade; without one, the grade's badge. A holder of fixed width keeps the names
 	# in line whether there is a picture or not.
 	var icon_holder := CenterContainer.new()
 	icon_holder.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	row.add_child(icon_holder)
+	shown.add_child(icon_holder)
 	var picture: Texture2D = ArtLibrary.item_icon(session.content, item)
 	if picture != null:
-		icon_holder.custom_minimum_size = Vector2(44, 44)
-		icon_holder.add_child(_icon(picture, 44))
+		icon_holder.custom_minimum_size = Vector2(64, 64)
+		icon_holder.add_child(_icon(picture, 64))
 	else:
 		# One line high, so the badge sits beside the name.
 		icon_holder.custom_minimum_size = Vector2(44, 26)
 		icon_holder.add_child(ArtLibrary.icon_rect("grades/grade_%d" % session.content.rarity_of(item), 18))
-	var name_label: Label = ui.label(item.name if item.has("instance") else "%s ×%d" % [item.name, session.item_count(item_id)], 16, ui.grade_color(item))
+	var name_label: Label = ui.label(item.name if item.has("instance") else "%s ×%d" % [item.name, session.item_count(item_id)], 18, ui.grade_color(item))
 	name_label.custom_minimum_size.x = 200
 	name_label.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	name_label.clip_text = true
 	name_label.tooltip_text = name_label.text
-	row.add_child(name_label)
+	words.add_child(name_label)
 	var mastery: String = session.Arsenal.mastery_text(session.content, item, int(session.player.realm)) if item.get("category", "") == "equipment" else ""
 	var elixir: String = session.Elixirs.status_text(session, item_id) if item.has("elixir") else ""
 	if item.get("category", "") == "herb":
@@ -147,7 +229,7 @@ static func _item_row(ui, parent: VBoxContainer, item_id: String) -> void:
 	var details := "\n".join([item.description, elixir, session.Gear.refine_text(item), mastery, comparison_text(session, item_id)].filter(func(line: String) -> bool: return not line.is_empty()))
 	var text: Label = ui.paragraph(details)
 	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(text)
+	words.add_child(text)
 	if item.has("use"):
 		var reason: String = session.use_block(item_id)
 		var use_button: Button = ui.button("研读" if item.get("category", "") == "recipe" else "服用", func() -> void: ui.run(func() -> String: return session.use_item(item_id)), reason)
@@ -170,7 +252,7 @@ static func _item_row(ui, parent: VBoxContainer, item_id: String) -> void:
 		row.add_child(ui.button("出售 · %d" % price, func() -> void: ui.run(func() -> String: return session.sell(item_id, 1), false), "在此地出售一件"))
 
 	# Wrapped manual descriptions must not stretch the buttons or centre the item name vertically.
-	for child: Control in row.get_children():
+	for child: Control in row.get_children() + words.get_children():
 		child.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 
 ## 祭炼 for a piece worn short of its realm (gear.gd), its days and stones shown before it is pressed;

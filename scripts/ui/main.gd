@@ -1287,6 +1287,13 @@ func select_map_target(location_id: String) -> void:
 	audio.cue("page")
 	render()
 
+## The map with a place already chosen on it (a goal's 去那里).
+func map_to(location_id: String) -> void:
+	map_target = location_id
+	set_view("map")
+	map_region = str(session.content.region_of(location_id))
+	render()
+
 func depart(location_id: String) -> void:
 	await _travel(func() -> String: return session.travel(location_id, map_route_mode))
 

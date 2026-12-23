@@ -161,7 +161,7 @@ static func _face(ui, person_id: String) -> Control:
 		var box: StyleBoxFlat = ui.style(Color("#152a30"), edge, 3)
 		box.set_border_width_all(2)
 		face.add_theme_stylebox_override(state, box)
-	var picture := _portrait(ui, person_id, person, Vector2(76, 88))
+	var picture := portrait(ui, person_id, person, Vector2(76, 88))
 	picture.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 2)
 	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	face.add_child(picture)
@@ -267,7 +267,7 @@ static func render_person(ui, person_id: String) -> void:
 		var frame := PanelContainer.new()
 		frame.add_theme_stylebox_override("panel", ui.style(Color("#152a30"), Color("#e39a82") if person.attitude == "hostile" else ui.GOLD, 4))
 		frame.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-		frame.add_child(_portrait(ui, person_id, person, Vector2(208, 260)))
+		frame.add_child(portrait(ui, person_id, person, Vector2(208, 260)))
 		middle.add_child(frame)
 	var name_label: Label = ui.label(person.name, 22, ui.GOLD)
 	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -534,7 +534,7 @@ static func _dialogue_box(ui, person_id: String, person: Dictionary) -> Control:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 14)
 	box.add_child(row)
-	row.add_child(_portrait(ui, person_id, person, Vector2(64, 80)))
+	row.add_child(portrait(ui, person_id, person, Vector2(64, 80)))
 	var words := VBoxContainer.new()
 	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(words)
@@ -547,7 +547,7 @@ static func _dialogue_box(ui, person_id: String, person: Dictionary) -> Control:
 		delay = ui.type_out(line, "dialogue|%d|%d" % [int(ui.dialogue.get("mark", 0)), index], delay)
 	return box
 
-static func _portrait(ui, person_id: String, person: Dictionary, size: Vector2 = Vector2(120, 150)) -> Control:
+static func portrait(ui, person_id: String, person: Dictionary, size: Vector2 = Vector2(120, 150)) -> Control:
 	var local_path := _local_portrait(ui, person_id)
 	var texture: Texture2D = ArtLibrary.local_texture(local_path)
 	var preferred := ArtLibrary.preferred_portrait_path(person_id)

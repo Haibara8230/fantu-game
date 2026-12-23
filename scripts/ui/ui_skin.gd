@@ -19,6 +19,23 @@ static func title_font() -> Font:
 			_title_font = face
 	return _title_font
 
+const PAPER_INK := Color("#33302a")
+const PAPER_TITLE := Color("#6b3a1e")
+
+## A slip of paper on the scroll; the one that is chosen has a gold edge.
+static func paper(chosen: bool = false, padding: float = 12.0) -> StyleBoxFlat:
+	var box := StyleBoxFlat.new()
+	box.bg_color = Color("#efe2c0") if chosen else Color("#ddd0b1")
+	box.border_color = Color("#d9a441") if chosen else Color("#a8966d")
+	box.set_border_width_all(1)
+	box.border_width_left = 5 if chosen else 1
+	box.set_corner_radius_all(3)
+	box.set_content_margin_all(padding)
+	box.shadow_color = Color(0, 0, 0, 0.28)
+	box.shadow_size = 3
+	box.shadow_offset = Vector2(0, 2)
+	return box
+
 static func scroll_style(padding: float = 18.0, opacity: float = 1.0) -> StyleBox:
 	var texture := ArtLibrary.texture("res://assets/art/ui/scroll_panel.png")
 	var box: StyleBox

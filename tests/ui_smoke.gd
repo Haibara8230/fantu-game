@@ -623,15 +623,15 @@ func _run() -> void:
 	# The trading table: goods are laid out, and only 确定 trades them.
 	main.select_spot("street")
 	_button("交易").pressed.emit()
-	check(main.current_screen() == "trade" and _button("筑基丹 · 280 灵石") != null and _button("回气丹 ·") != null, "交易 lays out the shop's goods")
+	check(main.current_screen() == "trade" and _button("筑基丹\n280 灵石") != null and _button("回气丹\n") != null, "交易 lays out the shop's goods")
 	var pill_price := 0
 	for good: Dictionary in main.session.shop_goods():
 		if str(good.item) == "liaoshang_pill":
 			pill_price = int(good.price)
 	main.session.player.stones = pill_price + 20
 	main.session.set_item_count("huichun_grass", 2)
-	_button("疗伤丹 ·").pressed.emit()
-	_button("回春草 ×2 · 售").pressed.emit()
+	_button("疗伤丹\n").pressed.emit()
+	_button("回春草 ×2\n售").pressed.emit()
 	var table := _texts(main.center, "Label")
 	check(main.trade.buy == ["liaoshang_pill"] and int(main.trade.sell.get("huichun_grass", 0)) == 1 and main.session.item_count("liaoshang_pill") == 0, "goods are laid on the table, nothing traded yet")
 	check(table.contains("灵石  %+d" % (main.session.sell_price("huichun_grass") - pill_price)), "with what it comes to")

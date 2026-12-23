@@ -1905,6 +1905,7 @@
     "yuan_chifeng": "res://assets/art/portraits/yuan_chifeng_unique.png",
     "han_jin": "res://assets/art/portraits/han_jin_unique.png"
   },
+  "shop_keepers": {"market": "shen_mo"},
   "portrait_taken": ["disciple_female_young_ethereal_01", "disciple_female_young_high_b03_05", "gatherer_female_young_high_b03_04", "gatherer_male_old_01", "gatherer_male_old_05", "trader_female_old_04", "trader_male_old_02", "trader_male_old_05", "trader_male_young_03", "trader_male_young_handsome_01", "trader_male_young_high_b03_03", "visitor_female_young_beautiful_01", "visitor_male_young_high_b03_02", "wanderer_female_middle_03", "wanderer_female_young_04", "wanderer_male_middle_06", "wanderer_male_old_04", "wanderer_male_old_06", "wanderer_male_old_08", "wanderer_male_old_09"],
   "portrait_placeholders": {
     "xu_qinghe": "cb526c796da7883cb3399960d2800e89f5a452b1449e2fe032f9005fddef9fef",

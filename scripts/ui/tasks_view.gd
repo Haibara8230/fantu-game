@@ -3,6 +3,7 @@ extends RefCounted
 ## accepted commissions with their progress and deadline, the 传音 received, the appointments coming up,
 ## and the messages received lately.
 const Calendar = preload("res://scripts/core/calendar.gd")
+const UiSkin = preload("res://scripts/ui/ui_skin.gd")
 const Goals = preload("res://scripts/ui/goals.gd")
 const Chronicle = preload("res://scripts/core/chronicle.gd")
 
@@ -36,15 +37,56 @@ static func render_goals(ui) -> void:
 		center.add_child(ui.paragraph("眼下没有特别的目标，随心修行便是。"))
 		return
 	for goal: Dictionary in current:
-		center.add_child(ui.label(("暂缓 · " if goal.get("state", "ready") == "waiting" else "") + goal.title, 18, ui.GOLD))
-		center.add_child(ui.paragraph(goal.text, ui.INK))
-		var goal_id := str(goal.id)
-		center.add_child(ui.button("取消追踪" if ui.tracked_goal == goal_id else "追踪此目标", func() -> void:
-			ui.tracked_goal = "" if ui.tracked_goal == goal_id else goal_id
-			ui.render(), "追踪目标置前，其他目标仍然保留"))
-		if goal_id.begins_with("fortune:"):
-			var clue_id := goal_id.trim_prefix("fortune:")
-			center.add_child(ui.button("追寻线索", func() -> void: ui.run(func() -> String: return ui.session.Fortune.pursue(ui.session, clue_id))))
+		center.add_child(_goal_slip(ui, goal))
+
+## One goal on a slip of paper: what kind it is, the words, and at the right the way there and the mark
+## that puts it first.
+static func _goal_slip(ui, goal: Dictionary) -> PanelContainer:
+	var session = ui.session
+	var goal_id := str(goal.id)
+	var tracked: bool = ui.tracked_goal == goal_id
+	var waiting: bool = goal.get("state", "ready") == "waiting"
+	var slip := PanelContainer.new()
+	slip.name = "Goal_" + goal_id.validate_node_name()
+	slip.add_theme_stylebox_override("panel", UiSkin.paper(tracked))
+	if waiting:
+		slip.modulate = Color(1, 1, 1, 0.72)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 16)
+	slip.add_child(row)
+	var kind: Array = ["剧情", Color("#8a3b2c")] if goal_id.begins_with("story:") else (["等候", Color("#2f6a62")] if goal_id.begins_with("scene:") else ["修行", Color("#7a5a22")])
+	var seal := PanelContainer.new()
+	seal.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	seal.add_theme_stylebox_override("panel", ui.style(kind[1], kind[1], 6))
+	seal.add_child(ui.label("\n".join(str(kind[0]).split("")), 15, Color("#f5ecd6")))
+	row.add_child(seal)
+	var words := VBoxContainer.new()
+	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	words.add_theme_constant_override("separation", 2)
+	row.add_child(words)
+	words.add_child(ui.label(("暂缓 · " if waiting else "") + str(goal.title), 20, UiSkin.PAPER_TITLE))
+	words.add_child(ui.paragraph(str(goal.text), UiSkin.PAPER_INK))
+	var side := VBoxContainer.new()
+	side.custom_minimum_size.x = 172
+	side.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	side.add_theme_constant_override("separation", 6)
+	row.add_child(side)
+	if goal_id.begins_with("fortune:"):
+		var clue_id := goal_id.trim_prefix("fortune:")
+		side.add_child(ui.button("追寻线索", func() -> void: ui.run(func() -> String: return session.Fortune.pursue(session, clue_id))))
+	var place := Goals.place_of(session, goal)
+	if not waiting and not place.is_empty() and place != str(session.player.location) and session.location_visible(place):
+		var path: Array[String] = []
+		path.assign(session.Journey.preview(session, place).path)
+		if not path.is_empty():
+			side.add_child(ui.button("去%s · %d 日" % [session.content.locations[place].name, session.path_days(path)], func() -> void: ui.map_to(place), "打开舆图，去处已经选好"))
+	var mark: Button = ui.button("追踪中" if tracked else "追踪", func() -> void:
+		ui.tracked_goal = "" if tracked else goal_id
+		ui.render(), "再按一次取消追踪" if tracked else "追踪的目标排在最前，其他目标仍然保留")
+	if tracked:
+		ui.tint(mark, ui.GOLD)
+	side.add_child(mark)
+	return slip
 
 static func render_quests(ui) -> void:
 	var session = ui.session

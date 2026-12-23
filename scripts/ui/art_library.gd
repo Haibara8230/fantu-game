@@ -218,6 +218,9 @@ static func standing(person_id: String) -> Texture2D:
 		path = ROOT + "standing/%s.png" % preferred_portrait_path(person_id).get_file().get_basename()
 	return texture(path) if ResourceLoader.exists(path) else null
 
+static func shop_keeper(location_id: String) -> String:
+	return str(_config().get("shop_keepers", {}).get(location_id, ""))
+
 static func portrait_path(person_id: String) -> String:
 	return ROOT + "portraits/%s.png" % person_id
 
