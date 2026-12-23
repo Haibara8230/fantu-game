@@ -122,6 +122,19 @@ static func standing(content, life: Dictionary, day: int) -> Dictionary:
 		xp = (age - int(life.foundation_age)) * int(life.speed)
 	return {"age": age, "realm": realm, "stage": content.stage_index(realm, xp)}
 
+## What a disciple is called: their sect's own rank for the realm they have reached (sect.json), 长老 from
+## 金丹 on. The kind's title stays for those of no sect.
+static func title_of(content, kind: Dictionary, realm: int, stage: int) -> String:
+	if not kind.has("house"):
+		return str(kind.title)
+	if realm >= 2:
+		return str(kind.house) + "长老"
+	var ranks: Array = content.sect_data.get("sects", {}).get(kind.affiliation, {}).get("ranks", [])
+	if ranks.size() < 4:
+		return str(kind.title)
+	var place := (3 if stage >= 2 else 2) if realm == 1 else (1 if stage >= 2 else 0)
+	return str(kind.house) + str(ranks[place].name)
+
 ## The full profile of a life as seen on `day`, in the same shape as handwritten people; `now` is where
 ## their doing has brought them (people.gd), else the old age-based rule.
 static func view(content, world_seed: int, life: Dictionary, day: int, loadout: Dictionary = {}, now: Dictionary = {}) -> Dictionary:
@@ -132,13 +145,14 @@ static func view(content, world_seed: int, life: Dictionary, day: int, loadout: 
 	var realm_text: String = content.realm_title(int(now.realm), int(now.stage))
 	if loadout.is_empty():
 		loadout = loadout_for(content, world_seed, life, int(now.realm), int(now.stage))
+	var title := title_of(content, kind, int(now.realm), int(now.stage))
 	var person := {
-		"name": life.name, "title": kind.title, "attitude": kind.attitude, "realm_text": realm_text,
+		"name": life.name, "title": title, "attitude": kind.attitude, "realm_text": realm_text,
 		"affiliation": content.sects[kind.affiliation].name, "sect": kind.affiliation, "age": int(now.age),
 		"personality": life.personality, "generated": true, "realm": int(now.realm), "stage": int(now.stage),
 		"gender": life.gender, "kind": life.kind, "birth": life.birth, "appear": life.appear, "death": life.death,
 		"talents": life.talents, "flaws": life.flaws, "speed": int(life.speed),
-		"description": "一名%s的%s，修为%s，惯用%s。" % [life.personality, kind.title, realm_text, content.technique(loadout.arts[0]).name],
+		"description": "一名%s的%s，修为%s，惯用%s。" % [life.personality, title, realm_text, content.technique(loadout.arts[0]).name],
 		"talk_favor": 2, "gift_favor": 3, "talk": data.get("region_talk", {}).get(str(life.get("region", "")), {}).get(life.personality, data.personalities[life.personality]).duplicate(), "loadout": loadout,
 		"interactions": [{"id": "spar", "label": "切磋（点到为止）", "effects": [{"spar": true}], "cooldown_days": 30, "chronicle": "你与{npc_name}切磋了一场。"}],
 	}

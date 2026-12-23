@@ -167,7 +167,7 @@ func _tiannan() -> void:
 	game.travel("chixiao_gate")
 	check(game.player.location == "chixiao_gate" and game.available_here("forge"), "赤霄门's foundry lends its fire")
 	var disciples: Array = game.present_npcs().filter(func(person_id: String) -> bool: return game.is_generated(person_id) and str(game.life_by_id(person_id).kind) == "chixiao_disciple")
-	check(disciples.size() >= 5 and game.person(disciples[0]).title == "赤霄门弟子", "赤霄门's own disciples live at its gate (%d)" % disciples.size())
+	check(disciples.size() >= 5 and str(game.person(disciples[0]).title).begins_with("赤霄门"), "赤霄门's own disciples live at its gate (%d)" % disciples.size())
 	var home := _game(81)
 	var fellows: Array = home.present_npcs().filter(func(person_id: String) -> bool: return home.is_generated(person_id))
 	check(fellows.all(func(person_id: String) -> bool: return str(home.life_by_id(person_id).region) == "qingyun" and not game.content.population_data.kinds[home.life_by_id(person_id).kind].has("region")), "青云山's people stay as they were")

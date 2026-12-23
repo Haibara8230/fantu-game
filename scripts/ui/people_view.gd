@@ -360,7 +360,9 @@ static func render_person(ui, person_id: String) -> void:
 	right.custom_minimum_size.x = 210
 	right.add_child(ui.label("交 往", 18, ui.GOLD))
 	var action_scroll := ScrollContainer.new()
-	action_scroll.custom_minimum_size = Vector2(210, 265)
+	# Room for more when nothing else is open under it.
+	var alone: bool = here and not ui.profile_open and ui.gift_for != person_id and str(ui.dialogue.get("npc", "")) != person_id
+	action_scroll.custom_minimum_size = Vector2(210, 306 if alone else 265)
 	action_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	right.add_child(action_scroll)
 	var commands := VBoxContainer.new()
@@ -369,7 +371,10 @@ static func render_person(ui, person_id: String) -> void:
 	action_scroll.add_child(commands)
 	var options: Array[Control] = []
 	if here:
-		for option: Dictionary in session.npc_options(person_id):
+		# What does harm stands last, out of the way of a hasty click.
+		var offered: Array = session.npc_options(person_id)
+		var harm := func(option: Dictionary) -> bool: return str(option.id) in ["threaten", "rob"]
+		for option: Dictionary in offered.filter(func(option: Dictionary) -> bool: return not harm.call(option)) + offered.filter(harm):
 			var option_id: String = option.id
 			var definition: Dictionary = {}
 			for interaction: Dictionary in person.get("interactions", []):

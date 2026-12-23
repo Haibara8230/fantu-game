@@ -139,7 +139,10 @@ func _population() -> void:
 				same += 1
 	check(float(same) / float(pairs) < 0.02, "identical loadouts in %d of %d pairs across the region" % [same, pairs])
 	var at_sect: Array = game.present_npcs().filter(func(person_id: String) -> bool: return game.is_generated(person_id))
-	check(at_sect.size() >= 10 and at_sect.all(func(person_id: String) -> bool: return game.person(person_id).title == "青云外门弟子"), "outer disciples crowd the sect (%d)" % at_sect.size())
+	check(at_sect.size() >= 10 and at_sect.all(func(person_id: String) -> bool: return str(game.person(person_id).title).begins_with("青云")), "disciples crowd the sect (%d)" % at_sect.size())
+	var kind: Dictionary = game.content.population_data.kinds.disciple
+	var called: Array = [[0, 0], [0, 3], [1, 0], [1, 3], [2, 0]].map(func(at: Array) -> String: return game.Population.title_of(game.content, kind, at[0], at[1]))
+	check(called == ["青云外门弟子", "青云外门精英", "青云内门弟子", "青云真传弟子", "青云长老"], "each called by the rank their realm has earned (%s)" % [called])
 
 func _lives() -> void:
 	var game := _game(77)
