@@ -36,6 +36,7 @@ const League = preload("res://scripts/core/league.gd")
 const Tianji = preload("res://scripts/core/tianji.gd")
 const Mijing = preload("res://scripts/core/mijing.gd")
 const Expedition = preload("res://scripts/core/expedition.gd")
+const Seclusion = preload("res://scripts/core/seclusion.gd")
 const Guishi = preload("res://scripts/core/guishi.gd")
 const Wuxiang = preload("res://scripts/core/wuxiang.gd")
 const Rival = preload("res://scripts/core/rival.gd")
@@ -621,7 +622,11 @@ func ascend_block() -> String:
 ## Closed-door cultivation for a chosen number of days. Reminders and lifespan warnings can end it early,
 ## and so does reaching a bottleneck. Cultivation is credited per elapsed day with the day's efficiency
 ## (see cultivation.gd), so one long retreat equals several short ones.
-func cultivate(days: int) -> String:
+## A retreat of `days` behind a door kept as `door` (seclusion.gd: "plain", "shut", "ajar"). What came of
+## the days behind it stands in last_retreat for the telling (never saved).
+var last_retreat := {}
+
+func cultivate(days: int, door: String = "plain") -> String:
 	var reason := blocked()
 	if not reason.is_empty():
 		return reason
@@ -642,14 +647,17 @@ func cultivate(days: int) -> String:
 	# A retreat longer than the mind (or the guided start) allows ends at the limit.
 	days = mini(days, retreat_most())
 	var tired := Cultivation.fatigue(self)
-	var plan := Cultivation.plan_retreat(self, days, tired)
+	var share := Seclusion.percent(content, door)
+	var plan := Cultivation.plan_retreat(self, days, tired, -1, share)
+	last_retreat = {}
+	var behind := Seclusion.before(self, int(plan.days), door)
 	var start := int(world.day)
 	# The people the player has most to do with, as they stand, to tell what changed (people.gd).
 	var watched := People.brief_watch(self)
 	var passed := advance_days(int(plan.days), true, true)
 	if not ended.is_empty():
 		return conclude("", passed)
-	var done := Cultivation.plan_retreat(self, int(passed.elapsed), tired, start)
+	var done := Cultivation.plan_retreat(self, int(passed.elapsed), tired, start, share)
 	player.cultivation_carry = int(done.carry)
 	player["vigor_days"] = int(done.vigor)
 	player.fatigue = int(done.fatigue)
@@ -691,6 +699,7 @@ func cultivate(days: int) -> String:
 		text = "闭关第 %d 日，修为已臻此境之极。%s" % [passed.elapsed, text]
 	elif int(passed.elapsed) < days:
 		text = "闭关第 %d 日，修为触及瓶颈，再难寸进，你出关寻求机缘。%s" % [passed.elapsed, text]
+	last_retreat = Seclusion.after(self, behind)
 	# What became of those people comes first on coming out, then the rest of the news.
 	var news := People.brief(self, watched)
 	if not news.is_empty():
@@ -1210,8 +1219,8 @@ func retreat_efficiency() -> int:
 ## What a retreat of `days` would bring if nothing interrupts it: {"days", "xp", "carry", "fatigue",
 ## "vigor", "vigor_spent", "absorbed"} — the last an estimate of the waiting insight it takes up, its own
 ## 主修 感悟 counted (the gate's lectures not).
-func retreat_preview(days: int) -> Dictionary:
-	var plan: Dictionary = Cultivation.plan_retreat(self, days, retreat_fatigue())
+func retreat_preview(days: int, door: String = "plain") -> Dictionary:
+	var plan: Dictionary = Cultivation.plan_retreat(self, days, retreat_fatigue(), -1, Seclusion.percent(content, door))
 	var own := Loadout.main_thoughts(self) * int(plan.days) / Calendar.DAYS_PER_MONTH
 	plan["absorbed"] = mini(Dao.absorbable(self) + own, int(plan.days) * int(content.dao_data.reflection.get("retreat_xp", 0)))
 	return plan

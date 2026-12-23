@@ -68,15 +68,33 @@ static func render_retreat(ui) -> void:
 	right.add_child(slider)
 	var length: Label = ui.label("", 18)
 	right.add_child(length)
+	# How the door is kept: stronger alone, or a little slower with people let in.
+	var doors := HBoxContainer.new()
+	doors.add_theme_constant_override("separation", 8)
+	right.add_child(doors)
+	var choices := ButtonGroup.new()
+	for door_id: String in ["plain", "shut", "ajar"]:
+		var way: Dictionary = session.Seclusion.door(session.content, door_id)
+		var share := int(way.percent)
+		var pick: Button = ui.button(str(way.name) + (" %+d%%" % share if share != 0 else ""), func() -> void:
+			ui.retreat_door = door_id
+			ui.render(), str(way.text))
+		pick.toggle_mode = true
+		pick.button_group = choices
+		pick.button_pressed = ui.retreat_door == door_id
+		if pick.button_pressed:
+			ui.tint(pick, ui.GOLD)
+		doors.add_child(pick)
+	right.add_child(ui.paragraph(str(session.Seclusion.door(session.content, ui.retreat_door).text)))
 	var preview: Label = ui.paragraph("", ui.INK)
 	right.add_child(preview)
-	var start: Button = ui.button("开始闭关", func() -> void: ui.start_retreat(ui.retreat_days), "只在勾选的约定到期或寿元告急时提前出关")
+	var start: Button = ui.button("开始闭关", func() -> void: ui.start_retreat(ui.retreat_days), "只在勾选的约定到期或寿元告急时提前出关" if bool(session.Seclusion.door(session.content, ui.retreat_door).wakes) else "只在寿元告急时提前出关")
 	start.custom_minimum_size.x = 200
 	right.add_child(start)
 	var refresh := func(value: float) -> void:
 		ui.retreat_days = mini(int(value) * step, cap)
 		length.text = Calendar.duration_text(ui.retreat_days)
-		preview.text = preview_text(session, ui.retreat_days)
+		preview.text = preview_text(session, ui.retreat_days, ui.retreat_door)
 	slider.value_changed.connect(refresh)
 	refresh.call(slider.value)
 	var presets := HBoxContainer.new()
@@ -371,16 +389,16 @@ static func mind_word(percent: int) -> String:
 
 ## What a retreat of `days` would bring, as the rules plan it.
 ## A marked appointment inside the span ends it on its day (player.wake is kept soonest first).
-static func preview_text(session, days: int) -> String:
+static func preview_text(session, days: int, door: String = "plain") -> String:
 	var stop := days
 	var woken := ""
-	for wake: Dictionary in session.player.get("wake", []):
+	for wake: Dictionary in session.player.get("wake", []) if bool(session.Seclusion.door(session.content, door).wakes) else []:
 		var at := int(wake.day) - int(session.world.day)
 		if at > 0 and at < stop:
 			stop = at
 			woken = str(session.content.events[wake.event].title)
 			break
-	var plan: Dictionary = session.retreat_preview(stop)
+	var plan: Dictionary = session.retreat_preview(stop, door)
 	var lines: Array[String] = ["修为约 +%d" % int(plan.xp)]
 	# 历练精进 (cultivation.gd): what of it this retreat spends, or that there is none to spend.
 	var vigor: Dictionary = session.content.rules.get("vigor", {})

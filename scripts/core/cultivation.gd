@@ -166,7 +166,8 @@ static func insight_needed(s) -> int:
 ## without applying anything:
 ## {"days", "xp", "carry", "fatigue"}. Stops on the day xp reaches a bottleneck the current insight
 ## cannot break, since further days would yield nothing.
-static func plan_retreat(s, days: int, tired: int, start_day: int = -1) -> Dictionary:
+## `share` is how the door is kept (seclusion.gd), in percent of the usual xp.
+static func plan_retreat(s, days: int, tired: int, start_day: int = -1, share: int = 100) -> Dictionary:
 	var rate: int = s.cultivation_rate() * mind_percent(s) / 100
 	# An injury from a failed breakthrough slows the days before it heals.
 	var injured_until := int(s.player.get("injury_until", 0))
@@ -183,6 +184,8 @@ static func plan_retreat(s, days: int, tired: int, start_day: int = -1) -> Dicti
 	while elapsed < days:
 		var today := injured_rate if (int(s.world.day) if start_day < 0 else start_day) + elapsed < injured_until else rate
 		var total := carry + today * efficiency(s, tired) * (keen if vigor > 0 else 100) / 100
+		if share != 100:
+			total = carry + (total - carry) * share / 100
 		vigor = maxi(0, vigor - 1)
 		carry = total % CARRY_UNIT
 		xp += total / CARRY_UNIT

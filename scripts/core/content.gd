@@ -60,6 +60,8 @@ var tianji_data: Dictionary = {}
 var mijing_data: Dictionary = {}
 # Wild places walked node by node (expedition.gd).
 var expedition_data: Dictionary = {}
+# How the door is kept in a retreat, and who comes to it (seclusion.gd).
+var seclusion_data: Dictionary = {}
 var guishi_data: Dictionary = {}
 var market_data: Dictionary = {}
 var wuxiang_data: Dictionary = {}
@@ -89,6 +91,7 @@ const Talents = preload("res://scripts/core/talents.gd")
 const Combat = preload("res://scripts/core/combat.gd")
 const Dao = preload("res://scripts/core/dao.gd")
 const Expedition = preload("res://scripts/core/expedition.gd")
+const Seclusion = preload("res://scripts/core/seclusion.gd")
 const Debate = preload("res://scripts/core/debate.gd")
 const Prebattle = preload("res://scripts/core/prebattle.gd")
 const Formulation = preload("res://scripts/core/formulation.gd")
@@ -143,7 +146,7 @@ func load_data() -> bool:
 	for item_id: String in items:
 		if items[item_id] is Dictionary:
 			items[item_id].id = item_id
-	for pair: Array in [["techniques", "res://data/techniques.json"], ["equipment", "res://data/equipment.json"], ["vfx_tiers", "res://data/vfx_tiers.json"], ["vfx", "res://data/vfx.json"], ["population", "res://data/population.json"], ["commissions", "res://data/commissions.json"], ["storylines", "res://data/storylines.json"], ["talents", "res://data/talents.json"], ["sect", "res://data/sect.json"], ["bonds", "res://data/bonds.json"], ["alchemy", "res://data/alchemy.json"], ["caves", "res://data/caves.json"], ["auctions", "res://data/auctions.json"], ["summit", "res://data/summit.json"], ["forge", "res://data/forge.json"], ["lore", "res://data/lore.json"], ["guests", "res://data/guests.json"], ["league", "res://data/league.json"], ["tianji", "res://data/tianji.json"], ["mijing", "res://data/mijing.json"], ["expeditions", "res://data/expeditions.json"], ["guishi", "res://data/guishi.json"], ["wuxiang", "res://data/wuxiang.json"], ["opening", "res://data/opening.json"], ["forming", "res://data/forming.json"], ["market", "res://data/market.json"]]:
+	for pair: Array in [["techniques", "res://data/techniques.json"], ["equipment", "res://data/equipment.json"], ["vfx_tiers", "res://data/vfx_tiers.json"], ["vfx", "res://data/vfx.json"], ["population", "res://data/population.json"], ["commissions", "res://data/commissions.json"], ["storylines", "res://data/storylines.json"], ["talents", "res://data/talents.json"], ["sect", "res://data/sect.json"], ["bonds", "res://data/bonds.json"], ["alchemy", "res://data/alchemy.json"], ["caves", "res://data/caves.json"], ["auctions", "res://data/auctions.json"], ["summit", "res://data/summit.json"], ["forge", "res://data/forge.json"], ["lore", "res://data/lore.json"], ["guests", "res://data/guests.json"], ["league", "res://data/league.json"], ["tianji", "res://data/tianji.json"], ["mijing", "res://data/mijing.json"], ["expeditions", "res://data/expeditions.json"], ["seclusion", "res://data/seclusion.json"], ["guishi", "res://data/guishi.json"], ["wuxiang", "res://data/wuxiang.json"], ["opening", "res://data/opening.json"], ["forming", "res://data/forming.json"], ["market", "res://data/market.json"]]:
 		var loaded: Variant = _read_json(pair[1])
 		if not loaded is Dictionary:
 			error_message = "配置格式错误：" + pair[1]
@@ -194,6 +197,8 @@ func load_data() -> bool:
 				mijing_data = loaded
 			"expeditions":
 				expedition_data = loaded
+			"seclusion":
+				seclusion_data = loaded
 			"guishi":
 				guishi_data = loaded
 			"wuxiang":
@@ -722,6 +727,9 @@ func _validate() -> String:
 	if problem.is_empty():
 		var walked: String = Expedition.problem(self)
 		problem = "" if walked.is_empty() else "野外路图配置无效：" + walked
+	if problem.is_empty():
+		var doors: String = Seclusion.problem(self)
+		problem = "" if doors.is_empty() else "闭关配置无效：" + doors
 	if problem.is_empty():
 		problem = _validate_guishi()
 	if problem.is_empty():

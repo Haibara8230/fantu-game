@@ -405,6 +405,20 @@ func _run() -> void:
 		s.world.erase("trip")
 	s.pending_event = {}
 	s.battle.clear()
+	# 出关 (years_scroll.gd): a year and a half behind the door, told.
+	s.player.location = "sect"
+	main.set_view("retreat")
+	await _shot("41a_retreat_doors")
+	var told := {"from": int(s.world.day), "to": int(s.world.day) + 560, "door": "ajar", "ages": [24, 26], "entries": [
+		{"day": int(s.world.day) + 60, "kind": "caller", "person": "ye_zhiwei", "text": "叶知微进门先按你的脉，按完才肯坐下喝茶。临走留下疗伤丹。"},
+		{"day": int(s.world.day) + 170, "kind": "gain", "person": "", "text": "修为精进，你已至炼气后期。"},
+		{"day": int(s.world.day) + 260, "kind": "missed", "person": "", "text": "错过了「云溪秋拍」。到日子那天，你在门里。"},
+		{"day": int(s.world.day) + 380, "kind": "caller", "person": "lu_chengzhou", "text": "陆承舟提着酒来，自己喝了大半，拿剑鞘在地上画他新想出来的一招给你看。"},
+		{"day": int(s.world.day) + 560, "kind": "aged", "person": "lu_chengzhou", "text": "陆承舟老了 2 岁，你进门时没留意过这件事。"}]}
+	main.years_scroll = main.YearsScroll.show_for(main, told, {"xp": [2140, 4312], "mind": [9, 13]})
+	await create_timer(1.6).timeout
+	await _shot("41b_years_scroll")
+	main.years_scroll.close()
 	# High realms: the breakthrough scroll toward 元婴, then the ascension's ending.
 	s.player.realm = 2
 	s.player.stage = 3
