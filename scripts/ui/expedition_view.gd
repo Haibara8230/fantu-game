@@ -11,8 +11,8 @@ const WARN := Color("#e3a06a")
 const BAD := Color("#e08a78")
 const GOOD := Color("#9cc6a4")
 const PANEL_WIDTH := 372.0
-const GLYPHS := {"gate": "口", "herb": "草", "foe": "兽", "cache": "匣", "meeting": "人", "spring": "泉", "den": "巢"}
-const KINDS := {"gate": "进出的口子", "herb": "有草木气", "foe": "有东西守着", "cache": "像是有人留下过东西", "meeting": "有人影", "spring": "有泉声", "den": "最深处，守着厉害的东西"}
+const GLYPHS := {"gate": "口", "herb": "草", "foe": "兽", "cache": "匣", "meeting": "遇", "spring": "泉", "den": "巢"}
+const KINDS := {"gate": "进出的口子", "herb": "有草木气", "foe": "有东西守着", "cache": "像是有人留下过东西", "meeting": "像是有谁在那儿", "spring": "有泉声", "den": "最深处，守着厉害的东西"}
 
 ## The map itself: paths, seals, foes, mist and the walking figure.
 class Route extends Control:
@@ -48,6 +48,8 @@ class Route extends Control:
 				_mist(at(node_id), hash(node_id))
 		for place: Dictionary in nodes:
 			var node_id := str(place.id)
+			if rules.known(session, node_id) and str(rules.node(session, node_id).kind) == "meeting" and not rules.done(session, node_id):
+				_met(str(rules.node(session, node_id).meeting), at(node_id) + Vector2(0, -SEAL + 4))
 			if rules.known(session, node_id) and rules.held(session, node_id):
 				_foe(str(rules.node(session, node_id).foe), at(node_id) + Vector2(0, -SEAL), node_id in session.world.trip.slipped)
 		var roams: String = rules.patrol_at(session)
@@ -126,6 +128,17 @@ class Route extends Control:
 		draw_set_transform(foot, 0.0, Vector2(-1.0 if flip else 1.0, 1.0))
 		draw_texture_rect_region(frame.texture, Rect2(Vector2(-span.x / 2.0, -span.y), span), region, tone)
 		draw_set_transform(Vector2.ZERO)
+
+	## Who or what waits there to be met.
+	func _met(meeting_id: String, foot: Vector2) -> void:
+		var picture := ArtLibrary.meeting_art(meeting_id)
+		if picture == null:
+			return
+		var span := Vector2(picture.get_size()) * minf(92.0 / picture.get_width(), 78.0 / picture.get_height())
+		draw_set_transform(foot, 0.0, Vector2(1.0, 0.3))
+		draw_circle(Vector2.ZERO, span.x * 0.42, Color(0, 0, 0, 0.32))
+		draw_set_transform(Vector2.ZERO)
+		draw_texture_rect(picture, Rect2(foot - Vector2(span.x / 2.0, span.y), span), false)
 
 	func _foe(enemy_id: String, foot: Vector2, asleep: bool, roaming: bool = false) -> void:
 		var gap: int = session.Expedition.gap(session, enemy_id)

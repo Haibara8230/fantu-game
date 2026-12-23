@@ -39,6 +39,10 @@ func _run() -> void:
 		var prop := ArtLibrary.event_prop(event_id)
 		if not prop.is_empty():
 			check((roads.events.has(event_id) or homes.events.has(event_id) or events.has(event_id) or scenes.events.has(event_id)) and ResourceLoader.exists(str(prop.texture)) and ResourceLoader.exists(ArtLibrary.prop_ground(prop)) and float(prop.height) > 0.1 and float(prop.height) < 0.8, event_id + " has its thing and its ground")
+	var wilds: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/expeditions.json"))
+	for place: String in ["valley", "pinewood"]:
+		for meeting_id: String in wilds[place].meetings:
+			check(ArtLibrary.meeting_art(meeting_id) != null, meeting_id + " stands on the route map")
 	for event_id: String in art.event_art:
 		check(events.has(event_id) and ArtLibrary.texture(ArtLibrary.event_art(event_id)) != null, event_id + " points to a loadable illustration")
 	var main = load("res://scenes/main.tscn").instantiate()

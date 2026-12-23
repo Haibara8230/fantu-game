@@ -314,6 +314,11 @@ static func actor_frame(actor_id: String, frame: String) -> Dictionary:
 	return {"texture": sheet, "region": region, "faces_right": bool(definition.get("faces_right", true))}
 
 ## The illustration of an event's key moment, or "" when it has none.
+## Who or what is met on a walk through the wilds, as it stands on the route map; null when undrawn.
+static func meeting_art(meeting_id: String) -> Texture2D:
+	var path := str(_config().get("meeting_art", {}).get(meeting_id, ""))
+	return texture(path) if not path.is_empty() and ResourceLoader.exists(path) else null
+
 static func event_art(event_id: String) -> String:
 	return str(_config().get("event_art", {}).get(event_id, ""))
 

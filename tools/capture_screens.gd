@@ -652,6 +652,16 @@ func _run() -> void:
 		main.trip_shown = "cluster"
 		main.trip_pick = ""
 		await _shot("40e_trip_ridge")
+		var stood := 0
+		for shown: Array in [["counting_boy", "monkey_board", "white_fox", "pine_chess", "echo_bell", "sleeper_hat"], ["boy_brother", "monkey_wary", "fox_family", "chess_words", "bell_tongue", "fox_pit"]]:
+			var index := 0
+			for node_id: String in s.world.expeditions.pinewood.nodes:
+				if s.world.expeditions.pinewood.nodes[node_id].kind in ["herb", "foe", "cache", "meeting"] and index < shown.size():
+					s.world.expeditions.pinewood.nodes[node_id] = {"kind": "meeting", "foe": "", "things": {}, "stones": 0, "meeting": shown[index]}
+					index += 1
+			main.render()
+			await _shot("40f_trip_met_%d" % stood)
+			stood += 1
 		s.world.erase("trip")
 	s.pending_event = {}
 	s.battle.clear()
