@@ -14,6 +14,7 @@ const Calendar = preload("res://scripts/core/calendar.gd")
 const AudioDirector = preload("res://scripts/presentation/audio_director.gd")
 const ArtLibrary = preload("res://scripts/ui/art_library.gd")
 const Landscape = preload("res://scripts/ui/landscape.gd")
+const Scenery = preload("res://scripts/ui/scenery.gd")
 const UiSkin = preload("res://scripts/ui/ui_skin.gd")
 const Hud = preload("res://scripts/ui/hud.gd")
 const StatusView = preload("res://scripts/ui/status_view.gd")
@@ -86,6 +87,9 @@ var world_view := "place"
 var backdrop: TextureRect
 # A place whose picture is not drawn yet shows a code-drawn landscape of its terrain instead.
 var backdrop_sketch: Control
+# What moves in the picture (scenery.gd), and whether it may.
+var scenery: Control
+var scenery_enabled := true
 var shade: ColorRect
 var window: PanelContainer
 var tab_row: HBoxContainer
@@ -409,6 +413,9 @@ func _build_layout() -> void:
 	backdrop_sketch.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	backdrop_sketch.visible = false
 	add_child(backdrop_sketch)
+	scenery = Scenery.new()
+	scenery.backdrop = backdrop
+	add_child(scenery)
 	shade = ColorRect.new()
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	shade.color = Color(0.02, 0.05, 0.06, 0.4)
@@ -581,6 +588,8 @@ func _arrange(screen: String) -> void:
 			# The panel and the task scroll lie over the world, which darkens behind them.
 			shade.color.a = 0.72
 			_place_window(0.0, 1.0, 22.0, -60.0, 40.0)
+	scenery.enabled = scenery_enabled
+	scenery.follow(ArtLibrary.scenery(), int(session.world.day))
 	tab_row.visible = TAB_GROUPS.has(screen)
 	clear(tab_row)
 	if tab_row.visible:

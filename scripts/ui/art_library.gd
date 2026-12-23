@@ -211,6 +211,10 @@ static func placeholder_portrait(person_id: String, path: String) -> bool:
 	return not digest.is_empty() and not path.is_empty() and FileAccess.get_sha256(path) == digest
 
 ## A person cut out of their portrait's ground, to stand in a scene (tools/art/cut_portraits.py), or null.
+## What moves in the painted places (scenery.gd).
+static func scenery() -> Dictionary:
+	return _config().get("scenery", {})
+
 ## Where the head is in someone's standing figure (data/art.json standing_heads).
 static func standing_head(person_id: String) -> Array:
 	var heads: Dictionary = _config().get("standing_heads", {})

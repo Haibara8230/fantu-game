@@ -174,16 +174,22 @@ static func render(ui) -> void:
 		goals = Goals.displayed(ui)
 	ui.goal_label.visible = not goals.is_empty()
 	ui.goal_label.get_parent().visible = not goals.is_empty()
-	# The first is told in full, the rest by name; on the map by name only, the route standing below.
+	# The first is told in full, the rest named in one line; on the map by name only, the route standing below.
 	var told: bool = ui.current_screen() != "map"
 	var lines: Array[String] = []
+	var others: Array[String] = []
 	for goal: Dictionary in goals:
+		if not lines.is_empty():
+			others.append(str(goal.title))
+			continue
 		lines.append(("暂缓 · " if goal.get("state", "ready") == "waiting" else "目标 · ") + str(goal.title))
-		if told and lines.size() == 1:
+		if told:
 			var words := str(goal.text).get_slice("\n", 0)
 			lines.append(words if words.length() <= 62 else words.left(61) + "…")
+	if not others.is_empty():
+		lines.append("另有 · " + "、".join(others))
 	ui.goal_label.text = "\n".join(lines)
-	ui.goal_label.get_parent().custom_minimum_size.y = 0.0 if goals.is_empty() else minf(118.0 if told else 96.0, (goals.size() + (ceilf(lines[1].length() / 21.0) if told else 0.0)) * 23.0)
+	ui.goal_label.get_parent().custom_minimum_size.y = 0.0 if goals.is_empty() else minf(118.0 if told else 96.0, lines.reduce(func(rows: float, line: String) -> float: return rows + ceilf(line.length() / 21.0), 0.0) * 23.0)
 	ui.goal_label.tooltip_text = "\n\n".join(goals.map(func(goal: Dictionary) -> String: return goal.title + "：" + goal.text))
 	ui.clear(ui.journey_box)
 	ui.journey_button = null

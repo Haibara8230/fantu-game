@@ -299,6 +299,17 @@ func _run() -> void:
 	main.set_view("place")
 	s.player.location = "sect"
 	main.set_view("place")
+	# The places as they move (scenery.gd), each in a month of its own.
+	for pair: Array in [["town", 3], ["ferry", 7], ["market", 12], ["sect", 5], ["ridge", 10], ["wild", 9], ["ruin", 6]]:
+		s.player.location = pair[0]
+		var day: int = int(s.world.day)
+		s.world.day = main.Calendar.to_day(1, pair[1], 10)
+		main.set_view("place")
+		main.scenery.time = 12.0
+		main.hud_left.visible = false
+		await create_timer(0.3).timeout
+		await _shot("04m_%s" % pair[0])
+		s.world.day = day
 	# The beasts drawn by code (tools/art/make_beasts.py), each on its own ground.
 	for pair: Array in [["ye_zhu", "ridge"], ["songwen_mang", "ridge"], ["ying_lang", "wild"], ["huo_yi", "wild"], ["chiban_bao", "wild"], ["yin_fu", "ruin"], ["xue_zhu", "ruin"], ["shi_kui", "ruin"], ["canzhen_kui", "ruin"], ["shouguan_kui", "ridge"], ["dongfu_canhun", "ruin"], ["zhui_bing", "town"], ["guzhong_jie", "wild"], ["caiyao_jie", "ridge"], ["pei_sanhui", "ridge"], ["huiyi_ren", "town"], ["reef_crab", "jinhai"], ["sha_yao", "waihai"], ["du_chan", "duze"]]:
 		s.player.location = pair[1]

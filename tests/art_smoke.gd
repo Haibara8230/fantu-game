@@ -95,6 +95,7 @@ func _run() -> void:
 		main.session.player.location = location_id
 		main.render()
 		check(main.backdrop.texture.resource_path == ArtLibrary.fullscreen_location_path(location_id), location_id + " full-screen art reaches the place view")
+	_scenery(main)
 	var frame: Dictionary = load("res://scripts/ui/ui_skin.gd").FRAME
 	check(main.window_style is StyleBoxTexture and main.window_style.get_minimum_size().y <= frame[SIDE_TOP] + frame[SIDE_BOTTOM] + 18.0 and main.window_style.get_minimum_size().y < main.window_style.texture.get_height() / 2.0, "painted frame does not impose image-sized minimums, only room for its border")
 	main.queue_free()
@@ -142,6 +143,36 @@ func _icons() -> void:
 	check(ArtLibrary.item_icon(content, slip) != null and ArtLibrary.item_icon(content, slip) != ArtLibrary.technique_icon(content.technique("t:ward:earth:3::0")), "a 玉简 shows the art it teaches with a slip over it")
 
 ## Source alpha and frame bounds catch cropped silhouettes even with the headless dummy renderer.
+## What moves in the places (scenery.gd): every plan is for a picture that exists, inside it, and the layer
+## follows the backdrop, the month and the player's switch.
+func _scenery(main) -> void:
+	var lengths := {"smoke": 3, "water": 5, "falls": 4, "glow": 4, "mist": 5}
+	var plans: Dictionary = ArtLibrary.scenery()
+	for picture: String in plans:
+		if picture == "_note":
+			continue
+		check(ResourceLoader.exists("res://assets/art/locations/%s.png" % picture) or ResourceLoader.exists("res://assets/art/scenes/%s.png" % picture), picture + " is a picture there is")
+		for kind: String in plans[picture]:
+			check(kind in main.scenery.KINDS or kind == "indoors", "%s: %s can be drawn" % [picture, kind])
+			if lengths.has(kind):
+				for piece: Array in plans[picture][kind]:
+					check(piece.size() == lengths[kind] and float(piece[0]) >= 0.0 and float(piece[0]) <= 1.0 and float(piece[1]) >= 0.0 and float(piece[1]) <= 1.0, "%s: %s has its numbers" % [picture, kind])
+	var day: int = main.session.world.day
+	for month: int in 12:
+		main.session.world.day = load("res://scripts/core/calendar.gd").to_day(2, month + 1, 3)
+		main.session.player.location = "town"
+		main.render()
+		check(main.scenery.visible and main.scenery.month == month + 1 and main.scenery.plan().has("smoke"), "青石镇 moves in month %d" % (month + 1))
+	main.session.world.day = day
+	main.set_view("map")
+	check(not main.scenery.visible, "nothing moves where no place is shown")
+	main.set_view("place")
+	main.scenery_enabled = false
+	main.render()
+	check(not main.scenery.visible, "it can be switched off")
+	main.scenery_enabled = true
+	main.render()
+
 func _new_art_sources() -> void:
 	var batch: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://docs/ART_BATCH_20261017.json"))
 	check(batch.jobs.size() == 48, "the approved batch contains 48 distinct art targets")

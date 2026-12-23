@@ -185,7 +185,7 @@ func layouts() -> void:
 	main.session.world.day = Calendar.to_day(1, 8, 15)
 	main.view = "place"
 	main.render()
-	check(Goals.current(main.session).size() >= 4 and main.goal_label.text.split("\n").size() == Goals.current(main.session).size() + 1, "the HUD retains every current goal, the first in full")
+	check(Goals.current(main.session).size() >= 4 and main.goal_label.text.split("\n").size() == 3 and Goals.current(main.session).all(func(goal: Dictionary) -> bool: return main.goal_label.text.contains(str(goal.title))), "the HUD retains every current goal, the first in full, the rest named in one line")
 	for dimensions: Vector2i in [Vector2i(1920, 1080), Vector2i(2560, 1440)]:
 		root.size = dimensions
 		main.set_view("map")

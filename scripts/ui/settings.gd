@@ -25,6 +25,7 @@ static func load_state(ui) -> void:
 	ui.text_speed = DEFAULT_TEXT_SPEED
 	ui.autosave_enabled = true
 	ui.goals_enabled = true
+	ui.scenery_enabled = true
 	ui.session.auto_release = false
 	ui.session.brush_weak = true
 	ui.keys = DEFAULT_KEYS.duplicate()
@@ -44,6 +45,8 @@ static func load_state(ui) -> void:
 	ui.autosave_enabled = not (autosave is bool and not autosave)
 	var goals: Variant = config.get_value("play", "goals", true)
 	ui.goals_enabled = not (goals is bool and not goals)
+	var moving: Variant = config.get_value("display", "scenery", true)
+	ui.scenery_enabled = not (moving is bool and not moving)
 	var release: Variant = config.get_value("play", "auto_release", false)
 	ui.session.auto_release = release is bool and release
 	# Only an explicit false makes every weak foe a duel again.
@@ -84,6 +87,7 @@ static func save_state(ui) -> void:
 	config.load(ui.settings_path)
 	config.set_value("display", "fullscreen", ui.fullscreen)
 	config.set_value("display", "window_size", ui.window_size)
+	config.set_value("display", "scenery", ui.scenery_enabled)
 	config.set_value("text", "speed", ui.text_speed)
 	config.set_value("saves", "autosave", ui.autosave_enabled)
 	config.set_value("play", "goals", ui.goals_enabled)
@@ -143,6 +147,12 @@ static func set_autosave(ui, on: bool) -> void:
 
 static func set_goals(ui, on: bool) -> void:
 	ui.goals_enabled = on
+	save_state(ui)
+	if ui.started:
+		ui.render()
+
+static func set_scenery(ui, on: bool) -> void:
+	ui.scenery_enabled = on
 	save_state(ui)
 	if ui.started:
 		ui.render()
@@ -290,6 +300,11 @@ static func build(ui) -> void:
 	goals.toggled.connect(func(on: bool) -> void: set_goals(ui, on))
 	play.add_child(goals)
 	controls.goals = goals
+	var moving := CheckBox.new()
+	moving.text = "场景里的炊烟、水光、飞鸟与时节"
+	moving.toggled.connect(func(on: bool) -> void: set_scenery(ui, on))
+	play.add_child(moving)
+	controls.scenery = moving
 	var release := CheckBox.new()
 	release.text = "普通遭遇战获胜后默认放行"
 	release.tooltip_text = "仅对普通无名人形对手生效；悬赏、寻仇和关键剧情仍保留原有处理。可随时关闭。"
@@ -338,6 +353,7 @@ static func sync(ui) -> void:
 	controls.speeds.select(TEXT_SPEEDS.keys().find(ui.text_speed))
 	controls.autosave.set_pressed_no_signal(ui.autosave_enabled)
 	controls.goals.set_pressed_no_signal(ui.goals_enabled)
+	controls.scenery.set_pressed_no_signal(ui.scenery_enabled)
 	controls.auto_release.set_pressed_no_signal(ui.session.auto_release)
 	controls.brush_weak.set_pressed_no_signal(ui.session.brush_weak)
 	ui.guide_toggle.set_pressed_no_signal(ui.guide_enabled)
