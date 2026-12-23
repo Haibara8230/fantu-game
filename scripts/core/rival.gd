@@ -97,6 +97,8 @@ static func tournament_over(s, won: bool, against_him: bool) -> String:
 			_flag(s, "xiao_loss1")
 		if not again:
 			_flag(s, "xiao_bout1")
+		if against_him:
+			s.pending_event = {"id": "xiao_lost1", "day": int(s.world.day)}
 		var told: String = s.log_event("xiao_qianlong_beaten" if against_him else "xiao_qianlong_loss", {}, true)
 		return told + " " + s.log_event("xiao_qianlong_again", {}) if again else told
 	_flag(s, "xiao_bout1")
