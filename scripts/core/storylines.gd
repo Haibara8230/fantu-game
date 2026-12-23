@@ -195,8 +195,9 @@ static func update(s) -> Array[String]:
 				if step.has("scene") and Events.all_met(s, s.content.events[str(step.scene)].get("conditions", [])):
 					Events.start(s, str(step.scene))
 					continue
-				# Too late for the scene: its words after all.
-				texts.append(s.log_event("story", {"story": story_id, "step": str(step.id), "part": "say"}))
+				# Too late for the scene: its words after all, unless a 传音 has said them.
+				if not bool(step.get("letter", false)):
+					texts.append(s.log_event("story", {"story": story_id, "step": str(step.id), "part": "say"}))
 			# A step decided by a choice asks it at the step's place, once a day: put off ("later"), it
 			# asks again on another day there. One already done another way (a fight its choice began,
 			# won) is not asked again.
@@ -233,10 +234,11 @@ static func _begin(s, story_id: String) -> Array[String]:
 	for deed: String in step.get("deeds", {}):
 		base[deed] = deed_count(s, deed)
 	saved.base = base
-	# What opens as a scene (in update) is not also told in a paragraph.
-	if step.has("scene") and Events.all_met(s, s.content.events[str(step.scene)].get("conditions", [])):
+	# What opens as a scene (in update) is not also told in a paragraph; a 传音 calls the player to it.
+	var staged: bool = step.has("scene") and Events.all_met(s, s.content.events[str(step.scene)].get("conditions", []))
+	if staged:
 		saved.opening = true
-	elif step.has("say"):
+	if step.has("say") and (not staged or bool(step.get("letter", false))):
 		if bool(step.get("letter", false)):
 			texts.append(send_letter(s, giver(s, story_id, step), {"story": story_id, "step": str(step.id)}))
 		else:

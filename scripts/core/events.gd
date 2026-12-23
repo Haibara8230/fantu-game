@@ -758,9 +758,10 @@ static func choose(s, choice_id: String) -> String:
 		if is_same(s.pending_event, raised):
 			s.pending_event = {}
 		var text: String = s.log_event("event", args, bool(definition.get("major", false)))
-		# Living through an encounter, whatever the choice, is insight toward the next bottleneck.
+		# Living through an encounter, whatever the choice, is insight toward the next bottleneck; only
+		# putting it off is not (one that asks again each day would pay each day).
 		var milestones: Array[String] = []
-		if not (event_id.begins_with("humble_") and choice_id == "later"):
+		if choice_id != "later" or not choice.get("effects", []).is_empty():
 			milestones = s.gain_insight("event")
 		var follow := check_location(s)
 		return " ".join([text] + milestones + follow)

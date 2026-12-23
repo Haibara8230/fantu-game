@@ -106,9 +106,15 @@ func new_stories() -> void:
 		s.set_item_count(fine,2)
 		s.Storylines.update(s)
 		check(s.story_at("shen_order","decide"),"fine pills fulfill preparation")
+		check(s.pending_event.get("id","")=="order_first","who comes first is asked in a scene")
+		if choice=="order":
+			s.choose_event("later")
 		s.act("sell")
 		check(s.item_count(fine)==2,"fine delivery pills survive bulk sale")
-		s.interact("shen_mo","order_"+choice)
+		if choice=="order":
+			s.interact("shen_mo","order_order")
+		else:
+			s.choose_event("relief")
 		check(s.item_count(fine)==0 and s.has_flag("medicine_"+choice),"choice consumes fine family and records outcome")
 		if choice=="order":
 			s.world.storylines.shen_order.merge({"step":2,"begun":true}, true)

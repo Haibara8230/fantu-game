@@ -323,12 +323,24 @@ func aftermath() -> void:
 		var merit := int(s.player.merit)
 		var contribution := int(s.player.contribution)
 		var favor := s.favor("shen_mo")
-		s.interact("shen_mo", "valley_donate" if donate else "valley_reward")
+		# The 传音 calls the player to 云溪, where the thanks are a scene; put off, 沈墨's menu still asks.
+		check(s.world.letters.any(func(letter: Dictionary) -> bool: return str(letter.get("story", "")) == "valley_aftermath"), "the thanks are told of by 传音")
+		s.Storylines.update(s)
+		check(s.pending_event.get("id", "") == "valley_thanks", "and handed over in a scene")
+		if donate:
+			s.choose_event("donate")
+		else:
+			s.choose_event("later")
+			s.Storylines.update(s)
+			check(s.pending_event.is_empty() and s.story_at("valley_aftermath", "thanks"), "put off, it is not played again")
+			s.interact("shen_mo", "valley_reward")
 		check(s.story_at("valley_aftermath", "azhi") and int(s.player.stones) == stones + (0 if donate else 60), "aftermath choice has the stated economic result (%s)" % donate)
-		check(int(s.player.mind)==mind+(4 if donate else 2) and s.favor("shen_mo")==favor+(10 if donate else 0), "audited shared and branch rewards have their intended total")
+		# A scene lived through is worth its 2 besides; putting it off is not.
+		var lived := 2 if donate else 0
+		check(int(s.player.mind)==mind+lived+(4 if donate else 2) and s.favor("shen_mo")==favor+(10 if donate else 0), "audited shared and branch rewards have their intended total (mind %d to %d, favour %d to %d)" % [mind, int(s.player.mind), favor, s.favor("shen_mo")])
 		check(int(s.player.merit)==merit+20 and int(s.player.contribution)==contribution+20, "shared merit and contribution pay exactly once")
 		s.interact("shen_mo", "valley_reward")
-		check(int(s.player.mind)==mind+(4 if donate else 2) and int(s.player.merit)==merit+20 and int(s.player.contribution)==contribution+20, "rejected repeat cannot pay shared or branch rewards again")
+		check(int(s.player.mind)==mind+lived+(4 if donate else 2) and int(s.player.merit)==merit+20 and int(s.player.contribution)==contribution+20, "rejected repeat cannot pay shared or branch rewards again")
 		check(int(s.player.stones) == stones + (0 if donate else 60), "mutually exclusive rewards cannot be collected again")
 		s.player.location = "ridge"
 		s.interact("azhi", "valley_future")
