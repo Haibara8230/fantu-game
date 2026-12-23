@@ -486,6 +486,14 @@ def stay_monkey(s):
     monkey(s, 880, 944, 1.25, -1); s.line([(776, 800), (760, 760), (748, 730)], 7, rgb("#5f7a3e")); herb(s, 752, 736, 30, GRASS, 1.2)
     for i, x in enumerate((110, 930)): tuft(s, x, 950, 60, i)
 
+def road_leopard(s):
+    # The painted leopard lying along a bough, over the road.
+    s.group([curve([(1150, 960), (1190, 600), (1170, 240), (1180, 40), (1390, 40), (1380, 260), (1400, 620), (1450, 960)], n=8)], rgb("#6f5644"), drop=46, marks=[([tube([(1230 + i * 52, 40), (1236 + i * 50, 500), (1226 + i * 60, 940)], [6, 6, 7])], rgb("#54402f")) for i in range(4)])
+    s.group([tube([(1230, 620), (900, 640), (500, 610), (150, 560)], [52, 42, 32, 14])], rgb("#6f5644"), drop=24, marks=[([tube([(1200, 590), (900, 612), (520, 586), (180, 548)], [8, 7, 6, 4])], rgb("#8f735c"))])
+    for x, y, a in ((190, 545, 1), (330, 602, -1), (1060, 668, -1)): s.group([curve([(x, y), (x - 60, y - 50 * a), (x - 130, y - 30 * a), (x - 70, y + 10 * a)])], rgb("#5f7f50"), w=6, drop=8); s.group([curve([(x, y), (x + 20, y - 70 * a), (x + 70, y - 90 * a), (x + 50, y - 20 * a)])], rgb("#6f8f4e"), w=6, drop=8)
+    b = Image.open("assets/art/battle/chiban_bao.png").convert("RGBA").crop((0, 0, 768, 512)); b = b.crop(b.getchannel("A").point(lambda v: 255 if v > 30 else 0).getbbox())
+    k = 760 / b.width; b = b.resize((760, int(b.height * k)), Image.LANCZOS); s.im.alpha_composite(b, (330, 622 - b.height))
+
 def stay_board(s):
     s.group([curve([(600, 960), (650, 800), (640, 420), (610, 60), (930, 60), (900, 420), (900, 800), (970, 960), (780, 930)], n=8)], rgb("#7b5a46"), drop=50, marks=[([tube([(690 + i * 62, 60), (700 + i * 50, 420), (690 + i * 60, 940)], [7, 6, 8])], rgb("#5f4336")) for i in range(4)])
     r = random.Random(9); rows = (("东坡有蛇", 380, 170, -5), ("没蛇是绳子", 800, 240, 6), ("绳子咬了我", 420, 370, 3), ("谁拿了我的锅", 790, 450, -4), ("", 520, 610, 2))

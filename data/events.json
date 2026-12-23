@@ -132,6 +132,7 @@
     "routes": [["ridge", "wild"], ["market", "wild"], ["wild", "ruin"], ["ferry", "chifeng"], ["nanming", "chifeng"], ["chifeng", "chixiao_gate"]],
     "min_danger": 1,
     "weight": 3,
+    "conditions": [{"any": [{"not": {"stage_at_least": [0, 2]}}, {"realm_at_least": 1}]}],
     "repeat": {"cooldown_days": 90},
     "text": "山道转角，一头妖狼伏在乱石后，眼冒绿光，喉中低吼。",
     "choices": [

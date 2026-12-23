@@ -1880,6 +1880,7 @@
     "road_letter": {"texture": "res://assets/art/props/road_letter.png", "ground": "road", "height": 0.4},
     "road_fortune": {"texture": "res://assets/art/props/road_fortune.png", "ground": "market", "height": 0.54},
     "road_bag": {"texture": "res://assets/art/props/road_bag.png", "ground": "wild", "height": 0.62},
+    "road_leopard": {"texture": "res://assets/art/props/road_leopard.png", "ground": "wild", "height": 0.62},
     "road_wolf": {"texture": "res://assets/art/props/road_wolf.png", "ground": "wild", "height": 0.44},
     "road_tea": {"texture": "res://assets/art/props/road_tea.png", "ground": "road", "height": 0.56},
     "rushi_inn": {"texture": "res://assets/art/props/rushi_inn.png", "ground": "scenes/town_inn", "horizon": 0.62, "height": 0.5},
