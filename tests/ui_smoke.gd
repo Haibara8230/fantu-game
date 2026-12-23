@@ -796,10 +796,10 @@ func _run() -> void:
 	main.run(func() -> String: return main.session.travel("sect"))
 	main.set_view("sect")
 	var sect_text := _texts(main.center, "Label")
-	check(sect_text.contains("青云剑宗 · 外门弟子") and sect_text.contains("晋升外门精英") and sect_text.contains("宗门兑换") and _button("申请晋升") != null and _button("申请晋升").disabled and _button("回气丹 · 8 贡献") != null, "the 宗门 page shows the standing, the next rank and the exchange")
+	check(sect_text.contains("青云剑宗 · 外门弟子") and sect_text.contains("晋升外门精英") and sect_text.contains("宗门兑换") and _button("申请晋升") != null and _button("申请晋升").disabled and _button("回气丹\n8 贡献") != null, "the 宗门 page shows the standing, the next rank and the exchange")
 	main.session.player.contribution = 20
 	main.render()
-	_button("回气丹 · 8 贡献").pressed.emit()
+	_button("回气丹\n8 贡献").pressed.emit()
 	check(main.session.item_count("huiqi_pill") >= 1 and int(main.session.player.contribution) == 12, "and exchanges there")
 	# Alchemy at the 静室: the page sets out a brew and its odds before the furnace is lit.
 	main.set_view("place")
