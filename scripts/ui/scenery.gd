@@ -13,6 +13,8 @@ const SEASONS := {
 	11: ["#ffffff", 120, "snow"], 12: ["#ffffff", 230, "snow"],
 }
 var backdrop: TextureRect
+## The picture itself, where it is not shown by a backdrop (a spot's banner, landscape.gd).
+var art: Texture2D
 ## Whether the picture is stretched to the layer (the duel stage) and does not merely cover it.
 var stretched := false
 var enabled := true
@@ -24,6 +26,8 @@ var _plan := {}
 var _soft: GradientTexture2D
 var _firm: GradientTexture2D
 var _frame := Rect2()
+## How thick a stroke is here: finer in a small banner than over the whole screen.
+var _fine := 1.0
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -52,11 +56,14 @@ static func _round(reach: float, strength: float) -> GradientTexture2D:
 func follow(plans: Dictionary, day: int) -> void:
 	_plans = plans
 	month = Calendar.month(day)
-	var shown: bool = enabled and backdrop.visible and backdrop.texture != null
-	_plan = _plans.get(backdrop.texture.resource_path.get_file().get_basename(), {}) if shown else {}
+	var shown: bool = enabled and _picture() != null and (backdrop == null or backdrop.visible)
+	_plan = _plans.get(_picture().resource_path.get_file().get_basename(), {}) if shown else {}
 	visible = not _plan.is_empty()
 	set_process(visible)
 	queue_redraw()
+
+func _picture() -> Texture2D:
+	return backdrop.texture if backdrop != null else art
 
 func plan() -> Dictionary:
 	return _plan
@@ -79,12 +86,13 @@ func _blob(at: Vector2, reach: Vector2, colour: Color, firm: bool = false) -> vo
 	draw_texture_rect(_firm if firm else _soft, Rect2(at - reach, reach * 2.0), false, colour)
 
 func _draw() -> void:
-	if _plan.is_empty() or backdrop.texture == null:
+	if _plan.is_empty() or _picture() == null:
 		return
 	# The picture covers the screen, its middle in the middle.
-	var picture := backdrop.texture.get_size()
+	var picture := _picture().get_size()
 	var scale_ := maxf(size.x / picture.x, size.y / picture.y)
 	_frame = Rect2(Vector2.ZERO, size) if stretched else Rect2((size - picture * scale_) * 0.5, picture * scale_)
+	_fine = clampf(_frame.size.y / 720.0, 0.3, 1.0)
 	for bank: Array in _plan.get("mist", []):
 		_mist(bank)
 	for sheet: Array in _plan.get("water", []):
@@ -126,7 +134,7 @@ func _water(sheet: Array) -> void:
 		var y := lerpf(sheet[1], sheet[3], down)
 		var long := _frame.size.x * lerpf(0.006, 0.016, down) * (0.6 + 0.4 * sin(part * PI))
 		var at := _at(x, y) + Vector2(sin(time * 0.8 + index) * 3.0, 0.0)
-		var thick := lerpf(1.0, 2.4, down)
+		var thick := lerpf(1.0, 2.4, down) * _fine
 		draw_colored_polygon(PackedVector2Array([at - Vector2(long, 0), at + Vector2(-long * 0.2, -thick), at + Vector2(long, 0), at + Vector2(long * 0.2, thick)]), Color(1, 1, 1, 0.75 * sin(part * PI)))
 
 ## [left, top, right, bottom]: streaks running down a fall.
@@ -138,7 +146,7 @@ func _falls(fall: Array) -> void:
 		var x := lerpf(fall[0], fall[2], (index + _of(index, 53)) / count)
 		var long := (float(fall[3]) - float(fall[1])) * 0.24
 		var top := lerpf(float(fall[1]), float(fall[3]) - long, part)
-		draw_line(_at(x, top), _at(x, top + long), Color(1, 1, 1, 0.4 * sin(part * PI)), 1.8, true)
+		draw_line(_at(x, top), _at(x, top + long), Color(1, 1, 1, 0.4 * sin(part * PI)), 1.8 * maxf(_fine, 0.6), true)
 
 ## [x, y, size]: smoke going up from a roof, bending with the wind and thinning out.
 func _smoke(source: Array, salt: int) -> void:
@@ -175,7 +183,7 @@ func _birds(band: Array) -> void:
 		var lift := sin(beat) if fposmod(beat, TAU * 5.0) < TAU * 3.0 else 0.35
 		var wing := _frame.size.y * (0.0078 + 0.0018 * _of(index, 63))
 		for side: float in [-1.0, 1.0]:
-			draw_polyline(PackedVector2Array([at, at + Vector2(side * wing * 0.55, -wing * (0.2 + 0.42 * lift)), at + Vector2(side * wing * 1.25, -wing * 0.5 * lift)]), Color(0.16, 0.2, 0.24, 0.75), 2.0, true)
+			draw_polyline(PackedVector2Array([at, at + Vector2(side * wing * 0.55, -wing * (0.2 + 0.42 * lift)), at + Vector2(side * wing * 1.25, -wing * 0.5 * lift)]), Color(0.16, 0.2, 0.24, 0.75), 2.0 * maxf(_fine, 0.45), true)
 
 func _falling(colour_name: String, count: int, manner: String, salt: int) -> void:
 	var colour := Color(colour_name)

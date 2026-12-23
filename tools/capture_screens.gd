@@ -29,6 +29,35 @@ func _shot(name: String) -> void:
 	image.save_png(out_dir.path_join(name + ".png"))
 	shots += 1
 
+## Every room, spot and event picture that moves, six to a sheet at its own shape: what is told of a picture
+## in data/art.json `scenery` can be held against it.
+func _moving_pictures() -> void:
+	var names: Array = main.ArtLibrary.scenery().keys().filter(func(id: String) -> bool: return ResourceLoader.exists("res://assets/art/scenes/%s.png" % id) or ResourceLoader.exists("res://assets/art/events/%s.png" % id))
+	for sheet: int in ceili(names.size() / 6.0):
+		if not only.is_empty() and not "04p_%d" % sheet in only:
+			continue
+		var layer := ColorRect.new()
+		layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		layer.color = Color.BLACK
+		main.add_child(layer)
+		var shown: Array = names.slice(sheet * 6, sheet * 6 + 6)
+		for index: int in shown.size():
+			var folder := "scenes" if ResourceLoader.exists("res://assets/art/scenes/%s.png" % shown[index]) else "events"
+			var picture := TextureRect.new()
+			picture.texture = load("res://assets/art/%s/%s.png" % [folder, shown[index]])
+			picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			var shape: Vector2 = picture.texture.get_size()
+			picture.position = Vector2(index % 2 * 640, index / 2 * 240)
+			picture.size = shape * minf(636.0 / shape.x, 236.0 / shape.y)
+			layer.add_child(picture)
+			var moving: Control = main.Scenery.new()
+			moving.art = picture.texture
+			picture.add_child(moving)
+			moving.time = 12.0
+			moving.follow(main.ArtLibrary.scenery(), 130)
+		await _shot("04p_%d" % sheet)
+		layer.queue_free()
+
 func _run() -> void:
 	var args := OS.get_cmdline_user_args()
 	if args.size() > 2 and not args[2].is_empty():
@@ -313,6 +342,7 @@ func _run() -> void:
 		await create_timer(0.3).timeout
 		await _shot("04m_%s" % pair[0])
 		s.world.day = day
+	await _moving_pictures()
 	# The beasts drawn by code (tools/art/make_beasts.py), each on its own ground.
 	for pair: Array in [["ye_zhu", "ridge"], ["songwen_mang", "ridge"], ["ying_lang", "wild"], ["huo_yi", "wild"], ["chiban_bao", "wild"], ["yin_fu", "ruin"], ["xue_zhu", "ruin"], ["shi_kui", "ruin"], ["canzhen_kui", "ruin"], ["shouguan_kui", "ridge"], ["dongfu_canhun", "ruin"], ["zhui_bing", "town"], ["guzhong_jie", "wild"], ["caiyao_jie", "ridge"], ["pei_sanhui", "ridge"], ["huiyi_ren", "town"], ["reef_crab", "jinhai"], ["sha_yao", "waihai"], ["du_chan", "duze"]]:
 		s.player.location = pair[1]

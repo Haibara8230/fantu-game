@@ -2,6 +2,7 @@ extends Control
 ## Location or scene banner. Shows painted art when it exists (cropped to fill), otherwise a
 ## code-drawn ink placeholder shaped by the location's terrain.
 const ArtLibrary = preload("res://scripts/ui/art_library.gd")
+const Scenery = preload("res://scripts/ui/scenery.gd")
 var location_id: String = "sect"
 var terrain: String = "mountain"
 var spot_id: String = ""
@@ -15,6 +16,14 @@ func _ready() -> void:
 	art = ArtLibrary.texture(path)
 	if art == null and not spot_id.is_empty():
 		art = ArtLibrary.texture(ArtLibrary.location_path(location_id))
+
+## Sets going what moves in the picture (scenery.gd). The clock runs on over a redrawn window.
+func live(day: int) -> void:
+	var scenery := Scenery.new()
+	scenery.art = art
+	add_child(scenery)
+	scenery.time = Time.get_ticks_msec() / 1000.0
+	scenery.follow(ArtLibrary.scenery(), day)
 
 func _draw() -> void:
 	if art != null:

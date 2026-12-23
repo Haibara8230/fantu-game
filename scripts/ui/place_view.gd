@@ -159,6 +159,8 @@ static func render(ui) -> void:
 		landscape.spot_id = spot.id
 		landscape.custom_minimum_size.y = 170
 		center.add_child(landscape)
+		if ui.scenery_enabled:
+			landscape.live(int(session.world.day))
 		center.add_child(ui.paragraph(spot.description if not str(spot.description).is_empty() else location.description, ui.INK))
 	# The hall's own lineage comes first, above the everyday actions and the stays.
 	if "study" in spot.actions and not ui.preview_mode:

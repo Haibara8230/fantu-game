@@ -151,7 +151,7 @@ func _scenery(main) -> void:
 	for picture: String in plans:
 		if picture == "_note":
 			continue
-		check(ResourceLoader.exists("res://assets/art/locations/%s.png" % picture) or ResourceLoader.exists("res://assets/art/scenes/%s.png" % picture) or ResourceLoader.exists("res://assets/art/battle/%s.png" % picture), picture + " is a picture there is")
+		check(ResourceLoader.exists("res://assets/art/locations/%s.png" % picture) or ResourceLoader.exists("res://assets/art/scenes/%s.png" % picture) or ResourceLoader.exists("res://assets/art/battle/%s.png" % picture) or ResourceLoader.exists("res://assets/art/events/%s.png" % picture), picture + " is a picture there is")
 		for kind: String in plans[picture]:
 			check(kind in main.scenery.KINDS or kind == "indoors", "%s: %s can be drawn" % [picture, kind])
 			if lengths.has(kind):
@@ -164,6 +164,12 @@ func _scenery(main) -> void:
 		main.render()
 		check(main.scenery.visible and main.scenery.month == month + 1 and main.scenery.plan().has("smoke"), "青石镇 moves in month %d" % (month + 1))
 	main.session.world.day = day
+	# A spot's banner moves too, by its own picture.
+	main.selected_spot = "inn"
+	main.render()
+	var banner: Array = main.find_children("Scenery", "", true, false).filter(func(layer: Node) -> bool: return layer != main.scenery and layer.visible)
+	check(banner.size() == 1 and banner[0].plan().has("smoke"), "the inn's picture steams")
+	main.selected_spot = ""
 	main.set_view("map")
 	check(not main.scenery.visible, "nothing moves where no place is shown")
 	main.set_view("place")
