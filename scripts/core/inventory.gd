@@ -320,7 +320,7 @@ static func buy(s, item_id: String) -> String:
 
 ## Why an item cannot be used right now, or "".
 static func use_block(s, item_id: String) -> String:
-	var blocked: String = s.blocked()
+	var blocked: String = s.blocked(true)
 	if not blocked.is_empty():
 		return blocked
 	if not s.content.item(item_id).has("use"):

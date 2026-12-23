@@ -31,6 +31,7 @@ const RoamView = preload("res://scripts/ui/roam_view.gd")
 const ConfessView = preload("res://scripts/ui/confess_view.gd")
 const TradeView = preload("res://scripts/ui/trade_view.gd")
 const PlaceView = preload("res://scripts/ui/place_view.gd")
+const ExpeditionView = preload("res://scripts/ui/expedition_view.gd")
 const PeopleView = preload("res://scripts/ui/people_view.gd")
 const MapView = preload("res://scripts/ui/map_view.gd")
 const BagView = preload("res://scripts/ui/bag_view.gd")
@@ -143,6 +144,9 @@ var goal_label: Label
 var journey_box: HBoxContainer
 var notice_tween: Tween
 var selected_spot := ""
+# The walk in the wild (expedition_view.gd): the node turned to, and where the figure was last drawn.
+var trip_pick := ""
+var trip_shown := ""
 # The person whose profile is open in the centre panel ("" when none).
 var selected_npc := ""
 # The room chosen on the old cave's map (cave_view.gd).
@@ -438,6 +442,8 @@ func current_screen() -> String:
 	if not session.ended.is_empty() or not ceremony.is_empty() or not story.is_empty() or not session.pending_event.is_empty() or not session.battle.is_empty() or not session.auction.is_empty() or session.stage() != null:
 		return "full"
 	var group := _tab_group(view)
+	if session.Expedition.active(session):
+		return "panel" if group == "panel" else "trip"
 	if not group.is_empty():
 		return group
 	return "map" if view == "map" else "place"
@@ -456,14 +462,25 @@ func _arrange(screen: String) -> void:
 	var world := screen in ["place", "map"]
 	Hud.set_shown(self, world, screen == "map")
 	world_map.visible = screen == "map"
-	scene_layer.visible = screen == "place"
-	if screen != "place":
+	scene_layer.visible = screen in ["place", "trip"]
+	if not screen in ["place", "trip"]:
 		_sketch_backdrop(false)
 	var dueling: bool = screen == "full" and not session.battle.is_empty() and ceremony.is_empty() and story.is_empty() and session.pending_event.is_empty() and session.ended.is_empty()
 	window.add_theme_stylebox_override("panel", StyleBoxEmpty.new() if dueling else window_style)
-	Hud.place_notice(self, screen == "full", 150.0 if dueling else 12.0)
+	Hud.place_notice(self, screen in ["full", "trip"], 150.0 if dueling else 12.0)
+	if screen == "trip":
+		# Clear of the walk's own scroll at the right.
+		status_label.anchor_left = 0.2
+		status_label.anchor_right = 0.69
 	Hud.screen_changed(self, "%s:%s:%s" % [screen, str(dueling), str(not session.pending_event.is_empty())])
 	match screen:
+		"trip":
+			# The walk is drawn over the place's own picture; its scroll stands in the scene layer.
+			backdrop.texture = ArtLibrary.texture(ArtLibrary.fullscreen_location_path(str(session.player.location)))
+			backdrop.visible = true
+			_sketch_backdrop(backdrop.texture == null)
+			shade.color.a = 0.12
+			window.visible = false
 		"place":
 			# The place's picture fills the screen as its scene; the window on the right holds the spot
 			# or the person the player turned to.
@@ -607,6 +624,10 @@ func render() -> void:
 	clear(scene_layer)
 	if screen == "place":
 		PlaceView.render_scene(self, scene_layer)
+	elif screen == "trip":
+		ExpeditionView.render(self, scene_layer)
+	if not session.Expedition.active(session):
+		trip_shown = ""
 	if session.battle.is_empty():
 		battle_selection = ""
 		battle_payment = []
@@ -621,7 +642,7 @@ func render() -> void:
 	if new_scene:
 		_scene_key = scene
 		_typed = {}
-	if screen == "place" and not place_popup_open():
+	if screen == "trip" or (screen == "place" and not place_popup_open()):
 		# With no scroll open the card floats low in the middle, clear of the tags and the place's name.
 		var holder := VBoxContainer.new()
 		holder.anchor_left = 0.3
@@ -657,7 +678,7 @@ func render() -> void:
 		AuctionView.render(self)
 	elif not session.lundao.is_empty():
 		DebateView.render_game(self)
-	else:
+	elif screen != "trip":
 		match view:
 			"map":
 				MapView.render(self)
@@ -747,6 +768,8 @@ func _guide_place() -> String:
 		return "nascent"
 	if not session.deifying.is_empty():
 		return "deifying"
+	if current_screen() == "trip":
+		return "trip"
 	if view == "place" and not selected_npc.is_empty():
 		return ""
 	return view
@@ -780,9 +803,19 @@ func reset_guide() -> void:
 
 # --- Navigation ------------------------------------------------------------------------------------
 
+## An act of the walk in the wild: what it says shows as any other's, the node turned to is let go.
+func trip_go(callback: Callable) -> void:
+	if presenting:
+		return
+	trip_pick = ""
+	run(callback)
+
 func set_view(next_view: String) -> void:
 	if presenting:
 		return
+	# On a walk in the wild there is no map to turn to.
+	if next_view == "map" and session.Expedition.active(session):
+		next_view = "place"
 	view = next_view
 	if next_view == "chronicle":
 		chronicle_page = 0

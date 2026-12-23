@@ -373,6 +373,38 @@ func _run() -> void:
 		rite.length = moment[4]
 		await _shot(moment[0])
 		rite.queue_free()
+	# The walk in the wild (expedition_view.gd): at the mouth, and deep in with a pack half full.
+	s.player.location = "wild"
+	s.world.flags.erase("serpent_rampage")
+	s.player.hp = s.player.max_hp
+	s.pending_event = {}
+	main.story = {}
+	main.set_view("place")
+	main.select_spot("entrance")
+	await _shot("40a_trip_spot")
+	main.trip_go(func() -> String: return s.Expedition.begin(s, "valley"))
+	main.GainsCard.close(main)
+	main.trip_pick = "maple"
+	await create_timer(0.9).timeout
+	await _shot("40b_trip_mouth")
+	if s.Expedition.active(s):
+		s.world.trip.visited = ["gate", "terrace", "shoal", "isle"]
+		s.world.trip.at = "isle"
+		s.world.trip.haul = {"huichun_grass": 3, "chiyan_flower": 2, "canye_flame": 1}
+		s.world.trip.stones = 42
+		s.world.trip.patrol = {"foe": "ying_lang", "at": "pillars"}
+		for node_id: String in ["maple", "vine", "terrace", "pillars", "shoal", "pool", "isle", "pine", "peak"]:
+			s.world.expeditions.valley.known.append(node_id)
+		s.world.expeditions.valley.beaten.append("isle")
+		s.world.expeditions.valley.nodes.isle = {"kind": "herb", "foe": "", "things": {"lingzhi": 1, "chiyan_flower": 2}, "stones": 0, "meeting": ""}
+		s.player.hp = int(s.player.max_hp) * 6 / 10
+		main.trip_shown = "isle"
+		await _shot("40c_trip_deep")
+		s.world.expeditions.valley.nodes.isle = {"kind": "meeting", "foe": "", "things": {}, "stones": 0, "meeting": "trader"}
+		await _shot("40d_trip_meeting")
+		s.world.erase("trip")
+	s.pending_event = {}
+	s.battle.clear()
 	# High realms: the breakthrough scroll toward 元婴, then the ascension's ending.
 	s.player.realm = 2
 	s.player.stage = 3

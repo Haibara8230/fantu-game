@@ -167,6 +167,16 @@ static func render(ui) -> void:
 	grid.columns = 2
 	grid.add_theme_constant_override("h_separation", 12)
 	grid.add_theme_constant_override("v_separation", 10)
+	# A wild place is walked (expedition.gd): the way in stands above everything else.
+	var wild: String = session.Expedition.here(session, str(spot.id))
+	if not wild.is_empty():
+		var reason: String = session.Expedition.begin_block(session, wild)
+		var into: Button = ui.button("深入%s" % location.name, func() -> void: ui.trip_go(func() -> String: return session.Expedition.begin(session, wild)), reason if not reason.is_empty() else "一步一日，自己选路：看得见的对手可以打，也可以绕。越往里，对手越强，东西越好。背囊只装得下 %d 件，败了丢一半" % int(session.content.expedition_data.pack))
+		into.disabled = not reason.is_empty()
+		into.custom_minimum_size.y = 54
+		into.add_theme_font_size_override("font_size", 21)
+		ui.tint(into, ui.GOLD)
+		center.add_child(into)
 	center.add_child(grid)
 	var trading := false
 	for action: String in spot.actions:

@@ -1521,7 +1521,7 @@ static func _escape(s, text: String) -> String:
 	s.battle.clear()
 	# Outcomes are recorded on the day they happen; the recovery time follows.
 	var message: String = s.log_event("flee", {"days": days})
-	message = (s.Series.abandon(s) + " " + message).strip_edges()
+	message = (s.Series.abandon(s) + " " + message + " " + s.Expedition.fight_over(s, false)).strip_edges()
 	return s.conclude((text + " " + message).strip_edges(), s.advance_days(days))
 
 ## 祭出 (part one, stage two): the worn 兵刃 thrown into the duel once (twice from 法宝 up), without
@@ -2245,6 +2245,8 @@ static func _lose(s) -> String:
 		behind = s.Market.robbed(s)
 	elif not s.Mijing.inside(s).is_empty():
 		behind = s.Mijing.carried_out(s)
+	else:
+		behind = s.Expedition.carried_out(s)
 	# A disciple is carried back to their sect's gate; a wanderer to the nearest inn
 	# (rules.opening.location when the place has none) — or, one of 天南散修盟 far from any inn, by its
 	# people to the branch they joined at, who take nothing from the purse.
@@ -2492,6 +2494,7 @@ static func _win(s) -> String:
 		message = _with_milestones(message, s.Spoils.lair_won(s, enemy_id))
 	# Won with almost nothing left against a foe of one's own realm or above: perhaps 生死之间.
 	message = _with_milestones(message, s.Fortune.after_win(s, int(enemy.min_realm)))
+	message = _with_milestones(message, _texts(s.Expedition.fight_over(s, true)))
 	s.npc_depart(npc)
 	if not series_id.is_empty() and s.player.has("series"):
 		return s.Series.wave_won(s, message)

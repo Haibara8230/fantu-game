@@ -109,6 +109,13 @@ static func restore(s, data: Variant) -> bool:
 	var lairs: Variant = s.Spoils.valid_lairs(content, saved_world.get("lairs", {}), day)
 	if lairs == null:
 		return false
+	# Wild places walked and the walk under way (optional: expedition.gd).
+	var valleys: Variant = s.Expedition.valid_valleys(s, saved_world.get("expeditions", {}))
+	if valleys == null:
+		return false
+	var walk: Variant = s.Expedition.valid_trip(s, saved_world.get("trip", {}), valleys, str(saved_player.get("location", "")))
+	if walk == null:
+		return false
 	if renown_state == null or purses == null or npc_supply == null or not _whole_signed(robbed) or int(robbed) < -1 or int(robbed) > day:
 		return false
 	# Who went into a cave along (optional: caves.gd).
@@ -562,6 +569,10 @@ static func restore(s, data: Variant) -> bool:
 		s.world.erase("lairs")
 	else:
 		s.world["lairs"] = lairs
+	if not valleys.is_empty():
+		s.world["expeditions"] = valleys
+	if not walk.is_empty():
+		s.world["trip"] = walk
 	s.populate()
 	var player: Dictionary = saved_player.duplicate(true)
 	for key: String in PLAYER_COUNTS:

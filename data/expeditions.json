@@ -1,0 +1,102 @@
+{
+  "_note": "可走的野外（expedition.gd）：一处地点铺成一张路图。nodes 每个节点 at 为画上位置、depth 为深浅、links 相通、kinds 为可能生出什么（按权重），固定的写 kind。每季 season_days 重新生一遍。foes、loot 按深浅取；things 里 page 是流派残页，slip:N 是 N 阶玉简。pack 是背囊能装几件。",
+  "season_days": 180,
+  "den_days": 360,
+  "pack": 10,
+  "far_sense": 30,
+  "lost_share": 0.5,
+  "spring_heal": 0.45,
+  "slip": {"base": 0.55, "level": 0.12, "least": 0.1, "most": 0.92, "hurt": 0.08},
+  "valley": {
+    "name": "落霞谷",
+    "location": "wild",
+    "spot": "entrance",
+    "entry": "gate",
+    "patrol": {"foes": ["ying_lang", "guzhong_jie"], "from": 3},
+    "foes": [["wolf", "qinglin_snake"], ["wolf_pack", "huo_yi", "caiyao_jie"], ["ying_lang", "guzhong_jie"], ["chiban_bao"], ["chilian_snake"]],
+    "nodes": [
+      {"id": "gate", "name": "谷口", "at": [0.25, 0.86], "depth": 0, "kind": "gate", "links": ["maple", "terrace"], "text": "乱石嶙峋，脚印很杂，有人的，也有狼的。"},
+      {"id": "maple", "name": "红叶坡", "at": [0.09, 0.67], "depth": 1, "kinds": {"herb": 4, "foe": 3, "cache": 1}, "links": ["gate", "vine", "terrace"], "text": "满坡红叶，白花从石缝里挤出来。"},
+      {"id": "terrace", "name": "临水石台", "at": [0.41, 0.8], "depth": 1, "kinds": {"herb": 2, "foe": 3, "meeting": 3}, "links": ["gate", "maple", "shoal", "pillars"], "text": "石台探进湖里，水声盖住了脚步声。"},
+      {"id": "vine", "name": "藤萝崖", "at": [0.2, 0.47], "depth": 2, "kinds": {"herb": 4, "foe": 3, "meeting": 2}, "links": ["maple", "ledge", "pool"], "text": "老藤垂了半面崖，藤后有风。"},
+      {"id": "shoal", "name": "浅滩", "at": [0.45, 0.655], "depth": 2, "kinds": {"herb": 2, "foe": 3, "cache": 2}, "links": ["terrace", "pool", "isle"], "text": "水只没过脚踝，滩上有拖拽过重物的痕迹。"},
+      {"id": "pillars", "name": "石笋渡", "at": [0.615, 0.84], "depth": 2, "kinds": {"foe": 3, "meeting": 3, "cache": 1}, "links": ["terrace", "isle", "peak"], "text": "几根石笋立在水中，得一根一根跳过去。"},
+      {"id": "ledge", "name": "挂瀑栈", "at": [0.24, 0.27], "depth": 3, "kinds": {"herb": 3, "foe": 4, "cache": 2}, "links": ["vine", "source"], "text": "栈道是前人凿的，木桩烂了一半。"},
+      {"id": "pool", "name": "瀑下寒潭", "at": [0.375, 0.56], "depth": 3, "kind": "spring", "links": ["vine", "shoal", "source"], "text": "瀑水砸进潭里，水汽带着灵气往脸上扑。"},
+      {"id": "isle", "name": "霜叶洲", "at": [0.55, 0.665], "depth": 3, "kinds": {"herb": 4, "foe": 3, "meeting": 2}, "links": ["shoal", "pillars", "pine"], "text": "洲上黄叶落了一层，踩上去没有声音。"},
+      {"id": "peak", "name": "孤峰", "at": [0.652, 0.6], "depth": 3, "kinds": {"foe": 3, "cache": 3, "herb": 1}, "links": ["pillars", "cloud"], "text": "一座孤峰立在水中央，峰腰有个洞。"},
+      {"id": "source", "name": "瀑源", "at": [0.365, 0.225], "depth": 4, "kinds": {"foe": 4, "herb": 3}, "links": ["ledge", "pool", "arch"], "text": "瀑布从这里翻下去，水边的石头磨得发亮。"},
+      {"id": "pine", "name": "断崖松台", "at": [0.53, 0.42], "depth": 4, "kinds": {"foe": 3, "herb": 3, "cache": 2}, "links": ["isle", "cloud", "arch"], "text": "崖断在这里，一棵老松斜出去半丈。"},
+      {"id": "cloud", "name": "云中台", "at": [0.648, 0.385], "depth": 4, "kinds": {"cache": 4, "foe": 3}, "links": ["peak", "pine"], "text": "云从脚下过，隔几步便看不清路。"},
+      {"id": "arch", "name": "赤霞石拱", "at": [0.47, 0.17], "depth": 5, "kind": "den", "links": ["source", "pine"], "text": "赤色石拱横在天上。拱下盘着一条蛇，身子绕了石柱两圈。"}
+    ],
+    "loot": {
+      "herb": [
+        [{"huichun_grass": [3, 4]}, {"huichun_grass": [1, 2], "ninglu_grass": [2, 2]}],
+        [{"huichun_grass": [2, 3], "chiyan_flower": [1, 2]}, {"chiyan_flower": [2, 3]}],
+        [{"chiyan_flower": [3, 4]}, {"chiyan_flower": [2, 2], "lingzhi": [1, 1]}],
+        [{"lingzhi": [1, 1], "chiyan_flower": [3, 4]}, {"lingzhi": [1, 2]}]
+      ],
+      "foe": [
+        [{"huichun_grass": [2, 3]}, {"stones": [10, 16]}],
+        [{"chiyan_flower": [2, 3]}, {"stones": [16, 26]}, {"liaoshang_pill": [1, 1]}],
+        [{"stones": [28, 44], "chiyan_flower": [1, 2]}, {"page": [1, 1]}, {"huiqi_pill": [1, 2]}],
+        [{"lingzhi": [1, 1], "stones": [30, 50]}, {"page": [1, 2]}, {"slip:2": [1, 1]}]
+      ],
+      "cache": [
+        [{"stones": [14, 24]}, {"liaoshang_pill": [1, 1]}],
+        [{"stones": [24, 40]}, {"ore_qinggang": [1, 2]}, {"huiqi_pill": [1, 1]}],
+        [{"page": [1, 1], "stones": [20, 30]}, {"ore_xuantie": [1, 1]}, {"liaoshang_pill": [2, 2]}],
+        [{"slip:2": [1, 1]}, {"stones": [60, 90]}, {"ore_xuantie": [1, 2], "page": [1, 1]}]
+      ],
+      "den": [{"lingzhi": [2, 2], "page": [1, 1], "stones": [120, 160]}, {"slip:3": [1, 1], "lingzhi": [1, 1], "stones": [90, 120]}]
+    },
+    "meetings": {
+      "hurt_picker": {
+        "title": "崴了脚的采药人",
+        "text": "一个采药人靠着石头坐着，裤腿卷到膝上，脚踝肿得发亮。“道友，别走。我在这儿听了一夜狼叫。”",
+        "choices": [
+          {"id": "pill", "label": "给他一枚疗伤丹", "needs": {"liaoshang_pill": 1}, "gain": {"lingzhi": 1}, "reveal": true, "said": "他嚼了丹药，在地上画出整条谷的路，又从怀里摸出一株灵芝：“本来想换钱给闺女治眼睛。先欠你的。”"},
+          {"id": "ask", "label": "扶他起来，问问里头的路", "days": 1, "reveal": true, "said": "你扶他走到背风处。他把一路见过的都说了，说到石拱底下那条蛇，声音小下去。"},
+          {"id": "pass", "label": "点点头，继续走", "said": "他没再喊你。走出很远，还听得见他在折树枝。"}
+        ]
+      },
+      "old_garden": {
+        "title": "塌了一半的药圃",
+        "text": "石垒的田埂塌了一半，里头杂草齐腰。草底下隐约透着药香，也有什么东西在动。",
+        "choices": [
+          {"id": "search", "label": "一垄一垄细细翻", "days": 2, "gain": {"chiyan_flower": 2, "huichun_grass": 3}, "said": "翻到第二天傍晚，你在最里头一垄找着了还活着的几株。种它的人把每株都系了草绳。"},
+          {"id": "burn", "label": "放火烧开，快", "gain": {"ore_qinggang": 2, "chiyan_flower": 1}, "alert": true, "said": "火一过，田埂底下露出一匣青钢锭。烟升得很高，谷里谁都看得见。"},
+          {"id": "leave", "label": "不碰别人的田", "said": "你在田埂上站了一会儿，把倒了的那块木牌扶正。上头的字早看不清了。"}
+        ]
+      },
+      "sword_wall": {
+        "title": "石壁上的剑痕",
+        "text": "石壁上一道剑痕，从左肩高的地方起，一直走到你够不着的地方，中间没有断过。",
+        "choices": [
+          {"id": "study", "label": "坐下来看", "days": 5, "xp": 60, "said": "看到第五天，你才看出这一剑出到一半换过一口气。"},
+          {"id": "rub", "label": "拓一份带走", "days": 1, "gain": {"page": 1}, "said": "拓片上墨色深浅不一。最深的一处，刚好是收剑的地方。"},
+          {"id": "pass", "label": "看一眼就走", "said": "你走了几步，又回头看了一眼。"}
+        ]
+      },
+      "trader": {
+        "title": "背着箱笼的散修",
+        "text": "散修把箱笼往地上一顿，先笑了：“别拔剑，我只做买卖。谷里头的东西出了谷就不值这个价了，懂的都在这儿换。”",
+        "choices": [
+          {"id": "herbs", "label": "三朵赤炎花，换两枚疗伤丹", "needs": {"chiyan_flower": 3}, "gain": {"liaoshang_pill": 2}, "said": "他一朵一朵数过去，数完又从头数了一遍。"},
+          {"id": "zhi", "label": "一株灵芝，换两张残页", "needs": {"lingzhi": 1}, "gain": {"page": 2}, "said": "“都是从死人身上来的，”他说得很平常，“你要嫌晦气，我还能便宜点。”"},
+          {"id": "pass", "label": "不换", "said": "“那就谷口见。”他背起箱笼，走得比来时快。"}
+        ]
+      },
+      "nest": {
+        "title": "崖边的窝",
+        "text": "崖边一个大窝，三枚蛋，有一枚裂了缝。窝外的毛还是热的。",
+        "choices": [
+          {"id": "take", "label": "抱走裂了缝的那枚", "gain": {"yaodan_small": 1}, "foe": true, "said": "你刚把蛋抱起来，身后的石头响了一下。"},
+          {"id": "feather", "label": "只捡掉在外头的", "gain": {"wolf_fang": 2}, "said": "窝边落着些啃剩的骨头和牙。你挑了两颗完整的。"},
+          {"id": "pass", "label": "趁它没回来，走", "said": "你贴着崖壁退出去。过了一会儿，听见翅膀落下来的声音。"}
+        ]
+      }
+    }
+  }
+}

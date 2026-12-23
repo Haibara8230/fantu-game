@@ -259,6 +259,9 @@ func _step() -> void:
 		if s.stage() == null and int(s.player.realm) == realm_before and s.battle.is_empty():
 			breakthrough_failures += 1
 		return
+	if s.Expedition.active(s):
+		_do("act", "TRIP", s.Expedition.plain_step(s))
+		return
 	if not s.player.journey.is_empty():
 		_do("travel", "ONWARD", s.continue_journey())
 		return
@@ -1016,10 +1019,28 @@ func _vigor() -> bool:
 		return false
 	if str(s.player.location) != ground:
 		return _go(ground)
+	if _trip():
+		return true
 	if int(s.player.hp) * 2 < int(s.player.max_hp):
 		_rest()
 	else:
 		_do("act", "HUNT", s.act("hunt"))
+	return true
+
+## A walk into the wild where the player stands (expedition.gd), once a season, in fair health.
+var walked_season := -1
+
+func _trip() -> bool:
+	var id: String = s.Expedition.here(s)
+	if id.is_empty() or walked_season == s.Expedition.season(s) or int(s.player.realm) > 1:
+		return false
+	if int(s.player.hp) * 5 < int(s.player.max_hp) * 4:
+		_rest()
+		return true
+	if not s.Expedition.begin_block(s, id).is_empty():
+		return false
+	walked_season = s.Expedition.season(s)
+	_do("act", "TRIP", s.Expedition.begin(s, id))
 	return true
 
 ## The nearest known hunting ground with a beast the realm can face and has not outgrown, or "".

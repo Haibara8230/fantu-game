@@ -35,6 +35,7 @@ const Guest = preload("res://scripts/core/guest.gd")
 const League = preload("res://scripts/core/league.gd")
 const Tianji = preload("res://scripts/core/tianji.gd")
 const Mijing = preload("res://scripts/core/mijing.gd")
+const Expedition = preload("res://scripts/core/expedition.gd")
 const Guishi = preload("res://scripts/core/guishi.gd")
 const Wuxiang = preload("res://scripts/core/wuxiang.gd")
 const Rival = preload("res://scripts/core/rival.gd")
@@ -290,6 +291,7 @@ func conclude(text: String, passed: Dictionary = {}) -> String:
 	parts.append_array(Bonds.expire(self))
 	parts.append_array(Events.check_location(self))
 	parts.append_array(Storylines.update(self))
+	Expedition.settle(self)
 	changed.emit()
 	return " ".join(parts.filter(func(part: String) -> bool: return not part.is_empty()))
 
@@ -462,7 +464,8 @@ func stat_caps(holder: Dictionary) -> Dictionary:
 	}
 
 ## Why the player cannot act right now, or an empty String.
-func blocked() -> String:
+## `in_field`: the act is one that can be done on a walk in the wild (expedition.gd).
+func blocked(in_field: bool = false) -> String:
 	if player.is_empty():
 		return "请先创建角色。"
 	if not ended.is_empty():
@@ -483,6 +486,8 @@ func blocked() -> String:
 		return "化神尚未了结。"
 	if not lundao.is_empty():
 		return "论道尚未结束。"
+	if not in_field and Expedition.active(self):
+		return "人还在%s里，先走出来。" % Expedition.definition(self, str(world.trip.id)).name
 	return ""
 
 func act(action: String) -> String:
