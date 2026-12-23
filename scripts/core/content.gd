@@ -692,6 +692,9 @@ func _validate() -> String:
 	var field_rest: Variant = rules.get("field_rest", 0.0)
 	if not (field_rest is float or field_rest is int) or float(field_rest) < 0.0 or float(field_rest) > 1.0:
 		return "野外调息的恢复比例无效。"
+	for scene: Variant in rules.get("carried_home", {}).values():
+		if not events.has(scene) or str(events[scene].get("trigger", "")) != "manual":
+			return "战败归来的场面无效。"
 	var retreat: Variant = rules.get("retreat")
 	if not retreat is Dictionary or not _whole(retreat.get("fresh_days")) or not _whole(retreat.get("decline_days")) or int(retreat.decline_days) < 1 or not _whole(retreat.get("recovery_per_day")) or int(retreat.recovery_per_day) < 1:
 		return "闭关心境配置无效。"

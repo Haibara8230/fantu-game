@@ -1018,6 +1018,7 @@
     "mind": {"gain": {"battle_win": 2, "spar": 1, "commission": 4, "event": 2, "consult": 3}, "short_percent": 50, "ample_margin": 10, "ample_percent": 120},
     "rest_full_days": 12,
     "field_rest": 0.5,
+    "carried_home": {"league": "letter_early", "qingyun": "carried_gate"},
     "spirit_roots": {
       "elements": ["metal", "wood", "water", "fire", "earth"],
       "names": {"metal": "金", "wood": "木", "water": "水", "fire": "火", "earth": "土"},

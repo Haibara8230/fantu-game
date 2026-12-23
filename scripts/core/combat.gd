@@ -2322,7 +2322,17 @@ static func _lose(s) -> String:
 	message += " " + s.log_event("battle_review", review)
 	if not advice.is_empty():
 		message += " " + s.log_event("battle_advice", {"advice": advice})
+	_wake_up(s, "league" if sheltered else str(s.affiliation()))
 	return s.conclude(message, passed)
+
+## The first time somebody carries a young cultivator home, there is somebody at the bedside
+## (`rules.carried_home`: by 天南散修盟 or by the sect, the scene there).
+static func _wake_up(s, by: String) -> void:
+	var scene := str(s.content.rules.get("carried_home", {}).get(by, ""))
+	if scene.is_empty() or not s.encounters_enabled or int(s.player.realm) > 0 or not s.ended.is_empty() or not s.pending_event.is_empty() or s.world.events.has(scene):
+		return
+	if s.Events.all_met(s, s.content.events[scene].get("conditions", [])):
+		s.Events.start(s, scene)
 
 ## A plain full turn (速战, simulations, tests): answers what the opponent shows, then strikes (autoplay.gd).
 static func plain_turn(s) -> String:

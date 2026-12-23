@@ -793,8 +793,11 @@ func wait(days: int) -> String:
 
 ## Quiet days mend: `pace` of a quiet room's recovery (rest_full_days brings all of it back). A shut door
 ## is a quiet room, camping `rules.field_rest` of one; days on the road or at a fight mend nothing.
+func healing(days: int, pace: float = 1.0) -> int:
+	return maxi(0, mini(int(player.max_hp) - int(player.hp), int(round(float(player.max_hp) * float(days) * pace / float(content.rules.rest_full_days)))))
+
 func mend(days: int, pace: float = 1.0) -> int:
-	var healed := mini(int(player.max_hp) - int(player.hp), int(round(float(player.max_hp) * float(days) * pace / float(content.rules.rest_full_days))))
+	var healed := healing(days, pace)
 	if healed <= 0:
 		return 0
 	player.hp = int(player.hp) + healed

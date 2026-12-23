@@ -115,6 +115,41 @@ func _order() -> void:
 			kept.player.hp = 1
 			kept.choose_event(str(choice.id))
 			check(kept.pending_event.is_empty() and kept.ended.is_empty() and int(kept.player.hp) >= 1, "%s: %s settles it and kills nobody" % [pair[2], choice.id])
+	# Carried home the first time, one wakes to somebody at the bedside, and only the first time.
+	for case: Array in [["league", "lamp_nobody", "he_bugui", 3], ["league", "lamp_friend", "lu_chengzhou", 3], ["league", "lamp_inn", "", 3], ["league", "", "", 0], ["qingyun", "", "xu_qinghe", 3]]:
+		var beaten := _game()
+		beaten.player.affiliation = "qingyun" if case[0] == "qingyun" else ""
+		if case[0] == "league":
+			beaten.player.location = "market"
+			beaten.league_join()
+			check(beaten.League.member(beaten), "one of the alliance")
+			beaten.pending_event = {}
+		for flag: String in ["lamp_nobody", "lamp_friend", "lamp_inn"]:
+			beaten.world.flags.erase(flag)
+		if not str(case[1]).is_empty():
+			beaten.world.flags[case[1]] = true
+		var woke: Array[String] = []
+		for time: int in 2:
+			beaten.player.location = "wild"
+			beaten.encounters_enabled = true
+			beaten.Combat.begin_battle(beaten, "wolf", "event")
+			beaten.player.hp = 1
+			beaten.battle.hp = 100000
+			beaten.battle.max_hp = 100000
+			beaten.Combat.quick(beaten, 80)
+			check(beaten.battle.is_empty() and str(beaten.player.location) != "wild", "%s: carried off the field" % str(case))
+			woke.append(str(beaten.pending_event.get("id", "")))
+			if time == 0 and int(case[3]) > 0:
+				var open: Array = beaten.pending_definition().choices.filter(func(choice: Dictionary) -> bool: return beaten.choice_available(choice))
+				check(open.size() == (2 if case[0] == "league" else 3) and beaten.Events.scene(beaten).size() >= 5, "%s: words fit what was answered (%d)" % [str(case), open.size()])
+				if not str(case[2]).is_empty():
+					var before: int = beaten.favor(case[2])
+					beaten.choose_event(str(open[-1].id))
+					check(beaten.favor(case[2]) > before, "%s: and are remembered" % str(case))
+				else:
+					beaten.choose_event(str(open[-1].id))
+			beaten.pending_event = {}
+		check(woke[0] == ("" if int(case[3]) == 0 else ("letter_early" if case[0] == "league" else "carried_gate")) and not woke[1] in ["letter_early", "carried_gate"], "%s: once (%s)" % [str(case), str(woke)])
 	# What comes up again and again is opened every way it can be before one comes back.
 	var wolves := _game()
 	var ways: int = 1 + wolves.content.events.road_wolf.tellings.any.size()

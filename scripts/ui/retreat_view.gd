@@ -527,6 +527,9 @@ static func preview_text(session, days: int, door: String = "plain") -> String:
 	# Waiting insight taken up on the way (dao.gd absorb_plan), and the gate's lectures of these months.
 	if int(plan.get("absorbed", 0)) > 0:
 		lines.append("顺带消化感悟约 %d 点（每日至多 %d 点，不占修炼）" % [int(plan.absorbed), int(session.content.dao_data.reflection.get("retreat_xp", 0))])
+	var healed: int = session.healing(int(plan.days))
+	if healed > 0:
+		lines.append("伤也养得好：气血 +%d" % healed if int(session.player.hp) + healed >= int(session.player.max_hp) else "气血约养回 %d" % healed)
 	var rent: int = session.Cultivation.rent(session, int(plan.days))
 	if rent > 0:
 		lines.append("房钱 %d 灵石" % rent)
