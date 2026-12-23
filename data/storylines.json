@@ -902,6 +902,7 @@
       }
     ]
   },
+  "eve": {"title": "筑基之前", "giver": "wen_zhaoheng", "begin_if": [{"story_state": ["rushi", "done"]}, {"stage_at_least": [0, 3]}, {"not": {"realm_at_least": 1}}], "close_if": [{"realm_at_least": 1}], "steps": [{"id": "ground", "letter": true, "goal": "炼气圆满了。温照衡在白鹭渡给你留了一只小凳。", "place": "ferry", "say": "“圆满了？来渡口坐坐。不钓鱼，说两句话。”", "choice_event": "eve_ground", "done": [{"any": [{"flag": "eve_sword"}, {"flag": "eve_people"}, {"flag": "eve_open"}]}]}, {"id": "pei", "letter": true, "speaker": "fan_jiu", "goal": "松风岭上有个姓裴的老人，圆满了四十六年，专拦要去筑基的人。", "place": "ridge", "say": "“岭上有个姓裴的老头，专拦圆满的人。你要是来，绕西边走。……你多半不会绕。”", "choice_event": "eve_pei", "done": [{"any": [{"flag": "eve_listened"}, {"deed_at_least": ["win:pei_sanhui", 1]}]}], "after": "裴三回送你到岭口，脚上那双鞋补得歪歪扭扭。“成了，回来告诉我一声。不成也回来，磨盘够坐两个人。”", "effects": [{"flag": "eve_pei"}]}, {"id": "settle", "wait_days": 300}, {"id": "night", "letter": true, "speaker": "lu_chengzhou", "goal": "陆承舟在青石客栈摆了一桌，等你闭关冲关之前去坐坐。", "place": "town", "requires": [{"item_at_least": ["foundation_pill", 1]}], "say": "“听说你丹都备好了。青石客栈，老地方，房钱我付过了。这回是真付了。”", "choice_event": "eve_night", "done": [{"flag": "eve_night"}]}]},
   "mirror": {
     "title": "镜中旧城",
     "giver": "wen_zhaoheng",
@@ -910,6 +911,7 @@
         "id": "tianhe",
         "goal": "月圆夜（十五）到白鹭渡天河渡口看水。",
         "place": "ferry",
+        "night": 15,
         "say": "回到客栈，掌柜递来一张字条，说是一位老修士留下的：“白鹭渡天河渡口，月圆夜看水。”",
         "done": [
           {
@@ -1467,7 +1469,7 @@
       {"not": {"flag": "guishi_gone"}}
     ],
     "steps": [
-      {"id": "war", "goal": "五宗要联手扫平鬼市，请你做内应；灯婆也托你帮她守市。十五夜去鬼市，把这件事了了。", "place": "market", "requires": [{"month_day": [15, 15]}], "choice_event": "guishi_war", "done": [{"flag": "guishi_settled"}]}
+      {"id": "war", "goal": "五宗要联手扫平鬼市，请你做内应；灯婆也托你帮她守市。十五夜去鬼市，把这件事了了。", "place": "market", "night": 15, "requires": [{"month_day": [15, 15]}], "choice_event": "guishi_war", "done": [{"flag": "guishi_settled"}]}
     ]
   },
   "wuxiang": {

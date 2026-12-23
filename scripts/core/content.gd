@@ -2136,6 +2136,9 @@ func _validate_step(step: Dictionary) -> String:
 		return "传音的步骤需要 say"
 	if step.has("place") and not locations.has(step.place):
 		return "未知地点"
+	# The night of the month the step is for (15: the full moon).
+	if step.has("night") and (not _whole(step.night) or int(step.night) < 1 or int(step.night) > 30 or not step.has("place")):
+		return "night 须是每月的一日，并写明地点"
 	if step.has("goal_variants"):
 		if not step.goal_variants is Array:
 			return "剧情目标分支须为列表"
@@ -2627,7 +2630,7 @@ func _validate_event(event_id: String, definition: Variant) -> String:
 			if not beat is Dictionary or not beat.get("text") is String or beat.text.is_empty():
 				return "对话场面缺少台词"
 			var who: Variant = beat.get("who", "")
-			if not who is String or not (who in ["", "me"] or people.has(who)) or not beat.get("name", "") is String:
+			if not who is String or not (who in ["", "me"] or people.has(who)) or not beat.get("name", "") is String or not beat.get("figure", "") is String:
 				return "对话场面的人物无效：" + str(who)
 			problem = _validate_conditions(beat.get("conditions", []))
 			if not problem.is_empty():

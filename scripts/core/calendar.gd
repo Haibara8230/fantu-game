@@ -39,6 +39,10 @@ static func duration_text(days: int) -> String:
 		return "%d 个月" % (days / DAYS_PER_MONTH)
 	return "%d 日" % days
 
+## Days until the next such day of the month; 0 when it is today.
+static func days_to(day: int, wanted: int) -> int:
+	return posmod(wanted - day_of_month(day), DAYS_PER_MONTH)
+
 static func age_years(birth_day: int, day: int) -> int:
 	return (day - birth_day) / DAYS_PER_YEAR
 

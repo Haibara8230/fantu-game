@@ -197,6 +197,10 @@ static func render(ui) -> void:
 	var occasion: Dictionary = session.next_occasion()
 	if not occasion.is_empty() and int(occasion.from) - int(session.world.day) <= session.MAX_SPAN_DAYS:
 		_timed(ui, grid, "等到「%s」  ·  %s" % [str(occasion.title), Calendar.duration_text(int(occasion.from) - int(session.world.day))], func() -> String: return session.wait_until(), "原地停留到这件事开始（在%s）；途中调息，气血慢慢恢复" % str(session.content.locations.get(str(occasion.location), {}).get("name", "别处")))
+	# And to the night of the month a story here is about (session.gd wait_night).
+	var night: Dictionary = session.next_night()
+	if not night.is_empty():
+		_timed(ui, grid, "等到%s夜  ·  %s" % [Calendar.day_name(int(night.night)), Calendar.duration_text(int(night.days))], func() -> String: return session.wait_night(), "为「%s」原地停留到那一夜；途中调息，气血慢慢恢复" % str(night.title))
 	for days: Variant in session.wait_options():
 		var span := int(days)
 		_timed(ui, grid, "停留  ·  " + Calendar.duration_text(span), func() -> String: return session.wait(span), "原地停留调息，气血慢慢恢复（静室的一半快）；约定临近时会提醒")

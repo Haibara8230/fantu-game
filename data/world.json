@@ -669,6 +669,7 @@
     "zhenshu_ling": {"moves": [{"id": "pulse", "name": "阵脉", "weight": 3}, {"id": "drain", "name": "抽灵", "power": 0.6, "inflict": {"weaken": [0.25, 2]}, "weight": 2}, {"id": "seal", "name": "封镇", "kind": "guard", "shield": 0.15, "weight": 1}, {"id": "tide", "name": "天河倒灌", "kind": "charge", "power": 1.8, "weight": 1}], "phases": [{"below": 0.3, "name": "阵枢震荡", "text": "阵枢的阵纹一齐亮起，全城的灯同时暗了一下——守灵在抽遗民的灵力！", "power": 1.25}], "name": "阵枢守灵", "element": "water", "hp": 820, "damage_min": 46, "damage_max": 58, "reward_stones": 0, "reward_xp": 3000, "reward_herbs": 0, "locations": [], "min_realm": 3, "world_flag": "zhenshu_cleared", "flag_event": "zhenshu_cleared"},
     "yan_wujiu_boss": {"moves": [{"id": "seal", "name": "镇川印", "weight": 3}, {"id": "bind", "name": "锁川", "power": 0.7, "inflict": {"entangle": [1, 2]}, "weight": 2}, {"id": "guard", "name": "玄水壁", "kind": "guard", "shield": 0.2, "weight": 1}, {"id": "river", "name": "天河一线", "kind": "charge", "power": 1.9, "weight": 1}], "phases": [{"below": 0.3, "name": "守川", "text": "晏无咎白发尽扬：“天河的口子，我守了三百年！”", "power": 1.3}], "name": "晏无咎", "element": "water", "hp": 950, "damage_min": 50, "damage_max": 62, "reward_stones": 0, "reward_xp": 4000, "reward_herbs": 0, "locations": [], "min_realm": 3, "human": true, "sect": "canglan", "seeker": true, "world_flag": "yan_beaten", "flag_event": "yan_beaten"},
     "tribulation_ascend": {"name": "飞升天劫", "element": "metal", "hp": 6, "damage_min": 140, "damage_max": 165, "reward_stones": 0, "reward_xp": 0, "reward_herbs": 0, "locations": [], "min_realm": 4, "tribulation": true},
+    "pei_sanhui": {"moves": [{"id": "cut", "name": "旧剑", "weight": 3}, {"id": "three", "name": "三回", "hits": 3, "power": 0.42, "weight": 2}, {"id": "breath", "name": "压气", "kind": "charge", "power": 2.4, "weight": 2}, {"id": "guard", "name": "守门", "kind": "guard", "shield": 0.14, "weight": 1}, {"id": "pill", "name": "吞下半枚陈丹", "kind": "heal", "heal": 0.18, "below": 0.5, "once": true, "weight": 3}], "poise": 7, "name": "裴三回", "element": "earth", "hp": 215, "damage_min": 25, "damage_max": 31, "reward_stones": 0, "reward_xp": 700, "reward_herbs": 0, "locations": [], "min_realm": 0, "stage": 3, "human": true},
     "huiyi_ren": {"moves": [{"id": "sword", "name": "沉山剑", "weight": 3}, {"id": "press", "name": "压岳", "power": 0.7, "inflict": {"weaken": [0.2, 1]}, "weight": 2}, {"id": "guard", "name": "玄岳桩", "kind": "guard", "shield": 0.18, "weight": 1}, {"id": "fall", "name": "落石式", "kind": "charge", "power": 1.8, "weight": 1}], "name": "灰衣人", "element": "earth", "hp": 165, "damage_min": 15, "damage_max": 20, "reward_stones": 25, "reward_xp": 20, "reward_herbs": 0, "locations": [], "min_realm": 0, "stage": 2, "human": true, "sect": "xuanyue"},
     "bridge_shade": {"moves": [{"id": "sword", "name": "逆水一剑", "weight": 3}, {"id": "cold", "name": "寒漫桥面", "power": 0.6, "inflict": {"weaken": [0.2, 2]}, "weight": 1}, {"id": "gather", "name": "聚水成墙", "kind": "guard", "shield": 0.12, "weight": 1}, {"id": "flood", "name": "天河倒卷", "kind": "charge", "power": 1.8, "weight": 2}], "phases": [{"below": 0.4, "name": "水漫过膝", "text": "身后的门又窄了一寸。影子停了停，学着你的样子握紧了剑。", "power": 1.15}], "name": "水里的影子", "element": "water", "hp": 1350, "damage_min": 76, "damage_max": 92, "reward_stones": 0, "reward_xp": 0, "reward_herbs": 0, "locations": [], "min_realm": 3, "human": true},
     "xin_mo": {"name": "心魔", "element": "water", "hp": 100, "damage_min": 10, "damage_max": 14, "reward_stones": 0, "reward_xp": 0, "reward_herbs": 0, "locations": [], "min_realm": 0, "human": true},
@@ -984,7 +985,7 @@
       "guard": {"favor": 140, "bonus": 5, "mentor": "gu_changgeng", "mentor_bonus": 10, "mentor_story": "lineage", "mentor_step": "foundation"},
       "eye": {"location": "wild", "flag": "spirit_eye_found", "bonus": 10, "dimmed_by": "chixiao_divert", "dimmed_bonus": 5, "veins": {"metal": "vein_metal", "wood": "vein_wood", "water": "vein_water", "fire": "vein_fire", "earth": "vein_earth"}},
       "boons": [{"id": "epiphany", "name": "顿悟", "bonus": 15, "grade": 1}, {"id": "brink", "name": "生死之间", "bonus": 10}],
-      "lore": [{"flag": "ningdan_known", "name": "凝丹之法", "realm": 2, "bonus": 10}, {"flag": "ningying_known", "name": "凝婴之法", "realm": 3, "bonus": 10}, {"flag": "wuxiang_ningying", "name": "《无相凝婴诀》", "realm": 3, "bonus": 15}],
+      "lore": [{"flag": "eve_pei", "name": "裴三回讲的三回", "realm": 1, "bonus": 5}, {"flag": "ningdan_known", "name": "凝丹之法", "realm": 2, "bonus": 10}, {"flag": "ningying_known", "name": "凝婴之法", "realm": 3, "bonus": 10}, {"flag": "wuxiang_ningying", "name": "《无相凝婴诀》", "realm": 3, "bonus": 15}],
       "lesson": {"bonus": 5, "most": 3},
       "least": 5, "most": 95,
       "failure": {"xp_percent": 98, "injury_days": 90, "injury_percent": 50, "mind": 4},
@@ -1072,9 +1073,9 @@
       "fresh_days": 360,
       "stages": [
         {"name": "初期", "xp": 0, "max_hp": 90, "max_qi": 30, "attack_bonus": 0, "sense": 10, "mind": 0, "retreat_days": 180},
-        {"name": "中期", "xp": 2000, "max_hp": 100, "max_qi": 34, "attack_bonus": 2, "sense": 12, "mind": 6, "retreat_days": 240},
-        {"name": "后期", "xp": 4000, "max_hp": 110, "max_qi": 38, "attack_bonus": 4, "sense": 14, "mind": 14, "retreat_days": 300},
-        {"name": "圆满", "xp": 6000, "max_hp": 120, "max_qi": 42, "attack_bonus": 6, "sense": 16, "mind": 24, "retreat_days": 360}
+        {"name": "中期", "xp": 600, "max_hp": 100, "max_qi": 34, "attack_bonus": 2, "sense": 12, "mind": 6, "retreat_days": 240},
+        {"name": "后期", "xp": 2400, "max_hp": 110, "max_qi": 38, "attack_bonus": 4, "sense": 14, "mind": 14, "retreat_days": 300},
+        {"name": "圆满", "xp": 5000, "max_hp": 120, "max_qi": 42, "attack_bonus": 6, "sense": 16, "mind": 24, "retreat_days": 360}
       ],
       "breakthrough": {"xp": 8000, "pills": 1, "pill": "foundation_pill"}
     },

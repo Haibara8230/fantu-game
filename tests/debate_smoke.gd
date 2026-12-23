@@ -194,6 +194,11 @@ func _thoughts() -> void:
 	var long := _game()
 	var short := _game()
 	for g: Session in [long, short]:
+		# In the last sub-stage, so that no bottleneck ends the retreat first.
+		g.player.stage = 3
+		g.player.xp = 5000
+		g.player.mind = 24
+		g.refresh_realm_stats()
 		g.Dao.gain(g, "fire", 400, true, "闭关")
 		g.Dao.gain(g, "fire", 100, true, "论道·某人")
 	long.cultivate(1200)

@@ -218,6 +218,9 @@ static func _pack_plates(ui, stage: Control) -> void:
 		layer.add_child(pick)
 		plates.append(pick)
 	var place := func() -> void:
+		# The view may be drawn anew before the deferred call comes.
+		if not is_instance_valid(stage):
+			return
 		for index: int in plates.size():
 			var factor: float = stage.size.x / 1280.0
 			plates[index].scale = Vector2.ONE * factor

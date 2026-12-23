@@ -221,6 +221,7 @@
   "lair_again": "{enemy_name}倒下了，巢穴又空了下来。",
   "dao_absorb": "闭关间消化了{dao_name}道的感悟 {amount} 点。",
   "lecture_retreat": "闭关的这 {months} 个月里，宗门讲法照常去听了，积下{dao_name}道感悟 {amount} 点。",
+  "wait_night": "你在{location_name}等了 {duration}，等到{night}夜。",
   "wait_until": "你在{location_name}等了 {duration}，等到「{event_title}」。",
   "path_taken": "你择定了「{path}」这条路，头两式当夜便上了手。",
   "path_third": "几场硬仗打下来，前两式忽然贯通——你悟出了{technique_name}。",

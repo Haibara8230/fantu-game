@@ -474,10 +474,10 @@ func _story() -> bool:
 		var story_id := str(goal.id).trim_prefix("story:")
 		var step: Dictionary = s.story_step(story_id)
 		# 温照衡's note: be at the ferry on a full moon (the 15th) and wait for the night.
-		if story_id == "mirror" and str(step.get("id", "")) == "tianhe" and Calendar.day_of_month(int(s.world.day)) >= 10:
+		if story_id == "mirror" and str(step.get("id", "")) == "tianhe" and Calendar.day_of_month(int(s.world.day)) in range(8, 16):
 			if _go("ferry"):
 				return true
-			_do("act", "WAIT", s.wait(1))
+			_do("act", "WAIT", s.wait_night() if not s.next_night().is_empty() else s.wait(1))
 			return true
 		var place := str(step.get("place", s.player.location))
 		var idle_key := "%s:%s" % [story_id, str(step.get("id", ""))]

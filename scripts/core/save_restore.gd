@@ -294,8 +294,10 @@ static func restore(s, data: Variant) -> bool:
 		if not _whole_nonnegative(saved_player.stage) or int(saved_player.stage) >= stages.size():
 			return false
 		saved_stage = int(saved_player.stage)
-		if saved_stage + 1 < stages.size() and int(saved_player.xp) > int(stages[saved_stage + 1].xp):
-			return false
+		# Xp past the next threshold is from before 炼气's thresholds came down (2026-12-23): the stage it
+		# now belongs to is given, never the save refused.
+		while saved_stage + 1 < stages.size() and int(saved_player.xp) > int(stages[saved_stage + 1].xp):
+			saved_stage += 1
 	if not s.Dao.valid_state(content, saved_player, day):
 		return false
 	var loadout := _valid_loadout(content, saved_player)

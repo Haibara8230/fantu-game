@@ -362,7 +362,7 @@ func _run() -> void:
 	check(main.clock_label.text == main.Calendar.date_text(int(main.session.world.day)) and main.place_label.text == "青云山", "the HUD shows the date and the place")
 	check(main.journal_text.text == "\n".join(main.session.journal_lines().slice(-2)) and main.journal_text.text.contains("【1年1月"), "the latest records show at the corner")
 	var hud := _texts(main.hud_status, "Label")
-	check(hud.contains("青禾") and hud.contains("气血") and hud.contains("修为  0 / 2000"), "the HUD shows who you are and how you stand")
+	check(hud.contains("青禾") and hud.contains("气血") and hud.contains("修为  0 / 600"), "the HUD shows who you are and how you stand")
 	check(_button("闭关修炼") != null and _button("突破境界") == null and _button("停留  ·  1 日") != null, "the chamber offers retreat and waiting; no barrier yet, no breakthrough")
 	# Joining the sect opened its page (unlocks.gd): the card that says so is put away.
 	main.GainsCard.close(main)

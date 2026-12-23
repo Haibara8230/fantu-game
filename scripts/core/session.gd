@@ -1268,6 +1268,29 @@ func wait_until() -> String:
 		text = log_event("wait_until", {"duration": Calendar.duration_text(days), "location": player.location, "event": str(occasion.event)}) + " " + text
 	return text
 
+## The night a storyline waits for here (a step's `night`): {"title", "days"}, the nearest first, or {}.
+func next_night() -> Dictionary:
+	var nearest := {}
+	for story_id: String in content.storylines:
+		var step := story_step(story_id)
+		if not step.has("night") or not story_at(story_id, str(step.id)) or str(step.place) != str(player.location):
+			continue
+		var days := Calendar.days_to(int(world.day), int(step.night))
+		if days > 0 and (nearest.is_empty() or days < int(nearest.days)):
+			nearest = {"title": str(content.storylines[story_id].title), "night": int(step.night), "days": days}
+	return nearest
+
+## Stays here until that night.
+func wait_night() -> String:
+	var night := next_night()
+	if night.is_empty():
+		return "这里没有哪一夜要等。"
+	var target := int(world.day) + int(night.days)
+	var text := wait(int(night.days))
+	if int(world.day) >= target and ended.is_empty():
+		text = log_event("wait_night", {"duration": Calendar.duration_text(int(night.days)), "location": player.location, "night": Calendar.day_name(int(night.night))}) + " " + text
+	return text
+
 # --- Inventory (inventory.gd) ---------------------------------------------------------------
 
 func item_count(item_id: String) -> int:

@@ -21,6 +21,11 @@ func check(condition: bool, message: String) -> void:
 func _initialize() -> void:
 	create_timer(100.0).timeout.connect(func() -> void: printerr("TIMEOUT: test did not finish (likely a script error)"); quit(1))
 	data = JSON.parse_string(FileAccess.get_file_as_string("res://data/scenes.json"))
+	# The four peers' scenes; 筑基之前 has its own check.
+	for event_id: String in data.events.keys():
+		if data.events[event_id].get("group", "") != "peers":
+			data.events.erase(event_id)
+	_eve()
 	_order()
 	_words()
 	_choices()
@@ -88,6 +93,73 @@ func _order() -> void:
 	fresh.pending_event = {}
 	fresh.Events.check_location(fresh)
 	check(fresh.pending_event.get("id", "") != "liu_snow", "not before the opening is behind one")
+
+## 筑基之前 (storylines.json eve): at 炼气圆满 the ferry, the ridge and the inn, each answer open, each
+## remembered; the old man on the ridge is fought or heard out, and once 筑基 he has something to ask.
+func _eve() -> void:
+	check(ArtLibrary.standing("pei_sanhui") != null, "裴三回 can stand in his scene")
+	var answers := {"sword": "拿本事垫底", "people": "喝醉那个", "open": "没想好"}
+	for answer: String in answers:
+		var game := _game()
+		game.Storylines.update(game)
+		check(game.story_state("eve") == "" and game.next_breakthrough().size() > 0, "nothing of it before 炼气圆满")
+		game.player.stage = 3
+		game.player.xp = 5000
+		game.refresh_realm_stats()
+		game.Storylines.update(game)
+		check(game.story_at("eve", "ground"), "at 炼气圆满 the ferry sends word")
+		game.player.location = "ferry"
+		game.Storylines.update(game)
+		check(game.pending_event.get("id", "") == "eve_ground", "and asks its question there")
+		game.choose_event(answer)
+		game.Storylines.update(game)
+		check(game.story_at("eve", "pei") and int(game.player.xp) >= 5450, "any answer goes on (%s)" % answer)
+		game.pending_event = {}
+		game.player.location = "ridge"
+		game.world.day = int(game.world.day) + 1
+		game.Storylines.update(game)
+		check("\n".join(game.Events.scene(game).map(func(beat: Dictionary) -> String: return beat.text)).contains(answers[answer]), "裴三回 has heard what was answered (%s)" % answer)
+		game.choose_event("later")
+		check(game.story_at("eve", "pei") and game.pending_event.is_empty(), "he can be put off")
+		game.world.day = int(game.world.day) + 1
+		game.Storylines.update(game)
+		if answer == "sword":
+			game.choose_event("fight")
+			check(game.battle.get("enemy_id", "") == "pei_sanhui", "or fought")
+			game.battle = {}
+			game.Storylines.record(game, "win:pei_sanhui")
+		else:
+			game.choose_event("ask")
+		game.Storylines.update(game)
+		check(game.has_flag("eve_pei") and not game.story_at("eve", "pei"), "beaten or heard out, he sees one off")
+		game.world.day = int(game.world.day) + 301
+		game.add_item("foundation_pill", 1)
+		game.player.location = "sect"
+		game.advance_days(1)
+		game.Storylines.update(game)
+		check(game.story_at("eve", "night"), "with the pill at hand 陆承舟 lays a table")
+		check(Session.new().restore(JSON.parse_string(JSON.stringify(game.snapshot()))), "all of it can be saved")
+		game.pending_event = {}
+		game.player.location = "town"
+		game.Storylines.update(game)
+		check(game.pending_event.get("id", "") == "eve_night", "at the inn where it began")
+		game.choose_event({"sword": "promise", "people": "sleep", "open": "bridge"}[answer])
+		game.Storylines.update(game)
+		check(game.story_state("eve") == "done", "and that is the end of it")
+		game.player.realm = 1
+		game.player.stage = 0
+		game.refresh_realm_stats()
+		game.pending_event = {}
+		game.player.location = "ridge"
+		game.Events.check_location(game)
+		check(game.pending_event.get("id", "") == "pei_fourth", "once 筑基, he asks what it is like")
+		game.choose_event("guard" if answer == "people" else "rest")
+		check(game.has_flag("pei_done") == (answer == "people"), "and the fourth pill is taken or left")
+	var past := _game()
+	past.player.realm = 1
+	past.refresh_realm_stats()
+	past.Storylines.update(past)
+	check(past.story_state("eve") == "", "one already past 炼气 is not called back")
 
 func _words() -> void:
 	var game := _game()

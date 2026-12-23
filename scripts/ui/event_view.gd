@@ -81,7 +81,7 @@ static func _stand(ui, beats: Array) -> void:
 	var cast: Array[String] = []
 	var places := {}
 	for index: int in mini(ui.scene_step + 1, beats.size()):
-		var who := str(beats[index].get("who", ""))
+		var who := _shown(beats[index])
 		if who.is_empty() or who == "me" or ArtLibrary.standing(who) == null:
 			continue
 		if not places.has(who):
@@ -89,13 +89,20 @@ static func _stand(ui, beats: Array) -> void:
 		cast.erase(who)
 		cast.append(who)
 	# A stranger's words, or one's own, leave everybody standing in the shade.
-	var speaking := str(beats[ui.scene_step].get("name", beats[ui.scene_step].get("who", ""))) if ui.scene_step < beats.size() else ""
+	var speaking := ""
+	if ui.scene_step < beats.size():
+		var line: Dictionary = beats[ui.scene_step]
+		speaking = _shown(line) if line.has("figure") else str(line.get("name", _shown(line)))
 	var shown := {}
 	for index: int in range(cast.size() - 1, -1, -1):
 		if not shown.has(places[cast[index]]):
 			shown[places[cast[index]]] = cast[index]
 	for side: int in shown:
 		_figure(ui, shown[side], side, speaking.is_empty() or speaking == shown[side])
+
+## Whose figure a line belongs to: someone outside the people table names their picture (`figure`).
+static func _shown(beat: Dictionary) -> String:
+	return str(beat.get("figure", beat.get("who", "")))
 
 static func _figure(ui, person_id: String, side: int, lit: bool) -> void:
 	var picture := TextureRect.new()

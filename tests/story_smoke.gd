@@ -123,7 +123,10 @@ func _opening() -> Session:
 		if not game.pending_event.is_empty():
 			game.choose_event(str(game.pending_definition().choices.filter(func(choice: Dictionary) -> bool: return game.choice_available(choice))[0].id))
 		else:
-			game.wait(1)
+			var night: Dictionary = game.next_night()
+			check(int(night.get("days", 0)) == game.Calendar.days_to(int(game.world.day), 15) and int(night.get("days", 0)) > 0, "the ferry offers the wait until the full moon, by its days")
+			game.wait_night()
+	check(game.next_night().is_empty() and game.wait_night().contains("没有哪一夜"), "and no longer once it is seen")
 	check(game.has_flag("tianhe_seen") and game.Calendar.day_of_month(int(game.world.day)) == 15 and game.story_at("mirror", "accounts"), "on the fifteenth the water shows the city, and its crest is to be asked about")
 	while not game.pending_event.is_empty():
 		game.choose_event(str(game.pending_definition().choices.filter(func(choice: Dictionary) -> bool: return game.choice_available(choice))[0].id))
@@ -576,7 +579,7 @@ func _older_journeys() -> void:
 	check("retreat" in old.player.taught and "arts" in old.player.taught and old.world.letters.is_empty(), "the cards it knew stay dismissed")
 	var v11 := Session.new()
 	check(v11.restore(JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/v11_after_retreats.json"))), "a version 11 save loads")
-	check(int(v11.player.xp) == 1088 and int(v11.player.mind) == 0 and v11.player.deeds.is_empty() and v11.has_flag("rushi_done") and v11.available_here("study"), "it keeps its progress and finds the sect's halls open")
+	check(int(v11.player.xp) == 1088 and int(v11.player.stage) == 1 and v11.player.deeds.is_empty() and v11.has_flag("rushi_done") and v11.available_here("study"), "it keeps its progress and finds the sect's halls open")
 	check(int(v11.world.people.azhi.relation) == 43 and not bool(v11.world.people.azhi.get("sound", false)), "an old bond keeps its favor; the 传音符 come with the next dealings")
 	Session.Events.apply(v11, [{"relation": ["azhi", 1]}])
 	check(bool(v11.world.people.azhi.get("sound", false)), "and then they do")

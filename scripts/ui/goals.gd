@@ -71,6 +71,9 @@ static func story_goals(session) -> Array[Dictionary]:
 		var text := str(shown.goal)
 		if shown.has("place") and str(shown.place) != str(session.player.location):
 			text += "（%s）" % session.content.locations[shown.place].name
+		if step.has("night"):
+			var days: int = Calendar.days_to(int(session.world.day), int(step.night))
+			text += "就在今夜。" if days == 0 else "还有 %d 日。" % days
 		var needs: Dictionary = session.Storylines.required_items(session, story_id)
 		for item_id: String in needs:
 			text += "\n%s %d/%d" % [session.content.item(item_id).name, session.pill_count(item_id), int(needs[item_id])]

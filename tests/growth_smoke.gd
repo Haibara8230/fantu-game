@@ -63,18 +63,18 @@ func _roots() -> void:
 	once.cultivate(1080)
 	for i: int in range(36):
 		pieces.cultivate(30)
-	check(once.player.xp == pieces.player.xp and once.player.xp == 2000 and once.world.day == pieces.world.day and once.world.day < 1080, "faster roots keep one long retreat equal to many short ones, both stopping at the first bottleneck")
+	check(once.player.xp == pieces.player.xp and once.player.xp == 600 and once.world.day == pieces.world.day and once.world.day < 1080, "faster roots keep one long retreat equal to many short ones, both stopping at the first bottleneck")
 	check(once.player.cultivation_carry == pieces.player.cultivation_carry and once.player.fatigue == pieces.player.fatigue, "and leave the same remainder and fatigue")
 
 func _stages() -> void:
 	var game := _game()
 	check(game.realm_name() == "炼气初期" and game.player.max_hp == 90, "a journey starts at 炼气初期")
-	game.player.xp = 1999
+	game.player.xp = 599
 	game.player.hp = 50
 	Session.Events.apply(game, [{"xp": 1}])
-	check(game.player.stage == 0 and game.player.xp == 2000 and game.at_bottleneck() and game.realm_name() == "炼气初期", "2000 xp waits at the bottleneck before 炼气中期")
+	check(game.player.stage == 0 and game.player.xp == 600 and game.at_bottleneck() and game.realm_name() == "炼气初期", "600 xp waits at the bottleneck before 炼气中期")
 	Session.Events.apply(game, [{"xp": 50}])
-	check(game.player.xp == 2000, "xp does not pile up behind a bottleneck")
+	check(game.player.xp == 600, "xp does not pile up behind a bottleneck")
 	check(game.journal_lines().back().contains("其中 50 点未能化入"), "and the chronicle says what was held back")
 	check(game.cultivate(30).contains("瓶颈") and game.world.day == 0, "a retreat at a bottleneck is refused without passing time")
 	game.set_item_count("pozhang_pill", 1)
@@ -85,13 +85,13 @@ func _stages() -> void:
 	for i: int in range(4):
 		game.gain_insight("battle_win")
 	Session.Events.apply(game, [{"xp": 2100}])
-	check(game.player.stage == 1 and game.player.xp == 4000 and game.player.insight == 80, "eighty insight is not yet enough")
+	check(game.player.stage == 1 and game.player.xp == 2400 and game.player.insight == 80, "eighty insight is not yet enough")
 	game.gain_insight("battle_win")
 	check(game.player.stage == 2 and game.player.insight == 0, "the next duel's insight breaks through at once and is spent")
 	for i: int in range(5):
 		game.gain_insight("commission")
 	check(game.player.insight == game.insight_needed(), "insight is capped at what a bottleneck needs")
-	Session.Events.apply(game, [{"xp": 2800}])
+	Session.Events.apply(game, [{"xp": 4400}])
 	check(game.player.stage == 3 and game.player.xp == 6800, "insight gathered beforehand carries xp straight through the bottleneck")
 	check(game.journal_lines().filter(func(line: String) -> bool: return line.contains("修为精进")).size() == 3, "each stage entered is recorded")
 	game.set_item_count("foundation_pill", 1)
@@ -143,8 +143,8 @@ func _retreat() -> void:
 	fresh.retreat_limits = false
 	var preview: Dictionary = fresh.retreat_preview(3600)
 	var message := fresh.cultivate(3600)
-	check(fresh.player.xp == 2000 and fresh.world.day < 3600 and message.contains("触及瓶颈"), "a retreat ends on the day it reaches a bottleneck (day %d)" % fresh.world.day)
-	check(int(preview.days) == fresh.world.day and int(preview.xp) == 2000, "the retreat buttons' preview foresees it")
+	check(fresh.player.xp == 600 and fresh.world.day < 3600 and message.contains("触及瓶颈"), "a retreat ends on the day it reaches a bottleneck (day %d)" % fresh.world.day)
+	check(int(preview.days) == fresh.world.day and int(preview.xp) == 600, "the retreat buttons' preview foresees it")
 
 ## The three limits on seclusion: one retreat lasts at most the stage's span; the mind (心境) must keep
 ## up with the stage or retreats yield half and last half as long; xp stops at what the realm holds.
@@ -192,7 +192,7 @@ func _limits() -> void:
 	ripe.cultivate(1800)
 	check(int(ripe.player.xp) == 30000 and ripe.cultivate(30).contains("便可突破"), "foundation holds 30000 at most; the core is formed from there")
 	var old := Session.new()
-	check(old.restore(JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/v10_heavenly_midstage.json"))) and int(old.player.mind) == 6 and old.mind_percent() == 100, "older journeys start with the mind their stage asks for")
+	check(old.restore(JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/v10_heavenly_midstage.json"))) and int(old.player.stage) == 2 and int(old.player.mind) == 14 and old.mind_percent() == 100, "older journeys start with the mind their stage asks for")
 	var copy := Session.new()
 	game.player.mind = 17
 	check(copy.restore(JSON.parse_string(JSON.stringify(game.snapshot()))) and int(copy.player.mind) == 17, "the mind survives a save")
@@ -245,17 +245,21 @@ func _saves() -> void:
 	var copy := Session.new()
 	check(copy.restore(JSON.parse_string(JSON.stringify(game.snapshot()))) and copy.player.stage == 0 and copy.at_bottleneck() and copy.player.roots == ["water", "earth"], "a bottleneck and the roots survive a save")
 	check(copy.player.insight == 15 and copy.retreat_fatigue() == 200 and copy.player.fatigue_day == game.player.fatigue_day, "insight and retreat fatigue survive a save")
-	for field: Array in [["stage", 4], ["xp", 2001], ["insight", 101], ["fatigue_day", 999999], ["mind", -2], ["cultivation_carry", 3000]]:
+	for field: Array in [["stage", 4], ["insight", 101], ["fatigue_day", 999999], ["mind", -2], ["cultivation_carry", 3000]]:
 		var broken: Dictionary = game.snapshot()
 		broken.player[field[0]] = field[1]
 		check(not copy.restore(broken), "%s %d rejected" % field)
+	# A save from before the thresholds came down (初期 up to 2000): it enters the stage its xp now holds.
+	var slower: Dictionary = game.snapshot()
+	slower.player.xp = 1500
+	check(copy.restore(slower) and copy.player.stage == 1 and int(copy.player.xp) == 1500, "xp past the next threshold enters its stage and is kept")
 	var stageless: Dictionary = game.snapshot()
 	stageless.player.erase("stage")
 	check(copy.restore(stageless) and copy.player.stage == 1, "a save without a stage takes it from xp")
 	var v10 := Session.new()
 	check(v10.restore(JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/v10_heavenly_midstage.json"))), "v10 save migrates")
 	_untalented(v10)
-	check(v10.player.stage == 1 and v10.player.xp == 3612 and v10.player.cultivation_carry == 1800 and v10.player.insight == 0 and v10.retreat_fatigue() == 0, "v10 keeps its stage and its finer remainder, with a fresh mind and no insight")
+	check(v10.player.stage == 2 and v10.player.xp == 3612 and v10.player.cultivation_carry == 1800 and v10.player.insight == 0 and v10.retreat_fatigue() == 0, "v10 keeps its stage and its finer remainder, with a fresh mind and no insight")
 	v10.cultivate(1)
 	check(v10.player.xp == 3615 and v10.player.cultivation_carry == 1400, "the migrated remainder carries into the next retreat day")
 	var bad: Dictionary = game.snapshot()
@@ -329,9 +333,9 @@ func _items() -> void:
 	game.wait(30)
 	check(game.use_block("ningqi_pill").is_empty(), "and can be taken again afterwards")
 	game.set_item_count("lingzhi", 1)
-	game.player.xp = 1900
+	game.player.xp = 500
 	game.use_item("lingzhi")
-	check(int(game.player.xp) == 2000 and game.player.stage == 0 and game.at_bottleneck(), "a hundred-year lingzhi fills cultivation only up to the bottleneck")
+	check(int(game.player.xp) == 600 and game.player.stage == 0 and game.at_bottleneck(), "a hundred-year lingzhi fills cultivation only up to the bottleneck")
 	check(game.journal_lines().any(func(line: String) -> bool: return line.contains("其中 200 点未能化入")), "the rest of the lingzhi is recorded as held back")
 	game.set_item_count("lingzhi", 1)
 	check(game.use_block("lingzhi").contains("瓶颈") and game.item_count("lingzhi") == 1, "pills that give xp wait until the bottleneck is broken")

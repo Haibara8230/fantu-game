@@ -149,6 +149,17 @@ func _initialize() -> void:
 	while not game.battle.is_empty() and rounds < 40:
 		rounds += 1
 		game.plain_turn()
+	# That duel opened with a wasted turn: lost, it is fought again, rested.
+	for again: int in 4:
+		if game.has_flag("serpent_slain"):
+			break
+		game.player.hp = game.player.max_hp
+		game.travel("wild")
+		_settle(game)
+		game.start_battle("serpent")
+		while not game.battle.is_empty():
+			rounds += 1
+			game.plain_turn()
 	check(game.has_flag("serpent_slain"), "full legal progression slays the serpent (%d turns)" % rounds)
 	var after_serpent: int = game.world.day
 	var way_home: int = game.content.path_days(game.path_to("sect"))

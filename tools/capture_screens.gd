@@ -116,7 +116,7 @@ func _run() -> void:
 	await _shot("02a3_rushi_inn_choice")
 	main.choose("help")
 	main.set_guide_enabled(false)
-	for told: Array in [["ye_dry", 2, "market"], ["liu_snow", 3, "ridge"], ["wr_maps", 4, "ferry"]]:
+	for told: Array in [["ye_dry", 2, "market"], ["liu_snow", 3, "ridge"], ["wr_maps", 4, "ferry"], ["eve_ground", 1, "ferry"], ["eve_pei", 2, "ridge"], ["eve_night", 1, "town"]]:
 		main.session.pending_event = {"id": told[0], "day": int(main.session.world.day)}
 		main.render()
 		for step: int in int(told[1]):
