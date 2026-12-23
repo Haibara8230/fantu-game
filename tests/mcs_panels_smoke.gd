@@ -247,6 +247,9 @@ func run() -> void:
 	main.started = true
 	main.session.player.stones = 3000
 	await settled("dao")
+	check(main.center.find_child("DaoRing", true, false) != null and main.session.content.dao_data.paths.has(main.dao_path), "the page opens on a path of its own choosing")
+	(main.center.find_child("DaoPath_earth", true, false) as Button).pressed.emit()
+	await process_frame
 	check(button("御土") != null and not button("御土").disabled, "initial understanding enables first earth node")
 	button("御土").pressed.emit()
 	check("earth_guard" in main.session.Dao.state(main.session).nodes and button("御土").text.contains("已领悟"), "node click allocates and updates its display")

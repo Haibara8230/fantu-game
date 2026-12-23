@@ -58,7 +58,7 @@ const INK := Color("#e3e8dc")
 const MUTED := Color("#97aaa4")
 # The scrolls laid over the world and their tabs: the view each tab shows, and its name.
 const PANEL_TABS := [["status", "属性"], ["sect", "宗门"], ["arts", "神通"], ["methods", "功法"], ["dao", "悟道"], ["bag", "行囊"], ["people", "相识"], ["chronicle", "编年史"], ["system", "系统"]]
-var dao_path := "earth"
+var dao_path := ""
 var arts_slot := 0
 var bag_selected := ""
 ## Whether the 相识 page shows those merely seen on the way.
