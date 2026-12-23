@@ -551,7 +551,7 @@ func _arrange(screen: String) -> void:
 				window.anchor_top = 1.0
 				window.offset_top = -300.0
 			else:
-				var text := str(story.get("text", session.pending_definition().get("text", "") if not session.pending_event.is_empty() else ""))
+				var text := str(story.get("text", session.Events.telling(session)))
 				if ceremony.is_empty() and session.ended.is_empty():
 					var choices: int = session.pending_definition().get("choices", []).size() if not session.pending_event.is_empty() else 1
 					var height := clampf(170.0 + ceilf(float(text.length()) / 48.0) * 28.0 + choices * 64.0, 330.0, size.y - 120.0)

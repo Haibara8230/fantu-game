@@ -699,6 +699,18 @@ static func check_location(s, passing: bool = false) -> Array[String]:
 		s.Wuxiang.check(s)
 	return messages
 
+## The words the pending event is told in: its text or one of its other tellings, the same one for as
+## long as it stands open (and after a save); a foe with words of their own is told in those.
+static func telling(s) -> String:
+	if s.pending_event.is_empty():
+		return ""
+	var definition: Dictionary = s.pending_definition()
+	var values: Dictionary = s.pending_event.get("values", {})
+	var ways: Dictionary = definition.get("tellings", {})
+	var own: Array = ways.get(str(values.get("enemy", "")), [])
+	var choices: Array = own if not own.is_empty() else [str(definition.get("text", ""))] + ways.get("any", [])
+	return str(choices[absi(rand_from_seed(hash("%s|%d" % [s.pending_event.id, int(s.pending_event.day)]))[0]) % choices.size()]).format(values)
+
 ## The lines of the pending event's scene that hold now, in order; [] when it has none.
 static func scene(s) -> Array:
 	if s.pending_event.is_empty():

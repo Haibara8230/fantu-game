@@ -19,6 +19,7 @@ func _initialize() -> void:
 	_choices()
 	_once()
 	_memory()
+	_tellings()
 	print("ROADS: %d checks, %d failures" % [checks, failures])
 	quit(0 if failures == 0 else 1)
 
@@ -82,3 +83,23 @@ func _memory() -> void:
 	game.pending_event = {}
 	var copy := Session.new()
 	check(copy.restore(JSON.parse_string(JSON.stringify(game.snapshot()))) and copy.world.flags.get("road_letter", false), "a save keeps it")
+
+## What is met again and again is told in several ways, each whole, and stays the same while it stands open.
+func _tellings() -> void:
+	var game := _game()
+	var ways: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/tellings.json"))
+	for event_id: String in ways:
+		if event_id.begins_with("_"):
+			continue
+		for kind: String in ways[event_id]:
+			var heard := {}
+			for day: int in 60:
+				game.pending_event = {"id": event_id, "day": day, "values": {"enemy": "" if kind == "any" else kind, "foe": "某人", "board_name": "某处", "ward": "某符"}}
+				var told: String = Events.telling(game)
+				heard[told] = true
+				if told.is_empty() or told.contains("{") or told != Events.telling(game):
+					check(false, "%s (%s) is told whole: %s" % [event_id, kind, told.left(30)])
+			var known: int = ways[event_id][kind].size() + (1 if kind == "any" else 0)
+			check(heard.size() == known, "%s (%s) is told in %d ways (%d)" % [event_id, kind, known, heard.size()])
+	game.pending_event = {}
+	check(Events.telling(game).is_empty(), "nothing pending, nothing told")

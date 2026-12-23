@@ -1143,7 +1143,7 @@ func _run() -> void:
 	# 收尾抉择 after a road outlaw: let go, search, or press for the hoard.
 	main.session.pending_event = {"id": "victory_terms", "day": int(main.session.world.day), "values": {"enemy": "rogue", "foe": str(main.session.content.enemies.rogue.name)}}
 	main.render()
-	check(_texts(main.center, "Label").contains(str(main.session.content.enemies.rogue.name) + "倒在地上") and _button("放他走") != null and _button("搜身") != null and _button("逼问") != null, "a beaten outlaw awaits the verdict: let go, search, or press")
+	check(_texts(main.center, "Label").contains(main.session.Events.telling(main.session).get_slice("\n", 0)) and _button("放他走") != null and _button("搜身") != null and _button("逼问") != null, "a beaten outlaw awaits the verdict: let go, search, or press")
 	main.choose("release")
 	check(main.session.pending_event.is_empty(), "the verdict is given")
 	# 天劫 (B7): no fleeing, the bolts counted, the dispersal stated.

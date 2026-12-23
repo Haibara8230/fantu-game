@@ -156,6 +156,18 @@ func load_data() -> bool:
 		return false
 	events.merge(road_data.events)
 	scene_data.flags.append_array(road_data.flags)
+	# Things met again and again are told in more than one way (data/tellings.json).
+	var telling_data: Variant = _read_json("res://data/tellings.json")
+	if not telling_data is Dictionary:
+		error_message = "事件说法配置格式错误。"
+		return false
+	for event_id: String in telling_data:
+		if event_id.begins_with("_"):
+			continue
+		if not events.has(event_id) or not telling_data[event_id] is Dictionary:
+			error_message = "事件说法配置有误：" + event_id
+			return false
+		events[event_id].tellings = telling_data[event_id]
 	worded_events.assign(events.keys().filter(func(event_id: String) -> bool: return events[event_id] is Dictionary and events[event_id].has("word")))
 	var npc_data: Variant = _read_json("res://data/npcs.json")
 	if not npc_data is Dictionary or npc_data.is_empty():
@@ -2596,6 +2608,11 @@ func _validate_event(event_id: String, definition: Variant) -> String:
 	if definition.has("choices"):
 		if not definition.get("text") is String or not definition.choices is Array or definition.choices.is_empty():
 			return "抉择事件需要正文与选项"
+		# "any" beside the text, or words for one foe (their id).
+		for kind: Variant in definition.get("tellings", {}):
+			var ways: Variant = definition.tellings[kind]
+			if (kind != "any" and not enemies.has(kind)) or not ways is Array or ways.is_empty() or ways.any(func(way: Variant) -> bool: return not way is String or way.is_empty()):
+				return "另几种说法有误：" + str(kind)
 		var ids := {}
 		var always_open := false
 		for choice: Variant in definition.choices:

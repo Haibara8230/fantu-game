@@ -25,7 +25,7 @@ static func render_event(ui) -> void:
 	title_row.add_child(ui.label(session.content.locations[session.player.location].name, 16, ui.MUTED))
 	# An event raised with values (an avenger's name, an outlaw's) shows them in its words.
 	var values: Dictionary = session.pending_event.get("values", {})
-	var text: Label = ui.paragraph(str(definition.text).format(values), ui.INK)
+	var text: Label = ui.paragraph(session.Events.telling(session), ui.INK)
 	center.add_child(text)
 	ui.type_out(text, "event|%d" % session.pending_event.hash())
 	if str(session.pending_event.id) == "victory_terms":
