@@ -333,7 +333,7 @@ func _draw_overlay() -> void:
 			_draw_dome(entry[0], int(entry[1]))
 	if staggered and is_instance_valid(enemy) and enemy.modulate.a > 0.5:
 		_draw_daze(world.position + (enemy.position + Vector2(0, -enemy.visual_height * 1.0)) * world.scale)
-	if Time.get_ticks_msec() >= impact_until:
+	if Time.get_ticks_msec() >= impact_until or not motion_enabled:
 		return
 	overlay.draw_rect(Rect2(Vector2.ZERO, size), Color(0.02, 0.02, 0.03, 0.55))
 	var center := world.position + impact_point * world.scale
@@ -416,7 +416,7 @@ func _draw() -> void:
 		var band := Rect2(0, size.y * 0.3 - 30, size.x, 52)
 		draw_rect(band, Color(0.02, 0.03, 0.05, 0.6))
 		draw_string(effect_font, Vector2(size.x * 0.5 - closeup_size.x * 0.5, size.y * 0.3 + 10), closeup, HORIZONTAL_ALIGNMENT_LEFT, -1, 36, Color(tint_color.lightened(0.5), 1.0))
-	if flash_alpha > 0:
+	if flash_alpha > 0 and motion_enabled:
 		draw_rect(Rect2(Vector2.ZERO, size), Color(1, 0.89, 0.65, flash_alpha))
 
 func _draw_health(origin: Vector2, width: float, title: String, hp: int, maximum: int, color: Color, chip: float = -1.0, foe: bool = false) -> void:

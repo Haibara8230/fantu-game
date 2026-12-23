@@ -329,6 +329,8 @@ func _key_people() -> void:
 	river.player.realm = 1
 	river.refresh_realm_stats()
 	river.interact("boatman", "dive")
+	check(river.pending_event.get("id", "") == "river_mark" and river.story_at("boatman_sword", "dive"), "seen first, taken after")
+	river.choose_event("tell")
 	check(river.story_state("boatman_sword") == "done" and river.player.items.keys().any(func(item_id: String) -> bool: return item_id.begins_with("j:")), "the sword mark becomes a manual")
 	# 何三更 turns deeds into tales.
 	var tales := _game("plain", 45)

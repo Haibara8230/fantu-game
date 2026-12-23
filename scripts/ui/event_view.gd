@@ -84,6 +84,10 @@ static func _stand(ui, beats: Array) -> void:
 	var cast: Array[String] = []
 	var places := {}
 	for index: int in mini(ui.scene_step + 1, beats.size()):
+		# Moved elsewhere (`art`), the scene leaves behind those who stood in it.
+		if beats[index].has("art"):
+			cast.clear()
+			places.clear()
 		var who := _shown(beats[index])
 		if who.is_empty() or who == "me" or ArtLibrary.standing(who) == null:
 			continue

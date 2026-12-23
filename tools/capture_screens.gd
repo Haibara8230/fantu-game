@@ -8,6 +8,7 @@ var main
 var out_dir := ""
 var shots := 0
 var only: PackedStringArray = []
+var taken := {}
 
 func _initialize() -> void:
 	# Only from capture.ps1's copy: anywhere else this would write into the player's own user dir.
@@ -15,12 +16,14 @@ func _initialize() -> void:
 		printerr("CAPTURE refused: not running with the capture's own user dir (%s); use tools/capture.ps1" % OS.get_user_data_dir())
 		quit(1)
 		return
-	create_timer(120.0).timeout.connect(func() -> void: printerr("CAPTURE timed out"); quit(1))
+	create_timer(240.0, true, false, true).timeout.connect(func() -> void: printerr("CAPTURE timed out"); quit(1))
 	call_deferred("_run")
 
 func _shot(name: String) -> void:
 	main.render()
 	if not only.is_empty() and not name in only:
+		# A duel leaving the stage puts the clock back to its own pace.
+		Engine.time_scale = 4.0
 		return
 	for frame: int in 4:
 		await process_frame
@@ -29,6 +32,11 @@ func _shot(name: String) -> void:
 	image.save_png(out_dir.path_join(name + ".png"))
 	shots += 1
 	_overflow(name)
+	taken[name] = true
+	if not only.is_empty() and Array(only).all(func(wanted: String) -> bool: return taken.has(wanted)):
+		print("CAPTURE: %d shots in %s" % [shots, out_dir])
+		quit(0)
+		await create_timer(60.0).timeout
 
 ## Says when a page runs past its window, and which buttons one must scroll to reach.
 func _overflow(name: String) -> void:
@@ -100,6 +108,8 @@ func _run() -> void:
 	var args := OS.get_cmdline_user_args()
 	if args.size() > 2 and not args[2].is_empty():
 		only = args[2].split(",")
+		# A few shots are wanted: hurry through the waits before all the others.
+		Engine.time_scale = 4.0
 	out_dir = args[0] if args.size() > 0 else OS.get_user_data_dir().path_join("captures")
 	var size := Vector2i(1920, 1080)
 	if args.size() > 1 and args[1].contains("x"):
@@ -186,14 +196,14 @@ func _run() -> void:
 	await _shot("02a3_rushi_inn_choice")
 	main.choose("help")
 	main.set_guide_enabled(false)
-	for told: Array in [["rushi_inn", 3, "town"], ["ye_dry", 2, "market"], ["liu_snow", 3, "ridge"], ["wr_maps", 4, "ferry"], ["eve_ground", 1, "ferry"], ["rushi_bench", 5, "ferry"], ["rushi_bench", 9, "ferry"], ["eve_pei", 2, "ridge"], ["eve_night", 1, "town"], ["crest_ferry", 1, "ferry"], ["crest_teahouse", 5, "town"], ["crest_street", 5, "market"], ["pines_wounded", 4, "ridge"], ["ruin_brother", 4, "ruin"], ["ask_shen_foundation", 4, "market"], ["ask_gu_foundation", 8, "sect"], ["tianhe_reflection", 6, "ferry"], ["xiao_street", 4, "market"], ["order_first", 1, "market"], ["valley_thanks", 3, "market"], ["league_lamp", 4, "market"], ["qingdeng_choice", 5, "market"]]:
+	for told: Array in [["rushi_inn", 3, "town"], ["ye_dry", 2, "market"], ["liu_snow", 3, "ridge"], ["wr_maps", 4, "ferry"], ["eve_ground", 1, "ferry"], ["rushi_bench", 5, "ferry"], ["rushi_bench", 9, "ferry"], ["eve_pei", 2, "ridge"], ["eve_night", 1, "town"], ["crest_ferry", 1, "ferry"], ["crest_teahouse", 5, "town"], ["crest_street", 5, "market"], ["pines_wounded", 4, "ridge"], ["ruin_brother", 4, "ruin"], ["ask_shen_foundation", 4, "market"], ["ask_gu_foundation", 8, "sect"], ["tianhe_reflection", 6, "ferry"], ["xiao_street", 4, "market"], ["order_first", 1, "market"], ["valley_thanks", 3, "market"], ["league_lamp", 4, "market"], ["qingdeng_choice", 5, "market"], ["river_mark", 5, "ferry"], ["river_mark", 7, "ferry", "_bed"]]:
 		main.session.pending_event = {"id": told[0], "day": int(main.session.world.day)}
 		main.session.world.flags["lamp_nobody"] = true
 		main.render()
 		for step: int in int(told[1]):
 			main.scene_on()
 		await create_timer(1.2).timeout
-		await _shot("02h_scene_%s" % told[0])
+		await _shot("02h_scene_%s%s" % [told[0], told[3] if told.size() > 3 else ""])
 		main.session.pending_event = {}
 	# One line for each feeling drawn beside a speaker.
 	for told: Array in [["sweat", "ye_dry"], ["angry", "ye_dry"], ["shy", "lu_debt"], ["laugh", "wr_maps"], ["sigh", "eve_pei"], ["startle", "wr_jar"], ["think", "wr_maps"], ["glad", "lu_debt"], ["down", "lu_fail"]]:
@@ -278,6 +288,17 @@ func _run() -> void:
 	await _shot("06_long_notice")
 	main.set_view("status")
 	await _shot("07_status")
+	if only.is_empty() or ",".join(only).contains("07s_"):
+		for page: int in 4:
+			main._open_settings()
+			(main.settings_dialog.find_children("*", "TabContainer", true, false)[0] as TabContainer).current_tab = page
+			await create_timer(0.3).timeout
+			await _shot("07s_settings_%d" % page)
+			main.settings_dialog.hide()
+		main._ask_new_game()
+		await create_timer(0.3).timeout
+		await _shot("07s_new_game")
+		main.new_game_dialog.hide()
 	var s = main.session
 	s.set_item_count("huichun_grass", 6)
 	s.set_item_count("chiyan_flower", 2)

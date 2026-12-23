@@ -19,6 +19,8 @@ const DEFAULT_KEYS := {"save": KEY_F5, "load": KEY_F9, "skill_1": KEY_1, "skill_
 # Keys the dialogs need themselves, and modifiers that are no key on their own.
 const RESERVED_KEYS := [KEY_ESCAPE, KEY_ENTER, KEY_KP_ENTER, KEY_TAB, KEY_SHIFT, KEY_CTRL, KEY_ALT, KEY_META, KEY_CAPSLOCK]
 
+const PAGE_SIZE := Vector2(580, 400)
+
 static func load_state(ui) -> void:
 	ui.fullscreen = false
 	ui.window_size = DEFAULT_SIZE
@@ -26,6 +28,7 @@ static func load_state(ui) -> void:
 	ui.autosave_enabled = true
 	ui.goals_enabled = true
 	ui.scenery_enabled = true
+	ui.motion_enabled = true
 	ui.session.auto_release = false
 	ui.session.brush_weak = true
 	ui.keys = DEFAULT_KEYS.duplicate()
@@ -47,6 +50,8 @@ static func load_state(ui) -> void:
 	ui.goals_enabled = not (goals is bool and not goals)
 	var moving: Variant = config.get_value("display", "scenery", true)
 	ui.scenery_enabled = not (moving is bool and not moving)
+	var shaking: Variant = config.get_value("display", "motion", true)
+	ui.motion_enabled = not (shaking is bool and not shaking)
 	var release: Variant = config.get_value("play", "auto_release", false)
 	ui.session.auto_release = release is bool and release
 	# Only an explicit false makes every weak foe a duel again.
@@ -88,6 +93,7 @@ static func save_state(ui) -> void:
 	config.set_value("display", "fullscreen", ui.fullscreen)
 	config.set_value("display", "window_size", ui.window_size)
 	config.set_value("display", "scenery", ui.scenery_enabled)
+	config.set_value("display", "motion", ui.motion_enabled)
 	config.set_value("text", "speed", ui.text_speed)
 	config.set_value("saves", "autosave", ui.autosave_enabled)
 	config.set_value("play", "goals", ui.goals_enabled)
@@ -156,6 +162,13 @@ static func set_scenery(ui, on: bool) -> void:
 	save_state(ui)
 	if ui.started:
 		ui.render()
+
+## Screen shake, flashes and what pulses in a duel; a duel under way follows at once.
+static func set_motion(ui, on: bool) -> void:
+	ui.motion_enabled = on
+	save_state(ui)
+	if is_instance_valid(ui.battle_stage):
+		ui.battle_stage.motion_enabled = on
 
 # --- Keys --------------------------------------------------------------------------------------------
 
@@ -248,7 +261,7 @@ static func build(ui) -> void:
 		slider.min_value = 0.0
 		slider.max_value = 1.0
 		slider.step = 0.05
-		slider.custom_minimum_size.x = 280
+		slider.custom_minimum_size.x = 420
 		slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		slider.value_changed.connect(func(value: float) -> void: ui.audio.set_volume(bus_name, value))
 		row.add_child(slider)
@@ -269,7 +282,7 @@ static func build(ui) -> void:
 
 	var keys := _page(tabs, "按键")
 	var grid := GridContainer.new()
-	grid.columns = 2
+	grid.columns = 4
 	grid.add_theme_constant_override("h_separation", 16)
 	grid.add_theme_constant_override("v_separation", 6)
 	keys.add_child(grid)
@@ -277,7 +290,7 @@ static func build(ui) -> void:
 	for action: String in ACTIONS:
 		grid.add_child(ui.label(ACTION_NAMES[action], 16))
 		var key_button: Button = ui.button("", func() -> void: begin_binding(ui, action), "点击后按下新的按键；Esc 取消")
-		key_button.custom_minimum_size = Vector2(140, 34)
+		key_button.custom_minimum_size = Vector2(130, 34)
 		grid.add_child(key_button)
 		controls.keys[action] = key_button
 	keys.add_child(ui.button("恢复默认按键", func() -> void: reset_keys(ui)))
@@ -305,6 +318,12 @@ static func build(ui) -> void:
 	moving.toggled.connect(func(on: bool) -> void: set_scenery(ui, on))
 	play.add_child(moving)
 	controls.scenery = moving
+	var shaking := CheckBox.new()
+	shaking.text = "斗法时的震动、闪光与心跳"
+	shaking.tooltip_text = "看久了头晕，或不喜欢画面晃动，可以关掉。伤害与规则不受影响。"
+	shaking.toggled.connect(func(on: bool) -> void: set_motion(ui, on))
+	play.add_child(shaking)
+	controls.motion = shaking
 	var release := CheckBox.new()
 	release.text = "普通遭遇战获胜后默认放行"
 	release.tooltip_text = "仅对普通无名人形对手生效；悬赏、寻仇和关键剧情仍保留原有处理。可随时关闭。"
@@ -354,6 +373,7 @@ static func sync(ui) -> void:
 	controls.autosave.set_pressed_no_signal(ui.autosave_enabled)
 	controls.goals.set_pressed_no_signal(ui.goals_enabled)
 	controls.scenery.set_pressed_no_signal(ui.scenery_enabled)
+	controls.motion.set_pressed_no_signal(ui.motion_enabled)
 	controls.auto_release.set_pressed_no_signal(ui.session.auto_release)
 	controls.brush_weak.set_pressed_no_signal(ui.session.brush_weak)
 	ui.guide_toggle.set_pressed_no_signal(ui.guide_enabled)
@@ -363,12 +383,18 @@ static func sync(ui) -> void:
 
 static func open(ui) -> void:
 	sync(ui)
-	ui.settings_dialog.popup_centered(Vector2i(520, 400))
+	ui.settings_dialog.popup_centered()
 
 static func _page(tabs: TabContainer, title: String) -> VBoxContainer:
+	# Every page has the same room and scrolls past it, so the window never outgrows the screen.
+	var room := ScrollContainer.new()
+	room.custom_minimum_size = PAGE_SIZE
+	room.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	tabs.add_child(room)
 	var page := VBoxContainer.new()
+	page.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	page.add_theme_constant_override("separation", 10)
-	tabs.add_child(page)
+	room.add_child(page)
 	tabs.set_tab_title(tabs.get_tab_count() - 1, title)
 	return page
 

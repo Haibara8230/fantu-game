@@ -295,6 +295,16 @@ func _screen() -> void:
 	_press(KEY_SPACE)
 	check(main.center.find_children("*", "Button", true, false).any(func(button: Button) -> bool: return button.text.contains("回房歇息")) and not main._telling_scene(), "then the choice")
 	main.choose("watch")
+	# A line may move the scene elsewhere: under the river nobody of the boat stands about.
+	main.session.pending_event = {"id": "river_mark", "day": int(main.session.world.day)}
+	main.render()
+	for line: int in 5:
+		main.scene_on()
+	check(_standing().size() == 1 and main._telling_art().contains("ferry_fullscreen"), "老艄公 on his boat")
+	main.scene_on()
+	check(_standing().is_empty() and main._telling_art().contains("riverbed") and main.backdrop.texture.resource_path.contains("riverbed"), "then the river's bed, alone")
+	_press(KEY_ESCAPE)
+	check(main._telling_art().contains("riverbed") and not main._telling_scene(), "where the choice is made")
 	main.session.pending_event = {"id": "ye_dry", "day": int(main.session.world.day)}
 	main.render()
 	check(main.scene_step == 0 and main._telling_art().contains("market_pharmacy"), "the next scene starts from its beginning, in its own place")

@@ -749,6 +749,16 @@ func _run() -> void:
 	check(is_equal_approx(float(main.audio.volumes.Music), 0.3) and FileAccess.file_exists(test_path + "/settings.cfg"), "volume change applied and saved")
 	var tabs: TabContainer = main.settings_dialog.find_children("*", "TabContainer", true, false)[0]
 	check(tabs.get_tab_count() == 4 and tabs.get_tab_title(2) == "按键" and main.settings_controls.speeds.selected == 1, "the settings dialog has sound, screen, key and game pages")
+	# No page pushes the window, with its 完成, past the screen.
+	main._open_settings()
+	for page: int in 4:
+		tabs.current_tab = page
+		await process_frame
+		await process_frame
+		var window: AcceptDialog = main.settings_dialog
+		check(window.position.y >= 0 and window.position.y + window.size.y <= 720 and window.position.x >= 0, "the settings page %d fits the screen (%s, %s)" % [page, window.position, window.size])
+	tabs.current_tab = 0
+	main.settings_dialog.hide()
 	# The other preferences share the settings file with the volumes.
 	main.Settings.set_text_speed(main, "slow")
 	main.audio.set_volume("SFX", 0.5)
@@ -797,6 +807,12 @@ func _run() -> void:
 	check(not main.keys.has("guard") and main.keys.end_turn == KEY_SPACE, "retired 守御 bindings are ignored")
 	main.Settings.reset_keys(main)
 	main.close_overlay()
+	# Movement in a duel can be turned off, and stays off.
+	main.Settings.set_motion(main, false)
+	main.motion_enabled = true
+	main.Settings.load_state(main)
+	check(not main.motion_enabled, "no shaking is remembered")
+	main.Settings.set_motion(main, true)
 	# With auto-save off only manual saves are written, and 继续旅程 reads the newer save.
 	main.Settings.set_autosave(main, false)
 	var generation: int = main.auto_store.generation

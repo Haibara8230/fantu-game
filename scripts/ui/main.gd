@@ -90,6 +90,8 @@ var backdrop_sketch: Control
 # What moves in the picture (scenery.gd), and whether it may.
 var scenery: Control
 var scenery_enabled := true
+# Whether a duel may shake, flash and pulse, and a scene darken as it moves elsewhere.
+var motion_enabled := true
 var shade: ColorRect
 var window: PanelContainer
 var tab_row: HBoxContainer
@@ -315,6 +317,7 @@ func _build_theme() -> void:
 	# A box to tick: a gilt frame, a seal's red under the tick. The engine's own is dark on dark here.
 	for state: Array in [["unchecked", "box_empty", false], ["checked", "box_ticked", false], ["unchecked_disabled", "box_empty", true], ["checked_disabled", "box_ticked", true]]:
 		game_theme.set_icon(state[0], "CheckBox", ArtLibrary.tick_box(state[1], state[2]))
+	UiSkin.dress_windows(game_theme)
 	theme = game_theme
 
 # --- Widgets used by every view ---------------------------------------------------------------
@@ -658,7 +661,11 @@ func _telling_art() -> String:
 	if not story.is_empty():
 		return str(story.get("art", ArtLibrary.event_art(str(story.event))))
 	if not session.pending_event.is_empty():
-		return str(session.pending_definition().get("art", ArtLibrary.event_art(str(session.pending_event.id))))
+		var art := str(session.pending_definition().get("art", ArtLibrary.event_art(str(session.pending_event.id))))
+		# A line of its scene may move it elsewhere (`art`): there it stays.
+		for beat: Dictionary in session.Events.scene(session).slice(0, scene_step + 1):
+			art = str(beat.get("art", art))
+		return art
 	return ""
 
 ## Shows the code-drawn landscape behind a place that has no picture yet (or hides it).
@@ -1315,9 +1322,14 @@ func close_person() -> void:
 
 ## On to the scene's next line, or past them all to its choice.
 func scene_on() -> void:
+	var was := _telling_art()
 	scene_step += 1
 	audio.cue("page")
 	render()
+	# Moved elsewhere by a line of the scene: the new picture comes up out of the dark.
+	if motion_enabled and _telling_art() != was:
+		backdrop.modulate = Color(0.06, 0.08, 0.12)
+		create_tween().tween_property(backdrop, "modulate", Color.WHITE, 0.7)
 
 func scene_skip() -> void:
 	scene_step = session.Events.scene(session).size()

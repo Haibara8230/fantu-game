@@ -2716,6 +2716,8 @@ func _validate_event(event_id: String, definition: Variant) -> String:
 			var who: Variant = beat.get("who", "")
 			if not who is String or not (who in ["", "me"] or people.has(who)) or not beat.get("name", "") is String or not beat.get("figure", "") is String:
 				return "对话场面的人物无效：" + str(who)
+			if beat.has("art") and not ResourceLoader.exists(str(beat.art)):
+				return "对话场面换景的插画不存在"
 			if not beat.get("mood", "") is String:
 				return "对话场面的神情无效"
 			problem = _validate_conditions(beat.get("conditions", []))

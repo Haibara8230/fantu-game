@@ -19,6 +19,63 @@ static func title_font() -> Font:
 			_title_font = face
 	return _title_font
 
+## The windows that open over the game (设置, asking before a new journey, the credits), their tabs and
+## sliders, in the scroll's dark green and gold in place of the engine's grey.
+static func dress_windows(theme: Theme) -> void:
+	var gold := Color("#d9b56a")
+	var frame := StyleBoxFlat.new()
+	frame.bg_color = Color("#123036")
+	frame.border_color = Color("#b98a3e")
+	frame.set_border_width_all(2)
+	frame.set_corner_radius_all(8)
+	frame.shadow_color = Color(0, 0, 0, 0.5)
+	frame.shadow_size = 14
+	# The frame goes round the title too, which stands above the window itself.
+	frame.expand_margin_top = 46
+	for side: int in [SIDE_LEFT, SIDE_RIGHT, SIDE_BOTTOM]:
+		frame.set_expand_margin(side, 6)
+	for state: String in ["embedded_border", "embedded_unfocused_border"]:
+		theme.set_stylebox(state, "Window", frame)
+	theme.set_constant("title_height", "Window", 42)
+	theme.set_font("title_font", "Window", title_font())
+	theme.set_font_size("title_font_size", "Window", TITLE_SIZE)
+	theme.set_color("title_color", "Window", gold)
+	theme.set_constant("close_h_offset", "Window", 32)
+	theme.set_constant("close_v_offset", "Window", 32)
+	var inside := StyleBoxFlat.new()
+	inside.bg_color = Color("#123036")
+	inside.set_content_margin_all(14)
+	theme.set_stylebox("panel", "AcceptDialog", inside)
+	var page := StyleBoxFlat.new()
+	page.bg_color = Color("#0f272c")
+	page.border_color = Color("#41615e")
+	page.border_width_top = 1
+	page.set_content_margin_all(14)
+	theme.set_stylebox("panel", "TabContainer", page)
+	for state: Array in [["tab_selected", "#0f272c", "#d9b56a"], ["tab_hovered", "#305451", "#41615e"], ["tab_unselected", "#1a383d", "#41615e"]]:
+		var tab := StyleBoxFlat.new()
+		tab.bg_color = Color(state[1])
+		tab.border_color = Color(state[2])
+		tab.border_width_top = 2
+		tab.corner_radius_top_left = 5
+		tab.corner_radius_top_right = 5
+		tab.content_margin_left = 20
+		tab.content_margin_right = 20
+		tab.content_margin_top = 8
+		tab.content_margin_bottom = 8
+		theme.set_stylebox(state[0], "TabContainer", tab)
+	theme.set_color("font_selected_color", "TabContainer", gold)
+	var track := StyleBoxFlat.new()
+	track.bg_color = Color("#294a4c")
+	track.set_corner_radius_all(4)
+	track.content_margin_top = 4
+	track.content_margin_bottom = 4
+	theme.set_stylebox("slider", "HSlider", track)
+	var filled := track.duplicate() as StyleBoxFlat
+	filled.bg_color = Color("#b98a3e")
+	theme.set_stylebox("grabber_area", "HSlider", filled)
+	theme.set_stylebox("grabber_area_highlight", "HSlider", filled)
+
 const PAPER_INK := Color("#33302a")
 const PAPER_TITLE := Color("#6b3a1e")
 

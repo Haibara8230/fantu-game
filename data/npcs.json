@@ -471,7 +471,7 @@
         "id": "dive",
         "label": "请老艄公撑船，以神识探查河底",
         "conditions": [{"story_at": ["boatman_sword", "dive"]}, {"sense_at_least": 30}],
-        "effects": [{"story_advance": "boatman_sword"}],
+        "scene": "river_mark",
         "chronicle": "老艄公把船撑到河心，你闭目放出神识，探向河底。"
       }
     ]
