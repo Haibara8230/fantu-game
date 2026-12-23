@@ -593,6 +593,13 @@ func _qi_years() -> void:
 	var road := _game("free", 73)
 	road.world.day = Calendar.to_day(8, 9, 1)
 	road.travel("market")
+	# It does not come up in the middle of a breakthrough, only once that is over.
+	road.pending_event = {}
+	road.world.events.erase("herb_shortage")
+	road.founding = {"round": 1}
+	road.Events.check_location(road)
+	check(road.pending_event.is_empty(), "nothing comes in upon a breakthrough")
+	road.founding = {}
 	var met := ""
 	for i: int in 5:
 		if road.pending_event.get("id", "") == "herb_shortage":

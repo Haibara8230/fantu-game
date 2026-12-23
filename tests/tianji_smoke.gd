@@ -236,6 +236,10 @@ func _qianlong() -> void:
 	check(lost.has_flag("xiao_vow"), "a promise for five years on")
 	lost.begin_tournament(3)
 	check(not lost.battle.has("yields"), "he lets nothing pass the second time")
+	lost.Combat._lose(lost)
+	check(lost.pending_event.get("id", "") == "xiao_lost_again" and lost.Rival.qianlong_due(lost), "beaten again, he says something else")
+	lost.choose_event("cake")
+	lost.begin_tournament(3)
 	lost.Combat._win(lost)
 	check(lost.has_flag("xiao_win1") and not lost.has_flag("xiao_loss1") and lost.has_flag("xiao_again") and lost.pending_event.get("id", "") == "xiao_after1", "won back: the loss is wiped out")
 	# The draw before him: a stage under the player's first, then the player's own.

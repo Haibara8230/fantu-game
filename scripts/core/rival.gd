@@ -92,13 +92,14 @@ static func tournament_over(s, won: bool, against_him: bool) -> String:
 	if not qianlong_due(s) or (won and not against_him):
 		return ""
 	if not won:
+		var before: bool = s.has_flag("xiao_loss1")
 		var again: bool = Calendar.year(int(s.world.day)) + QIANLONG_YEARS < int(rules(s).qianlong.until)
 		if against_him or not again:
 			_flag(s, "xiao_loss1")
 		if not again:
 			_flag(s, "xiao_bout1")
 		if against_him:
-			s.pending_event = {"id": "xiao_lost1", "day": int(s.world.day)}
+			s.pending_event = {"id": "xiao_lost_again" if before else "xiao_lost1", "day": int(s.world.day)}
 		var told: String = s.log_event("xiao_qianlong_beaten" if against_him else "xiao_qianlong_loss", {}, true)
 		return told + " " + s.log_event("xiao_qianlong_again", {}) if again else told
 	_flag(s, "xiao_bout1")

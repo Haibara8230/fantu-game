@@ -1701,7 +1701,7 @@ func _validate_rival() -> String:
 	for flag: String in ["xiao_bout1", "xiao_win1", "xiao_loss1", "xiao_spare1", "xiao_bout2", "xiao_win2", "xiao_loss2", "xiao_spare2", "xiao_bout3", "xiao_win3", "xiao_loss3", "xiao_spare3", "xiao_ambush", "xiao_face", "xiao_poison_found"]:
 		if not flag in world_flags:
 			return "宿敌标记未登记：" + flag
-	for event_id: String in ["xiao_after1", "xiao_after2", "xiao_lost1"]:
+	for event_id: String in ["xiao_after1", "xiao_after2", "xiao_lost1", "xiao_lost_again"]:
 		if not events.has(event_id) or events[event_id].get("trigger") != "manual":
 			return "宿敌缺少事件：" + event_id
 	return ""
