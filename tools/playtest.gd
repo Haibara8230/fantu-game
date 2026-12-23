@@ -484,7 +484,7 @@ func _story() -> bool:
 		var idle_key := "%s:%s" % [story_id, str(step.get("id", ""))]
 		var requires_person := false
 		for person_id: String in s.content.people:
-			for interaction: Dictionary in s.content.people[person_id].get("interactions", []):
+			for interaction: Dictionary in s.person(person_id).get("interactions", []):
 				# Only someone whose part can be played now: what they ask is carried, not done before.
 				if interaction.get("conditions", []).any(func(c: Dictionary) -> bool: return c.has("story_at") and c.story_at == [story_id, str(step.id)]) and interaction.get("conditions", []).all(func(c: Dictionary) -> bool: return s.Events.met(s, c)):
 					requires_person = true
@@ -604,7 +604,7 @@ func _ask_here() -> bool:
 
 ## Whether an interaction is a storyline's step (its conditions name an active step).
 func _advances_story(person_id: String, option_id: String) -> bool:
-	for interaction: Dictionary in s.content.people.get(person_id, {}).get("interactions", []):
+	for interaction: Dictionary in s.person(person_id).get("interactions", []):
 		if str(interaction.id) == option_id:
 			return interaction.get("conditions", []).any(func(c: Dictionary) -> bool: return c.has("story_at") and s.story_at(str(c.story_at[0]), str(c.story_at[1])))
 	return false
@@ -1201,7 +1201,7 @@ func _preferred_outing() -> bool:
 func _once(person_id: String, option_id: String) -> bool:
 	if not s.content.people.has(person_id):
 		return false
-	for interaction: Dictionary in s.content.people[person_id].get("interactions", []):
+	for interaction: Dictionary in s.person(person_id).get("interactions", []):
 		if str(interaction.id) == option_id:
 			var effects: Array = interaction.get("effects", [])
 			return bool(interaction.get("once", false)) and not effects.any(func(effect: Dictionary) -> bool: return effect.has("battle") or (effect.has("stones") and int(effect.stones) < 0))
@@ -1216,7 +1216,7 @@ func _once_at(place: String) -> bool:
 	for person_id: String in s.content.people:
 		if s.npc_location(person_id) != place:
 			continue
-		for interaction: Dictionary in s.content.people[person_id].get("interactions", []):
+		for interaction: Dictionary in s.person(person_id).get("interactions", []):
 			if _once(person_id, str(interaction.id)) and _option_open(person_id, str(interaction.id)):
 				return true
 	return false
@@ -1359,7 +1359,7 @@ func _appointment() -> bool:
 func _short_for(story_id: String, step: Dictionary) -> bool:
 	var needed := 0
 	for person_id: String in s.content.people:
-		for interaction: Dictionary in s.content.people[person_id].get("interactions", []):
+		for interaction: Dictionary in s.person(person_id).get("interactions", []):
 			var conditions: Array = interaction.get("conditions", [])
 			if not conditions.any(func(c: Dictionary) -> bool: return c.has("story_at") and c.story_at == [story_id, str(step.id)]):
 				continue

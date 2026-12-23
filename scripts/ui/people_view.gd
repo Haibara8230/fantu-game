@@ -401,7 +401,7 @@ static func render_person(ui, person_id: String) -> void:
 				press = func() -> void: ui.open_confess(person_id)
 			var choice: Button = ui.button(label, press, reason)
 			choice.disabled = not option.available
-			if option_id == "fight":
+			if option_id.begins_with("fight"):
 				choice.add_theme_stylebox_override("normal", ui.style(Color("#5a2b26"), Color("#c9785f"), 10))
 			elif option.available and is_errand(ui, person_id, option_id):
 				choice.add_theme_stylebox_override("normal", ui.style(Color("#3a3524"), ui.GOLD, 10))

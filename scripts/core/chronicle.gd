@@ -175,9 +175,11 @@ static func _person_text(kind: String, args: Dictionary, content) -> String:
 		var lines: Array = person.get("talk", [])
 		var index := int(args.get("line", 0))
 		return "{npc_name}：" + str(lines[index]) if index >= 0 and index < lines.size() else "（失传的记载）"
-	for interaction: Dictionary in person.get("interactions", []):
-		if interaction.id == args.get("interaction", ""):
-			return interaction.chronicle
+	# What was done with them, now or in an earlier phase of their life.
+	for part: Dictionary in [person] + person.get("phases", []):
+		for interaction: Dictionary in part.get("interactions", []):
+			if interaction.id == args.get("interaction", ""):
+				return interaction.chronicle
 	return "（失传的记载）"
 
 ## Storyline records point into data/storylines.json: a step's opening or closing words, or the words
@@ -226,7 +228,8 @@ static func _event_text(args: Dictionary, content) -> String:
 		"choice":
 			for choice: Dictionary in definition.get("choices", []):
 				if choice.id == args.get("choice", ""):
-					return choice.chronicle
+					var told: Array = [choice.chronicle] + choice.get("ways", [])
+					return told[clampi(int(args.get("way", 0)), 0, told.size() - 1)]
 		"word":
 			return str(definition.get("word", "（失传的记载）"))
 		"remind":

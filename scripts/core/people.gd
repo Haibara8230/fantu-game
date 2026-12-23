@@ -292,6 +292,15 @@ static func living_people(s) -> Array[String]:
 			result.append(life.id)
 	return result
 
+## Whether someone's home or round, as they are now, is or takes in a place.
+static func _comes_by(someone: Dictionary, place: String) -> bool:
+	if someone.has("home"):
+		return str(someone.home) == place
+	for stop: Dictionary in someone.get("schedule", []):
+		if str(stop.location) == place:
+			return true
+	return false
+
 ## Staying somewhere for a span means meeting everyone who passes through during it, so one long stay
 ## meets the same people as many short ones.
 static func meet_during(s, first_day: int, last_day: int) -> void:
@@ -306,7 +315,8 @@ static func meet_during(s, first_day: int, last_day: int) -> void:
 		while day <= last_day and not found:
 			var year_last := mini(last_day, Calendar.to_day(Calendar.year(day) + 1, 1, 1) - 1)
 			var someone := view_on(s, person_id, day)
-			if Events.all_met(s, someone.get("present_if", [])):
+			# So is a year in which their round does not come by here (another phase of theirs may).
+			if _comes_by(someone, here) and Events.all_met(s, someone.get("present_if", [])):
 				for on_day: int in range(day, year_last + 1):
 					# Where they are is where their schedule puts them or nowhere: only those days are asked.
 					if s.content.person_base_location(person_id, on_day, someone) == here and npc_location(s, person_id, on_day) == here:

@@ -2365,6 +2365,8 @@ func _validate_reveals() -> String:
 		if enemy.has("world_flag"):
 			settable[enemy.world_flag] = true
 	var sources: Array = events.values() + people.values()
+	for person: Dictionary in people.values():
+		sources.append_array(person.get("phases", []))
 	for story: Dictionary in storylines.values():
 		sources.append_array(story.steps)
 	for definition: Dictionary in sources:
@@ -2632,6 +2634,8 @@ func _validate_event(event_id: String, definition: Variant) -> String:
 			ids[choice.id] = true
 			if not choice.get("label") is String or not choice.get("chronicle") is String:
 				return "选项 %s 缺少文字" % choice.id
+			if choice.has("ways") and (not choice.ways is Array or choice.ways.is_empty() or choice.ways.any(func(told: Variant) -> bool: return not told is String or told.is_empty())):
+				return "选项 %s：ways 必须是文字列表" % choice.id
 			# A choice that ends the life says so (`final`), and only such a choice ends it.
 			var ends: bool = choice.get("effects", []).any(func(effect: Variant) -> bool: return effect is Dictionary and effect.has("end_life"))
 			if ends != bool(choice.get("final", false)) or not choice.get("final", false) is bool:
@@ -2955,7 +2959,7 @@ func events_by_priority() -> Array[String]:
 # --- People ------------------------------------------------------------------------
 
 # What a phase of someone's life (年表, people.gd) may change.
-const PHASE_KEYS := ["standing", "realm_text", "title", "description", "home", "spot", "schedule", "talk", "affiliation", "present_if"]
+const PHASE_KEYS := ["standing", "realm_text", "title", "description", "home", "spot", "schedule", "talk", "affiliation", "present_if", "attitude", "personality", "interactions"]
 
 func _valid_standing(standing: Variant) -> bool:
 	return standing is Array and standing.size() == 2 and _whole(standing[0]) and int(standing[0]) < realms.size() and _whole(standing[1])
@@ -3069,11 +3073,16 @@ func _validate_person(person: Variant) -> String:
 				return "年表中的常驻场景未知"
 		if phase.has("standing") and not _valid_standing(phase.standing):
 			return "年表中的修为无效"
-		for key: String in ["realm_text", "title", "description", "affiliation"]:
+		for key: String in ["realm_text", "title", "description", "affiliation", "personality"]:
 			if phase.has(key) and (not phase[key] is String or phase[key].is_empty()):
 				return "年表中的%s无效" % key
 		if phase.has("talk") and (not phase.talk is Array or phase.talk.any(func(line: Variant) -> bool: return not line is String)):
 			return "年表中的对话必须是文字列表"
+		if phase.has("attitude") and not ATTITUDES.has(phase.attitude):
+			return "年表中的态度无效"
+		problem = _validate_interactions(phase.get("interactions", []))
+		if not problem.is_empty():
+			return "年表：" + problem
 		problem = _validate_conditions(phase.get("if", []))
 		if problem.is_empty():
 			problem = _validate_conditions(phase.get("present_if", []))
@@ -3092,8 +3101,13 @@ func _validate_person(person: Variant) -> String:
 			problem = _validate_conditions(variant.get("conditions", []))
 			if not problem.is_empty():
 				return problem
+	return _validate_interactions(person.get("interactions", []))
+
+func _validate_interactions(listed: Variant) -> String:
+	if not listed is Array:
+		return "交互必须是列表"
 	var ids := {}
-	for interaction: Variant in person.get("interactions", []):
+	for interaction: Variant in listed:
 		if not interaction is Dictionary or not interaction.get("id") is String or ids.has(interaction.id) or interaction.id in BUILT_IN_INTERACTIONS:
 			return "交互缺少唯一 ID"
 		ids[interaction.id] = true
@@ -3103,7 +3117,7 @@ func _validate_person(person: Variant) -> String:
 			return "交互 %s 月度货品组无效" % interaction.id
 		if interaction.has("cooldown_days") and not _whole(interaction.cooldown_days):
 			return "交互 %s 冷却无效" % interaction.id
-		problem = _validate_conditions(interaction.get("conditions", []))
+		var problem := _validate_conditions(interaction.get("conditions", []))
 		if problem.is_empty():
 			problem = _validate_effects(interaction.get("effects", []))
 		if not problem.is_empty():

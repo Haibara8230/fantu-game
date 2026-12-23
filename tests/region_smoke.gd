@@ -29,6 +29,7 @@ func _run() -> void:
 	_ruin()
 	_azhi()
 	_people()
+	_masked()
 	_saves()
 	_tiannan()
 	_tiannan_market()
@@ -487,6 +488,48 @@ func _people() -> void:
 	forest.set_item_count("huichun_grass", 2)
 	forest.interact("wounded", "heal")
 	check(forest.has_flag("helped_wanderer") and not "wounded" in forest.present_npcs() and "wounded" in forest.known_npcs(), "healed, he moves on and is remembered")
+
+## 蒙面修士: crossed swords with twice, he sits down and shows what the ten stones are for; what becomes of him
+## is the player's choice, and each way he turns up again as someone else.
+func _masked() -> void:
+	for ending: Array in [["settle", "masked_free", "walk", "还清了账的人"], ["stoker", "masked_work", "wages", "器铺的烧炉人"], ["give_back", "masked_return", "count", "挨家还钱的人"]]:
+		var road := _game(15)
+		road.player.stones = 200
+		_find(road, "rogue")
+		check(road.person("rogue").attitude == "hostile" and _ids(road, "rogue") == ["fight", "pay"], "at first he only bars the way")
+		road.interact("rogue", "fight")
+		road.battle.hp = 1
+		_sword(road)
+		_find(road, "rogue")
+		check(_ids(road, "rogue").has("why_ten") and road.person("rogue").description.contains("又是他"), "the second time he knows the player")
+		road.interact("rogue", "why_ten")
+		check(road.npc_location("rogue") == "", "and goes, having said too much")
+		_find(road, "rogue")
+		check(road.person("rogue").attitude == "neutral" and not _ids(road, "rogue").has("fight_again"), "the third time he does not get up")
+		road.interact("rogue", "ledger")
+		check(road.has_flag("masked_book") and _ids(road, "rogue").has("settle") and not _ids(road, "rogue").has("ledger"), "his book tells what he owes")
+		var stones := int(road.player.stones)
+		road.interact("rogue", ending[0])
+		check(road.has_flag(ending[1]) and int(road.player.stones) == stones - (90 if ending[0] == "settle" else 0) and road.npc_location("rogue") == "", ending[0] + ": he goes his way")
+		check(_texts(road).contains("贺小炉"), "with his name left behind")
+		_find(road, "rogue")
+		var saved := Session.new()
+		check(saved.restore(JSON.parse_string(JSON.stringify(road.snapshot()))), "a save keeps him as he became")
+		check(saved.person("rogue").title == ending[3] and saved.person("rogue").attitude == "friendly" and _ids(saved, "rogue").has(ending[2]), ending[0] + ": he turns up again")
+		saved.interact("rogue", ending[2])
+		check(not _texts(saved).contains("失传的记载") and not _option(saved, "rogue", ending[2]).available, "what he says is told once and written down")
+
+func _ids(game: Session, person_id: String) -> Array:
+	return game.npc_options(person_id).filter(func(option: Dictionary) -> bool: return option.available).map(func(option: Dictionary) -> String: return str(option.id))
+
+## Waits until the person is about, and stands before them.
+func _find(game: Session, person_id: String) -> void:
+	for day: int in 400:
+		if not game.npc_location(person_id).is_empty():
+			break
+		game.advance_days(1)
+	game.pending_event = {}
+	game.player.location = game.npc_location(person_id)
 
 func _saves() -> void:
 	for name: String in ["v3_wild.json", "v3_invited.json", "v3_pending_choice.json"]:

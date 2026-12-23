@@ -665,7 +665,7 @@ func _terms_and_schools() -> void:
 	mercy.battle.hp = 0
 	mercy.Combat._win(mercy)
 	mercy.choose_event("release")
-	check(mercy.world.grudges.is_empty() and int(mercy.player.mind) >= mind and mercy.journal_lines().any(func(line: String) -> bool: return line.contains("改邪归正")), "letting the outlaw go leaves no grudge")
+	check(mercy.world.grudges.is_empty() and int(mercy.player.mind) >= mind and _closed(mercy, "release"), "letting the outlaw go leaves no grudge")
 	# Searched: half their purse again.
 	var frisk := _duel("rogue", "", 1)
 	frisk.content.feuds.grudge_chance = 0.0
@@ -673,7 +673,18 @@ func _terms_and_schools() -> void:
 	frisk.Combat._win(frisk)
 	var stones := int(frisk.player.stones)
 	frisk.choose_event("search")
-	check(int(frisk.player.stones) == stones + int(frisk.content.enemies.rogue.reward_stones) / 2 and frisk.journal_lines().any(func(line: String) -> bool: return line.contains("身上搜出")), "searching them finds half their purse again")
+	check(int(frisk.player.stones) == stones + int(frisk.content.enemies.rogue.reward_stones) / 2 and _closed(frisk, "search"), "searching them finds half their purse again")
+	# One choice, many endings: as the day has it, and the same whenever the record is read.
+	var told := {}
+	for day: int in 40:
+		mercy.world.day = 1000 + day
+		mercy.Feuds.offer_terms(mercy, "zhui_bing")
+		mercy.choose_event("release")
+		told[mercy.chronicle.format(mercy.chronicle.entries.filter(func(entry: Dictionary) -> bool: return str(entry.args.get("choice", "")) == "release")[-1], mercy.content)] = true
+	check(told.size() >= 5 and not told.keys().any(func(line: String) -> bool: return line.contains("{")), "letting them go ends in more than one way (%d)" % told.size())
+	var before: Array = mercy.journal_lines()
+	var reread := Session.new()
+	check(reread.restore(JSON.parse_string(JSON.stringify(mercy.snapshot()))) and Array(reread.journal_lines()) == Array(before), "what was written down reads the same after a save")
 	# Pressed: a hoard waits at a place of the region.
 	var squeeze := _duel("rogue", "", 1)
 	squeeze.content.feuds.grudge_chance = 0.0
@@ -905,3 +916,7 @@ func _speed() -> void:
 	slow.Combat.begin_battle(slow, "mo_xiu", "event")
 	check(bool(slow.battle.get("foe_led", false)) and not slow.battle.is_empty() and int(slow.player.hp) == 1 and int(slow.battle.turn) == 1, "a quicker foe strikes first, but its opening cannot fell the player")
 	check(slow.battle.orbs.size() >= 5 and slow.Combat.flee_chance(slow) < float(slow.content.rules.duel.flee), "the hand comes after its move; getting away is harder")
+
+## Whether the newest record of a verdict is this choice, told in words.
+func _closed(game, choice: String) -> bool:
+	return game.chronicle.entries.any(func(entry: Dictionary) -> bool: return str(entry.args.get("event", "")) == "victory_terms" and str(entry.args.get("choice", "")) == choice and not game.chronicle.format(entry, game.content).contains("失传"))

@@ -4,9 +4,9 @@
     "trigger": "manual",
     "text": "{foe}倒在地上，再没有还手之力，只拿眼睛盯着你，等你发落。",
     "choices": [
-      {"id": "release", "label": "放他走，劝他改邪归正", "effects": [{"mind": 2}, {"renown": 2}], "chronicle": "你放{foe}走了，劝他从此改邪归正。"},
-      {"id": "search", "label": "搜身", "effects": [{"terms_search": true}], "chronicle": "你从{foe}身上搜出 {stones} 灵石，{loot_text}。"},
-      {"id": "press", "label": "逼问同伙的藏赃之处", "effects": [{"terms_press": true}], "chronicle": "你逼问{foe}，问出他们一伙在{place_name}藏了赃物。"}
+      {"id": "release", "label": "放他走，劝他改邪归正", "effects": [{"mind": 2}, {"renown": 2}], "chronicle": "你放{foe}走了，劝他从此改邪归正。", "ways": ["你把兵刃踢还给他。{foe}捡起来，走出十几步，又回头鞠了一躬，差点把自己绊倒。", "“走吧。”你说。{foe}不信，倒着走，一直倒着走到看不见你。", "你劝了几句。{foe}听得很认真，末了问你：“那我明天吃什么？”你分了他半块干粮。", "{foe}走了。过了一会儿，又从远处探出头来，朝你喊：“往东那条道别走！那边还有两个！”", "你什么也没劝，只摆了摆手。{foe}站着没动，等了很久，像是不习惯话就这么完了。"]},
+      {"id": "search", "label": "搜身", "effects": [{"terms_search": true}], "chronicle": "你从{foe}身上搜出 {stones} 灵石，{loot_text}。", "ways": ["{foe}自己把口袋翻过来，抖了两抖：{stones} 灵石，{loot_text}。", "你从{foe}靴筒里摸出 {stones} 灵石，{loot_text}。他心疼得直吸气，比方才挨打的时候还响。", "{stones} 灵石，{loot_text}。{foe}看着你一样一样收好，小声说，那块碎的能不能给他留下。"]},
+      {"id": "press", "label": "逼问同伙的藏赃之处", "effects": [{"terms_press": true}], "chronicle": "你逼问{foe}，问出他们一伙在{place_name}藏了赃物。", "ways": ["{foe}起先不说。后来说了，说完自己先叹气：“{place_name}，石头底下。反正也轮不到我分。”", "“{place_name}。”{foe}说得太快，你又问了一遍。还是{place_name}。", "{foe}拿手指在地上画了张图，画得很丑。你认了半天，认出来是{place_name}。"]}
     ]
   },
   "road_robbers": {"title": "劫道", "trigger": "manual", "text": "你背着一身货走到僻静处，{foe}从路旁闪了出来，眼睛只盯着你的行囊：“货留下，人可以走。”", "choices": [{"id": "fight", "label": "动手（打输了被抢走三成货）", "effects": [{"market": "rob_fight"}], "chronicle": "你放下货担，拔出了兵刃。"}, {"id": "ward", "label": "捏碎一张{ward}遁走", "conditions": [{"item_at_least": ["dundi_fu", 1]}], "effects": [{"market": "rob_ward"}], "chronicle": "你捏碎一张{ward}，连人带货遁入地下，从三里外钻了出来。"}, {"id": "pay", "label": "交出三成货脱身", "effects": [{"market": "rob_pay"}], "chronicle": "你解下几包货扔了过去，那人掂了掂，让开了路。"}]},

@@ -986,7 +986,7 @@
       {
         "id": "fight",
         "label": "拔剑相向",
-        "effects": [{"battle": "rogue"}],
+        "effects": [{"battle": "rogue"}, {"flag": "masked_again"}],
         "chronicle": "你拔剑与拦路劫修斗法。"
       },
       {
@@ -996,6 +996,14 @@
         "effects": [{"stones": -10}, {"leave": true}],
         "chronicle": "你交出十块灵石，劫修收起剑扬长而去。"
       }
+    ],
+    "phases": [
+      {"year": 1, "if": [{"flag": "masked_again"}], "description": "又是他。看见你，他叹了口气，还是把剑横了起来：“十块灵石。规矩不能坏。”", "interactions": [{"id": "fight_again", "label": "规矩就规矩。拔剑", "effects": [{"battle": "rogue"}, {"flag": "masked_sat"}], "chronicle": "你拔剑，他也拔剑。两个人都没再说买路钱的事。"}, {"id": "pay", "label": "交出十块灵石，让他离开", "conditions": [{"stones_at_least": 10}], "effects": [{"stones": -10}, {"leave": true}], "chronicle": "你交出十块灵石，劫修收起剑扬长而去。"}, {"id": "why_ten", "label": "问他：怎么老是十块", "once": true, "effects": [{"mind": 2}, {"flag": "masked_sat"}, {"leave": true}], "chronicle": "“多了，人家要拼命。少了，我得站到猴年马月。”他说完，觉得自己说多了，把面巾往上拉了拉，提着剑走了。"}, {"id": "pack", "label": "问他：钱货郎的货担，是不是你拿的", "once": true, "conditions": [{"story_at": ["peddler_robbed", "hunt"]}], "effects": [{"story_advance": "peddler_robbed"}], "chronicle": "“那老头追了我三里地。”他从草丛里拖出一副货担，捆得好好的，“里头的瓶子我一个没动。我又不认得哪瓶是哪瓶。”"}]},
+      {"year": 1, "if": [{"flag": "masked_sat"}], "title": "拦路的人", "attitude": "neutral", "personality": "闷", "description": "他看见你，没起身，把剑横在膝盖上：“不打了。打不过，还耽误工夫。”腰里别着一本册子，边角烧焦了。", "interactions": [{"id": "ledger", "label": "看看他腰里那本册子", "once": true, "effects": [{"mind": 2}, {"flag": "masked_book"}], "chronicle": "册子上一行一个名字，后头都写着“十”。翻到头一页：赤霄门器坊，丹炉一座，欠三百六十。底下一行小字，写着炸的时候里头还有两个人。他把册子拿回去，说那两个人都活着，他自己脸上这点不算。"}, {"id": "pack", "label": "问他：钱货郎的货担，是不是你拿的", "once": true, "conditions": [{"story_at": ["peddler_robbed", "hunt"]}], "effects": [{"story_advance": "peddler_robbed"}], "chronicle": "“那老头追了我三里地。”他从草丛里拖出一副货担，捆得好好的，“里头的瓶子我一个没动。我又不认得哪瓶是哪瓶。”"}]},
+      {"year": 1, "if": [{"flag": "masked_book"}], "description": "他把册子摊在膝盖上，拿烧剩的炭头算账。算到一半抬头看你：“还差九十。快了。”", "interactions": [{"id": "settle", "label": "数九十块灵石给他", "once": true, "conditions": [{"stones_at_least": 90}], "effects": [{"stones": -90}, {"mind": 6}, {"renown": 3}, {"relation": ["rogue", 40]}, {"flag": "masked_free"}, {"leave": true}], "chronicle": "他数了三遍，数到第三遍，手开始抖。“你这个名字我得写大一点。”他翻开新的一页，又想起来什么，抬头说：“我叫贺小炉。”"}, {"id": "stoker", "label": "告诉他：云溪的器铺缺个烧炉的", "once": true, "effects": [{"mind": 4}, {"relation": ["rogue", 25]}, {"flag": "masked_work"}, {"leave": true}], "chronicle": "“我？烧炉？”他指指自己的脸。你说正好，烧过一回的人，知道怕。他站了很久，把剑插回鞘里，问你云溪怎么走。走出几步又回头：“我叫贺小炉。他们要是问起来。”"}, {"id": "give_back", "label": "把册子翻到最后一页：这些人的钱，谁来还", "once": true, "effects": [{"mind": 5}, {"renown": 4}, {"relation": ["rogue", 10]}, {"flag": "masked_return"}, {"leave": true}], "chronicle": "他不说话，把那几页来回翻。“二十七个，”他说，“有的只留了个姓。”你说，那就从姓找起。他想了一会儿，在封皮上写了三个字，贺小炉，说这回得让人知道是谁来还的。"}, {"id": "pack", "label": "问他：钱货郎的货担，是不是你拿的", "once": true, "conditions": [{"story_at": ["peddler_robbed", "hunt"]}], "effects": [{"story_advance": "peddler_robbed"}], "chronicle": "“那老头追了我三里地。”他从草丛里拖出一副货担，捆得好好的，“里头的瓶子我一个没动。我又不认得哪瓶是哪瓶。”"}]},
+      {"year": 1, "if": [{"flag": "masked_free"}], "title": "还清了账的人", "attitude": "friendly", "description": "贺小炉。面巾还蒙着，剑背到背后去了。走在路上见人就让道，让得比谁都远，倒把人家吓一跳。", "interactions": [{"id": "walk", "label": "同他走一段", "once": true, "effects": [{"mind": 4}, {"item": ["chiyan_flower", 4]}, {"relation": ["rogue", 10]}], "chronicle": "他走在你前头，每到岔路口，先过去看一眼。“哪儿藏得住人，我都知道，”贺小炉说，“都藏过。”走到一处石缝，他伸手进去，掏出一把赤炎花给你，说本来是留着换干粮的。"}]},
+      {"year": 1, "if": [{"flag": "masked_work"}], "home": "market", "title": "器铺的烧炉人", "attitude": "friendly", "description": "贺小炉。蹲在器铺后院的炉口，脸上的面巾换了块新的。炉膛一响，他第一个往后跳，跳完再凑上去看。", "interactions": [{"id": "wages", "label": "问他头一个月的工钱花哪儿了", "once": true, "effects": [{"mind": 3}, {"item": ["kongho_fu", 2]}, {"relation": ["rogue", 10]}], "chronicle": "贺小炉从炉灰里扒出一只纸包，里头是两张控火符。“贴在炉口，就不炸了。”他想了想，补一句，“真的。我试过没贴的。”"}]},
+      {"year": 1, "if": [{"flag": "masked_return"}], "schedule": [{"location": "town", "days": 18}, {"location": "ferry", "days": 14}, {"location": "market", "days": 16}, {"location": "ridge", "days": 12}], "title": "挨家还钱的人", "attitude": "friendly", "description": "贺小炉。背着一袋零碎灵石，挨家挨户地问：某年某月，在某处路口，你是不是给过一个蒙脸的十块？", "interactions": [{"id": "count", "label": "问他还了几个", "once": true, "effects": [{"mind": 6}, {"relation": ["rogue", 10]}], "chronicle": "“十九个。”贺小炉翻开册子给你看，一行一行都划掉了。有一行后头没写“十”，写的是“面”。“这个不要钱，”他说，“请我吃了一碗面。”"}]}
     ]
   },
   "squatter": {
