@@ -49,6 +49,7 @@ func _welcome() -> void:
 	check(game.league_join().contains("青灯") and game.pending_event.get("id", "") == "league_lamp", "the lamp takes a newcomer in with a scene")
 	check(not game.choice_available(game.pending_definition().choices.filter(func(choice: Dictionary) -> bool: return choice.id == "lu")[0]), "no word to one never befriended")
 	game.choose_event("none")
+	check(game.has_flag("lamp_nobody"), "and what was answered is kept")
 	game.league_leave()
 	game.league_join()
 	check(game.League.member(game) and game.pending_event.is_empty(), "coming back is not asked twice")
@@ -211,6 +212,15 @@ func _ledger() -> void:
 		game.player.location = "market"
 		game.wait(1)
 		check(game.pending_event.get("id", "") == "qingdeng_choice", "钱三省 at the lamp")
+		# What was answered on the first night comes back out of the ledger; one never asked hears the rest.
+		var told: Array = []
+		for flag: String in ["", "lamp_nobody", "lamp_friend", "lamp_inn"]:
+			game.world.flags.erase("lamp_nobody")
+			if not flag.is_empty():
+				game.world.flags[flag] = true
+			told.append("".join(game.Events.scene(game).map(func(beat: Dictionary) -> String: return str(beat.text))))
+			game.world.flags.erase(flag)
+		check(told[0].contains("没人来问") and told[1].contains("第十二个") and told[2].contains("画个圈") and told[3].contains("客栈") and not told[0].contains("画个圈"), "the ledger answers to the first night")
 		var stones := int(game.player.stones)
 		game.choose_event(ending)
 		check(game.story_state("qingdeng") == "done" and not game.Events.met(game, {"present": "qian_sanxing"}), "the ledger closed, 钱三省 gone (%s)" % ending)

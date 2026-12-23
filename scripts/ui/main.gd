@@ -597,7 +597,9 @@ func _arrange(screen: String) -> void:
 					backdrop.visible = true
 					_sketch_backdrop(backdrop.texture == null)
 					shade.color.a = 0.25
-					_place_window(0.1, 0.9, 0.0, -20.0)
+					# Those who speak in a scene stand behind the scroll: as wide as they reach (event_view.gd).
+					var margin := 0.06 if story.is_empty() and not session.Events.scene(session).is_empty() else 0.1
+					_place_window(margin, 1.0 - margin, 0.0, -20.0)
 					window.anchor_top = 1.0
 					window.offset_top = -20.0 - height
 				else:
