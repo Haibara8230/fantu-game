@@ -3,8 +3,7 @@ extends SceneTree
 ##   一键 only the first attack art; 乱按 any castable art; 最强 the strongest art, a shield only against a
 ##   wound-up blow; 应对 autoplay.gd, answering what the opponent shows.
 ## FANTU_FOES=<id>:<realm>:<stage>,… (default: every 炼气 foe at its own stage); FANTU_FIGHTS (default 40);
-## FANTU_KITS=<name,…>: 散修, 青云, or a flow's id with its preview kit; FANTU_ACT=1 plays through a real
-## outcome. Duels are fought in the "phantom" context, which has no aftermath, so one session serves many.
+## FANTU_KITS=<name,…>: 散修, 青云, or a 流派 as 择道 gives it (paths.gd). Duels are fought in the "phantom" context, which has no aftermath, so one session serves many.
 const Session = preload("res://scripts/core/session.gd")
 const Combat = preload("res://scripts/core/combat.gd")
 const ROOTS := [["metal", "wood", "fire"], ["water", "earth"], ["metal"], ["wood", "water", "fire", "earth"], ["fire", "earth", "metal"]]
@@ -47,9 +46,9 @@ func _session(index: int, realm: int, stage: int, kit: String):
 	for enemy_id: String in trial:
 		game.content.enemies[enemy_id] = trial[enemy_id]
 	var roots: Array = ROOTS[index % ROOTS.size()]
-	var schools: Dictionary = game.content.combat_flow_data.flows.schools
-	if schools.has(kit) and game.content.technique_data.elements.has(str(schools[kit].get("element", ""))):
-		var element := str(schools[kit].element)
+	var schools: Dictionary = game.Paths.data(game.content).schools
+	if schools.has(kit) and game.content.technique_data.elements.has(str(schools[kit].get("root", ""))):
+		var element := str(schools[kit].root)
 		roots = [element] + roots.filter(func(root: String) -> bool: return root != element).slice(0, 1)
 	game.new_game("试", 1000 + index, roots, "plain", {}, OS.get_environment("FANTU_DIFFICULTY"))
 	game.player.realm = realm
@@ -57,12 +56,10 @@ func _session(index: int, realm: int, stage: int, kit: String):
 	if kit == "青云":
 		game.Loadout.take_lineage(game, "qingyun")
 	elif schools.has(kit):
-		var starter: Array = schools[kit].get("starter", [])
-		for art_id: String in starter:
-			if not art_id in game.player.learned:
-				game.player.learned.append(art_id)
-			if not art_id in game.player.arts:
-				game.player.arts.append(art_id)
+		# 择道 (paths.gd): its two first arts, and the third from the middle of 炼气 on.
+		game.Paths.take(game, kit)
+		if realm > 0 or stage > 0:
+			game.Paths._learn(game, str(schools[kit].third))
 	if realm > 0 or stage > 0:
 		game.player.layers = {}
 	game.refresh_realm_stats()

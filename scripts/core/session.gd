@@ -61,6 +61,7 @@ const Difficulty = preload("res://scripts/core/difficulty.gd")
 const Standing = preload("res://scripts/core/standing.gd")
 const Courtship = preload("res://scripts/core/courtship.gd")
 const Spoils = preload("res://scripts/core/spoils.gd")
+const Paths = preload("res://scripts/core/paths.gd")
 const SaveRestore = preload("res://scripts/core/save_restore.gd")
 const SaveMigration = preload("res://scripts/core/save_migration.gd")
 const SAVE_VERSION := SaveMigration.CURRENT_VERSION
@@ -96,6 +97,8 @@ var ended: Dictionary = {}
 var encounters_enabled := true
 # Local preference supplied by the UI; old journeys retain the default of asking.
 var auto_release := false
+## Nameless foes the realm has outgrown are finished in one stroke, without a duel (a preference; combat.gd).
+var brush_weak := true
 # The single-retreat limit can be switched off by tests that run long spans of time through a retreat.
 var retreat_limits := true
 # Fixed rolls in [0, 1) for chance draws by tag ("breakthrough", "demon", "slay", "grade", fortune's own),
@@ -159,7 +162,7 @@ func new_game(character_name: String = "无名", seed_value: int = -1, roots: Ar
 		# 难度 (difficulty.gd), fixed for the journey.
 		"difficulty": challenge if Difficulty.valid_id(content, challenge) else Difficulty.default_id(content),
 		"realm": 0, "stage": 0, "xp": 0, "hp": 0, "qi": 0, "cultivation_carry": 0, "warned_for": -1, "wake": [], "leases": {}, "arena_best": {}, "series_last": {}, "trials": {}, "guests": [], "betrayed": [], "sect_day": 0, "league": {}, "tianji": {}, "roots": roots.duplicate(),
-		"fatigue": 0, "fatigue_day": 0, "insight": 0, "mind": 0, "vigor_days": 0,
+		"fatigue": 0, "fatigue_day": 0, "insight": 0, "mind": 0, "vigor_days": 0, "path": "", "path_wins": 0,
 		"stones": int(content.rules.starting_stones), "items": {},
 		"journey": {}, "cooldowns": {},
 		"location": "sect", "sect": "wanderer", "affiliation": "qingyun",
@@ -281,6 +284,8 @@ func advance_days(days: int, interruptible: bool = false, retreat: bool = false)
 func conclude(text: String, passed: Dictionary = {}) -> String:
 	var parts: Array[String] = [text]
 	parts.append_array(passed.get("messages", []))
+	if brush_weak and Combat.trifling(self):
+		parts.append(Combat.brush_aside(self))
 	parts.append_array(Commissions.expire(self))
 	parts.append_array(Bonds.expire(self))
 	parts.append_array(Events.check_location(self))

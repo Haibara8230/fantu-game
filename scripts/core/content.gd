@@ -580,6 +580,9 @@ func _validate() -> String:
 		var moves_problem := _validate_moves(enemy)
 		if not moves_problem.is_empty():
 			return "敌人招式配置无效：%s（%s）" % [enemy_id, moves_problem]
+	var paths_problem: String = preload("res://scripts/core/paths.gd").problem(self)
+	if not paths_problem.is_empty():
+		return "择道配置无效：" + paths_problem
 	# 历练精进 and 功法残页 (cultivation.gd, spoils.gd): optional, whole when present.
 	if rules.has("vigor"):
 		var vigor: Variant = rules.vigor
@@ -2641,6 +2644,10 @@ func _validate_condition(condition: Variant) -> String:
 			return "" if _valid_wuxiang(value, ["can_gamble", "stash", "met", "ally", "sold", "master", "shared"], ["held", "lost", "decided", "own"]) else "无相宝录条件无效"
 		"mind_ready":
 			return "" if value is bool else "心境条件无效"
+		"path_open":
+			return "" if combat_flow_data.get("flows", {}).get("start", {}).get("schools", {}).has(value) else "未知流派：%s" % value
+		"path":
+			return "" if value is bool else "流派条件无效"
 		"present":
 			return "" if people.has(value) else "未知人物：%s" % value
 		"party":
@@ -2657,6 +2664,8 @@ func _validate_effects(effects: Variant) -> String:
 		var value: Variant = effect[key]
 		var ok := false
 		match key:
+			"path":
+				ok = combat_flow_data.get("flows", {}).get("start", {}).get("schools", {}).has(value)
 			"stones", "herbs", "pills", "xp", "mind", "contribution":
 				ok = (value is int or value is float) and float(value) == floor(float(value))
 			"item":

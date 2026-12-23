@@ -66,7 +66,7 @@ func _rule() -> void:
 	var rule: Dictionary = game.content.rules.vigor
 	check(game.content.error_message.is_empty(), "the data loads: " + game.content.error_message)
 	check(int(game.content.rules.cultivate_xp) == 48 and game.cultivation_rate() == 48, "the plain rate is 48 a month")
-	check(int(rule.days) == 30 and int(rule.percent) == 60 and int(rule.most) == 360 and int(rule.gap) == 2, "a win is 30 days at +60%, 360 at most, two sub-stages the gap")
+	check(int(rule.days) == 90 and int(rule.percent) == 60 and int(rule.most) == 360 and int(rule.gap) == 2, "a win is 90 days at +60%, 360 at most, two sub-stages the gap")
 	check(Cultivation.vigor_days(game) == 0, "a journey starts with none")
 	check(Cultivation.foe_gap(game, 0, 0) == 0 and Cultivation.foe_gap(game, 0, 2) == 2 and Cultivation.foe_gap(game, 1, 0) == 4, "a foe is measured in sub-stages from the player")
 	check(Cultivation.foe_gap(game, 0) == 0 and Cultivation.foe_gap(game, 1) == 4, "one without a sub-stage counts as an equal within the realm")
@@ -76,10 +76,10 @@ func _rule() -> void:
 func _wins() -> void:
 	var game := _game()
 	var text := _win(game, "wolf")
-	check(Cultivation.vigor_days(game) == 30 and text.contains("精进 30 日"), "a win against an equal leaves 30 days (%s)" % text)
+	check(Cultivation.vigor_days(game) == 90 and text.contains("精进 90 日"), "a win against an equal leaves 90 days (%s)" % text)
 	check(game.item_count("wolf_fang") >= 0 and game.content.enemies.wolf.has("parts"), "the wolf has its fang to leave")
 	_win(game, "wolf")
-	check(Cultivation.vigor_days(game) == 60, "a second win adds to it")
+	check(Cultivation.vigor_days(game) == 180, "a second win adds to it")
 	game.player.vigor_days = 350
 	text = _win(game, "wolf")
 	check(Cultivation.vigor_days(game) == 360 and text.contains("精进 10 日"), "never above the most")
@@ -90,10 +90,10 @@ func _wins() -> void:
 	text = _win(grown, "wolf")
 	check(Cultivation.vigor_days(grown) == 0 and text.contains("已无所得"), "a foe two sub-stages below leaves none, and the win says so")
 	text = _win(grown, "wolf_pack")
-	check(Cultivation.vigor_days(grown) == 30, "one a sub-stage below still does")
+	check(Cultivation.vigor_days(grown) == 90, "one a sub-stage below still does")
 	# A spar counts the same (the person's own realm and sub-stage).
 	var sparring := _game()
-	check(Cultivation.gain_vigor(sparring, 0, 0).contains("精进 30 日") and Cultivation.gain_vigor(sparring, 1).contains("精进 30 日"), "an equal or a higher realm gives it")
+	check(Cultivation.gain_vigor(sparring, 0, 0).contains("精进 90 日") and Cultivation.gain_vigor(sparring, 1).contains("精进 90 日"), "an equal or a higher realm gives it")
 
 func _retreats() -> void:
 	var plain := _game()
@@ -125,7 +125,31 @@ func _hunts() -> void:
 			game.battle.clear()
 		game.pending_event = {}
 	check(not met.is_empty() and not met.has("ying_lang") and not met.has("chiban_bao") and not met.has("chilian_snake"), "a beginner's hunt meets nothing two sub-stages above (%s)" % str(met.keys()))
+	# 一招了结 (combat.gd): a nameless foe the realm has outgrown falls without a duel, and pays all the same.
+	var quick := _game()
+	_at(quick, 3)
+	quick.player.location = "wild"
+	var brushed := 0
+	for round: int in 30:
+		quick.player.hp = quick.player.max_hp
+		var stones := int(quick.player.stones)
+		var told: String = quick.act("hunt")
+		if told.contains("一招便了结"):
+			brushed += 1
+			check(quick.battle.is_empty() and int(quick.player.stones) > stones and told.contains("斗法获胜"), "one outgrown is finished at once, its stones taken")
+		elif not quick.battle.is_empty():
+			check(not Cultivation.outgrown(quick, 0, int(quick.content.enemies[str(quick.battle.enemy_id)].get("stage", -1))), "one still worth it is fought")
+			quick.battle.clear()
+		quick.pending_event = {}
+	check(brushed > 0, "some of 30 hunts at 圆满 meet the outgrown")
+	quick.player.location = "sect"
+	quick.begin_battle("wolf", "event")
+	quick.battle.wanted = "x"
+	check(not quick.Combat.trifling(quick), "never one a bounty hangs on")
+	quick.battle.clear()
 	var late := _game()
+	# Every one fought, to count what is met.
+	late.brush_weak = false
 	_at(late, 3)
 	late.player.location = "wild"
 	var counts := {}

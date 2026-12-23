@@ -26,6 +26,7 @@ static func load_state(ui) -> void:
 	ui.autosave_enabled = true
 	ui.goals_enabled = true
 	ui.session.auto_release = false
+	ui.session.brush_weak = true
 	ui.keys = DEFAULT_KEYS.duplicate()
 	var config := ConfigFile.new()
 	if config.load(ui.settings_path) != OK:
@@ -45,6 +46,9 @@ static func load_state(ui) -> void:
 	ui.goals_enabled = not (goals is bool and not goals)
 	var release: Variant = config.get_value("play", "auto_release", false)
 	ui.session.auto_release = release is bool and release
+	# Only an explicit false makes every weak foe a duel again.
+	var brush: Variant = config.get_value("play", "brush_weak", true)
+	ui.session.brush_weak = not (brush is bool and not brush)
 	var saved: Variant = config.get_value("controls", "keys", {})
 	if saved is Dictionary:
 		var keys := {}
@@ -84,6 +88,7 @@ static func save_state(ui) -> void:
 	config.set_value("saves", "autosave", ui.autosave_enabled)
 	config.set_value("play", "goals", ui.goals_enabled)
 	config.set_value("play", "auto_release", ui.session.auto_release)
+	config.set_value("play", "brush_weak", ui.session.brush_weak)
 	config.set_value("controls", "keys", ui.keys.duplicate())
 	config.save(ui.settings_path)
 
@@ -293,6 +298,14 @@ static func build(ui) -> void:
 		save_state(ui))
 	play.add_child(release)
 	controls.auto_release = release
+	var brush := CheckBox.new()
+	brush.text = "远不如你的无名对手一招了结"
+	brush.tooltip_text = "路上遇到低你两个小阶段以上的无名妖兽、劫修时不进斗法，直接得战利品。首领、悬赏、寻仇与剧情对手照常斗法。"
+	brush.toggled.connect(func(on: bool) -> void:
+		ui.session.brush_weak = on
+		save_state(ui))
+	play.add_child(brush)
+	controls.brush_weak = brush
 	var guide_row := HBoxContainer.new()
 	guide_row.add_theme_constant_override("separation", 12)
 	var guide := CheckBox.new()
@@ -326,6 +339,7 @@ static func sync(ui) -> void:
 	controls.autosave.set_pressed_no_signal(ui.autosave_enabled)
 	controls.goals.set_pressed_no_signal(ui.goals_enabled)
 	controls.auto_release.set_pressed_no_signal(ui.session.auto_release)
+	controls.brush_weak.set_pressed_no_signal(ui.session.brush_weak)
 	ui.guide_toggle.set_pressed_no_signal(ui.guide_enabled)
 	for action: String in ACTIONS:
 		var key_button: Button = controls.keys[action]

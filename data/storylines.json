@@ -806,6 +806,26 @@
         ]
       },
       {
+        "id": "path",
+        "goal": "在青石客栈歇一晚，再上路。",
+        "place": "town",
+        "done": [
+          {
+            "any": [
+              {
+                "path": true
+              },
+              {
+                "flag": "path_declined"
+              },
+              {
+                "flag": "rushi_gate"
+              }
+            ]
+          }
+        ]
+      },
+      {
         "id": "road",
         "goal": "去云溪城赶仙师集会（舆图上的「云溪坊市」）。",
         "place": "market",

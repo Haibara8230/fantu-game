@@ -225,6 +225,11 @@ static func _loadout(ui, parent: VBoxContainer) -> void:
 		var gear: Dictionary = session.gear_item(item_id) if not item_id.is_empty() else {}
 		_row(ui, parent, str(session.content.equipment_data.slots[slot]), str(gear.get("name", "未佩戴")), str(gear.get("description", "在「行囊」里佩戴宝物")), ui.MUTED if gear.is_empty() else ui.grade_color(gear))
 	_heading(ui, parent, "神 通 与 心 法")
+	var path: String = session.Paths.path(session)
+	if not path.is_empty():
+		var school: Dictionary = session.Paths.data(session.content).schools[path]
+		var left: int = session.Paths.wins_left(session)
+		_row(ui, parent, "所择之道", str(school.name) + (" · 再胜 %d 场" % left if left > 0 else ""), str(school.text) + ("\n再胜 %d 个不弱于你的对手，便悟出「%s」。" % [left, session.content.technique(str(school.third)).name] if left > 0 else ""), ui.GOLD)
 	for technique_id: Variant in p.get("arts", []) + p.get("methods", []):
 		var t: Dictionary = session.held_technique(str(technique_id))
 		if t.is_empty():

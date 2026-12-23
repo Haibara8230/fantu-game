@@ -32,6 +32,9 @@ static func render_event(ui) -> void:
 	choices.add_theme_constant_override("separation", 10)
 	center.add_child(choices)
 	for choice: Dictionary in definition.choices:
+		# A school the player's roots cannot feed (paths.gd) is not a choice at all.
+		if choice.get("conditions", []).any(func(condition: Dictionary) -> bool: return condition.has("path_open")) and not session.choice_available(choice):
+			continue
 		var choice_id: String = choice.id
 		var label := str(choice.label).format(values) + ("（此选将结束这一生）" if bool(choice.get("final", false)) else "")
 		var option: Button = ui.button(label, func() -> void: ui.choose(choice_id), ConditionText.missing(session, choice.get("conditions", [])))

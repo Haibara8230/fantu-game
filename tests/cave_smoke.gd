@@ -317,6 +317,7 @@ func _scroll() -> void:
 			break
 	main.skip_intro.button_pressed = true
 	main.begin()
+	main.choose("none")
 	main.close_story()
 	_at_cave(main.session)
 	main.set_view("place")

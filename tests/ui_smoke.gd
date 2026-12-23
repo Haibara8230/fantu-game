@@ -154,6 +154,9 @@ func _guided() -> void:
 	check(main.welcome_choice.is_empty(), "the next new journey is chosen afresh")
 	check(main.session.player.location == "town" and main.current_screen() == "full" and main.session.pending_event.get("id", "") == "rushi_inn" and _texts(main.center, "Label").contains("陆承舟"), "a new journey opens at the 青石镇 inn, where 陆承舟 cannot pay his rent")
 	main.choose("watch")
+	check(main.session.pending_event.get("id", "") == "rushi_path" and _button("叠焰 · ") != null and _button("寒霜 · ") == null, "that night the old bookseller lays out the 流派 these roots can feed")
+	main.choose("flame")
+	check("flame_kindle" in main.session.player.arts and "flame_veil" in main.session.player.arts, "the one taken up gives its two arts at once")
 	check(main.goal_label.text.begins_with("目标 · 入世") and main.goal_label.tooltip_text.contains("云溪"), "the HUD's goal is the way to 云溪")
 	main.select_spot("inn")
 	check(_button("闭关修炼") != null, "the inn lets a room to retreat in")
@@ -261,6 +264,12 @@ func _run() -> void:
 	main.skip_intro.button_pressed = true
 	main.begin()
 	check(main.session.story_state("rushi") == "done" and main.session.has_flag("rushi_done") and main.session.player.location == "town" and main.session.affiliation().is_empty(), "skipping the opening leaves a wanderer free at the 青石镇 inn")
+	# 择道 (paths.gd): only the 流派 these roots can feed are offered, and one may decline them all.
+	main.story = {}
+	main.render()
+	check(main.session.pending_event.get("id", "") == "rushi_path" and _button("剑气 · ") != null and _button("毒缠 · ") != null and _button("寒霜 · ") == null and _button("谢过老汉") != null, "but first asked which 流派 to take up")
+	main.session.pending_event = {}
+	main.story = {}
 	# The rest plays a disciple of 青云: to the sect and its recruiting terrace.
 	main.run(func() -> String: return main.session.travel("sect"))
 	while not main.session.pending_event.is_empty():

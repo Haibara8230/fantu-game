@@ -189,6 +189,10 @@ static func restore(s, data: Variant) -> bool:
 	var vigor: Variant = saved_player.get("vigor_days", 0)
 	if not _whole_nonnegative(vigor) or int(vigor) > int(s.content.rules.get("vigor", {}).get("most", 0)):
 		return false
+	# 择道 (paths.gd): optional.
+	var chosen: Variant = s.Paths.restored(s.content, saved_player)
+	if chosen == null:
+		return false
 	# The mind (心境): optional, since saves before it lack it.
 	var mind: Variant = saved_player.get("mind", -1)
 	if not _whole_signed(mind) or int(mind) < -1:
@@ -582,6 +586,7 @@ static func restore(s, data: Variant) -> bool:
 	player.birth_day = int(birth)
 	player.stage = saved_stage
 	player["vigor_days"] = int(vigor)
+	player.merge(chosen, true)
 	# Journeys from before the mind start with what their stage asks, so nothing they had slows down.
 	player["mind"] = int(mind) if int(mind) >= 0 else int(content.stage(int(saved_player.realm), saved_stage).get("mind", 0))
 	player.roots = roots.duplicate()

@@ -148,6 +148,11 @@ static func met(s, condition: Dictionary) -> bool:
 		"holds_gear":
 			return s.Gear.holds(s, str(value))
 		# 心境 enough for the stage (or short of it, false).
+		# 择道 (paths.gd): a school the player's roots can feed, none being chosen yet; or one chosen (true).
+		"path_open":
+			return s.Paths.open(s, str(value))
+		"path":
+			return (not s.Paths.path(s).is_empty()) == bool(value)
 		"mind_ready":
 			return (int(s.player.get("mind", 0)) >= s.mind_needed()) == bool(value)
 		"party":
@@ -227,6 +232,8 @@ static func apply(s, effects: Array) -> void:
 				s.Sect.gain(s, int(value))
 			"start_story":
 				s.start_story(value)
+			"path":
+				s.Paths.take(s, str(value))
 			"story_advance":
 				s.story_advance(value)
 			"sound":

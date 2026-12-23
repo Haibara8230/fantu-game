@@ -1742,6 +1742,10 @@ func begin() -> void:
 	var skipped := is_instance_valid(skip_intro) and skip_intro.button_pressed
 	var mark: int = session.chronicle.added
 	session.new_game(character_name, -1, welcome_roots, "free" if skipped else "rushi", welcome_born, str(welcome_choice.get("challenge", "")))
+	# 择道 (paths.gd) comes in the opening; a journey that skips it is asked at once.
+	if skipped:
+		session.Events.start(session, "rushi_path")
+		session.changed.emit()
 	# The next new journey is chosen afresh.
 	welcome_choice = {}
 	welcome_filter = {}

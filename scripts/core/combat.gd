@@ -60,6 +60,27 @@ static func hunt(s) -> String:
 	begin_battle(s, pick, "event")
 	return s.conclude(text, passed)
 
+## Whether the duel just begun is with a nameless foe the realm has outgrown (cultivation.gd): one met by
+## the way, alone, that no story, grudge, den or wave hangs on, and the player in fair health.
+static func trifling(s) -> bool:
+	if s.battle.is_empty() or str(s.battle.get("context", "")) != "event" or int(s.battle.get("turn", 1)) != 1:
+		return false
+	for key: String in ["npc", "foe", "pack", "series", "grudge", "wanted", "hunter", "deadly", "title", "rival", "round"]:
+		if s.battle.has(key):
+			return false
+	var enemy: Dictionary = s.content.enemies[str(s.battle.enemy_id)]
+	if enemy.has("world_flag") or enemy.has("lair") or enemy.has("phases") or int(s.player.hp) * 3 < int(s.player.max_hp):
+		return false
+	return s.Cultivation.outgrown(s, int(enemy.min_realm), int(enemy.get("stage", -1)))
+
+## 一招了结: such a foe falls without a duel and leaves what it carries.
+static func brush_aside(s) -> String:
+	var text: String = s.log_event("brushed_aside", {"enemy": str(s.battle.enemy_id)})
+	s.combat_events.clear()
+	var won := _win(s)
+	s.combat_events.clear()
+	return text + " " + won
+
 ## Starts a duel without location checks; used by spots and by event effects (context "event").
 static func begin_battle(s, enemy_id: String, context: String = "", opponent_sect: String = "") -> String:
 	var enemy: Dictionary = s.content.enemies[enemy_id]
@@ -2462,6 +2483,9 @@ static func _win(s) -> String:
 	message = _with_milestones(message, s.gain_xp(int(enemy.reward_xp) + pack_xp))
 	# 历练精进 and 功法残页 (cultivation.gd, spoils.gd): what a worthy foe leaves beyond its spoils.
 	message = _with_milestones(message, _texts(s.Cultivation.gain_vigor(s, int(enemy.min_realm), int(enemy.get("stage", -1)))))
+	# 择道 (paths.gd): enough worthy wins bring the chosen school's third art.
+	if not s.Cultivation.outgrown(s, int(enemy.min_realm), int(enemy.get("stage", -1))):
+		message = _with_milestones(message, _texts(s.Paths.after_win(s)))
 	message = _with_milestones(message, s.Spoils.after_win(s, enemy))
 	# A den's holder (spoils.gd), unless it came as a wave of a series.
 	if series_id.is_empty():
