@@ -207,8 +207,13 @@ func _run() -> void:
 	for offer: Dictionary in s.commission_offers("sect").slice(0, 2):
 		s.accept_commission(str(offer.key))
 	s.Events.apply(s, [{"relation": ["ye_zhiwei", 34]}, {"relation": ["xu_qinghe", 62]}, {"relation": ["liu_hanzhou", 12]}])
-	for tab: String in ["people", "methods", "dao", "chronicle", "system"]:
-		main.set_view(tab)
+	for tab: String in ["people", "methods", "methods2", "dao", "chronicle", "system"]:
+		if tab == "methods2":
+			for method_id: String in ["t:breath:wood:1::0", "t:body:earth:1::5"]:
+				s.player.learned.append(method_id)
+				s.Layers.begin(s, method_id)
+				s.equip_technique(method_id)
+		main.set_view(tab.trim_suffix("2"))
 		await _shot("11_%s" % tab)
 	for tab: String in ["stories", "quests", "letters", "upcoming"]:
 		main.set_view(tab)
