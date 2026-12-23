@@ -63,7 +63,16 @@ static func render_story(ui) -> void:
 	else:
 		center.add_child(text)
 	ui.type_out(text, "story|%d" % int(story.get("mark", 0)))
-	center.add_child(ui.button("继续", ui.close_story))
+	var on: Button = ui.button("继续", ui.close_story)
+	if not bool(story.get("dream", false)):
+		center.add_child(on)
+		return
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	center.add_child(row)
+	on.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(on)
+	row.add_child(ui.button("略过这个梦", ui.wake))
 
 ## A realm reached: its name large, a few lines of what it feels like, and what it brought, until 确定.
 static func render_ceremony(ui) -> void:

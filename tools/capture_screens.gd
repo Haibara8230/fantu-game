@@ -59,6 +59,31 @@ func _run() -> void:
 	# Cards switched off by an earlier run would stay off in the capture's own user dir.
 	main.set_guide_enabled(true)
 	await _shot("01_welcome")
+	_press("金")
+	_press("木")
+	_press("火")
+	_press("二 · 来历")
+	_press("镖局少年")
+	await _shot("01e_welcome_life")
+	_press("三 · 道号")
+	await _shot("01f_welcome_name")
+	# The dream before the journey (prologue.gd).
+	main.name_input.text = "青禾"
+	main.embark()
+	await _shot("01g_dream_gate")
+	main.close_story()
+	await _shot("01h_dream_child")
+	main.close_story()
+	main.close_story()
+	await create_timer(1.5).timeout
+	await _shot("01i_dream_duel")
+	main.session.Prologue.over(main.session, true)
+	main.wake()
+	await _shot("01j_wake")
+	main.session.player.clear()
+	main.welcome_choice = {}
+	main._show_welcome()
+	_press("自定义")
 	# The pages of the opening (welcome_screen.gd): the roots, a page of talents, the overview.
 	_press("天骄 · 40 点")
 	_press("灵根")

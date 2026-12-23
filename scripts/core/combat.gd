@@ -1494,13 +1494,16 @@ static func flee(s) -> String:
 		s.combat_events.append({"type": "end", "result": "flee"})
 		return _trial_over(s, "fled")
 	# A bout among fellows can always be conceded; a real fight may not let go (遁逃 by the odds).
-	if not s.battle.get("context", "") in ["spar", "tournament", "summit", "tianji"] and s.combat_rng.randf() >= flee_chance(s):
+	if not s.battle.get("context", "") in ["spar", "tournament", "summit", "tianji", "dream"] and s.combat_rng.randf() >= flee_chance(s):
 		var failed: String = s.log_event("flee_failed", {"enemy": str(s.battle.enemy_id)})
 		return failed + " " + end_turn(s)
 	return _escape(s, "")
 
 ## Gets away from the duel: the recovery days pass.
 static func _escape(s, text: String) -> String:
+	if s.battle.get("context", "") == "dream":
+		s.combat_events.append({"type": "end", "result": "flee"})
+		return s.Prologue.over(s, false)
 	if s.battle.get("context", "") == "arena":
 		s.combat_events.append({"type": "end", "result": "flee"})
 		return s.Arena.over(s, false)
@@ -2197,6 +2200,8 @@ static func review_advice(s) -> String:
 
 static func _lose(s) -> String:
 	s.combat_events.append({"type": "end", "result": "lose"})
+	if s.battle.get("context", "") == "dream":
+		return s.Prologue.over(s, false)
 	# A raid's fight (standing.gd).
 	if s.battle.get("context", "") == "raid":
 		s.battle.clear()
@@ -2394,6 +2399,8 @@ static func _win(s) -> String:
 	if not s.battle.get("pack", []).is_empty():
 		return _next_foe(s)
 	s.combat_events.append({"type": "end", "result": "win"})
+	if s.battle.get("context", "") == "dream":
+		return s.Prologue.over(s, true)
 	if s.battle.get("context", "") == "raid":
 		s.battle.clear()
 		return s.Standing.raid_over(s, true)

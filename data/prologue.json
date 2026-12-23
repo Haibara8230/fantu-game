@@ -1,0 +1,19 @@
+{
+  "_note": "序章（prologue.gd）：入世前夜的一场梦，铜片映出照川城封城那一夜，守桥的人在门外断后。梦在另一局临时旅程里做，不存档、不计任何得失。这里不说破城名。realm/stage/roots/arts 是梦里那个人的本事。",
+  "realm": 3,
+  "stage": 1,
+  "roots": ["metal"],
+  "arts": ["sword_qi_raise", "sword_qi_ride", "sword_qi_array", "sword_qi_all", "sword_rain", "qi_break"],
+  "location": "zhaochuan",
+  "name": "守桥的人",
+  "foe": "bridge_shade",
+  "hint": "梦里你是守桥的人，会的比你以为的多。对手头顶画着它下一步要做什么。",
+  "before": [
+    {"title": "桥", "art": "res://assets/art/story/dream_gate.png", "text": "你站在一座桥上，手里有剑。剑很趁手，像用了许多年。\n\n身后的城门正在合拢。门里站满了人，没有人喊，只是挤在那道越来越窄的缝里，看着你。"},
+    {"title": "抱灯的孩子", "art": "res://assets/art/story/dream_child.png", "text": "最前头是个抱灯的孩子，隔着门缝问你：“守桥的，桥那头是不是天亮了？”\n\n“快了。”你听见自己说，“水退了，就来接你们。”\n\n那不是你的声音。"},
+    {"title": "水上来了", "art": "res://assets/art/story/dream_flood.png", "text": "河水倒着流，漫过桥面。水里站起一个人来，没有脸，拿着一把和你一样的剑。\n\n门还差一掌宽才能合上。"}
+  ],
+  "won": {"title": "门合上了", "art": "res://assets/art/story/dream_shut.png", "text": "影子散了，散成一桥的水。身后一声闷响，那一掌宽的缝没有了。\n\n你转过身去敲门。敲了很久，手上全是血。门里起初有人应，后来没有了。"},
+  "lost": {"title": "门合上了", "art": "res://assets/art/story/dream_shut.png", "text": "剑断在水里。有人从背后拽住你，把你拖过了桥，你一直在喊“还差一点”。\n\n那一掌宽的缝合上了。最后看见的，是门里那盏灯。"},
+  "wake": {"title": "青石客栈", "art": "res://assets/art/scenes/town_inn.png", "text": "你醒过来，天刚擦黑。褥子是潮的，楼下有人在吵架。\n\n是梦。可掌心烫得厉害。你摊开手，是前几日在旧货摊上花三文钱买的那块镜背铜片，正一点一点凉下去。\n\n梦里那一身本事，一样也没有跟出来。你会的，还是那几手粗浅功夫。"}
+}

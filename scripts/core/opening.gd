@@ -27,6 +27,21 @@ static func fresh(content) -> Dictionary:
 			chosen = str(entry.id)
 	return {"difficulty": chosen, "challenge": Difficulty.default_id(content), "roots": [], "root_count": int(data(content).default_roots), "picks": {}}
 
+## The ready-made lives (`lives`): the talents of one, taken whole in place of choosing page by page.
+static func take_life(content, choice: Dictionary, life_id: String) -> void:
+	for entry: Dictionary in data(content).lives:
+		if str(entry.id) == life_id:
+			choice.picks = entry.picks.duplicate()
+			choice.life = life_id
+			_drop_unfit(content, choice)
+
+## The life the picks still are, or "" once they have been changed by hand.
+static func life_of(content, choice: Dictionary) -> String:
+	for entry: Dictionary in data(content).lives:
+		if entry.picks == choice.get("picks", {}):
+			return str(entry.id)
+	return ""
+
 ## Points the roots cost (negative: points given back).
 static func root_cost(content, count: int) -> int:
 	for entry: Dictionary in data(content).roots:

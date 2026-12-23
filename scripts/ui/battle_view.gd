@@ -90,7 +90,7 @@ static func render(ui) -> void:
 		_small(charm)
 		side.add_child(charm)
 	var odds := "比斗中随时可认输" if session.battle.get("context", "") in ["spar", "tournament", "summit", "arena", "tianji"] else "约 %d%% 能脱身，脱不了身便挨对手一回合" % int(round(session.Combat.flee_chance(session) * 100.0))
-	var flee: Button = ui.button("撤离 · " + ui.duration("flee"), func() -> void: ui.battle_action("flee"), "保留资源，耗时 %s；%s；被缠住时走不了" % [ui.duration("flee"), odds])
+	var flee: Button = ui.button("从梦里醒来" if session.battle.get("context", "") == "dream" else "撤离 · " + ui.duration("flee"), func() -> void: ui.battle_action("flee"), "保留资源，耗时 %s；%s；被缠住时走不了" % [ui.duration("flee"), odds])
 	# 天劫 cannot be fled; turning from 心魔 is evading it.
 	if session.battle.get("context", "") == "tribulation":
 		flee.disabled = true

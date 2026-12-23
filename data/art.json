@@ -2,6 +2,7 @@
   "background": "res://assets/art/bamboo_arena_v1.png",
   "place_background": "res://assets/art/battle/%s.png",
   "stage_background": {
+    "dream": "res://assets/art/battle/dream_bridge.png",
     "tournament": "res://assets/art/battle/public_tournament_stage.png",
     "summit:tiannan": "res://assets/art/battle/tiannan_tournament_arena.png",
     "summit:wuzong": "res://assets/art/battle/five_sect_forum_arena.png"
@@ -1771,6 +1772,23 @@
       },
       "faces_right": true,
       "height_ratio": 0.85
+    },
+    "bridge_shade": {
+      "texture": "res://assets/art/rival_atlas_v2.png",
+      "columns": 3,
+      "rows": 2,
+      "frames": {
+        "idle": 0,
+        "prepare": 1,
+        "attack": 2,
+        "cast": 3,
+        "hit": 4,
+        "guard": 5
+      },
+      "faces_right": true,
+      "height_ratio": 0.85,
+      "preferred": "res://assets/art/cultivator_atlas_v2.png",
+      "tint": "#5fa3bd"
     },
     "yan_wujiu_boss": {
       "texture": "res://assets/art/rival_atlas_v2.png",

@@ -150,6 +150,11 @@ var trip_pick := ""
 var trip_shown := ""
 # How the door is kept in the next retreat (seclusion.gd), and the scroll told on coming out.
 var retreat_door := "plain"
+# The 序章 (prologue.gd): the dream being dreamt ("" none, "before", "duel", "after"), the pages of it
+# still to be told, and the name given before it.
+var dream := ""
+var dream_pages: Array = []
+var dream_name := ""
 var years_scroll: Control = null
 # The person whose profile is open in the centre panel ("" when none).
 var selected_npc := ""
@@ -581,7 +586,7 @@ func _telling_art() -> String:
 	if not ceremony.is_empty():
 		return ""
 	if not story.is_empty():
-		return ArtLibrary.event_art(str(story.event))
+		return str(story.get("art", ArtLibrary.event_art(str(story.event))))
 	if not session.pending_event.is_empty():
 		return ArtLibrary.event_art(str(session.pending_event.id))
 	return ""
@@ -754,7 +759,7 @@ func render() -> void:
 
 ## Which part of the screen the centre panel shows, for the guide's tips ("" when no tip fits).
 func _guide_place() -> String:
-	if not started or not session.ended.is_empty() or not story.is_empty():
+	if not started or not session.ended.is_empty() or not story.is_empty() or not dream.is_empty():
 		return ""
 	if not session.pending_event.is_empty():
 		return "event"
@@ -1228,6 +1233,9 @@ func close_person() -> void:
 func close_story() -> void:
 	story = {}
 	audio.cue("page")
+	if not dream.is_empty():
+		_dream_on()
+		return
 	render()
 
 ## Turns the map to another region's page.
@@ -1546,6 +1554,10 @@ func battle_action(action: String) -> void:
 	_unlock_buttons()
 	render()
 	notice(message + (" 自动存档失败：" + autosave_error if not autosave_error.is_empty() else ""))
+	if dream == "duel" and session.battle.is_empty():
+		dream = "after"
+		_dream_page(session.Prologue.data(session.content)["won" if session.dream_won else "lost"], true)
+		return
 	# Show the spoils after the authoritative duel ends.
 	if session.battle.is_empty():
 		GainsCard.show(self, GainsCard.gains(session, held))
@@ -1696,7 +1708,7 @@ func _on_changed() -> void:
 			choice_saved_for = choice_key
 			if not choice_store.save_game(session):
 				notice(choice_store.last_error)
-	if started and autosave_enabled:
+	if started and autosave_enabled and dream.is_empty():
 		autosave_error = "" if auto_store.save_game(session) else auto_store.last_error
 	else:
 		autosave_error = ""
@@ -1705,6 +1717,9 @@ func _on_changed() -> void:
 
 func _save_manual() -> void:
 	if not started or presenting:
+		return
+	if not dream.is_empty():
+		notice("梦里存不了档。醒来再说。")
 		return
 	if manual_store.save_game(session):
 		if is_instance_valid(load_button):
@@ -1722,6 +1737,8 @@ func _load_manual() -> void:
 	story = {}
 	dialogue = {}
 	if manual_store.load_game(session):
+		dream = ""
+		dream_pages = []
 		retreat_result = ""
 		tracked_goal = ""
 		notice("已读取手动存档。")
@@ -1775,12 +1792,61 @@ func close_welcome() -> void:
 	welcome_layer.queue_free()
 	welcome_layer = null
 
+## Off from the start screen: the 序章's dream first, unless the opening is skipped.
+func embark() -> void:
+	if presenting:
+		return
+	if is_instance_valid(skip_intro) and skip_intro.button_pressed:
+		begin()
+		return
+	dream_name = name_input.text
+	close_welcome()
+	# Marked before anything changes: a dream must never reach the auto-save (_on_changed).
+	dream = "before"
+	started = true
+	dialogue = {}
+	tip_page = {}
+	view = "place"
+	session.Prologue.enter(session)
+	dream_pages = session.Prologue.data(session.content).before.duplicate()
+	_dream_on()
+
+## The dream's next moment: a page, the duel on the bridge, how it ended, then waking.
+func _dream_on() -> void:
+	if not dream_pages.is_empty():
+		_dream_page(dream_pages.pop_front(), true)
+		return
+	if dream == "before":
+		dream = "duel"
+		session.Prologue.fight(session)
+		render()
+		_play_opening.call_deferred()
+		notice(str(session.Prologue.data(session.content).hint))
+	else:
+		wake()
+
+func _dream_page(page: Dictionary, asleep: bool) -> void:
+	story = {"event": "", "title": page.title, "text": page.text, "art": page.art, "mark": page.hash(), "dream": asleep}
+	render()
+
+## Awake at the inn: the journey itself, opening on the last page of the dream.
+func wake() -> void:
+	var page: Dictionary = session.Prologue.data(session.content).wake
+	story = {}
+	begin()
+	_dream_page(page, false)
+
 func begin() -> void:
 	retreat_result = ""
 	tracked_goal = ""
 	people_filter = "all"
-	var character_name := name_input.text
-	close_welcome()
+	# Out of the dream there is no start screen any more: its name was kept.
+	var character_name := dream_name
+	if is_instance_valid(welcome_layer):
+		character_name = name_input.text
+		close_welcome()
+	dream = ""
+	dream_pages = []
 	started = true
 	story = {}
 	dialogue = {}
@@ -1801,6 +1867,8 @@ func begin() -> void:
 func continue_saved() -> void:
 	# Suppress auto-save while deciding which existing save to restore.
 	started = false
+	dream = ""
+	dream_pages = []
 	story = {}
 	dialogue = {}
 	# The newer of the two saves: with auto-save switched off, the manual save can be the later one.
@@ -1982,9 +2050,11 @@ func reset_preview(sect_id: String = "qingyun", opponent_id: String = "qingyun")
 
 ## Fit a short telling after labels have wrapped, including the scroll frame's real padding.
 func _fit_story_scroll() -> void:
-	if current_screen() != "full" or not ceremony.is_empty() or not session.ended.is_empty() or not session.battle.is_empty() or not session.auction.is_empty() or session.stage() != null or not _telling_art().is_empty():
+	if current_screen() != "full" or not ceremony.is_empty() or not session.ended.is_empty() or not session.battle.is_empty() or not session.auction.is_empty() or session.stage() != null:
 		return
-	var height := clampf(center.get_combined_minimum_size().y + window_style.get_minimum_size().y + 12.0, 260.0, size.y - 100.0)
+	# Before an illustration it leaves the picture the upper part of the screen.
+	var most := size.y - 100.0 if _telling_art().is_empty() else size.y * 0.56
+	var height := clampf(center.get_combined_minimum_size().y + window_style.get_minimum_size().y + 12.0, 260.0, most)
 	# It stands on the bottom edge (_arrange) and grows upward to what it holds.
 	window.offset_top = -20.0 - height
 	window.offset_bottom = -20.0

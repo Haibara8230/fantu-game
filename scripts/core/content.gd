@@ -62,6 +62,8 @@ var mijing_data: Dictionary = {}
 var expedition_data: Dictionary = {}
 # How the door is kept in a retreat, and who comes to it (seclusion.gd).
 var seclusion_data: Dictionary = {}
+# The dream before the journey (prologue.gd).
+var prologue_data: Dictionary = {}
 var guishi_data: Dictionary = {}
 var market_data: Dictionary = {}
 var wuxiang_data: Dictionary = {}
@@ -92,6 +94,7 @@ const Combat = preload("res://scripts/core/combat.gd")
 const Dao = preload("res://scripts/core/dao.gd")
 const Expedition = preload("res://scripts/core/expedition.gd")
 const Seclusion = preload("res://scripts/core/seclusion.gd")
+const Prologue = preload("res://scripts/core/prologue.gd")
 const Debate = preload("res://scripts/core/debate.gd")
 const Prebattle = preload("res://scripts/core/prebattle.gd")
 const Formulation = preload("res://scripts/core/formulation.gd")
@@ -146,7 +149,7 @@ func load_data() -> bool:
 	for item_id: String in items:
 		if items[item_id] is Dictionary:
 			items[item_id].id = item_id
-	for pair: Array in [["techniques", "res://data/techniques.json"], ["equipment", "res://data/equipment.json"], ["vfx_tiers", "res://data/vfx_tiers.json"], ["vfx", "res://data/vfx.json"], ["population", "res://data/population.json"], ["commissions", "res://data/commissions.json"], ["storylines", "res://data/storylines.json"], ["talents", "res://data/talents.json"], ["sect", "res://data/sect.json"], ["bonds", "res://data/bonds.json"], ["alchemy", "res://data/alchemy.json"], ["caves", "res://data/caves.json"], ["auctions", "res://data/auctions.json"], ["summit", "res://data/summit.json"], ["forge", "res://data/forge.json"], ["lore", "res://data/lore.json"], ["guests", "res://data/guests.json"], ["league", "res://data/league.json"], ["tianji", "res://data/tianji.json"], ["mijing", "res://data/mijing.json"], ["expeditions", "res://data/expeditions.json"], ["seclusion", "res://data/seclusion.json"], ["guishi", "res://data/guishi.json"], ["wuxiang", "res://data/wuxiang.json"], ["opening", "res://data/opening.json"], ["forming", "res://data/forming.json"], ["market", "res://data/market.json"]]:
+	for pair: Array in [["techniques", "res://data/techniques.json"], ["equipment", "res://data/equipment.json"], ["vfx_tiers", "res://data/vfx_tiers.json"], ["vfx", "res://data/vfx.json"], ["population", "res://data/population.json"], ["commissions", "res://data/commissions.json"], ["storylines", "res://data/storylines.json"], ["talents", "res://data/talents.json"], ["sect", "res://data/sect.json"], ["bonds", "res://data/bonds.json"], ["alchemy", "res://data/alchemy.json"], ["caves", "res://data/caves.json"], ["auctions", "res://data/auctions.json"], ["summit", "res://data/summit.json"], ["forge", "res://data/forge.json"], ["lore", "res://data/lore.json"], ["guests", "res://data/guests.json"], ["league", "res://data/league.json"], ["tianji", "res://data/tianji.json"], ["mijing", "res://data/mijing.json"], ["expeditions", "res://data/expeditions.json"], ["seclusion", "res://data/seclusion.json"], ["prologue", "res://data/prologue.json"], ["guishi", "res://data/guishi.json"], ["wuxiang", "res://data/wuxiang.json"], ["opening", "res://data/opening.json"], ["forming", "res://data/forming.json"], ["market", "res://data/market.json"]]:
 		var loaded: Variant = _read_json(pair[1])
 		if not loaded is Dictionary:
 			error_message = "配置格式错误：" + pair[1]
@@ -199,6 +202,8 @@ func load_data() -> bool:
 				expedition_data = loaded
 			"seclusion":
 				seclusion_data = loaded
+			"prologue":
+				prologue_data = loaded
 			"guishi":
 				guishi_data = loaded
 			"wuxiang":
@@ -730,6 +735,9 @@ func _validate() -> String:
 	if problem.is_empty():
 		var doors: String = Seclusion.problem(self)
 		problem = "" if doors.is_empty() else "闭关配置无效：" + doors
+	if problem.is_empty():
+		var dream: String = Prologue.problem(self)
+		problem = "" if dream.is_empty() else "序章配置无效：" + dream
 	if problem.is_empty():
 		problem = _validate_guishi()
 	if problem.is_empty():
@@ -1475,6 +1483,27 @@ func _validate_opening() -> String:
 		return "开局限定灵根的配置无效。"
 	if not data.get("earned") is Array or data.earned.any(func(id: Variant) -> bool: return not talent_data.talents.has(id)):
 		return "留给剧情获得的天赋无效。"
+	# A ready-made life can be taken with any roots: the default points pay for it beside the dearest of them.
+	var most := 0
+	for entry: Dictionary in data.roots:
+		most = maxi(most, int(entry.cost))
+	var points := 0
+	for entry: Dictionary in difficulties:
+		if bool(entry.get("default", false)):
+			points = int(entry.points)
+	if not data.get("lives") is Array or data.lives.is_empty():
+		return "开局的来历无效。"
+	for life: Variant in data.lives:
+		if not life is Dictionary or not life.get("id") is String or not life.get("name") is String or not life.get("text") is String or not life.get("line") is String or not life.get("picks") is Dictionary:
+			return "开局的来历无效。"
+		var price := most
+		for page_id: String in life.picks:
+			var found: Array = data.pages.filter(func(entry: Dictionary) -> bool: return str(entry.id) == page_id and life.picks[page_id] in entry.talents)
+			if found.is_empty() or data.root_bound.has(life.picks[page_id]):
+				return "开局的来历无效：" + str(life.id)
+			price += int(data.tier_costs[str(talent_data.talents[life.picks[page_id]].tier)])
+		if price > points:
+			return "开局的来历超出天赋点：" + str(life.id)
 	return ""
 
 ## A 无相宝录 query or deed (wuxiang.gd met / apply), with its page number where it takes one.

@@ -105,7 +105,8 @@ func _guided() -> void:
 	main.intro_finished_once = false
 	main.welcome_choice = {}
 	main._show_welcome()
-	# The journey is chosen page by page after 觅长生: difficulty, roots, then a talent on each page.
+	# Three steps by default (prologue_smoke.gd); 自定义 goes page by page: the points, roots, a talent on each.
+	_welcome_button("自定义").pressed.emit()
 	check(_welcome_button("修士 · 20 点") != null and _welcome_button("修士 · 20 点").button_pressed and _texts(main.welcome_layer, "Label").contains("天赋点 · 剩余 20 / 20"), "the welcome opens on the 起点, 修士's twenty points chosen")
 	_welcome_button("天骄 · 40 点").pressed.emit()
 	check(_texts(main.welcome_layer, "Label").contains("剩余 40 / 40"), "天骄 gives forty points")
@@ -256,7 +257,7 @@ func _run() -> void:
 	main.intro_finished_once = true
 	main.close_welcome()
 	main._show_welcome()
-	_welcome_button("总览").pressed.emit()
+	_welcome_button("三 · 道号").pressed.emit()
 	main.name_input.text = "青禾"
 	main.welcome_roots = ["metal", "wood", "fire"]
 	main.welcome_born = {"talents": [], "flaws": []}

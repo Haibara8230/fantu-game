@@ -1,7 +1,7 @@
 extends RefCounted
-## The title screen over the interface: a new journey chosen page by page after 觅长生 (opening.gd) —
-## difficulty, spirit roots, then one entry on each page of talents — with the name and an overview at
-## the end; or continuing a saved one.
+## The title screen over the interface: a new journey in three steps (opening.gd) — 灵根, 来历 (a
+## ready-made life), 道号 with the difficulty — or, under 自定义, page by page: the points, the roots and
+## one entry on each page of talents; or continuing a saved one.
 const ArtLibrary = preload("res://scripts/ui/art_library.gd")
 const Talents = preload("res://scripts/core/talents.gd")
 const TalentCards = preload("res://scripts/ui/talent_cards.gd")
@@ -48,16 +48,17 @@ static func build(ui) -> void:
 	centered.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.add_child(centered)
 	var panel: PanelContainer = ui.panel()
-	panel.custom_minimum_size.x = 900
+	panel.custom_minimum_size.x = 940
 	centered.add_child(panel)
 	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 14)
+	box.add_theme_constant_override("separation", 10)
 	panel.add_child(box)
 	var heading := HBoxContainer.new()
 	heading.add_theme_constant_override("separation", 22)
 	box.add_child(heading)
 	heading.add_child(ui.label("凡 途", 48, ui.GOLD))
 	var motto: Label = ui.label("一介凡身，问道长生。", 22)
+	motto.tooltip_text = "开发版 · Windows 单机 · 本地存档"
 	motto.size_flags_vertical = Control.SIZE_SHRINK_END
 	heading.add_child(motto)
 	var name_input := LineEdit.new()
@@ -68,9 +69,9 @@ static func build(ui) -> void:
 	# Enter begins only from a complete choice; otherwise it shows the overview and what is missing.
 	name_input.text_submitted.connect(func(_value: String) -> void:
 		if Opening.block(session.content, ui.welcome_choice).is_empty():
-			ui.begin()
+			ui.embark()
 		else:
-			goto(ui, pages(session.content).size() - 1))
+			goto(ui, shown_pages(ui).size() - 1))
 	box.add_child(name_input)
 	# The choice survives the screen being built again (back from settings); a new one starts fresh.
 	if ui.welcome_choice.is_empty():
@@ -86,10 +87,16 @@ static func build(ui) -> void:
 	box.add_child(continue_button)
 	if ui.started:
 		box.add_child(ui.button("返回当前旅程", ui.close_welcome))
-	box.add_child(ui.paragraph("开发版 · Windows 单机 · 本地存档"))
 	name_input.grab_focus()
 
-## The pages in order: difficulty, roots, the talent pages, the overview.
+## The three steps of a new journey, unless 自定义 is chosen.
+const STEPS: Array[Dictionary] = [{"id": "roots", "name": "一 · 灵根"}, {"id": "life", "name": "二 · 来历"}, {"id": "name", "name": "三 · 道号"}]
+
+## The pages shown now: the three steps, or all of 自定义's.
+static func shown_pages(ui) -> Array[Dictionary]:
+	return pages(ui.session.content) if bool(ui.welcome_choice.get("custom", false)) else STEPS
+
+## 自定义's pages in order: difficulty, roots, the talent pages, the overview.
 static func pages(content) -> Array[Dictionary]:
 	var found: Array[Dictionary] = [{"id": "difficulty", "name": "起点"}, {"id": "challenge", "name": "难度"}, {"id": "roots", "name": "灵根"}]
 	for entry: Dictionary in Opening.data(content).pages:
@@ -104,7 +111,7 @@ static func _sync(ui) -> void:
 	ui.welcome_born = Opening.born(content, ui.welcome_choice)
 
 static func goto(ui, index: int) -> void:
-	ui.welcome_page = clampi(index, 0, pages(ui.session.content).size() - 1)
+	ui.welcome_page = clampi(index, 0, shown_pages(ui).size() - 1)
 	_render(ui)
 
 static func _render(ui) -> void:
@@ -116,7 +123,10 @@ static func _render(ui) -> void:
 	steps.add_theme_constant_override("h_separation", 6)
 	steps.add_theme_constant_override("v_separation", 6)
 	body.add_child(steps)
-	var all := pages(content)
+	var custom := bool(ui.welcome_choice.get("custom", false))
+	var all := shown_pages(ui)
+	# The name is asked where it belongs: at the last step (自定义 keeps it over every page).
+	ui.name_input.visible = custom or int(ui.welcome_page) == all.size() - 1
 	for index: int in all.size():
 		var at := index
 		var step: Button = ui.button(str(all[index].name), func() -> void: goto(ui, at))
@@ -124,8 +134,17 @@ static func _render(ui) -> void:
 		step.button_pressed = index == int(ui.welcome_page)
 		step.custom_minimum_size.y = 36
 		steps.add_child(step)
+	var gap := Control.new()
+	gap.custom_minimum_size.x = 18
+	steps.add_child(gap)
+	var mode: Button = ui.button("回到三步" if custom else "自定义", func() -> void:
+		ui.welcome_choice.custom = not custom
+		goto(ui, 0), "回到灵根、来历、道号三步" if custom else "逐页挑选：天赋点、灵根、出身、体质、天资、性格与经历")
+	mode.custom_minimum_size.y = 36
+	steps.add_child(mode)
 	var left: int = Opening.left(content, ui.welcome_choice)
-	body.add_child(ui.label("天赋点 · 剩余 %d / %d" % [left, Opening.points(content, ui.welcome_choice)], 18, ui.GOLD if left >= 0 else Color("#e0574e")))
+	if custom:
+		body.add_child(ui.label("天赋点 · 剩余 %d / %d" % [left, Opening.points(content, ui.welcome_choice)], 18, ui.GOLD if left >= 0 else Color("#e0574e")))
 	var page: Dictionary = all[int(ui.welcome_page)]
 	match str(page.id):
 		"difficulty":
@@ -134,6 +153,10 @@ static func _render(ui) -> void:
 			_challenge(ui, body)
 		"roots":
 			_roots(ui, body)
+		"life":
+			_lives(ui, body)
+		"name":
+			_name_step(ui, body)
 		"summary":
 			_summary(ui, body)
 		_:
@@ -145,6 +168,55 @@ static func _render(ui) -> void:
 		nav.add_child(ui.button("上一页", func() -> void: goto(ui, int(ui.welcome_page) - 1)))
 	if int(ui.welcome_page) < all.size() - 1:
 		nav.add_child(ui.button("下一页", func() -> void: goto(ui, int(ui.welcome_page) + 1)))
+
+## 来历: a ready-made life, each a few talents that go together; none is a fair start too.
+static func _lives(ui, body: VBoxContainer) -> void:
+	var content = ui.session.content
+	body.add_child(ui.paragraph("踏上仙途之前，你是谁？挑一个来历，或者什么都不带。"))
+	var grid := GridContainer.new()
+	grid.columns = 3
+	grid.add_theme_constant_override("h_separation", 10)
+	grid.add_theme_constant_override("v_separation", 10)
+	body.add_child(grid)
+	var taken: String = Opening.life_of(content, ui.welcome_choice)
+	for life: Dictionary in Opening.data(content).lives:
+		var id := str(life.id)
+		var card: Button = ui.button("%s\n%s\n%s" % [life.name, life.text, life.line], func() -> void:
+			Opening.take_life(content, ui.welcome_choice, id)
+			_render(ui), "\n".join(life.picks.values().map(func(talent: Variant) -> String: return TalentCards.tooltip(content, str(talent)))))
+		card.toggle_mode = true
+		card.button_pressed = id == taken
+		card.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		card.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		card.custom_minimum_size = Vector2(270, 132)
+		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		grid.add_child(card)
+	var plain: Button = ui.button("寻常人家，什么都不带", func() -> void:
+		ui.welcome_choice.picks = {}
+		_render(ui))
+	plain.toggle_mode = true
+	plain.button_pressed = ui.welcome_choice.get("picks", {}).is_empty()
+	body.add_child(plain)
+
+## The last step: how hard duels are, what one is and brings, and off.
+static func _name_step(ui, body: VBoxContainer) -> void:
+	var content = ui.session.content
+	body.add_child(ui.paragraph("斗法的难易，一局定下便不能改。"))
+	var row := HFlowContainer.new()
+	row.add_theme_constant_override("h_separation", 8)
+	body.add_child(row)
+	var chosen := str(ui.welcome_choice.get("challenge", Opening.Difficulty.default_id(content)))
+	for entry: Dictionary in Opening.Difficulty.levels(content):
+		var id := str(entry.id)
+		var choice: Button = ui.button(str(entry.name), func() -> void:
+			ui.welcome_choice.challenge = id
+			_render(ui), str(entry.get("text", "")))
+		choice.toggle_mode = true
+		choice.button_pressed = chosen == id
+		choice.custom_minimum_size.x = 96
+		row.add_child(choice)
+	body.add_child(ui.paragraph(str(Opening.Difficulty.level(content, chosen).get("text", "")), ui.MUTED))
+	_summary(ui, body)
 
 static func _difficulty(ui, body: VBoxContainer) -> void:
 	var content = ui.session.content
@@ -177,14 +249,15 @@ static func _challenge(ui, body: VBoxContainer) -> void:
 static func _roots(ui, body: VBoxContainer) -> void:
 	var content = ui.session.content
 	var spec: Dictionary = content.rules.spirit_roots
-	body.add_child(ui.paragraph("先选品类，再点选对应个数的五行。灵根越少修炼越快，花的点数也越多；四灵根、伪灵根反倒返还点数。"))
+	var custom := bool(ui.welcome_choice.get("custom", false))
+	body.add_child(ui.paragraph("先选品类，再点选对应个数的五行。灵根越少修炼越快，花的点数也越多；四灵根、伪灵根反倒返还点数。" if custom else "灵根越少，修炼越快，能用的灵气也越专一；灵根多，路子就宽。先选几行，再点选是哪几行。"))
 	var kinds := HFlowContainer.new()
 	kinds.add_theme_constant_override("h_separation", 8)
 	body.add_child(kinds)
 	for grade: Dictionary in spec.grades:
 		var count := int(grade.count)
 		var price: int = Opening.root_cost(content, count)
-		var kind: Button = ui.button("%s（%s · 修炼 ×%.2f）" % [grade.name, _price_text(price), float(grade.speed)], func() -> void:
+		var kind: Button = ui.button("%s（%s · 修炼 ×%.2f）" % [grade.name, _price_text(price), float(grade.speed)] if custom else "%s · 修炼 ×%.2f" % [grade.name, float(grade.speed)], func() -> void:
 			Opening.set_root_count(content, ui.welcome_choice, count)
 			_render(ui))
 		kind.toggle_mode = true
@@ -332,11 +405,11 @@ static func _summary(ui, body: VBoxContainer) -> void:
 	ui.skip_intro = null
 	if ui.intro_finished_once:
 		var skip := CheckBox.new()
-		skip.text = "跳过入世经历（直接以散修身份自由行动）"
+		skip.text = "跳过序章与入世经历（直接以散修身份自由行动）"
 		body.add_child(skip)
 		ui.skip_intro = skip
 	var reason: String = Opening.block(content, choice)
-	var begin_button: Button = ui.button("踏入仙途", ui.begin, reason)
+	var begin_button: Button = ui.button("踏入仙途", ui.embark, reason)
 	begin_button.disabled = not reason.is_empty()
 	body.add_child(begin_button)
 	if not reason.is_empty():

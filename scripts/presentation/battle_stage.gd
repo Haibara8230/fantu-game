@@ -110,8 +110,10 @@ func configure(snapshot: Dictionary, enemy_definition: Dictionary) -> void:
 	enemy_sect = snapshot.battle.get("opponent_sect", "qingyun")
 	enemy_id = snapshot.battle.enemy_id
 	human_enemy = bool(enemy_definition.get("human", false))
-	hero_name = snapshot.player.name + " · " + str(sects[hero_sect].name)
-	enemy_name = enemy_definition.name + (" · " + str(sects[enemy_sect].name) if enemy_definition.get("human", false) else "")
+	# In the dream before the journey nobody belongs to anything.
+	var dreamt: bool = str(snapshot.battle.get("context", "")) == "dream"
+	hero_name = snapshot.player.name + ("" if dreamt else " · " + str(sects[hero_sect].name))
+	enemy_name = enemy_definition.name + (" · " + str(sects[enemy_sect].name) if enemy_definition.get("human", false) and not dreamt else "")
 	# A named foe (an avenger, an outlaw) goes by their own name.
 	if snapshot.battle.has("title"):
 		enemy_name = "%s · %s" % [snapshot.battle.title, enemy_definition.name]
@@ -142,6 +144,9 @@ func configure(snapshot: Dictionary, enemy_definition: Dictionary) -> void:
 	enemy = Actor.new()
 	enemy_art = _enemy_art(enemy_id, snapshot.battle)
 	enemy.configure(enemy_art, false)
+	# A shape made of something else (the dream's, of water) wears its colour all over.
+	if enemy_art.has("tint"):
+		enemy.modulate = Color(str(enemy_art.tint))
 	world.add_child(enemy)
 	if staggered:
 		enemy.set_pose("hit")

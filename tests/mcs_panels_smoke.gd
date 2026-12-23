@@ -220,6 +220,7 @@ func _challenge_page() -> void:
 	main.welcome_choice = {}
 	main._show_welcome()
 	await process_frame
+	main.welcome_choice.custom = true
 	WelcomeScreen.goto(main, 1)
 	await process_frame
 	await process_frame

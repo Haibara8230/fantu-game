@@ -312,7 +312,7 @@ func _scroll() -> void:
 	main.close_welcome()
 	main._show_welcome()
 	for button: Button in main.welcome_layer.find_children("*", "Button", true, false):
-		if button.text == "总览":
+		if button.text == "三 · 道号":
 			button.pressed.emit()
 			break
 	main.skip_intro.button_pressed = true

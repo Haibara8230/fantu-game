@@ -37,6 +37,7 @@ const Tianji = preload("res://scripts/core/tianji.gd")
 const Mijing = preload("res://scripts/core/mijing.gd")
 const Expedition = preload("res://scripts/core/expedition.gd")
 const Seclusion = preload("res://scripts/core/seclusion.gd")
+const Prologue = preload("res://scripts/core/prologue.gd")
 const Guishi = preload("res://scripts/core/guishi.gd")
 const Wuxiang = preload("res://scripts/core/wuxiang.gd")
 const Rival = preload("res://scripts/core/rival.gd")
@@ -625,6 +626,8 @@ func ascend_block() -> String:
 ## A retreat of `days` behind a door kept as `door` (seclusion.gd: "plain", "shut", "ajar"). What came of
 ## the days behind it stands in last_retreat for the telling (never saved).
 var last_retreat := {}
+## How the 序章's duel went (prologue.gd); only for the telling, never saved.
+var dream_won := false
 
 func cultivate(days: int, door: String = "plain") -> String:
 	var reason := blocked()
