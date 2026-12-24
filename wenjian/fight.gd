@@ -152,6 +152,8 @@ func _over() -> void:
 	Loot.drop(self, Gear.found(luck(), 1 if trial % 5 == 0 else 0, _rng), hero.position + Vector3(0.6, 0, 0.4))
 	if trial % 2 == 0:
 		give_book(hero.position + Vector3(-0.6, 0, 0.4))
+	if trial == 2 or trial % 4 == 0:
+		give_relic(hero.position + Vector3(0, 0, -0.7))
 	Me.d.trial = trial
 	Me.d.best = maxi(Me.d.best, trial)
 	Me.write()
@@ -326,6 +328,8 @@ func _land(f: Foe, power: float, push: float, heavy: bool, from := Vector3.INF) 
 		power *= 1.6
 	if hero.veiled:
 		power *= 1.5
+	if f.bound > 0.0:
+		power *= 1.25
 	var b := _roll(power, float(f.data.guard) + (50.0 if twist("stone") else 0.0))
 	var asked := Me.has("name") and not f.has_meta("named")
 	if asked:                                   # 问名
@@ -426,6 +430,8 @@ func hurt_hero(who: Foe, power: float, from: Vector3) -> bool:
 			hero.will = minf(100.0, hero.will + 6.0)
 		return false
 	var atk: float = Book.FOES["elder"].atk if not is_instance_valid(who) else who.atk
+	if is_instance_valid(who) and who.dull > 0.0:
+		power *= 0.65
 	var b := Book.blow(atk, power, Me.s.guard, 0.05, 1.5, randf(), randf())
 	b.amount = roundf(float(b.amount) * Me.mercy() * Me.ease_() * float(Me.s.tough))
 	tally.taken += b.amount
@@ -539,6 +545,8 @@ func _fell(f: Foe) -> void:
 		Loot.drop(self, left, f.position)
 	if _rng.randf() < float(Arts.LEAVES.get(f.kind, 0.0)) * (1.0 if f.data.get("boss", false) or world.trip else 0.6):
 		give_book(f.position + Vector3(0.5, 0, 0.3))
+	if world.trip and f.kind in ["alpha", "golem", "caller"] and _rng.randf() < 0.10 or f.data.get("boss", false) and trial == 0 and (Me.art("relic") == "" or _rng.randf() < 0.35):
+		give_relic(f.position + Vector3(-0.6, 0, 0.5))
 	if not small:
 		stop(0.09)
 	if Me.course == "tale" and (not small or _rng.randf() < 0.3):
@@ -587,6 +595,13 @@ func _thunder(f: Foe) -> void:
 ## A 秘籍 on the ground, unless there is nothing left to learn.
 func give_book(at: Vector3) -> void:
 	var b := Arts.found(Me.d.arts, _rng)
+	if not b.is_empty():
+		Loot.drop(self, b, at)
+
+
+## A 法宝, the same way.
+func give_relic(at: Vector3) -> void:
+	var b := Arts.found(Me.d.arts, _rng, true)
 	if not b.is_empty():
 		Loot.drop(self, b, at)
 

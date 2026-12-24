@@ -245,7 +245,7 @@ func _opened(_layer: CanvasLayer) -> void:
 
 func _live(delta: float) -> void:
 	_tick -= delta
-	if trip or _tick > 0.0 or talk.busy() or not fight.foes.is_empty() or fight.state != "roam":
+	if trip or ordeal or _tick > 0.0 or talk.busy() or not fight.foes.is_empty() or fight.state != "roam":
 		return
 	_tick = 2.1
 	_lit.light_energy *= 1.1

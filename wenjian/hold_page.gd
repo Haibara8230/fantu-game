@@ -142,9 +142,10 @@ func draw(full: Vector2, a: float) -> void:
 		_box(b, at == i + 1, q.no == "", a)
 		var k: float = (1.0 if q.no == "" else 0.5) * a
 		var tint := Menu.PALE
-		if part == "books":
-			tint = (Boons.TINT[Arts.ALL[q.id].grade] as Color).lerp(Color.WHITE, 0.25)
-			menu.draw_texture_rect(menu._arts.picture(q.id), Rect2(b.position + Vector2(10, 7), Vector2(60, 60)), false, Color(1, 1, 1, k))
+		if part == "books" or (q.id as String).begins_with("temper "):
+			var art := (q.id as String).trim_prefix("temper ")
+			tint = (Boons.TINT[Arts.ALL[art].grade] as Color).lerp(Color.WHITE, 0.25)
+			menu.draw_texture_rect(menu._arts.picture(art), Rect2(b.position + Vector2(10, 7), Vector2(60, 60)), false, Color(1, 1, 1, k))
 		elif part == "forge":
 			var it: Dictionary = Me.d.gear.on[(q.id as String).get_slice(" ", 1)]
 			tint = (Boons.TINT[it.grade] as Color).lerp(Color.WHITE, 0.2)
@@ -156,7 +157,7 @@ func draw(full: Vector2, a: float) -> void:
 			menu._text("%d 灵石" % q.cost, Vector2(b.end.x - 110, b.position.y + 38), 21, Color(Menu.GOLD, k), null, false)
 		elif part == "yard" and q.id in Me.d.hold.beaten:
 			menu._text("胜", Vector2(b.end.x - 60, b.position.y + 38), 34, Color(Menu.GOLD, k), menu._brush)
-	if part == "forge" and at > 0 and at <= o.size():
+	if part == "forge" and at > 0 and at <= o.size() and not (o[at - 1].id as String).begins_with("temper "):
 		_mods(Me.d.gear.on[(o[at - 1].id as String).get_slice(" ", 1)], Vector2(left, full.y - 128), a)
 	if _word_t < 3.0:
 		menu._text(_word, Vector2(full.x * 0.5, full.y - 176), 34, Color(Menu.GOLD, a * smoothstep(3.0, 2.2, _word_t)), menu._brush, true, 0.06)

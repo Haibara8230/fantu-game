@@ -1,5 +1,5 @@
 shader_type spatial;
-render_mode unshaded, blend_add, cull_disabled, depth_draw_never, shadows_disabled;
+render_mode unshaded, blend_add, fog_disabled, cull_disabled, depth_draw_never, shadows_disabled;
 // a blade made of light, drawn on a long quad. UV.y 0 = point, 1 = end of the tail
 uniform vec3 tint : source_color = vec3(0.16, 0.72, 0.90);
 uniform float tail = 1.0;

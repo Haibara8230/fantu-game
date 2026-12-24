@@ -11,6 +11,7 @@ static func open(world: Node3D, a: Vector3, b: Vector3, wide: float) -> void:
 		var mat := StandardMaterial3D.new()
 		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+		mat.disable_fog = true
 		mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 		mat.albedo_color = Color(1.6, 2.4, 2.6) if k == 0 else Color(0.10, 0.50, 0.62)
 		m.material_override = mat

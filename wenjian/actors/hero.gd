@@ -40,6 +40,7 @@ var ward := 0.0            # 不动如山: seconds during which blows are answer
 var _answered := false
 var _rings: Orbit
 var _defied := false
+var relic: Relic            # what hangs behind his shoulder, or null
 var _shaded := false        # 灰伞 has opened in this fight
 var _seen := 0.0
 var _drift := Vector3.ZERO
@@ -261,6 +262,9 @@ func _release() -> void:
 	var wide := 1.3 if move.slot == "array" and Me.has("grand") else 1.0
 	match move.slot:
 		"slash": _stroke()
+		"relic":
+			_carry()
+			relic.call_out(move, aim)
 		"rain":
 			_spell(1.0)
 			if Me.has("return") and move.id != "rain":
@@ -313,6 +317,16 @@ func _release() -> void:
 					g.power = move.power
 					g.radius = float(move.radius) * wide
 					world.add_child(g)
+
+
+## The treasure he has chosen is the one that hangs there.
+func _carry() -> void:
+	var id := Me.art("relic")
+	if is_instance_valid(relic):
+		if relic.id == id or relic.busy() and move.get("slot", "") != "relic":
+			return
+		relic.leave()
+	relic = Relic.bring(fight, id) if id != "" else null
 
 
 ## The left key.
@@ -590,11 +604,15 @@ func _unhandled_input(e: InputEvent) -> void:
 			KEY_Q: act("rain")
 			KEY_R: act("array")
 			KEY_SPACE: act("dodge")
+			KEY_E:
+				if world.near.is_empty() and act("relic"):
+					get_viewport().set_input_as_handled()
 			KEY_F: pill()
 
 
 func _process(delta: float) -> void:
 	_t += delta
+	_carry()
 	busy -= delta
 	hold = maxf(0.0, hold - delta)
 	safe = maxf(0.0, safe - delta)

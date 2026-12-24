@@ -2,7 +2,7 @@ class_name ArtsPage
 extends RefCounted
 ## The page of arts: a row for each key, what is known of it, and what the chosen one does. Menu draws it and passes the input on.
 
-const R := 50.0
+const R := 44.0
 
 var menu: Menu
 var row := 0
@@ -72,7 +72,7 @@ func draw(full: Vector2, a: float) -> void:
 	_spots.clear()
 	_no = maxf(0.0, _no - 0.016)
 	var left := full.x * 0.5 - 800.0
-	var high := minf(168.0, (full.y - 230.0) / 5.0)
+	var high := minf(168.0, (full.y - 230.0) / Arts.SLOTS.size())
 	for i in Arts.SLOTS.size():
 		var slot: String = Arts.SLOTS[i]
 		var y := 196.0 + i * high
@@ -81,7 +81,7 @@ func draw(full: Vector2, a: float) -> void:
 		menu.draw_line(Vector2(left, y + high * 0.5), Vector2(left + 860.0, y + high * 0.5), Color(Menu.PALE, 0.07 * a), 1.0)
 		var ids := Arts.of(slot)
 		for k in ids.size():
-			var c := Vector2(left + 220.0 + k * 170.0, y - 12)
+			var c := Vector2(left + 220.0 + k * minf(170.0, 640.0 / maxf(1.0, ids.size() - 1.0)), y - 12)
 			_spots.append([Rect2(c - Vector2.ONE * (R + 10), Vector2.ONE * (R + 10) * 2.0), i, k])
 			_one(ids[k], c, a, i == row and k == at, Me.art(slot) == ids[k])
 	var id := _id()
@@ -100,7 +100,7 @@ func draw(full: Vector2, a: float) -> void:
 		menu.draw_colored_polygon(PackedVector2Array([q + Vector2(-9, 0), q + Vector2(0, -9), q + Vector2(9, 0), q + Vector2(0, 9)]), Color(Menu.GOLD, a) if i < deep else Color(Menu.PALE, 0.15 * a))
 	var y := p.y + 232.0
 	if deep == 0:
-		for s: String in ["还没有读到这一本。", "拦路的人、难缠的东西身上会有，", "云游路上的市集也卖。"]:
+		for s: String in (["还没有得到这一件。", "领头的那些人，身上多半带着。"] if art.slot == "relic" else ["还没有读到这一本。", "拦路的人、难缠的东西身上会有，", "云游路上的市集也卖。"]):
 			menu._text(s, Vector2(p.x + 40, y), 23, Color(Menu.PALE, 0.7 * a), null, false)
 			y += 38.0
 		return
@@ -115,7 +115,7 @@ func draw(full: Vector2, a: float) -> void:
 		menu._text(l[1], Vector2(p.x + 220, y), 23, Color(Menu.PALE, 0.95 * a), null, false)
 		y += 38.0
 	y += 14.0
-	menu._text("再得一本，更进一重：%s" % ("间隔更短。" if art.slot == "dodge" else "威力加一成二。") if deep < Arts.TOP else "已到尽处。", Vector2(p.x + 40, y), 19, Color(Menu.GOLD, 0.8 * a), null, false)
+	menu._text(("再得一件，更进一重：%s" if art.slot == "relic" else "再得一本，更进一重：%s") % ("间隔更短。" if art.slot == "dodge" else "威力加一成二。") if deep < Arts.TOP else "已到尽处。", Vector2(p.x + 40, y), 19, Color(Menu.GOLD, 0.8 * a), null, false)
 	var hint := "正在用" if Me.art(art.slot) == id else "左键 换上"
 	if _no > 0.0:
 		hint = "交手的时候换不了。"

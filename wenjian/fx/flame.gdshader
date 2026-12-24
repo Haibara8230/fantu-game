@@ -1,5 +1,5 @@
 shader_type spatial;
-render_mode unshaded, blend_add, depth_draw_never, cull_disabled, shadows_disabled;
+render_mode unshaded, blend_add, fog_disabled, depth_draw_never, cull_disabled, shadows_disabled;
 // many small lamp flames in one mesh. COLOR.r = how bright, COLOR.g = its own beat. All lean one way.
 uniform vec3 lean = vec3(0.0, 0.0, -0.35);
 varying float on;

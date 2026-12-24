@@ -42,6 +42,7 @@ func _ready() -> void:
 	hm.albedo_color = Color(1.05, 1.2, 1.15)
 	hm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	hm.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	hm.disable_fog = true
 	hm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	hm.cull_mode = BaseMaterial3D.CULL_DISABLED
 	hm.no_depth_test = false

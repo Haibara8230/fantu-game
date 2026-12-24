@@ -176,6 +176,7 @@ static func glow_mat(colour: Color) -> StandardMaterial3D:
 	m.albedo_texture = dot()
 	m.albedo_color = colour
 	m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	m.disable_fog = true
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES

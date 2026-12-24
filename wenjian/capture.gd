@@ -482,10 +482,10 @@ func _menus() -> void:
 				world.menu.open("self")
 				world.menu._leaf = 3
 			"arts":
-				Me.d.arts = {"known": {"lotus": 3, "moon": 1, "dragon": 2, "blink": 1, "blaze": 4, "chain": 1}, "on": {"rain": "lotus", "array": "dragon"}}
+				Me.d.arts = {"known": {"lotus": 3, "moon": 1, "dragon": 2, "blink": 1, "blaze": 4, "chain": 1, "seal": 2, "rope": 1, "gourd": 1}, "on": {"rain": "lotus", "array": "dragon", "relic": "seal"}}
 				world.menu.open("self")
 				world.menu._leaf = 1
-				world.menu._arts.row = 1
+				world.menu._arts.row = 5
 				world.menu._arts.ready()
 			"worn":
 				var rng := RandomNumberGenerator.new()

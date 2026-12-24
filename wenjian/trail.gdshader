@@ -1,5 +1,5 @@
 shader_type spatial;
-render_mode unshaded, blend_add, cull_disabled, depth_draw_never, shadows_disabled;
+render_mode unshaded, blend_add, fog_disabled, cull_disabled, depth_draw_never, shadows_disabled;
 // UV.x: 1 fresh, 0 gone.  UV.y: 0 at the guard, 1 past the point of the blade.
 uniform vec3 tint = vec3(0.10, 0.50, 0.66);
 uniform vec3 edge_tint = vec3(0.55, 0.95, 1.0);

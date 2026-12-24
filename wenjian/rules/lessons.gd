@@ -10,6 +10,7 @@ const ALL := {
 	"slash": [["左键"], "出剑，朝着鼠标指的方向。按住不放，三剑相连"],
 	"rain": [["Q"], "灵技，耗真气"],
 	"cleave": [["右键"], "绝技，正面一大片"],
+	"relic": [["E"], "祭出法宝"],
 	"rise": [["T"], "修为满了，打坐突破"],
 	"self": [["C"], "看一看新得的东西"],
 	"talk": [["E"], "说话、查看、进出"],
@@ -41,6 +42,7 @@ static func fits(id: String, st: Dictionary, learnt: Array) -> bool:
 		"slash": return at_blows
 		"rain": return at_blows and "slash" in learnt and st.qi >= 30.0
 		"cleave": return at_blows and "rain" in learnt and st.qi >= 45.0
+		"relic": return at_blows and st.get("relic", false) and "slash" in learnt
 		"rise": return st.sit
 		"self": return st.new and not at_blows
 	return false

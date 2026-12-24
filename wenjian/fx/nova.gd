@@ -9,6 +9,8 @@ var power := 1.0
 var push := 4.0
 var chill := 0.0
 var fire := 0.0
+var dull := 0.0             # seconds during which whoever it touched strikes weaker
+var empty := false          # only to be seen
 var tint := Color(0.10, 0.55, 0.75)
 var edge := Color(0.7, 1.0, 1.1)
 var _t := 0.0
@@ -51,7 +53,7 @@ func _process(delta: float) -> void:
 	var r := 1.0 - (1.0 - u) * (1.0 - u)
 	_mat.set_shader_parameter("grow", r)
 	_mat.set_shader_parameter("fade", 1.0 - smoothstep(seconds, seconds * 1.8, _t))
-	if _t < seconds * 1.1:
+	if _t < seconds * 1.1 and not empty:
 		for f in fight.foes.duplicate():
 			if f in _hit or not is_instance_valid(f) or f.dead:
 				continue
@@ -59,6 +61,7 @@ func _process(delta: float) -> void:
 				_hit.append(f)
 				if fight.strike(f, power, push, true, position):
 					f.chill = maxf(f.chill, chill)
+					f.dull = maxf(f.dull, dull)
 					if fire > 0.0:
 						f.burn(fire)
 		for o in fight.orbs.duplicate():

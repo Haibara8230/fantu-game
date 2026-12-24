@@ -1,5 +1,5 @@
 shader_type spatial;
-render_mode unshaded, blend_add, cull_disabled, depth_draw_never, shadows_disabled;
+render_mode unshaded, blend_add, fog_disabled, cull_disabled, depth_draw_never, shadows_disabled;
 // a crescent of sword light, lying flat and flying point-forward (+Y of the quad)
 uniform sampler2D streak : repeat_enable, filter_linear_mipmap;
 uniform float life = 0.0;

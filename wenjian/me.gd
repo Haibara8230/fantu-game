@@ -66,6 +66,8 @@ func peek(c: String) -> Dictionary:
 
 ## 万剑归宗 has to be learnt first in the story.
 func knows(move: String) -> bool:
+	if move == "relic":
+		return art("relic") != ""
 	return move != "array" or course == "trial" or d.flags.has("swords")
 
 
@@ -132,9 +134,13 @@ func receive(it: Dictionary, hud: Hud) -> void:
 	var word := ""
 	if it.has("art"):
 		var deep := Arts.learn(d.arts, it.art)
+		var tool: bool = Arts.ALL[it.art].slot == "relic"
+		var first := tool and art("relic") == ""
+		if first:
+			Arts.choose(d.arts, it.art)
 		write()
 		if hud:
-			hud.got(it, "新功法　按 C 换上" if deep == 1 else "第%s重" % Hud.han(deep))
+			hud.got(it, "已祭炼　交手时按 E" if first else ("新法宝" if tool else "新功法") + "　按 C 换上" if deep == 1 else "第%s重" % Hud.han(deep))
 		return
 	if not d.gear.on.has(it.slot):
 		d.gear.on[it.slot] = it

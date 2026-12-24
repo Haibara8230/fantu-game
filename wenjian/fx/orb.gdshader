@@ -1,5 +1,5 @@
 shader_type spatial;
-render_mode unshaded, blend_add, cull_back, depth_draw_never, shadows_disabled;
+render_mode unshaded, blend_add, fog_disabled, cull_back, depth_draw_never, shadows_disabled;
 uniform sampler2D noise : repeat_enable;
 uniform vec3 tint : source_color = vec3(1.0, 0.07, 0.04);
 uniform vec3 heart : source_color = vec3(1.0, 0.72, 0.45);

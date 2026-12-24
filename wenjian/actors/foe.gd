@@ -12,6 +12,8 @@ var full := 1.0
 var atk := 1.0
 var chill := 0.0            # seconds of frost left
 var fire := 0.0             # seconds it goes on burning
+var bound := 0.0            # seconds it cannot stir
+var dull := 0.0             # seconds during which its blows are weaker
 var _sear := 0.0
 var ghost := 1.0            # the pale part of the health bar, which follows late
 var facing := 0.0
@@ -90,10 +92,14 @@ func _process(delta: float) -> void:
 			mat.set_shader_parameter("gone", _gone)
 		chill = maxf(0.0, chill - delta)
 		_smoulder(delta)
-		var pace := (0.68 if chill > 0.0 else 1.0) * (1.2 if fight.twist("swift") else 1.0)
+		dull = maxf(0.0, dull - delta)
+		bound = maxf(0.0, bound - delta)
+		var pace := 0.0 if bound > 0.0 else (0.68 if chill > 0.0 else 1.0) * (1.2 if fight.twist("swift") else 1.0)
 		anim.speed_scale = pace
 		mat.set_shader_parameter("frost", minf(chill, 0.6))
-		if state == "slip":
+		if bound > 0.0:
+			t -= delta
+		elif state == "slip":
 			_leave()
 		else:
 			_think(delta * pace)
@@ -126,6 +132,18 @@ var wings := false          # not bound to the ground
 
 func hand() -> Vector3:
 	return (_skel.global_transform * _skel.get_bone_global_pose(_palm)).origin
+
+
+## Held where it stands. False when nothing can hold it now: it is in the middle of something, or has no body to hold.
+func bind(seconds: float) -> bool:
+	if dead or state == "enter" or fight.world.ordeal:
+		return false
+	if state != "hurt":
+		_stagger()
+	if state != "hurt":
+		return false
+	bound = maxf(bound, seconds * (0.40 if data.get("boss", false) else 1.0))
+	return true
 
 
 func burn(seconds: float) -> void:

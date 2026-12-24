@@ -344,7 +344,7 @@ func soon(who: String, seconds: float) -> void:
 
 
 func _speak_up(delta: float) -> void:
-	if _due == "" or quiet() or hero.dead:
+	if _due == "" or ordeal or quiet() or hero.dead:
 		return
 	_due_in -= delta
 	if _due_in <= 0.0:
@@ -377,7 +377,7 @@ func _reach() -> void:
 
 ## 打坐突破, whenever the 修为 is there and nobody is hunting him.
 func may_sit() -> bool:
-	return Me.course == "tale" and Me.ready_to_rise() and fight.foes.is_empty() and _due == "" and ordeal == null and not quiet() and not hero.dead
+	return Me.course == "tale" and Me.ready_to_rise() and fight.state == "roam" and fight.foes.is_empty() and _due == "" and ordeal == null and not quiet() and not hero.dead
 
 
 func _unhandled_input(e: InputEvent) -> void:
@@ -965,6 +965,7 @@ func motes(at: Vector3, colour: Color, amount: int, life: float, size: float, sp
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	mat.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
 	mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	mat.disable_fog = true
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	mat.albedo_texture = _tex("dot.png")
 	mat.vertex_color_use_as_albedo = true

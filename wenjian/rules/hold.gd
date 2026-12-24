@@ -7,7 +7,7 @@ class_name Hold
 
 const PARTS := {
 	"hall": {"name": "正厅", "verb": "重修正厅", "gives": ["能住人了。气血加五分，供桌前可以上香。", "檐下挂起灯。气血再加五分，别处可以修到二重。", "匾额重新挂上。气血再加五分，别处可以修到三重。"]},
-	"forge": {"name": "剑炉", "verb": "重起剑炉", "gives": ["可以重铸身上的行装：主词条只升不降，其余重来。", "可以升品，最高到绝品。", "可以升到天品，附一道改命。"]},
+	"forge": {"name": "剑炉", "verb": "重起剑炉", "gives": ["可以祭炼法宝；可以重铸身上的行装，主词条只升不降，其余重来。", "可以升品，最高到绝品。", "可以升到天品，附一道改命。"]},
 	"books": {"name": "书阁", "verb": "重建书阁", "gives": ["学过的功法可以在这里参悟，最深三重。", "最深五重。", "每走完一程云游，抄回一本秘籍。"]},
 	"herbs": {"name": "药圃", "verb": "开一方药圃", "gives": ["每走完一程云游，熟两颗回春丹。", "熟三颗。", "熟五颗。"]},
 	"yard": {"name": "练功坪", "verb": "平整练功坪", "gives": ["攻击加三分。可以在这里坐忘，与旧对手再打一场。", "攻击再加三分。能想起的对手更多。", "攻击再加三分。能让他们两个一起来。"]},
@@ -120,11 +120,15 @@ static func offers(d: Dictionary, part: String) -> Array:
 				if l >= 2 and int(it.grade) < 4:
 					var most := 3 if l == 2 else 4
 					out.append(_offer(d, "lift " + slot, "升品　" + Gear.title(it), "%s品升到%s品，词条都留着。" % [Boons.GRADE[it.grade], Boons.GRADE[int(it.grade) + 1]], LIFT[it.grade], "" if int(it.grade) < most else "炉子还不够好。"))
+			for id: String in Arts.of("relic"):
+				var deep := Arts.layer(d.arts, id)
+				if deep > 0 and deep < Arts.TOP:
+					out.append(_offer(d, "temper " + id, "祭炼　" + Arts.ALL[id].name, "第%s重 → 第%s重，威力加一成二。" % [["一", "二", "三", "四", "五"][deep - 1], ["一", "二", "三", "四", "五"][deep]], study(id, deep), "" if deep < [0, 2, 4, 5][l] else "炉子还不够好。"))
 		"books":
 			var most: int = [0, 3, 5, 5][l]
 			for id: String in Arts.ALL:
 				var deep := Arts.layer(d.arts, id)
-				if deep > 0 and deep < Arts.TOP:
+				if Arts.ALL[id].slot != "relic" and deep > 0 and deep < Arts.TOP:
 					out.append(_offer(d, id, Arts.ALL[id].name, "第%s重 → 第%s重" % [["一", "二", "三", "四", "五"][deep - 1], ["一", "二", "三", "四", "五"][deep]], study(id, deep), "" if deep < most else "书阁里的书还不够。"))
 		"herbs":
 			out.append(_offer(d, "pick", "收药", "熟了 %d 颗回春丹。" % int(d.hold.crop) if int(d.hold.crop) > 0 else "还没有熟。走完一程云游再来。", 0, "" if int(d.hold.crop) > 0 else "还没有熟。"))
@@ -161,6 +165,8 @@ static func act(d: Dictionary, part: String, id: String, rng: RandomNumberGenera
 				return INCENSE[id][0] + "　点上了"
 			"forge":
 				var slot := id.get_slice(" ", 1)
+				if id.begins_with("temper"):
+					return "%s　第%s重" % [Arts.ALL[slot].name, ["一", "二", "三", "四", "五"][Arts.learn(d.arts, slot) - 1]]
 				var it: Dictionary = d.gear.on[slot]
 				d.gear.on[slot] = Gear.recast(it, rng) if id.begins_with("cast") else Gear.lift(it, rng)
 				return "成了　" + Gear.title(d.gear.on[slot])

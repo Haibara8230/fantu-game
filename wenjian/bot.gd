@@ -43,7 +43,9 @@ func _process(delta: float) -> void:
 	var d := f.position - h.position
 	d.y = 0.0
 	h.aim = f.position
-	if h.will >= 100.0 and (f.data.get("boss", false) or fight.foes.size() >= 2) and f.state != "enter":
+	if (f.data.get("boss", false) or fight.foes.size() >= 2) and d.length() < 6.0 and f.state != "enter" and h.act("relic"):
+		pass
+	elif h.will >= 100.0 and (f.data.get("boss", false) or fight.foes.size() >= 2) and f.state != "enter":
 		h.act("array")
 	elif h.qi > 40.0 and d.length() < 5.5 and h.act("cleave"):
 		pass
@@ -62,7 +64,7 @@ func _weather(h: Hero, w: Tempest) -> bool:
 		h.script_dir = Vector3.ZERO
 		h.aim = h.position + Vector3(0, 0, 1)
 		if skill > 0.25 or fmod(_t, 1.4) < 0.7:
-			for s: String in ["array", "cleave", "rain", "slash"]:
+			for s: String in ["array", "relic", "cleave", "rain", "slash"]:
 				if h.act(s):
 					break
 		return true
@@ -94,7 +96,8 @@ static func dress_up() -> void:
 		Me.set_meta("read", Me.d.arts.known.size())
 		for slot: String in Arts.SLOTS:
 			var ids := Arts.of(slot).filter(func(id: String) -> bool: return Arts.layer(Me.d.arts, id) > 0)
-			Arts.choose(Me.d.arts, ids[randi() % ids.size()])
+			if not ids.is_empty():
+				Arts.choose(Me.d.arts, ids[randi() % ids.size()])
 	for i in range(Me.d.gear.bag.size() - 1, -1, -1):
 		var it: Dictionary = Me.d.gear.bag[i]
 		if Gear.score(it) > Gear.score(Me.d.gear.on.get(it.slot, {})):

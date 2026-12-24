@@ -4,7 +4,7 @@ extends Control
 
 const GOLD := Color(0.86, 0.72, 0.44)
 const PALE := Color(0.90, 0.93, 0.93)
-const SKILLS := [["slash", "左键", 52.0], ["rain", "Q", 52.0], ["cleave", "右键", 52.0], ["dodge", "空格", 52.0], ["array", "R", 66.0]]
+const SKILLS := [["slash", "左键", 52.0], ["rain", "Q", 52.0], ["cleave", "右键", 52.0], ["dodge", "空格", 52.0], ["relic", "E", 52.0], ["array", "R", 66.0]]
 
 var fight: Fight
 var boss: Foe
@@ -154,6 +154,7 @@ func _teach(real: float) -> void:
 	_lesson_t += real
 	var st := {"foes": fight.foes.size(), "near": not w.near.is_empty(), "qi": h.qi, "will": h.will if Me.knows("array") else 0.0, "hp": h.hp / float(Me.s.hp),
 		"pill": int(Me.d.bag.get("pill", 0)), "threat": fight.foes.any(func(f: Foe) -> bool: return f.threat() != Vector3.ZERO), "sit": w.may_sit(),
+		"relic": Me.knows("relic") and float(h.cool.get("relic", 0.0)) <= 0.0,
 		"new": not Me.d.gear.on.is_empty() or not Me.d.arts.known.is_empty()}
 	if _lesson != "":
 		if _lesson_t > Lessons.LASTS:
@@ -390,7 +391,7 @@ func _found(full: Vector2) -> void:
 			_tex[n] = load("res://ui/gear/%s.jpg" % n)
 		draw_texture_rect(_tex[n], Rect2(p + Vector2(6, 6), Vector2(72, 72)), false, Color(1, 1, 1, a))
 		draw_rect(Rect2(p + Vector2(6, 6), Vector2(72, 72)), Color(c, a), false, 2.0)
-		_text("秘籍 · " + Arts.ALL[it.art].name if it.has("art") else Gear.title(it), p + Vector2(94, 28), 25, Color(c.lerp(Color.WHITE, 0.2), a), false)
+		_text(("法宝 · " if Arts.ALL[it.art].slot == "relic" else "秘籍 · ") + Arts.ALL[it.art].name if it.has("art") else Gear.title(it), p + Vector2(94, 28), 25, Color(c.lerp(Color.WHITE, 0.2), a), false)
 		_text("%s　%s" % [Boons.GRADE[it.grade], _got[i][1]], p + Vector2(94, 60), 18, Color(PALE, 0.75 * a), false)
 
 
@@ -445,7 +446,7 @@ func _beside() -> void:
 
 
 func _skills(h: Hero, full: Vector2) -> void:
-	var x := full.x * 0.5 - 250.0
+	var x := full.x * 0.5 - (312.0 if Me.knows("relic") else 250.0)
 	for s: Array in SKILLS:
 		if not Me.knows(s[0]):
 			continue

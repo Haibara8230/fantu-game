@@ -1,5 +1,5 @@
 shader_type spatial;
-render_mode blend_add, unshaded, depth_draw_never, shadows_disabled;
+render_mode blend_add, fog_disabled, unshaded, depth_draw_never, shadows_disabled;
 // the formation: light lives in the carved strokes and travels round the rings
 uniform sampler2D mask : filter_linear_mipmap_anisotropic;
 uniform vec3 tint : source_color = vec3(0.10, 0.62, 0.80);

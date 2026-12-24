@@ -1,5 +1,5 @@
 shader_type spatial;
-render_mode unshaded, blend_add, cull_disabled, depth_draw_never, shadows_disabled;
+render_mode unshaded, blend_add, fog_disabled, cull_disabled, depth_draw_never, shadows_disabled;
 // a warning drawn on the ground: fills from the middle, bites when it is full. shape 0 = circle, 1 = lane
 uniform sampler2D noise : repeat_enable;
 uniform vec3 tint : source_color = vec3(0.95, 0.045, 0.02);

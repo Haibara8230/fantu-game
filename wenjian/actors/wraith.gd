@@ -18,6 +18,7 @@ func _dress(mi: MeshInstance3D) -> void:
 		var m := StandardMaterial3D.new()
 		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+		m.disable_fog = true
 		m.albedo_color = Color(0.9, 0.55, 1.6)
 		mi.set_surface_override_material(k, m)
 	var l := OmniLight3D.new()

@@ -1,5 +1,5 @@
 shader_type spatial;
-render_mode unshaded, blend_add, cull_disabled, depth_draw_never, shadows_disabled;
+render_mode unshaded, blend_add, fog_disabled, cull_disabled, depth_draw_never, shadows_disabled;
 // one petal of the fire lotus: COLOR.r runs 0 at the root to 1 at the tip, COLOR.g is the distance from the middle line
 uniform float power = 1.0;
 void fragment() {

@@ -15,7 +15,7 @@ const ROUNDS := {
 	15: [["aim", 5], ["march", 3], ["eye", 3], ["mind", 1], ["rain", 3], ["blade", 1]],
 }
 const SHARE := {"aim": 0.15, "rain": 0.15, "march": 0.13, "eye": 0.24, "blade": 0.55}       # of his whole health
-const CUTS := {"slash": 0.075, "rain": 0.14, "cleave": 0.24, "array": 0.55, "dodge": 0.0}      # what each move takes off the last one
+const CUTS := {"slash": 0.075, "rain": 0.14, "cleave": 0.24, "array": 0.55, "relic": 0.20, "dodge": 0.0}      # what each move takes off the last one
 const GRACE := ["无垢", "从容", "带伤"]
 const GIFT := [0.05, 0.03, 0.01]            # health and blow, for good
 

@@ -1,5 +1,5 @@
 shader_type spatial;
-render_mode unshaded, blend_add, cull_disabled, depth_draw_never, shadows_disabled;
+render_mode unshaded, blend_add, fog_disabled, cull_disabled, depth_draw_never, shadows_disabled;
 // a ring of sword light running outward over the ground
 uniform sampler2D noise : repeat_enable, filter_linear_mipmap;
 uniform vec3 tint = vec3(0.10, 0.55, 0.75);

@@ -215,7 +215,7 @@ func _live(delta: float) -> void:
 				_kid.home = atan2(d.x, d.z)
 		return
 	_tick -= delta
-	if trip or _tick > 0.0 or talk.busy() or not fight.foes.is_empty() or fight.state != "roam" or _kid == null or Me.d.flags.has("ch6_done"):
+	if trip or ordeal or _tick > 0.0 or talk.busy() or not fight.foes.is_empty() or fight.state != "roam" or _kid == null or Me.d.flags.has("ch6_done"):
 		return
 	_tick = 1.5
 	fight.hud.word(at(BOY.x, BOY.y, 1.5), Hud.count(_said))

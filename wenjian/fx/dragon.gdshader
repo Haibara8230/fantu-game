@@ -1,5 +1,5 @@
 shader_type spatial;
-render_mode unshaded, blend_add, cull_disabled, depth_draw_never, shadows_disabled;
+render_mode unshaded, blend_add, fog_disabled, cull_disabled, depth_draw_never, shadows_disabled;
 // the dragon's body: UV.x runs along it in metres, UV.y across. COLOR.a thins it toward the tail
 uniform float power = 1.0;
 void fragment() {
