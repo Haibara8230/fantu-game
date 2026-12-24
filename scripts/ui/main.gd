@@ -625,7 +625,7 @@ func _arrange(screen: String) -> void:
 			# The panel and the task scroll lie over the world, which darkens behind them.
 			_ground_here()
 			shade.color.a = 0.72
-			_place_window(0.0, 1.0, 22.0, -60.0, 40.0)
+			_place_window(0.0, 1.0, 22.0, -44.0, 40.0)
 	scenery.enabled = scenery_enabled
 	scenery.follow(ArtLibrary.scenery(), int(session.world.day))
 	tab_row.visible = TAB_GROUPS.has(screen)

@@ -733,6 +733,14 @@ func _run() -> void:
 		main.open_person("storyteller")
 		check(_button("离开") != null and _texts(main.center, "Label").contains(main.session.person("storyteller").name), "the storyteller profile keeps its name and exit beside interaction choices")
 		main.close_person()
+	# The first of them is a scene; what comes every three years after is told at once.
+	main.session.world.flags.erase("night_seen")
+	main.session.pending_event = {"id": "night_market", "day": int(main.session.world.day)}
+	main.render()
+	check(_button("随意逛逛") == null and _button("继续") != null, "the first night market is played out")
+	main.session.pending_event = {}
+	main.render()
+	main.session.world.flags["night_seen"] = true
 	main.session.pending_event = {"id": "night_market", "day": int(main.session.world.day)}
 	main.render()
 	check(_has_art("yunxi_night_market") and _button("随意逛逛") != null and main.window.get_global_rect().position.y > 360, "an event fills the screen with its illustration, its words and choices in a box along the bottom")

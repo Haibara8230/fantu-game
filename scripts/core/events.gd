@@ -720,7 +720,8 @@ static func telling(s) -> String:
 	var ways: Dictionary = definition.get("tellings", {})
 	var own: Array = ways.get(str(values.get("enemy", "")), [])
 	var choices: Array = own if not own.is_empty() else [str(definition.get("text", ""))] + ways.get("any", [])
-	if choices.size() == 1:
+	# Played out as a scene (a first time), it ends in its own words.
+	if choices.size() == 1 or not scene(s).is_empty():
 		return str(choices[0]).format(values)
 	# In turn, from one that differs from life to life: none comes back before the others were heard.
 	var enemy := "" if own.is_empty() else str(values.enemy)

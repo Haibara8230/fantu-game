@@ -300,7 +300,10 @@ static func _resource_entries(resources: Dictionary, content) -> Array:
 static func _corner(ui, stage: Control, text: String, color: Color, effects: Array = []) -> PanelContainer:
 	var box := PanelContainer.new()
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	box.add_theme_stylebox_override("panel", ui.style(Color(0.04, 0.09, 0.08, 0.65), Color(color, 0.2), 4))
+	var frame: StyleBoxFlat = ui.style(Color(0.04, 0.09, 0.08, 0.65), Color(color, 0.2), 5)
+	frame.content_margin_left = 11
+	frame.content_margin_right = 11
+	box.add_theme_stylebox_override("panel", frame)
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 6)
 	column.mouse_filter = Control.MOUSE_FILTER_IGNORE

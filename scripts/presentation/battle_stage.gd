@@ -188,6 +188,14 @@ func configure(snapshot: Dictionary, enemy_definition: Dictionary) -> void:
 		world.move_child(other, 0)
 		others.append(other)
 	if enemy_id.begins_with("tribulation"):
+		# The sky above the clouds, behind the health bars, which the storm itself leaves clear.
+		var above := ColorRect.new()
+		above.color = Color(0.13, 0.14, 0.22, 0.93)
+		above.show_behind_parent = true
+		above.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(above)
+		above.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+		above.offset_bottom = Storm.TOP + 1.0
 		storm = Storm.new()
 		add_child(storm)
 	overlay.z_index = 20

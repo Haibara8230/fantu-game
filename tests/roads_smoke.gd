@@ -213,6 +213,11 @@ func _homes() -> void:
 ## What is met again and again is told in several ways, each whole, and stays the same while it stands open.
 func _tellings() -> void:
 	var game := _game()
+	# The first night market is a scene and ends in its own words; the later ones take turns.
+	game.pending_event = {"id": "night_market", "day": 1}
+	check(not Events.scene(game).is_empty() and Events.telling(game) == str(game.content.events.night_market.text), "a scene ends in its own words")
+	game.choose_event("stroll")
+	check(game.has_flag("night_seen"), "seen once")
 	var ways: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/tellings.json"))
 	for event_id: String in ways:
 		if event_id.begins_with("_"):
