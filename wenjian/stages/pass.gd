@@ -7,6 +7,7 @@ var _asleep: Array[Node3D] = []
 
 
 func _build() -> void:
+	snowy = true
 	peace = true
 	place = "玄霄宗山门"
 	cam_dist = 19.0

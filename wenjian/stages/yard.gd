@@ -13,6 +13,7 @@ var _lu: Foe
 
 
 func _build() -> void:
+	snowy = true
 	peace = true
 	place = "玄霄宗外门"
 	cam_dist = 19.5

@@ -258,6 +258,7 @@ func plum(at_: Vector3, tall: float, turn: float, radius := 0.0, seed_ := 1) -> 
 	var body := hold.get_child(0) as MeshInstance3D
 	body.scale *= Vector3(0.80, 1.0, 0.80)
 	body.position *= Vector3(0.80, 1.0, 0.80)
+	_dress(body, "plum", Color(1.0, 0.92, 0.95))
 	var pts := (body.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX] as PackedVector3Array)
 	var box := body.mesh.get_aabb()
 	var rng := RandomNumberGenerator.new()
@@ -279,7 +280,7 @@ func plum(at_: Vector3, tall: float, turn: float, radius := 0.0, seed_ := 1) -> 
 	mm.mesh = quad
 	var xs: Array[Transform3D] = []
 	var mid := Vector2(box.get_center().x, box.get_center().z)
-	while xs.size() < 2000:
+	while xs.size() < 900:
 		var p := pts[rng.randi() % pts.size()]
 		var up := (p.y - box.position.y) / box.size.y
 		var out := Vector2(p.x, p.z).distance_to(mid) / (box.size.x * 0.5)

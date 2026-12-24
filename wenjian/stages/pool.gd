@@ -8,6 +8,7 @@ var _he: Foe
 
 
 func _build() -> void:
+	snowy = true
 	place = "寒潭"
 	peace = true
 	cam_dist = 18.5

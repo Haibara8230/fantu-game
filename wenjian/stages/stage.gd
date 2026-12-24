@@ -32,6 +32,7 @@ const GROWN := ["snowfir", "snowrock", "bamboo", "sgate", "slamp", "hall", "towe
 var _veil: ColorRect
 var _screens: Array = []    # tall things that may hide the hero: mesh, place, half width, height
 var faded: Array[String] = []     # models that show here almost without colour
+var snowy := false         # snow lies on the leaves
 var trip := false           # on a walk: the place is only scenery, its own story keeps silent
 var sky := ""               # another hour or weather than the place was made in (see Weather)
 var night := 0.0: set = _set_night       # 1 while the black umbrella hangs over everything (see Founder)
@@ -270,6 +271,8 @@ func _see_through(delta: float) -> void:
 				want = 0.72
 		if m.transparency != want:
 			m.transparency = move_toward(m.transparency, want, delta * 3.5)
+			if m.has_node("leaves"):
+				(m.get_node("leaves") as MeshInstance3D).set_instance_shader_parameter("thin", m.transparency)
 
 
 ## A foe has died here.
@@ -593,6 +596,8 @@ func prop(n: String, at: Vector3, tall: float, turn := 0.0, tint := Color(1, 1, 
 	if mesh.get_surface_count() > 1:
 		m.set_surface_override_material(1, stone(Color(0.62, 0.62, 0.62), 0.8))
 	hold.add_child(m)
+	if n in SPRIGS:
+		_dress(m, n, tint)
 	if tall > 1.9 and lean == Vector3.ZERO:
 		var flat := maxf(box.size.x, box.size.z * thin) * k * 0.42
 		_screens.append([m, hold.global_position, flat, tall])
@@ -600,6 +605,34 @@ func prop(n: String, at: Vector3, tall: float, turn := 0.0, tint := Color(1, 1, 
 		var w := hold.global_position
 		solids.append(Vector3(w.x, w.z, radius))
 	return hold
+
+
+## Which sprigs a tree is dressed in. The cards are made by mkleaves.py and lie in art/leaves.
+const SPRIGS := {"osman": "osman", "maple": "maple", "maple2": "maple", "fir": "fir", "fir2": "fir", "pine": "pine", "willow": "willow", "bamboo": "bamboo", "snowfir": "fir", "hbloom": "cherry", "plum": "plum"}
+const HUES := {"pine": Vector3(0.42, 0.56, 0.58), "osman": Vector3(1.0, 1.0, 0.86), "snowfir": Vector3(0.62, 0.74, 0.78), "bamboo": Vector3(0.74, 0.80, 0.66)}
+
+
+func _dress(m: MeshInstance3D, n: String, tint: Color) -> void:
+	var key := "leaves " + n
+	if not _cache.has(key):
+		var root := (load("res://art/leaves/%s.glb" % n) as PackedScene).instantiate()
+		_cache[key] = (root.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).mesh
+		root.free()
+	var l := MeshInstance3D.new()
+	l.name = "leaves"
+	l.mesh = _cache[key]
+	l.lod_bias = 128.0            # fewer corners would tear the cards
+	l.extra_cull_margin = 0.5
+	l.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF          # the hard leaves inside do that
+	var mat := ShaderMaterial.new()
+	mat.shader = load("res://fx/leaf.gdshader")
+	mat.set_shader_parameter("sprigs", _tex("leaves/%s.png" % SPRIGS[n]))
+	mat.set_shader_parameter("tint", Vector3(tint.r, tint.g, tint.b) * (HUES.get(n, Vector3.ONE) as Vector3))
+	mat.set_shader_parameter("keep", 0.16 if n == "pine" else 0.38)
+	mat.set_shader_parameter("snow", 1.0 if n == "snowfir" else ((0.3 if n == "plum" else 0.75) if snowy else 0.0))
+	mat.set_shader_parameter("ash", 0.85 if n in faded else 0.0)
+	l.set_surface_override_material(0, mat)
+	m.add_child(l)
 
 
 ## Iron links hanging between two points.
