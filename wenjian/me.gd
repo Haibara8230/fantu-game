@@ -2,7 +2,7 @@ extends Node
 ## The player's own record: stage, 修为, what was chosen, what was done. Autoloaded as `Me`.
 
 const FILES := {"trial": "user://save.json", "tale": "user://tale.json"}      # 试剑 and the story are kept apart
-const FRESH := {"version": 1, "level": 0, "xp": 0, "boons": [], "trial": 0, "best": 0, "salt": 0, "chapter": 1, "flags": {}, "bag": {}, "gear": {"on": {}, "bag": []}, "place": "", "volume": 0.8, "music": 0.7, "full": false}
+const FRESH := {"version": 1, "level": 0, "xp": 0, "boons": [], "trial": 0, "best": 0, "salt": 0, "chapter": 1, "flags": {}, "bag": {}, "gear": {"on": {}, "bag": []}, "place": "", "trip": {"on": false, "seed": 0, "trail": [], "next": -1, "hp": 1.0, "done": 0, "got": 0}, "volume": 0.8, "music": 0.7, "full": false}
 const SHARED := ["volume", "music", "full"]
 
 var d: Dictionary = FRESH.duplicate(true)
@@ -217,6 +217,7 @@ static func sound(raw: Variant) -> Dictionary:
 	out.level = clampi(out.level, 0, Realm.STAGES.size() - 1)
 	out.boons = out.boons.filter(func(b: Variant) -> bool: return b is String and Boons.ALL.has(b))
 	out.gear = Gear.sound(out.gear)
+	out.trip = Trip.sound(out.trip)
 	out.chapter = clampi(out.chapter, 1, Lore.CHAPTERS)
 	out.version = 1
 	return out

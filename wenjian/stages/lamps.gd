@@ -257,7 +257,7 @@ func _live(delta: float) -> void:
 		if q[2] < 0:
 			var l: OmniLight3D = q[0]
 			l.set_meta("e", move_toward(float(l.get_meta("e")), 0.10, delta * 1.6))
-	if fight.state != "roam" or fight.foes.is_empty() or _left == 0:
+	if trip or fight.state != "roam" or fight.foes.is_empty() or _left == 0:
 		return
 	# the ash keeps coming while a stand still burns
 	_more -= delta

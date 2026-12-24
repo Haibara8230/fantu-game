@@ -30,6 +30,7 @@ const GROWN := ["snowfir", "snowrock", "bamboo", "sgate", "slamp", "hall", "towe
 
 var _veil: ColorRect
 var _screens: Array = []    # tall things that may hide the hero: mesh, place, half width, height
+var trip := false           # on a walk: the place is only scenery, its own story keeps silent
 var _leaving := false
 var _due := ""            # a conversation that starts by itself in a moment
 var _due_in := 0.0
@@ -37,6 +38,8 @@ var _t := 0.0
 
 
 func _ready() -> void:
+	trip = Me.next.get("trip", false)
+	Tale.road = trip
 	ground = Node3D.new()
 	add_child(ground)
 	fight = Fight.new()
@@ -76,7 +79,8 @@ func _ready() -> void:
 	add_child(cam)
 	cam.make_current()
 	focus = hero.position
-	_opened(layer)
+	if not trip:
+		_opened(layer)
 	var args := OS.get_cmdline_user_args()
 	if has_meta("driven"):
 		pass
@@ -86,8 +90,101 @@ func _ready() -> void:
 		c.set("args", args)
 		add_child(c)
 	else:
-		_begin()
+		start_here()
 	_move_camera(1.0)
+
+
+func start_here() -> void:
+	if trip:
+		_travel()
+	else:
+		_begin()
+
+
+## A stage of a walk (云游): a fight, a meeting, a fire, a market.
+func _travel() -> void:
+	Me.use("tale")
+	Tale.road = true
+	var n := Trip.here(Me.d.trip)
+	if n.is_empty():
+		go("terrace")
+		return
+	var from: Array = Trip.PLACES[n.place][1]
+	var p: Array = from[n.roll % from.size()]
+	hero.position = hold_in(ground.to_global(Vector3(p[0], 0, p[1])))
+	focus = hero.position
+	hero.hp = maxf(1.0, float(Me.s.hp) * float(Me.d.trip.hp))
+	hero.ghost = Me.d.trip.hp
+	fight.state = "roam"
+	fight.hud.title(n.name)
+	fight.cleared.connect(_road_clear)
+	if n.kind in ["fight", "elite", "boss"]:
+		peace = false
+		fight.stage(Trip.plan(n, Me.d.trip.done, Me.d.level, Me.s))
+		return
+	peace = true
+	fight.snd.music("calm", -15.0)
+	if n.kind == "rest":
+		soon("rest", 1.6)
+		return
+	var ids := Road.MEET.keys()
+	var id: String = "market" if n.kind == "market" else ids[n.roll % ids.size()]
+	var who: String = "man" if n.kind == "market" else Road.MEET[id]
+	if who == "":
+		soon(id, 1.8)
+		return
+	var at := hold_in(hero.position + Vector3(3.0, 0, -1.6))
+	if at.distance_to(hero.position) < 1.8:
+		at = hold_in(hero.position + Vector3(-3.0, 0, -0.6))
+	var q := person(who, at, {"granny": 1.5, "xiaoman": 1.3, "lu": 1.84}.get(who, 1.74), rad_to_deg(atan2(hero.position.x - at.x, hero.position.z - at.z)))
+	q.who = id
+
+
+## The last wave of a stage is down.
+func _road_clear() -> void:
+	var n := Trip.here(Me.d.trip)
+	if n.is_empty():
+		return
+	peace = true
+	fight.snd.music("calm", -14.0)
+	var got := Trip.prize(n, Me.d.trip.done)
+	Me.gain(got.xp)
+	hero.heal(0.10)
+	fight.hud.word(hero.position + Vector3(0, 2.2, 0), "修为 +%d" % got.xp)
+	if not got.gear.is_empty():
+		Loot.drop(fight, Gear.found(got.gear[0], got.gear[1], fight._rng), hero.position + Vector3(1.0, 0, 0.5))
+	soon("@road", 3.0)
+
+
+## This stage is done with: the map opens, or the walk is over.
+func _road_on() -> void:
+	var n := Trip.here(Me.d.trip)
+	if n.is_empty():
+		return
+	Trip.passed(Me.d.trip, hero.hp / float(Me.s.hp))
+	Me.write()
+	if Me.d.trip.on:
+		menu.open("trip")
+		return
+	fight.hud.close_chapter("第%s程　走完了" % Hud.han(int(Me.d.trip.done)), "拦路的人让开了。前面还有山，山后面还有。")
+
+
+## Somewhere a foe may come from: in reach of the eye, not on top of him.
+func open_spot() -> Vector3:
+	var best := hero.position
+	var far := 0.0
+	for i in 20:
+		var a := randf() * TAU
+		var p := hold_in(hero.position + Vector3(sin(a) * 6.4, 0, cos(a) * 4.6) * randf_range(0.85, 1.1), 0.5)
+		var d := p.distance_to(hero.position)
+		if fight.foes.any(func(f: Foe) -> bool: return f.position.distance_to(p) < 1.4):
+			d *= 0.5
+		if d > far:
+			far = d
+			best = p
+		if d > 4.2:
+			break
+	return best
 
 
 ## The place itself: ground, walls, lights. Sets hero.position.
@@ -146,6 +243,15 @@ func felled(_f: Foe) -> void:
 func _told(to: String) -> void:
 	if to in ["@town", "@wood", "@terrace", "@pass", "@yard", "@pool", "@cliff", "@lamps", "@peak"]:
 		go(to.trim_prefix("@"), {"tale": true})
+	elif to == "@road":
+		_road_on()
+	elif to == "@road_fight":
+		var n := Trip.here(Me.d.trip)
+		n.kind = "elite"
+		peace = false
+		for p in people:
+			p.visible = false
+		fight.stage(Trip.plan(n, Me.d.trip.done, Me.d.level, Me.s))
 
 
 ## Something to look at (word 查看) or to go through (word 离开).
@@ -174,7 +280,10 @@ func _speak_up(delta: float) -> void:
 	if _due_in <= 0.0:
 		var who := _due
 		_due = ""
-		talk.begin(who)
+		if who.begins_with("@"):
+			_told(who)
+		else:
+			talk.begin(who)
 
 
 func _reach() -> void:
@@ -500,6 +609,11 @@ func enter(n: int) -> void:
 func after(won: bool) -> void:
 	if menu.page != "":
 		return
+	if not won and trip:
+		Trip.failed(Me.d.trip)
+		Me.write()
+		go("terrace")
+		return
 	if not won:
 		if Me.course == "tale":
 			Me.falls += 1
@@ -528,6 +642,8 @@ func _go_on() -> void:
 	hero.hp = minf(Me.s.hp, hero.hp + float(Me.s.hp) * 0.5)
 	hero.ghost = hero.hp / float(Me.s.hp)
 	hero.qi = Me.s.qi
+	if trip and Me.d.trip.on and int(Me.d.trip.next) < 0:
+		menu.open("trip")
 	if Me.course == "trial":
 		fight.again(fight.trial + 1)
 

@@ -129,7 +129,7 @@ func _vanish() -> void:
 
 ## In the story he is beaten, not dead: what follows is a conversation.
 func _die(away: Vector3) -> void:
-	if not fight.plan.get("story", false):
+	if not fight.plan.get("story", false) or fight.world.trip:
 		super(away)
 		return
 	dead = true

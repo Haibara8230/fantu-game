@@ -269,7 +269,10 @@ func take(b: Dictionary, from: Vector3, force: float, heavy := false) -> bool:
 	return super(b, from, force * 0.5, heavy)
 
 
-func _die(_away: Vector3) -> void:
+func _die(away: Vector3) -> void:
 	for l: Foe in lamps():
 		l.take({"amount": 99999.0, "crit": false}, l.position + Vector3.RIGHT, 0.0)
-	give_in()
+	if fight.world.trip:
+		super(away)
+	else:
+		give_in()

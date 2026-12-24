@@ -134,14 +134,14 @@ func _process(delta: float) -> void:
 				names.append_array(["wolf", "wolf"])
 			for i in names.size():
 				var at: Array = Book.STAIRS[i % 6] if names[i] in ["wolf", "alpha"] else Book.SPOTS[i % 4]
-				spawn(names[i], world.ground.to_global(Vector3(at[0], 0, at[1])))
+				spawn(names[i], world.open_spot() if plan.get("road", false) else world.ground.to_global(Vector3(at[0], 0, at[1])))
 			if "wolf" in names:
 				snd.play("howl", -10.0)
 
 
 ## How kind chance is to him: later trials, higher stages.
 func luck() -> float:
-	return 0.35 * trial + 1.0 * plan.get("twists", []).size() if trial > 0 else 0.4 * float(Me.d.level)
+	return 0.35 * trial + 1.0 * plan.get("twists", []).size() if trial > 0 else 0.4 * float(Me.d.level) + (float(Me.d.trip.done) if world.trip else 0.0)
 
 
 func spawn(kind: String, at: Vector3) -> Foe:
@@ -157,7 +157,8 @@ func spawn(kind: String, at: Vector3) -> Foe:
 		"xie": f = Master.new()
 		_: f = Wolf.new()
 	f.setup(self, kind)
-	f.strengthen(plan.get("hp", 1.0), plan.get("atk", 1.0))
+	var fit: Array = plan.get("fit", {}).get(kind, [1.0, 1.0])
+	f.strengthen(float(plan.get("hp", 1.0)) * float(fit[0]), float(plan.get("atk", 1.0)) * float(fit[1]))
 	world.add_child(f)
 	f.position = at
 	f.fell.connect(_fell)
@@ -337,7 +338,7 @@ func _erupt(q: Array) -> void:
 
 func _fell(f: Foe) -> void:
 	hero.qi = minf(Me.s.qi, hero.qi + 12.0)
-	var xp := int(f.data.xp * (0.75 + 0.05 * trial if trial > 0 else 1.0))
+	var xp := int(f.data.xp * (0.75 + 0.05 * trial if trial > 0 else (0.45 if world.trip else 1.0)))
 	gained += xp
 	Me.gain(xp)
 	if Me.has("blood"):
@@ -354,7 +355,8 @@ func _fell(f: Foe) -> void:
 		var n := int(3 + f.data.xp * 0.12)
 		Me.d.bag["stone"] = int(Me.d.bag.get("stone", 0)) + n
 		hud.word(f.global_position + Vector3(0, 0.8, 0), "灵石 +%d" % n)
-	world.felled(f)
+	if not world.trip:
+		world.felled(f)
 	if f.data.get("boss", false):
 		Engine.time_scale = 0.25
 		_stop = 0.9

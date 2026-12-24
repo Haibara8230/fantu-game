@@ -40,6 +40,7 @@ func begin(who: String) -> void:
 
 
 func _go(id: String) -> void:
+	id = Tale.toss(id)
 	if id == "" or id.begins_with("@"):
 		node = ""
 		_open = 0.0
@@ -71,6 +72,13 @@ func _next() -> void:
 		_shown = 0.0
 		return
 	var got := Tale.settle(node)
+	var h: Hero = world.hero
+	if n.has("heal"):
+		h.heal(n.heal)
+		got.append("气血　+%d%%" % roundi(float(n.heal) * 100.0))
+	if n.has("hurt"):
+		h.hp = maxf(1.0, h.hp - float(Me.s.hp) * float(n.hurt))
+		got.append("气血　−%d%%" % roundi(float(n.hurt) * 100.0))
 	if not got.is_empty():
 		_gains = got
 		_gain_t = 0.0

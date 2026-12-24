@@ -18,6 +18,7 @@ var _font: Font
 var _brush: Font
 var _pics := {}
 var _worn: GearPage
+var _road: TripPage
 var _leaf := 0              # of the page "self": 0 the man, 1 what he wears
 var _spots: Array[Rect2] = []
 
@@ -27,6 +28,7 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_worn = GearPage.new(self)
+	_road = TripPage.new(self)
 	_font = load("res://ui/LXGWWenKaiLite-Medium.ttf")
 	_brush = load("res://ui/MaShanZheng.ttf")
 	for q: Array in [["左键", "slash"], ["Q", "rain"], ["右键", "cleave"], ["空格", "dodge"], ["R", "array"]]:
@@ -48,6 +50,8 @@ func open(p: String) -> void:
 				_items.append(["tale_on", Tale.TITLES[int(tale.chapter)]])
 			elif tale.place != "" and not tale.flags.has("ch%d_done" % int(tale.chapter)):
 				_items.append(["tale", "续前缘"])
+			if tale.flags.has("ch1_done"):
+				_items.append(["trip", "云游　第%s程%s" % [Hud.han(int(tale.trip.done) + 1), "　续" if tale.trip.on else ""]])
 			_items.append(["tale_new", "第一章　旧账"])
 			if int(tried.trial) > 0 or int(tried.level) > 0:
 				_items.append(["go", "试剑　续第%s问" % Hud.han(int(tried.trial) + 1)])
@@ -58,6 +62,9 @@ func open(p: String) -> void:
 			get_tree().paused = true
 		"settings":
 			_items = [["music", ""], ["volume", ""], ["full", ""], ["back", "返回"]]
+		"trip":
+			_items = []
+			_road.ready()
 		"self":
 			_items = []
 			get_tree().paused = true
@@ -89,14 +96,18 @@ func _input(e: InputEvent) -> void:
 		return
 	if page in ["choose"] and _t < 0.7:
 		return
+	if page == "trip":
+		get_viewport().set_input_as_handled()
+		_road.input(e)
+		return
 	if page == "self":
 		get_viewport().set_input_as_handled()
 		if e is InputEventKey and e.pressed and not e.echo and e.physical_keycode in [KEY_C, KEY_TAB, KEY_ESCAPE]:
 			open("")
 		elif e is InputEventKey and e.pressed and not e.echo and e.physical_keycode in [KEY_Q, KEY_E]:
-			_turn_leaf(1 - _leaf)
+			_turn_leaf(posmod(_leaf + (1 if e.physical_keycode == KEY_E else -1), 3))
 		elif e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT and _spots.any(func(r: Rect2) -> bool: return r.has_point(e.position)):
-			_turn_leaf(0 if _spots[0].has_point(e.position) else 1)
+			_turn_leaf(_spots.find_custom(func(r: Rect2) -> bool: return r.has_point(e.position)))
 		elif _leaf == 1:
 			_worn.input(e)
 		return
@@ -172,6 +183,17 @@ func _press(way: int) -> void:
 			Me.use("tale")
 			world.go(Tale.turn_page(), {"tale": true})
 			page = ""
+		"trip":
+			Me.use("tale")
+			if not Me.d.trip.on:
+				Trip.start(Me.d, randi() % 1000000)
+				Me.write()
+			var n := Trip.here(Me.d.trip)
+			if n.is_empty():
+				open("trip")
+			else:
+				world.go(n.place, {"trip": true})
+				page = ""
 		"tale_new":
 			Me.use("tale")
 			Me.begin_again()
@@ -231,6 +253,8 @@ func _draw() -> void:
 			if page == "pause":
 				var got := (Me.d.boons as Array).map(func(b: String) -> String: return Boons.ALL[b].name)
 				_text("　".join(got) if not got.is_empty() else "尚未改命", Vector2(full.x * 0.5, full.y * 0.86), 21, Color(GOLD, a))
+		"trip":
+			_road.draw(full, a)
 		"self":
 			_self(full, a)
 		"choose":
@@ -244,13 +268,13 @@ func _draw() -> void:
 ## Who he is now: picture, stage, numbers, what fate gave him, what he carries.
 func _self(full: Vector2, a: float) -> void:
 	draw_rect(Rect2(Vector2.ZERO, full), Color(0.012, 0.018, 0.026, 0.88 * a))
-	for i in 2:
-		var r := Rect2(full.x * 0.5 - 170 + i * 180, 62, 160, 52)
+	for i in 3:
+		var r := Rect2(full.x * 0.5 - 260 + i * 180, 42, 160, 52)
 		_spots.append(r)
-		_text(["人物", "行装"][i], r.get_center(), 34, Color(GOLD if i == _leaf else PALE, a if i == _leaf else 0.5 * a), _brush, true, 0.05)
+		_text(["人物", "行装", "行囊"][i], r.get_center(), 34, Color(GOLD if i == _leaf else PALE, a if i == _leaf else 0.5 * a), _brush, true, 0.05)
 		if i == _leaf:
 			draw_line(Vector2(r.position.x + 20, r.end.y + 4), Vector2(r.end.x - 20, r.end.y + 4), Color(GOLD, 0.8 * a), 2.0)
-	_text("Q / E 翻页　C 合上", Vector2(full.x - 150, 88), 20, Color(PALE, 0.6 * a))
+	_text("Q / E 翻页　C 合上", Vector2(full.x - 150, 68), 20, Color(PALE, 0.6 * a))
 	if _leaf == 1:
 		_worn.draw(full, a)
 		return
@@ -261,43 +285,50 @@ func _self(full: Vector2, a: float) -> void:
 	var w := h * pic.get_width() / pic.get_height()
 	draw_texture_rect(pic, Rect2(40.0 - 30.0 * (1.0 - a), full.y - h, w, h), false, Color(1, 1, 1, a))
 	var x := full.x * 0.42
-	_text("沈砚", Vector2(x, 130), 92, Color(PALE, a), _brush, false, 0.05)
-	_text(Realm.title(Me.d.level), Vector2(x + 230, 142), 34, Color(GOLD, a), null, false)
+	if _leaf == 2:
+		_bag(x, full, a)
+		return
+	_text("沈砚", Vector2(x, 176), 84, Color(PALE, a), _brush, false, 0.05)
+	_text(Realm.title(Me.d.level), Vector2(x + 212, 186), 34, Color(GOLD, a), null, false)
 	var need := Realm.need(Me.d.level)
 	var part := clampf(float(Me.d.xp) / need, 0.0, 1.0)
-	draw_rect(Rect2(x, 196, 520, 8), Color(1, 1, 1, 0.10 * a))
-	draw_rect(Rect2(x, 196, 520 * part, 8), Color(0.80, 0.62, 0.26, a))
-	_text("修为 %d / %d" % [int(Me.d.xp), need] if not Realm.is_last(Me.d.level) else "修为圆满", Vector2(x + 545, 200), 20, Color(PALE, 0.8 * a), null, false)
+	draw_rect(Rect2(x, 238, 520, 8), Color(1, 1, 1, 0.10 * a))
+	draw_rect(Rect2(x, 238, 520 * part, 8), Color(0.80, 0.62, 0.26, a))
+	_text("修为 %d / %d" % [int(Me.d.xp), need] if not Realm.is_last(Me.d.level) else "修为圆满", Vector2(x + 545, 242), 20, Color(PALE, 0.8 * a), null, false)
 	var stats := [["气血", "%d" % Me.s.hp], ["攻击", "%d" % Me.s.atk], ["护体", "%d" % Me.s.guard], ["会心", "%d%%" % roundi(Me.s.crit * 100.0)], ["回气", "%.1f" % Me.s.qi_regen]]
 	for i in stats.size():
-		var p := Vector2(x + i * 172.0, 262)
+		var p := Vector2(x + i * 172.0, 292)
 		_text(stats[i][0], p, 20, Color(PALE, 0.6 * a), null, false)
 		_text(stats[i][1], p + Vector2(0, 38), 34, Color(PALE, a), null, false)
-	_rule(x, 350, full.x - 90.0, "改命", a)
-	var y := 400.0
+	_rule(x, 386, full.x - 90.0, "改命", a)
 	if (Me.d.boons as Array).is_empty():
-		_text("命数未改。", Vector2(x, y), 22, Color(PALE, 0.55 * a), null, false)
-		y += 40.0
+		_text("命数未改。", Vector2(x, 436), 22, Color(PALE, 0.55 * a), null, false)
 	var two := (full.x - 90.0 - x) * 0.5
+	var rows := ceili((Me.d.boons as Array).size() / 2.0)
+	var high := minf(64.0, (full.y - 470.0) / maxf(1.0, rows))
 	for i in (Me.d.boons as Array).size():
 		var b: Dictionary = Boons.ALL[Me.d.boons[i]]
-		var p := Vector2(x + (i % 2) * two, 400.0 + (i / 2) * 64.0)
+		var p := Vector2(x + (i % 2) * two, 436.0 + (i / 2) * high)
 		_text(b.name, p, 26, Color((Boons.TINT[b.grade] as Color).lerp(Color.WHITE, 0.2), a), null, false)
-		_text(b.text, p + Vector2(0, 28), 16, Color(PALE, 0.62 * a), null, false)
-		y = p.y + 64.0
-	if Me.course == "tale":
-		_rule(x, y + 14.0, full.x - 90.0, "行囊", a)
-		y += 62.0
-		if Me.d.flags.has("mended"):
-			_text("问尘", Vector2(x, y), 26, Color(GOLD, a), null, false)
-			_text("家传的剑。老秦接回了三寸。攻击加一成五。", Vector2(x + 190, y + 2), 18, Color(PALE, 0.7 * a), null, false)
-			y += 42.0
-		for k: String in Lore.ITEMS:
-			var n := int(Me.d.bag.get(k, 0))
-			if n > 0:
-				_text(Lore.ITEMS[k][0] + (" ×%d" % n if n > 1 else ""), Vector2(x, y), 26, Color(GOLD, a), null, false)
-				_text(Lore.ITEMS[k][1], Vector2(x + 190, y + 2), 18, Color(PALE, 0.7 * a), null, false)
-				y += 42.0
+		_text(b.text, p + Vector2(0, 26), 16, Color(PALE, 0.62 * a), null, false)
+
+
+## What he carries, one thing to a line.
+func _bag(x: float, full: Vector2, a: float) -> void:
+	_rule(x, 150, full.x - 90.0, "行囊", a)
+	var all := []
+	if Me.d.flags.has("mended"):
+		all.append(["问尘", "家传的剑。老秦接回了三寸。攻击加一成五。"])
+	for k: String in Lore.ITEMS:
+		var n := int(Me.d.bag.get(k, 0))
+		if n > 0:
+			all.append([Lore.ITEMS[k][0] + (" ×%d" % n if n > 1 else ""), Lore.ITEMS[k][1]])
+	if all.is_empty():
+		_text("空的。", Vector2(x, 214), 22, Color(PALE, 0.55 * a), null, false)
+	for i in all.size():
+		var p := Vector2(x, 214.0 + i * minf(76.0, (full.y - 280.0) / all.size()))
+		_text(all[i][0], p, 28, Color(GOLD, a), null, false)
+		_text(all[i][1], p + Vector2(0, 30), 18, Color(PALE, 0.7 * a), null, false)
 
 
 func _rule(x: float, y: float, to: float, word: String, a: float) -> void:

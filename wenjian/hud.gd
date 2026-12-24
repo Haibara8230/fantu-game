@@ -158,7 +158,7 @@ func _bar(at: Vector2, size: Vector2, v: float, late: float, c: Color) -> void:
 
 
 func _draw() -> void:
-	if clean or fight.state == "still" or fight.world.menu.page == "self":
+	if clean or fight.state == "still" or fight.world.menu.page in ["self", "trip"]:
 		return
 	var h := fight.hero
 	var cam := get_viewport().get_camera_3d()
@@ -184,7 +184,8 @@ func _draw() -> void:
 	if fight.world.talk.busy():
 		return
 	_found(full)
-	_twists(full)
+	if fight.state == "fight":
+		_twists(full)
 	_self(h)
 	if not fight.world.peace and not fight.world.talk.busy():
 		_skills(h, full)
@@ -214,7 +215,7 @@ func _twists(full: Vector2) -> void:
 	for i in ids.size():
 		var q: Array = Book.TWISTS[ids[i]]
 		var fresh := 1.0 - smoothstep(2.0, 5.0, fight.clock)
-		var p := Vector2(full.x - 60.0, 60.0 + i * 44.0)
+		var p := Vector2(full.x - 60.0, 60.0 + i * 44.0 + (50.0 if fight.world.trip else 0.0))
 		var l := _font.get_string_size(q[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x
 		draw_polygon(PackedVector2Array([Vector2(p.x - l - 190, p.y - 20), Vector2(full.x, p.y - 20), Vector2(full.x, p.y + 20), Vector2(p.x - l - 190, p.y + 20)]), PackedColorArray([Color(0, 0, 0, 0), Color(0.02, 0.03, 0.04, 0.62), Color(0.02, 0.03, 0.04, 0.62), Color(0, 0, 0, 0)]))
 		_text(q[1], Vector2(p.x - l, p.y), 20, PALE, false)
@@ -293,6 +294,8 @@ func _tale(full: Vector2, cam: Camera3D) -> void:
 		return
 	var y := 60.0
 	var mark := Tale.first(Tale.book().GOALS)
+	if w.trip:
+		mark = "云游　第%s程　%s / %s" % [han(int(Me.d.trip.done) + 1), han(mini(Me.d.trip.trail.size() + 1, Trip.ROWS)), han(Trip.ROWS)]
 	for q: Array in [[mark, PALE, 24]] + (Tale.book().SIDE as Array).filter(func(s: Array) -> bool: return Tale.holds(s[0])).map(func(s: Array) -> Array: return [s[1], Color(0.70, 0.78, 0.80), 21]):
 		var s: String = q[0]
 		var l := _font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, q[2]).x
@@ -334,11 +337,11 @@ func _over(full: Vector2) -> void:
 	draw_rect(Rect2(Vector2.ZERO, full), Color(0.01, 0.015, 0.02, 0.55 * a))
 	var c := full * 0.5 - Vector2(0, 90)
 	_glyph("胜" if _end == 1 else "败", c - Vector2(0, 40), 210, Color(0.92, 0.80, 0.48, a) if _end == 1 else Color(0.74, 0.18, 0.13, a))
-	_text("" if fight.trial == 0 and _end == 1 else "第%s问，过。" % han(fight.trial) if _end == 1 else "剑还在手里，人已经站不起来了。", c + Vector2(0, 118), 28, Color(PALE, a))
+	_text("" if fight.trial == 0 and _end == 1 else "第%s问，过。" % han(fight.trial) if _end == 1 else ("这一程到此为止。修为、行装都还在。" if fight.world.trip else "剑还在手里，人已经站不起来了。"), c + Vector2(0, 118), 28, Color(PALE, a))
 	var y: Dictionary = fight.tally
 	var part := minf(1.0, float(Me.d.xp) / Realm.need(Me.d.level))
 	_text("%s　修为 +%d" % [Realm.title(Me.d.level), fight.gained], c + Vector2(0, 172), 24, Color(PALE, a))
 	if a > 0.5:
 		_bar(c + Vector2(-210, 196), Vector2(420, 12), part, 0.0, Color(0.80, 0.62, 0.26))
 	_text("用时 %d 秒　　出手命中 %d　　会心 %d　　闪过 %d　　受伤 %d" % [int(fight.clock), y.hits, y.crits, y.dodged, int(y.taken)], c + Vector2(0, 244), 21, Color(GOLD, a))
-	_text(("回车 " + ("突破" if Me.ready_to_rise() else "下一问") if _end == 1 else "回车 再战") + "　　Esc 回标题", c + Vector2(0, 300), 22, Color(PALE, a * 0.8))
+	_text(("回车 " + ("突破" if Me.ready_to_rise() else "下一问") if _end == 1 else ("回车 回去养伤" if fight.world.trip else "回车 再战")) + "　　Esc 回标题", c + Vector2(0, 300), 22, Color(PALE, a * 0.8))

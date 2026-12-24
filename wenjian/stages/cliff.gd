@@ -240,7 +240,7 @@ func _opened(_layer: CanvasLayer) -> void:
 
 
 func _live(_delta: float) -> void:
-	if Me.course != "tale" or fight.state != "roam" or quiet() or not fight.foes.is_empty():
+	if trip or Me.course != "tale" or fight.state != "roam" or quiet() or not fight.foes.is_empty():
 		return
 	var x := ground.to_local(hero.position).x
 	if x > -4.2 and not Me.d.flags.has("c3_cliff_b"):

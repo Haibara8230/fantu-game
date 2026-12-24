@@ -45,6 +45,8 @@ func _begin() -> void:
 
 
 func _live(_delta: float) -> void:
+	if trip:
+		return
 	if fight.state != "roam" or quiet() or hero.dead or not fight.foes.is_empty():
 		return
 	var x := ground.to_local(hero.position).x

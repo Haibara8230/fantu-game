@@ -5,9 +5,12 @@ const OPENS := ["town", "pass", "cliff"]          # where each chapter begins
 const TITLES := ["第一章　旧账", "第二章　白伞", "第三章　封山"]
 
 
+static var road := false            # on a walk (云游) the book is another one
+
+
 ## The chapter being played: a script with START, NODES, GOALS and SIDE.
 static func book() -> GDScript:
-	return books()[clampi(int(Me.d.chapter), 1, Lore.CHAPTERS) - 1]
+	return Road if road else books()[clampi(int(Me.d.chapter), 1, Lore.CHAPTERS) - 1]
 
 
 static func books() -> Array[GDScript]:
@@ -33,6 +36,14 @@ static func title() -> String:
 
 static func node(id: String) -> Dictionary:
 	return book().NODES[id]
+
+
+## "~0.6 a b" is a throw of the dice between two nodes; anything else is itself.
+static func toss(id: String) -> String:
+	if not id.begins_with("~"):
+		return id
+	var q := id.trim_prefix("~").split(" ")
+	return q[1] if randf() < float(q[0]) else q[2]
 
 
 static func holds(c: Dictionary) -> bool:
@@ -75,6 +86,9 @@ static func settle(id: String) -> Array[String]:
 		Me.d.flags[f] = true
 	if "mended" in n.get("set", []):
 		out.append("问尘　攻击加一成五")
+	if n.has("xp"):
+		Me.gain(n.xp)
+		out.append("修为　+%d" % n.xp)
 	if n.has("gear"):
 		var rng := RandomNumberGenerator.new()
 		rng.randomize()
@@ -116,7 +130,7 @@ static func faults() -> Array[String]:
 	var bad: Array[String] = []
 	if books().size() != Lore.CHAPTERS or TITLES.size() != Lore.CHAPTERS:
 		bad.append("chapters do not add up")
-	for b: GDScript in books():
+	for b: GDScript in books() + [Road]:
 		bad.append_array(_faults(b))
 	return bad
 
@@ -137,7 +151,9 @@ static func _faults(from: GDScript) -> Array[String]:
 				bad.append("%s speaker %s" % [id, s[0]])
 		var on := [n.get("to", "")]
 		for a: Array in n.get("ask", []):
-			on.append(a[1])
+			on.append_array((a[1] as String).trim_prefix("~").split(" ").slice(1) if (a[1] as String).begins_with("~") else [a[1]])
+		if n.has("ask") and n.ask.all(func(a: Array) -> bool: return a.size() > 2 and not (a[2] as Dictionary).is_empty()):
+			bad.append("%s may have no answer" % id)
 		for t: String in on:
 			seen[t] = true
 			if t != "" and not t.begins_with("@") and not from.NODES.has(t):

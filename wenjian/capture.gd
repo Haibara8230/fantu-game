@@ -26,6 +26,8 @@ func _process(delta: float) -> void:
 		_save()
 	elif args[0] == "tale":
 		_tale()
+	elif args[0] == "trip":
+		_trip()
 	elif args[0] == "talk":
 		_talk()
 	elif args[0] == "models":
@@ -268,7 +270,7 @@ func _keys() -> void:
 
 
 func _menus() -> void:
-	const PAGES := ["title", "settings", "pause", "choose", "self", "worn", "won"]
+	const PAGES := ["title", "settings", "pause", "choose", "self", "worn", "road", "full", "bag", "won"]
 	if f % 260 == 1 and i < PAGES.size():
 		get_tree().paused = false
 		Me.d.best = 6
@@ -284,6 +286,24 @@ func _menus() -> void:
 				Me.d.boons = ["frost", "gold", "nine", "burn", "defy"]
 				Me.refresh()
 				world.menu.open("self")
+			"road":
+				Me.d.trip = {"on": true, "seed": 5, "trail": [], "next": -1, "hp": 0.72, "done": 1, "got": 0}
+				var rows := Trip.map(5, 1)
+				for n in 4:
+					var may := Trip.open(Me.d.trip, rows)
+					Me.d.trip.trail.append(may[n % may.size()])
+				Me.d.bag.stone = 86
+				world.menu.open("trip")
+			"full":
+				Me.course = "tale"
+				Me.d.boons = Boons.ALL.keys().slice(0, 17)
+				Me.d.flags.mended = true
+				Me.d.bag = {"token": 1, "charm": 1, "pill": 3, "stone": 120, "coin": 1, "knot": 1, "half": 1, "white": 1, "herb": 1, "temper": 2}
+				world.menu._leaf = 0
+				world.menu.open("self")
+			"bag":
+				world.menu.open("self")
+				world.menu._leaf = 2
 			"worn":
 				var rng := RandomNumberGenerator.new()
 				rng.seed = 8
@@ -442,6 +462,124 @@ func _tale() -> void:
 			did.step += 1
 
 
+## Walks (云游) one after another, from the end of chapter one: every meeting is answered, every fight fought by the bot.
+##   trip DIR SKILL SEED WALKS
+func _trip() -> void:
+	if get_parent() != get_tree().root:
+		reparent.call_deferred(get_tree().root)
+		return
+	if not did.has("on"):
+		did["on"] = true
+		seed(int(args[3]))
+		did["bad"] = []
+		did["log"] = []
+		did["walks"] = 0
+		for k in 300:
+			_map_ok(k)
+		Me.course = "tale"
+		Me.begin_again()
+		Me.d.level = 5
+		Me.d.boons = ["edge", "gold", "clear", "blood"]
+		Me.d.bag = {"pill": 2, "stone": 40}
+		Me.d.flags = {"ch1_done": true, "swords": true, "mended": true}
+		Me.refresh()
+		_set_out()
+		return
+	var w: Node3D = did.w
+	if w == null or not is_instance_valid(w) or not w.is_inside_tree():
+		return
+	did["here"] = float(did.get("here", 0.0)) + get_process_delta_time()
+	for c in args:
+		if c.begins_with("clip=") and int(c.trim_prefix("clip=")) == (Me.d.trip.trail as Array).size() + 1 and f % 3 == 0 and i < 400:
+			get_viewport().get_texture().get_image().save_jpg(args[1] + "/trip_%s_%04d.jpg" % [c.trim_prefix("clip="), i], 0.92)
+			i += 1
+	if w.hero.dead:
+		if w.fight.hud._end == 2 and w.fight.hud._end_t > 1.0:
+			w.after(false)
+			did.w = null
+			_trip_over("fell at %s" % " ".join((did.log as Array).slice(-1)))
+		return
+	if w.fight.hud._end == 3:
+		did.walks += 1
+		did.log.append("|walk %d, %s, stone %d|" % [did.walks, Realm.title(Me.d.level), int(Me.d.bag.get("stone", 0))])
+		if int(did.walks) >= int(args[4]):
+			_trip_over("done")
+		else:
+			_set_out()
+		return
+	if did.here > 200.0:
+		did.bad.append("stuck")
+		_trip_over("stuck in %s, page '%s', node '%s', state %s, foes %d, near %s" % [did.place, w.menu.page, w.talk.node, w.fight.state, w.fight.foes.size(), str(w.near)])
+		return
+	if w.menu.page == "choose":
+		var pick: String = w.menu.cards[randi() % w.menu.cards.size()]
+		w.menu.page = ""
+		w.menu.chosen.emit(pick)
+		return
+	if w.menu.page == "trip":
+		if Me.ready_to_rise():
+			w.menu.page = ""
+			w.sit()
+			return
+		_choose_way(w)
+		return
+	if w.talk.busy():
+		if w.talk.asking:
+			w.talk.at = randi() % w.talk._asks.size()
+		w.talk._shown = 999.0
+		w.talk._next()
+		return
+	if w.near.has("who"):
+		w.hero.script_dir = Vector3.ZERO
+		w.talk.begin(w.near.who)
+	elif w.fight.foes.is_empty() and not w.people.is_empty() and w.people[0].visible:
+		w.hero.script_dir = _round(w, w.people[0].global_position)
+
+
+func _set_out() -> void:
+	Trip.start(Me.d, randi() % 1000000)
+	var rows := Trip.map(Me.d.trip.seed, Me.d.trip.done)
+	Me.d.trip.next = randi() % rows[0].size()
+	Me.next = {"trip": true}
+	_note(Trip.here(Me.d.trip))
+	_open_place(Trip.here(Me.d.trip).place)
+
+
+func _choose_way(w: Node3D) -> void:
+	var held: Dictionary = Me.sound(JSON.parse_string(JSON.stringify(Me.d)))
+	if JSON.stringify(held.trip) != JSON.stringify(Me.d.trip):
+		did.bad.append("the walk does not survive the file: %s / %s" % [str(held.trip), str(Me.d.trip)])
+	w.menu._road.at = randi() % w.menu._road._open.size()
+	w.menu._road._t = 1.0
+	Me.next = {"trip": true}
+	w.menu._road.go()
+	_note(Trip.here(Me.d.trip))
+
+
+func _note(n: Dictionary) -> void:
+	did.log.append("%s@%s:%d%%" % [n.kind, n.place, 100.0 * float(Me.d.trip.hp)])
+
+
+func _map_ok(seed_: int) -> void:
+	var rows := Trip.map(seed_, seed_ % 5)
+	if str(rows) != str(Trip.map(seed_, seed_ % 5)) or rows.size() != Trip.ROWS or rows[-1].size() != 1:
+		did.bad.append("map %d is not itself" % seed_)
+	for r in rows.size() - 1:
+		for k in rows[r + 1].size():
+			if not rows[r].any(func(q: Dictionary) -> bool: return k in q.to):
+				did.bad.append("map %d: no way into %d/%d" % [seed_, r + 1, k])
+		for q: Dictionary in rows[r]:
+			if q.to.is_empty() or q.x < 0.0 or q.x > 1.0:
+				did.bad.append("map %d: dead end in row %d" % [seed_, r])
+
+
+func _trip_over(how: String) -> void:
+	print("SHOTS trip %s | %s | %s | stone %d | %s" % [how, Realm.title(Me.d.level), " ".join(Me.d.boons), int(Me.d.bag.get("stone", 0)), " ".join(did.log)])
+	for b: String in did.bad:
+		print("SHOTS ERROR ", b)
+	get_tree().quit()
+
+
 ## Chapter two alone, from where a player usually stands after the first.
 func _as_if_first_is_done() -> void:
 	Me.d.level = 5
@@ -501,13 +639,14 @@ func _open_place(n: String) -> void:
 			old.queue_free()
 	if is_instance_valid(world):
 		world.queue_free()
-	Me.next = {"tale": true}
+	if not Me.next.get("trip", false):
+		Me.next = {"tale": true}
 	var w: Node3D = load("res://stages/%s.gd" % n).new()
 	w.set_meta("driven", true)
 	w.set_meta("driver", self)
 	did["w"] = w
 	get_tree().root.add_child(w)
-	w._begin()
+	w.start_here()
 	w.fight.snd.process_mode = Node.PROCESS_MODE_DISABLED
 	w.hero.script_dir = Vector3.ZERO
 	var b := Bot.new()
