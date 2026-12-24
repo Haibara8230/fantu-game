@@ -804,18 +804,19 @@ static func scene(s) -> Array:
 static func played(s, definition: Dictionary) -> bool:
 	return bool(definition.get("once", false)) and times_told(s, str(s.pending_event.id) + ":") > 0
 
-## Under what a choice is remembered; an outlaw's (raised for a commission) by the commission, so that the next
-## one is met for the first time.
-static func _made(s, event_id: String, choice_id: String) -> String:
-	var quest := str(s.pending_event.get("values", {}).get("quest", ""))
-	return "%s:|%s" % [event_id, choice_id] + ("|" + quest if not quest.is_empty() else "")
+## Under what a choice is remembered; an outlaw's (raised for a commission) by the commission and an avenger's by
+## the grudge, so that the next one is met for the first time.
+static func _made(raised: Dictionary, event_id: String, choice_id: String) -> String:
+	var values: Dictionary = raised.get("values", {})
+	var whose := str(values.get("quest", values.get("grudge", "")))
+	return "%s:|%s" % [event_id, choice_id] + ("|" + whose if not whose.is_empty() else "")
 
 ## How a scene goes that the player has already walked out of: its `again`, by the choice then made (put off, or
 ## a duel lost), else {}. The first listed that was ever made counts.
 static func again(s) -> Dictionary:
 	var definition: Dictionary = s.pending_definition()
 	for choice_id: String in definition.get("again", {}):
-		if times_told(s, _made(s, str(s.pending_event.id), choice_id)) > 0:
+		if times_told(s, _made(s.pending_event, str(s.pending_event.id), choice_id)) > 0:
 			return definition.again[choice_id]
 	return {}
 
@@ -859,7 +860,7 @@ static func choose(s, choice_id: String) -> String:
 			args["way"] = way(s, choice, int(s.world.get("events", {}).get(event_id, {}).get("count", -1)), of)
 			tell(s, of)
 		elif definition.has("again"):
-			tell(s, _made(s, event_id, choice_id))
+			tell(s, _made(raised, event_id, choice_id))
 		# A choice may raise the next event itself (rival.gd: the pill before 天南大比); that one stays.
 		if is_same(s.pending_event, raised):
 			s.pending_event = {}

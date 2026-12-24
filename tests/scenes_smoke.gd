@@ -189,6 +189,25 @@ func _outlaws() -> void:
 		game.pending_event = {"id": event_id, "day": int(game.world.day), "values": {"quest": "b", "foe": "瘸腿", "board_name": "云溪告示"}}
 		check(game.Events.scene(game).is_empty() and game.Events.telling(game).contains("瘸腿"), event_id + ": another outlaw is told otherwise, not played out again")
 		game.pending_event = {}
+	# An avenger got away from comes back the wiser; a second one is told otherwise. So is a second hunter.
+	game.world["grudges"] = []
+	for name: String in ["甲", "乙"]:
+		game.Feuds._add(game, {"name": name, "enemy": "rogue", "cause": "comrade", "region": "qingyun"})
+	var raise := func(event_id: String, grudge: String, foe: String) -> void:
+		game.pending_event = {"id": event_id, "day": int(game.world.day), "values": {"grudge": grudge, "foe": foe, "words": str(game.content.feuds.causes.comrade), "pay": "40", "bounty": "300"}}
+	raise.call("grudge_ambush", str(game.world.grudges[0].id), "甲")
+	var met: Array = game.Events.scene(game)
+	check(met.any(func(beat: Dictionary) -> bool: return str(beat.get("name", "")) == "甲" and str(beat.text).contains("我的兄弟")), "an avenger says whose account it is")
+	game.player.hp = 60
+	game.choose_event("slip")
+	raise.call("grudge_ambush", str(game.world.grudges[0].id), "甲")
+	check(game.Events.scene(game).any(func(beat: Dictionary) -> bool: return str(beat.text).contains("绳子不够了")), "slipped away from, they bring the ropes they promised")
+	game.pending_event = {}
+	raise.call("grudge_ambush", str(game.world.grudges[1].id), "乙")
+	check(game.Events.scene(game).is_empty() and game.Events.telling(game).contains("我的兄弟"), "another avenger is told otherwise, and still says why")
+	raise.call("bounty_hunter", "", "杀手")
+	check(game.Events.scene(game).size() == 4 and game.Events.telling(game).contains("300"), "a hunter looks twice at the picture and names the price")
+	game.pending_event = {}
 	for clue: String in ["humble_spring", "humble_echo", "humble_temper"]:
 		game.pending_event = {"id": clue, "day": int(game.world.day)}
 		var first: Array = game.Events.scene(game)

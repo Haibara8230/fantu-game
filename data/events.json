@@ -9,16 +9,16 @@
       {"id": "press", "label": "逼问同伙的藏赃之处", "effects": [{"terms_press": true}], "chronicle": "你逼问{foe}，问出他们一伙在{place_name}藏了赃物。", "ways": ["{foe}起先不说。后来说了，说完自己先叹气：“{place_name}，石头底下。反正也轮不到我分。”", "“{place_name}。”{foe}说得太快，你又问了一遍。还是{place_name}。", "{foe}拿手指在地上画了张图，画得很丑。你认了半天，认出来是{place_name}。"]}
     ]
   },
-  "road_robbers": {"title": "劫道", "trigger": "manual", "text": "你背着一身货走到僻静处，{foe}从路旁闪了出来，眼睛只盯着你的行囊：“货留下，人可以走。”", "choices": [{"id": "fight", "label": "动手（打输了被抢走三成货）", "effects": [{"market": "rob_fight"}], "chronicle": "你放下货担，拔出了兵刃。"}, {"id": "ward", "label": "捏碎一张{ward}遁走", "conditions": [{"item_at_least": ["dundi_fu", 1]}], "effects": [{"market": "rob_ward"}], "chronicle": "你捏碎一张{ward}，连人带货遁入地下，从三里外钻了出来。"}, {"id": "pay", "label": "交出三成货脱身", "effects": [{"market": "rob_pay"}], "chronicle": "你解下几包货扔了过去，那人掂了掂，让开了路。"}]},
+  "road_robbers": {"title": "劫道", "trigger": "manual", "text": "你背着一身货走到僻静处，{foe}从路旁闪了出来，眼睛只盯着你的行囊：“货留下，人可以走。”", "choices": [{"id": "fight", "label": "动手（打输了被抢走三成货）", "effects": [{"market": "rob_fight"}], "chronicle": "你放下货担，拔出了兵刃。", "ways": ["你把货担搁稳了，还找了块石头垫平，才拔出兵刃。", "“三成？”你说，“我一路背过来，一成也没歇过。”说完就动了手。"]}, {"id": "ward", "label": "捏碎一张{ward}遁走", "conditions": [{"item_at_least": ["dundi_fu", 1]}], "effects": [{"market": "rob_ward"}], "chronicle": "你捏碎一张{ward}，连人带货遁入地下，从三里外钻了出来。", "ways": ["你捏碎一张{ward}，脚下一沉。{foe}扑了个空，只抱住你方才站的那团土。"]}, {"id": "pay", "label": "交出三成货脱身", "effects": [{"market": "rob_pay"}], "chronicle": "你解下几包货扔了过去，那人掂了掂，让开了路。", "ways": ["{foe}挑走了三成货，挑得很快，专挑轻的。", "你把三成货堆在路边。{foe}道了声谢，道完自己也觉得不对。"]}]},
   "bijie_recipe": {"title": "避劫丹", "trigger": "location", "location": "canglan", "priority": 6, "conditions": [{"year_at_least": 600}, {"realm_at_least": 4}], "text": "丹会后院，一位须发皆白的老丹师认出了你：“化神了？天劫可有着落？老夫炼丹炼了一辈子，只会一样能跟老天讨价还价的东西——避劫丹。缺一味天材地宝作主药，你若带着，老夫这就开炉。”", "choices": [{"id": "yanghun", "label": "交出养魂木，请他开炉", "conditions": [{"item_at_least": ["yanghun_mu", 1]}], "effects": [{"item": ["yanghun_mu", -1]}, {"item": ["bijie_dan", 1]}], "chronicle": "老丹师闭炉七日，开炉时一颗灰白的丹丸滚进你掌心：“推得了百年，推不掉它。往后落下来，可就更重了。”"}, {"id": "zhuguo", "label": "交出千年朱果，请他开炉", "conditions": [{"item_at_least": ["qiannian_zhuguo", 1]}], "effects": [{"item": ["qiannian_zhuguo", -1]}, {"item": ["bijie_dan", 1]}], "chronicle": "老丹师闭炉七日，开炉时一颗灰白的丹丸滚进你掌心：“推得了百年，推不掉它。往后落下来，可就更重了。”"}, {"id": "decline", "label": "谢过他，不必了", "chronicle": "老丹师点点头：“也好。躲得了一时，躲不了一世。”"}]},
   "bounty_hunter": {
     "title": "赏格",
     "trigger": "manual",
     "text": "路边的树影里走出一个人，手里捏着一张凶人榜的抄页，上面是你的画像：“{bounty} 灵石。对不住了。”",
     "choices": [
-      {"id": "fight", "label": "应战（死斗：落败即身死，开打时自动留下劫前存档）", "effects": [{"hunter_fight": true}], "chronicle": "{foe}拦路，要拿你的人头换赏格，你与之以命相搏。"},
-      {"id": "pay", "label": "塞给他 {pay} 灵石，让他当没见过你", "conditions": [{"hunter_pay": true}], "effects": [{"hunter_pay": true}], "chronicle": "你塞给{foe} {pay} 灵石。钱收下了，人转身走了。赏格还挂着。"},
-      {"id": "slip", "label": "绕路遁走（气血 -20）", "effects": [{"hp": -20}, {"hunter_evade": true}], "chronicle": "你硬受一击，抽身遁走。赏格还挂着，还会有人来。"}
+      {"id": "fight", "label": "应战（死斗：落败即身死，开打时自动留下劫前存档）", "effects": [{"hunter_fight": true}], "chronicle": "{foe}拦路，要拿你的人头换赏格，你与之以命相搏。", "ways": ["“先说好，”那人把画像揣进怀里，“脸我不打。打坏了，人家不认账。”", "那人叹了口气，把画像折了两折收好，才去拿兵刃。"]},
+      {"id": "pay", "label": "塞给他 {pay} 灵石，让他当没见过你", "conditions": [{"hunter_pay": true}], "effects": [{"hunter_pay": true}], "chronicle": "你塞给{foe} {pay} 灵石。钱收下了，人转身走了。赏格还挂着。", "ways": ["那人数完 {pay} 灵石，把画像撕下一个角递给你：“留个念想。赏格还挂着，我不来，也有别人来。”"]},
+      {"id": "slip", "label": "绕路遁走（气血 -20）", "effects": [{"hp": -20}, {"hunter_evade": true}], "chronicle": "你硬受一击，抽身遁走。赏格还挂着，还会有人来。", "ways": ["你挨了一下，钻进林子跑了。后头没有脚步声，那人大概又坐回去等了。赏格还挂着。"]}
     ]
   },
   "grudge_ambush": {
@@ -26,9 +26,9 @@
     "trigger": "manual",
     "text": "{foe}拦在路中，冷冷看着你：“{words}”",
     "choices": [
-      {"id": "fight", "label": "应战（死斗：落败即身死，开打时自动留下劫前存档）", "effects": [{"grudge_fight": true}], "chronicle": "{foe}拦路寻仇，你与之以命相搏。"},
-      {"id": "pay", "label": "交出 {pay} 灵石了结恩怨", "conditions": [{"grudge_pay": true}], "effects": [{"grudge_pay": true}], "chronicle": "你交出 {pay} 灵石，{foe}收了，这段恩怨就此了结。"},
-      {"id": "slip", "label": "绕路遁走（气血 -20）", "effects": [{"hp": -20}, {"grudge_evade": true}], "chronicle": "你硬受一击，抽身遁走。{foe}没有追上，可这笔账还在。"}
+      {"id": "fight", "label": "应战（死斗：落败即身死，开打时自动留下劫前存档）", "effects": [{"grudge_fight": true}], "chronicle": "{foe}拦路寻仇，你与之以命相搏。", "ways": ["你把包袱解下来，放到路边。{foe}等你放好了，才动的手。", "谁也没有再说话。路边的鸟先飞了。"]},
+      {"id": "pay", "label": "交出 {pay} 灵石了结恩怨", "conditions": [{"grudge_pay": true}], "effects": [{"grudge_pay": true}], "chronicle": "你交出 {pay} 灵石，{foe}收了，这段恩怨就此了结。", "ways": ["{foe}把 {pay} 灵石掂了掂，收进怀里。走出几步又停下来，没有回头：“往后走别的路。”", "你把 {pay} 灵石放在路当中，退开三步。{foe}弯腰拿了，也退开三步。这笔账就算完了。"]},
+      {"id": "slip", "label": "绕路遁走（气血 -20）", "effects": [{"hp": -20}, {"grudge_evade": true}], "chronicle": "你往坡下一滚，背上挨了一记。{foe}追到坡边，朝底下喊：“下回我带绳子来！”"}
     ]
   },
   "bounty_found": {
@@ -173,8 +173,8 @@
     "text": "一个衣衫带血的采药人跌跌撞撞地扑到你面前：“道友救命！后头有人追杀我，就为了我篓里那株灵草！”远处已传来脚步声。",
     "choices": [
       {"id": "save", "label": "出手相救", "effects": [{"battle": "zhui_bing"}, {"mind": 2}], "chronicle": "你挡在采药人身前，与追来的劫修斗法。", "ways": ["采药人躲到你背后，躲得太急，把你也撞了个趔趄。劫修已经到了。", "你往路中间一站。采药人在后头小声说：“他左腿有伤，我砸的。”"]},
-      {"id": "hide", "label": "给他指条小路，让他快走", "effects": [{"mind": 1}], "chronicle": "你给采药人指了条林间小路，他千恩万谢地钻进了林子。", "ways": ["你指了条小路。采药人跑出几步又折回来，塞给你一块饼，这才真的跑了。"]},
-      {"id": "leave", "label": "不管闲事", "chronicle": "你侧身让过采药人，没有多管闲事。", "ways": ["你往路边让了让。采药人看了你一眼，没有再开口，接着往前跑了。"]}
+      {"id": "hide", "label": "给他指条小路，让他快走", "effects": [{"mind": 1}], "chronicle": "你给采药人指了条林间小路，他千恩万谢地钻进了林子。", "ways": ["你指了条小路。采药人跑出几步又折回来，塞给你一块饼，这才真的跑了。", "你让他把血抹在往东的树上，人往西走。没过多久有人追来问你，你指了指那棵树。"]},
+      {"id": "leave", "label": "不管闲事", "chronicle": "你侧身让过采药人，没有多管闲事。", "ways": ["你往路边让了让。采药人看了你一眼，没有再开口，接着往前跑了。", "你接着走你的路。走出很远，后头什么声音也没有了。你没有回头看。"]}
     ]
   },
   "demon_scout": {

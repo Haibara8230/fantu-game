@@ -509,7 +509,7 @@ func _feuds() -> void:
 	var stones := int(game.player.stones)
 	game.player.stones = stones + 100
 	game.choose_event("pay")
-	check(game.world.grudges.is_empty() and int(game.player.stones) == stones + 100 - game.Feuds.pay(game) and game.journal_lines().slice(-3).any(func(line: String) -> bool: return line.contains(foe) and line.contains("交出 %d 灵石" % game.Feuds.pay(game))), "paying it off settles it, in the avenger's name")
+	check(game.world.grudges.is_empty() and int(game.player.stones) == stones + 100 - game.Feuds.pay(game) and game.journal_lines().slice(-3).any(func(line: String) -> bool: return line.contains(foe) and line.contains("%d 灵石" % game.Feuds.pay(game))), "paying it off settles it, in the avenger's name")
 	# Slipping away, then fighting it out.
 	game.Feuds._add(game, {"name": "「独眼」韩青", "enemy": "zhui_bing", "cause": "comrade", "region": "qingyun"})
 	game.world.day = int(game.world.day) + 21

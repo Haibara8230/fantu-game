@@ -1985,8 +1985,8 @@ func _play_opening() -> void:
 	render()
 
 func notice(message: String) -> void:
-	# What the scroll below is telling is not told up here as well.
-	for told: String in (str(story.get("text", "")) + "\n\n" + "\n\n".join(([story] + story.get("next", [])).map(func(moment: Dictionary) -> String: return str(moment.get("said", ""))))).split("\n\n", false):
+	# What the scroll below is telling, now or on a later page, is not told up here as well.
+	for told: String in "\n\n".join(([story] + story.get("next", [])).map(func(moment: Dictionary) -> String: return str(moment.get("text", "")) + "\n\n" + str(moment.get("said", "")))).split("\n\n", false):
 		if told.length() > 12:
 			message = message.replace(told, "")
 	while message.contains("  "):
