@@ -304,6 +304,7 @@ func refresh() -> void:
 	confirm.text = "确定" if not selected.is_empty() or ui.battle_discarding else "回合结束"
 	cancel.disabled = locked
 	confirm.disabled = locked
+	confirm.tooltip_text = "结束回合（空格）" if selected.is_empty() else "确认当前配气（空格）"
 	payment_hint.text = ""
 	payment_hint.tooltip_text = ""
 	if not selected.is_empty():
@@ -319,7 +320,8 @@ func refresh() -> void:
 			payment_hint.text = "条件未满足"
 			payment_hint.tooltip_text = reason
 	elif ui.battle_discarding:
-		confirm.disabled = locked or held.size() > cap
+		confirm.disabled = locked
+		confirm.tooltip_text = "散去最富余的灵气，结束回合" if held.size() > cap else "结束回合"
 	turn_label.visible = selected.is_empty()
 	turn_label.text = "消散灵气\n还需散去 %d 颗" % maxi(0, held.size() - cap) if ui.battle_discarding else "第 %d 回合\n选 择 神 通" % int(session.battle.turn)
 	flight_layer.queue_redraw()

@@ -744,6 +744,14 @@ func _run() -> void:
 	main.session.pending_event = {"id": "night_market", "day": int(main.session.world.day)}
 	main.render()
 	check(_has_art("yunxi_night_market") and _button("随意逛逛") != null and main.window.get_global_rect().position.y > 360, "an event fills the screen with its illustration, its words and choices in a box along the bottom")
+	# However many choices there are, all of them show without scrolling.
+	main.session.pending_event = {"id": "wr_share", "day": int(main.session.world.day)}
+	main.scene_step = 0
+	main.render()
+	main.scene_skip()
+	for frame: int in 4:
+		await process_frame
+	check(main.center.size.y <= main.center.get_parent().size.y + 1.0 and main.window.offset_top < main._telling_top, "a scene's box grows until every choice shows")
 	main.session.pending_event = {}
 	main.render()
 	var rampage_day: int = main.Calendar.to_day(12, 3, 1)

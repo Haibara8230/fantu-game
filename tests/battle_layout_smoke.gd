@@ -119,7 +119,7 @@ func _run() -> void:
 	main.render()
 	main.battle_stage.motion_enabled = false
 	await main.battle_action("end_turn")
-	check(main.battle_discarding and main.session.battle.turn == 1 and main.battle_dock.confirm.disabled, "over-cap turn end enters explicit discard phase")
+	check(main.battle_discarding and main.session.battle.turn == 1, "over-cap turn end enters explicit discard phase")
 	await main.battle_orb("metal", true)
 	check(main.session.battle.orbs.size() == 4 and not main.battle_dock.confirm.disabled, "right click discards only the required quantity")
 	var count: int = main.session.battle.orbs.size()
@@ -127,6 +127,13 @@ func _run() -> void:
 	check(main.session.battle.orbs.size() == count, "discard cannot exceed the turn limit")
 	await main.confirm_battle_selection()
 	check(main.session.battle.turn == 2 and not main.battle_discarding, "discard confirmation advances the opponent then next normal draw")
+	main.session.battle.orbs = ["fire", "fire", "fire", "wood", "metal", "metal"]
+	main.render()
+	main.battle_stage.motion_enabled = false
+	await main.battle_action("end_turn")
+	check(main.battle_discarding and main.session.battle.turn == 2, "asked once, the turn waits for the player's choice of qi")
+	await main.confirm_battle_selection()
+	check(main.session.battle.turn == 3 and not main.battle_discarding, "asked again, the most plentiful qi goes by itself")
 	check(main.battle_dock.held == main.session.battle.orbs, "visual hand ends in exact agreement with authoritative draw events")
 	for resolution: Vector2i in [Vector2i(1280,720), Vector2i(1920,1080), Vector2i(2560,1440)]:
 		root.size = resolution

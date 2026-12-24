@@ -61,6 +61,15 @@ func _run() -> void:
 		if idle == 60:
 			problems += 1
 			print("STILL %d: nothing has changed for sixty tries (%s); buttons: %s" % [step, before.left(120), ", ".join(_buttons().map(func(button: BaseButton) -> String: return _name(button)))])
+			for button: BaseButton in _buttons():
+				var at: Vector2 = button.get_global_transform_with_canvas() * (button.size * 0.5)
+				var move := InputEventMouseMotion.new()
+				move.position = at
+				move.global_position = at
+				root.push_input(move, true)
+				await process_frame
+				if is_instance_valid(button):
+					print("   over %s at %s lies %s" % [_name(button), at, root.gui_get_hovered_control()])
 			root.push_input(_key(KEY_ESCAPE))
 			main.session.pending_event = {} if rng.randf() < 0.2 else main.session.pending_event
 		if step % 40 == 39 and not main.session.player.is_empty() and main.started:
@@ -158,6 +167,16 @@ func _act(step: int) -> String:
 			break
 	var words := _name(chosen)
 	tried[words] = int(tried.get(words, 0)) + 1
+	# What lies below the edge of a scroll is brought up first, as with the wheel.
+	var above := chosen.get_parent()
+	while above != null:
+		if above is ScrollContainer:
+			above.ensure_control_visible(chosen)
+			await process_frame
+			break
+		above = above.get_parent()
+	if not is_instance_valid(chosen):
+		return "gone"
 	if chosen.get_window() != root:
 		print("%d DIALOG %s | %s" % [step, words, _state()])
 		chosen.pressed.emit()

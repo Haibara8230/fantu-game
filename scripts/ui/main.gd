@@ -478,6 +478,8 @@ func _build_layout() -> void:
 	center.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	center.add_theme_constant_override("separation", 10)
 	scroll.add_child(center)
+	center.minimum_size_changed.connect(_fit_telling)
+	scroll.resized.connect(_fit_telling)
 	foot = VBoxContainer.new()
 	foot.add_theme_constant_override("separation", 8)
 	body.add_child(foot)
@@ -516,6 +518,7 @@ func _tab_group(view_id: String) -> String:
 ## Sets out the screen: the backdrop, the window's place, the HUD and the tab row.
 func _arrange(screen: String) -> void:
 	window.visible = true
+	_telling_top = 0.0
 	var world := screen in ["place", "map"]
 	Hud.set_shown(self, world, screen == "map")
 	world_map.visible = screen == "map"
@@ -591,6 +594,7 @@ func _arrange(screen: String) -> void:
 				_place_window(0.06, 0.94, 0.0, -20.0)
 				window.anchor_top = 1.0
 				window.offset_top = -300.0
+				_telling_top = window.offset_top
 			else:
 				var text := str(story.get("text", session.Events.telling(session)))
 				if ceremony.is_empty() and session.ended.is_empty():
@@ -607,6 +611,7 @@ func _arrange(screen: String) -> void:
 					_place_window(margin, 1.0 - margin, 0.0, -20.0)
 					window.anchor_top = 1.0
 					window.offset_top = -20.0 - height
+					_telling_top = window.offset_top
 				else:
 					_place_window(0.0, 1.0, 14.0, -60.0, 14.0)
 		"retreat", "alchemy", "forge":
@@ -681,6 +686,16 @@ func _sketch_backdrop(shown: bool) -> void:
 		backdrop_sketch.terrain = str(session.content.locations[here].terrain)
 		backdrop_sketch.art = null
 		backdrop_sketch.queue_redraw()
+
+# Where the scroll of a telling begins, above the lower edge; 0 for every other screen.
+var _telling_top := 0.0
+
+## A telling's scroll grows upward until all its choices show: one below its edge could be missed.
+func _fit_telling() -> void:
+	if _telling_top == 0.0:
+		return
+	var room: float = center.get_parent().size.y - (_telling_top - window.offset_top)
+	window.offset_top = clampf(_telling_top - ceilf(maxf(0.0, center.get_combined_minimum_size().y - room)), 120.0 - size.y, _telling_top)
 
 func _place_window(left: float, right: float, top: float, bottom: float, side: float = 0.0) -> void:
 	window.anchor_left = left
@@ -1609,11 +1624,14 @@ func toggle_battle_more() -> void:
 func battle_action(action: String) -> void:
 	if presenting or session.battle.is_empty():
 		return
-	if action == "end_turn" and session.Combat.over_cap(session) > 0:
+	# Asked a second time, the most plentiful are let go without choosing.
+	var let_go: bool = battle_discarding
+	if action == "end_turn" and session.Combat.over_cap(session) > 0 and not let_go:
 		if not battle_selection.is_empty():
 			await cancel_battle_selection()
 		battle_discarding = true
 		battle_dock.refresh()
+		notice("灵气只能留 %d 颗：点选要散去的，或再按一次{end_turn}，散去最富余的。".format(Settings.key_hints(self)) % session.Combat.hand_cap(session))
 		return
 	if action.begins_with("discard:") and (not battle_discarding or session.Combat.over_cap(session) <= 0):
 		return
@@ -1627,7 +1645,7 @@ func battle_action(action: String) -> void:
 	if action == "confirm":
 		message = session.use_skill(battle_selection, battle_payment)
 	elif action == "end_turn":
-		message = session.end_turn(false)
+		message = session.end_turn(let_go)
 	elif action == "quick":
 		message = session.quick_duel()
 	elif action.begins_with("discard:"):

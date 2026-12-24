@@ -105,6 +105,7 @@ func _invitation_path_with_interrupt() -> void:
 	game.choose_event("enter")
 	check(game.pending_event.is_empty() and game.auction.lots.size() == 4 and game.auction.bidders.size() == 4, "seated among named bidders, four lots to come")
 	check(game.travel("sect") == "拍卖尚未结束。", "nothing else is done while it runs")
+	check(game.Events.check_location(game).is_empty() and game.pending_event.is_empty(), "and nobody walks in with business of their own")
 	var rounds := 0
 	while not game.auction.is_empty() and rounds < 200:
 		rounds += 1

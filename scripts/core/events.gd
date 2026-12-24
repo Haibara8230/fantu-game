@@ -664,8 +664,9 @@ static func check_location(s, passing: bool = false) -> Array[String]:
 	var messages: Array[String] = []
 	if not s.pending_event.is_empty() or not s.ended.is_empty() or not s.battle.is_empty():
 		return messages
-	# Nothing outside the door reaches one in the middle of a breakthrough; it waits until that is over.
-	if s.stage() != null:
+	# Nothing outside the door reaches one in the middle of a breakthrough, nor one bidding in an auction house; it
+	# waits until that is over.
+	if s.stage() != null or not s.auction.is_empty():
 		return messages
 	var day: int = s.world.day
 	var used_groups := {}

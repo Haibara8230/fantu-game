@@ -111,7 +111,9 @@ static func highlight(ui, where: String) -> void:
 		if root != null:
 			found.append_array(root.find_children("*", "Button", true, false))
 	for button: Button in found:
-		if not button.text.contains(mark) or button.disabled or not button.is_visible_in_tree():
+		# A duel's own button goes by 确定 while an art is being paid for: the card keeps beside it.
+		var ends_turn: bool = where == "battle" and is_instance_valid(ui.battle_dock) and button == ui.battle_dock.confirm
+		if not (button.text.contains(mark) or ends_turn) or button.disabled and not ends_turn or not button.is_visible_in_tree():
 			continue
 		var frame: StyleBoxFlat = ui.style(Color("#2c4a46"), ui.GOLD, 10)
 		frame.set_border_width_all(2)
