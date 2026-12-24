@@ -122,6 +122,21 @@ static func entries(s) -> Array:
 		result.append({"id": art_id, "art": data(s).arts[art_id], "known": art_id in known})
 	return result
 
+## What a 秘术 comes to, in a few words: "灵液 +25 · 真元 -6".
+static func brief(art: Dictionary) -> String:
+	var effect: Dictionary = art.get("effect", {})
+	var parts: Array[String] = []
+	if int(effect.get("liquid", 0)) != 0:
+		parts.append("灵液 %+d" % int(effect.liquid))
+	if int(effect.get("absorb", 0)) > 0:
+		parts.append("多吸 %d 颗" % int(effect.absorb))
+	if int(effect.get("essence", 0)) != 0:
+		parts.append("真元 %+d" % int(effect.essence))
+	var more: Dictionary = art.get("relation", {}).get("generate", {})
+	if not more.is_empty():
+		parts.append("相生再 %+d" % int(more.get("liquid", more.get("essence", 0))))
+	return " · ".join(parts)
+
 static func cost_of(s, art_id: String) -> Dictionary:
 	return data(s).arts.get(art_id, {}).get("cost", {})
 

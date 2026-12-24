@@ -1010,10 +1010,29 @@ func _run() -> void:
 	await _capture("founding")
 	main.session.founding.orbs = ["metal", "metal", "wood"]
 	main.render()
+	# Set by hand, the qi came and went without a 秘术: that is not to be counted.
+	main.founding_shown.flights = []
+	main.founding_shown.floats = []
 	_button("凝液").pressed.emit()
 	check(main.forming_selection == "ningye" and main.forming_payment == ["metal", "metal"] and not _button("确定").disabled, "picking 凝液 chooses two of a kind")
 	_button("确定").pressed.emit()
 	check(int(main.session.founding.liquid) == 9 and main.session.founding.orbs == ["wood"] and _texts(main.center, "Label").contains("灵液 9 / 100"), "confirmed, the qi becomes 灵液")
+	var glass: Control = main.scene_layer.get_node_or_null("FoundingScene")
+	check(glass != null and main.founding_shown.flights.filter(func(flight: Dictionary) -> bool: return flight.way == "spent").size() == 2 and main.founding_shown.floats.any(func(words: Dictionary) -> bool: return words.text == "灵液 +9"), "the two qi are seen flying in")
+	var level := float(main.founding_shown.level)
+	for tick: int in 12:
+		glass._process(0.12)
+	check(level < 1.0 and is_equal_approx(float(main.founding_shown.level), 9.0) and main.founding_shown.flights.is_empty(), "then the 灵液 rises to where it stands")
+	main.forming_orb("wood")
+	check(main.founding_shown.flights.any(func(flight: Dictionary) -> bool: return flight.way == "off"), "qi let go drifts away")
+	main.session.founding.orbs = ["wood"]
+	main.guide_enabled = true
+	var known_tips: Array = main.session.player.get("taught", []).duplicate()
+	main.session.player.taught = main.Guide.tips().map(func(tip: Dictionary) -> String: return str(tip.id)).filter(func(id: String) -> bool: return id != "founding")
+	main.render()
+	check(main.tip_card != null and _screen("Label").contains("凝液用两颗同属（灵液 +9）") and not _screen("Label").contains("{"), "the card tells the stage's own numbers")
+	main.session.player.taught = known_tips
+	main.guide_enabled = false
 	# A failed attempt: the 灵液 short at the last round; the pill is spent, xp falls back, and the
 	# outcome has its own screen.
 	main.session.founding.round = 9

@@ -359,6 +359,17 @@ func _run() -> void:
 	await _shot("12b_insight")
 	main.set_view("breakthrough")
 	await _shot("13_breakthrough")
+	# 筑基 under way: the first round, half full with an art being paid for, and past 中品.
+	s.founding = {"round": 1, "orbs": ["metal", "wood", "metal", "earth"], "drawn": ["metal", "wood"], "liquid": 0, "essence": 80, "most": 80, "cap": 6, "used": {}, "certain": false, "steps": 0, "xp": 0, "staked": "", "days": 90, "treasure": ""}
+	await _shot("13a_founding_first")
+	s.founding.merge({"round": 5, "orbs": ["metal", "wood", "wood", "water", "earth"], "liquid": 58, "essence": 61}, true)
+	main.render()
+	main.forming_select(str(preload("res://scripts/core/founding.gd").entries(s)[0].id))
+	await _shot("13a_founding_half")
+	main.forming_cancel()
+	s.founding.merge({"round": 9, "liquid": 134, "essence": 27}, true)
+	await _shot("13a_founding_full")
+	s.founding = {}
 	# The 获得 card over the place, as after a commission or a duel.
 	main.set_view("place")
 	main.run(func() -> String:

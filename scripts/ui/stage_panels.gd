@@ -30,13 +30,13 @@ static func meter(ui, parent: Control, label: String, value: int, most: int, tip
 	parent.add_child(bar)
 
 ## The right-hand column: the 丹田, the payment, the 秘术 and the round's end.
-static func column(ui, session, stage) -> VBoxContainer:
+static func column(ui, session, stage, briefs: Dictionary = {}) -> VBoxContainer:
 	var right := VBoxContainer.new()
 	right.add_theme_constant_override("separation", 10)
 	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	right.add_child(dantian(ui, session, stage))
 	right.add_child(payment(ui, session, stage))
-	right.add_child(arts(ui, session, stage))
+	right.add_child(arts(ui, session, stage, briefs))
 	right.add_child(ending(ui, session, stage))
 	return right
 
@@ -98,8 +98,9 @@ static func payment(ui, session, stage) -> HBoxContainer:
 	row.add_child(ui.button("取消", ui.forming_cancel, "不运转，灵气不动"))
 	return row
 
-## The 秘术: each with its cost and words; those not yet known shown with what teaches them.
-static func arts(ui, session, stage) -> GridContainer:
+## The 秘术: each with its cost (and what it comes to, where `briefs` tells it) and words; those not yet
+## known shown with what teaches them.
+static func arts(ui, session, stage, briefs: Dictionary = {}) -> GridContainer:
 	var grid := GridContainer.new()
 	grid.columns = 3
 	grid.add_theme_constant_override("h_separation", 8)
@@ -109,6 +110,8 @@ static func arts(ui, session, stage) -> GridContainer:
 		var art: Dictionary = entry.art
 		var reason: String = stage.block(session, art_id)
 		var label := "%s · %s" % [art.name, session.Arsenal.cost_short(session.content, art.cost)]
+		if briefs.has(art_id):
+			label += "\n" + str(briefs[art_id])
 		var pick: Button = ui.button(label, func() -> void: ui.forming_select(art_id), "%s\n%s" % [str(art.text), reason] if not reason.is_empty() else str(art.text) + "\n点击选用，再点切换配气。")
 		pick.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		pick.disabled = not reason.is_empty()
@@ -133,8 +136,8 @@ static func ending(ui, session, stage) -> HBoxContainer:
 	return row
 
 ## The last things that happened in the stage.
-static func record(ui, session) -> Label:
-	var told: Array[String] = session.journal_lines().slice(-4)
+static func record(ui, session, most: int = 4) -> Label:
+	var told: Array[String] = session.journal_lines().slice(-most)
 	var words: Label = ui.paragraph("\n".join(told))
 	words.add_theme_font_size_override("font_size", 14)
 	return words

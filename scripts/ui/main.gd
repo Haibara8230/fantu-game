@@ -46,6 +46,7 @@ const AuctionView = preload("res://scripts/ui/auction_view.gd")
 const FormingView = preload("res://scripts/ui/forming_view.gd")
 const NascentView = preload("res://scripts/ui/nascent_view.gd")
 const FoundingView = preload("res://scripts/ui/founding_view.gd")
+const FoundingScene = preload("res://scripts/ui/founding_scene.gd")
 const DeifyingView = preload("res://scripts/ui/deifying_view.gd")
 const ForgeView = preload("res://scripts/ui/forge_view.gd")
 const EventView = preload("res://scripts/ui/event_view.gd")
@@ -106,6 +107,8 @@ var scene_layer: Control
 var battle_selection := ""
 var battle_payment: Array = []
 var battle_discarding := false
+# What of 筑基 has been seen so far, and what is still flying (founding_scene.gd).
+var founding_shown := {}
 # 筑基, 结丹 and 结婴 (founding_view.gd, forming_view.gd, nascent_view.gd): the 秘术 or pearl picked and the qi chosen for it;
 # nothing is spent until 确定.
 var forming_selection := ""
@@ -508,6 +511,10 @@ func current_screen() -> String:
 		return group
 	return "map" if view == "map" else "place"
 
+## Whether 筑基 is on the screen, nothing told over it.
+func laying_foundation() -> bool:
+	return not session.founding.is_empty() and session.pending_event.is_empty() and story.is_empty() and ceremony.is_empty() and session.ended.is_empty() and session.battle.is_empty()
+
 ## The scroll whose tabs hold a view, else "".
 func _tab_group(view_id: String) -> String:
 	for group: String in TAB_GROUPS:
@@ -524,7 +531,8 @@ func _arrange(screen: String) -> void:
 	Hud.set_shown(self, world, screen == "map")
 	world_map.visible = screen == "map"
 	# In a telling the people stand in it, behind the words.
-	scene_layer.visible = screen in ["place", "map", "trip", "retreat", "alchemy", "forge"] or (screen == "full" and session.ended.is_empty() and ceremony.is_empty() and (not story.is_empty() or not session.pending_event.is_empty()))
+	var laying := laying_foundation()
+	scene_layer.visible = laying or screen in ["place", "map", "trip", "retreat", "alchemy", "forge"] or (screen == "full" and session.ended.is_empty() and ceremony.is_empty() and (not story.is_empty() or not session.pending_event.is_empty()))
 	if not screen in ["place", "trip"]:
 		_sketch_backdrop(false)
 	var dueling: bool = screen == "full" and not session.battle.is_empty() and ceremony.is_empty() and story.is_empty() and session.pending_event.is_empty() and session.ended.is_empty()
@@ -574,6 +582,13 @@ func _arrange(screen: String) -> void:
 			if dueling:
 				# The duel's stage is the screen; its dock runs along the bottom.
 				_place_window(0.0, 1.0, 0.0, 0.0)
+			elif laying:
+				# In the room of the retreat, the scroll beside the one sitting (founding_scene.gd).
+				backdrop.texture = RoomView.picture(self, "retreat")
+				backdrop.visible = backdrop.texture != null
+				shade.color.a = 0.5
+				_place_window(0.43, 1.0, 22.0, -26.0)
+				window.offset_right = -20.0
 			elif session.stage() != null and session.pending_event.is_empty() and story.is_empty() and ceremony.is_empty():
 				# A breakthrough's stage over the darkened room of the retreat.
 				backdrop.texture = ArtLibrary.texture(ArtLibrary.fullscreen_location_path(str(session.player.location)))
@@ -736,6 +751,10 @@ func render() -> void:
 		ExpeditionView.render(self, scene_layer)
 	elif screen in RoomView.SCREENS:
 		RoomView.render(self, scene_layer, screen)
+	elif laying_foundation():
+		FoundingScene.render(self, scene_layer)
+	if session.founding.is_empty():
+		founding_shown = {}
 	if not session.Expedition.active(session):
 		trip_shown = ""
 	if session.battle.is_empty():

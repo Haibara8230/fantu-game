@@ -6,6 +6,7 @@ extends RefCounted
 ## applies is decided here. Which cards were dismissed is kept in the journey (player.taught), so every
 ## new journey teaches again what it unlocks; the player's guide file keeps only whether cards are shown
 ## at all and whether this player has finished the introduction once (which lets a new journey skip it).
+const Founding = preload("res://scripts/core/founding.gd")
 const Later = preload("res://scripts/ui/later.gd")
 const TIPS_PATH := "res://data/guide.json"
 const DEFAULT_PATH := "user://guide.cfg"
@@ -237,6 +238,16 @@ static func beside(target: Rect2, size: Vector2, room: Rect2, others: Array) -> 
 			best = {"at": at, "side": side}
 	return best
 
+## What fills the gaps in a card's words: the bound keys, and for 筑基 the stage's own numbers.
+static func _words(ui, tip_id: String) -> Dictionary:
+	var words: Dictionary = Settings.key_hints(ui).duplicate()
+	if tip_id == "founding":
+		var rules: Dictionary = Founding.data(ui.session)
+		words.merge({"rounds": int(rules.rounds), "draw": int(rules.draw), "goal": int(rules.goal), "middle": int(rules.grades[1]), "high": int(rules.grades[2]), "discard": int(rules.discard)})
+		for art_id: String in rules.arts:
+			words[art_id] = Founding.brief(rules.arts[art_id])
+	return words
+
 ## The card with its pages and 知道了, when one is due; into the window, or into `parent` when the
 ## window is closed (a place's scene with no spot open).
 static func render(ui, where: String, parent: Control = null) -> void:
@@ -262,7 +273,7 @@ static func render(ui, where: String, parent: Control = null) -> void:
 		title += "  %d / %d" % [page + 1, pages.size()]
 	words.add_child(ui.label(title, 17, ui.GOLD))
 	# Cards that name keys say {save}, {load}, {skills} or {end_turn}, filled in with the current bindings.
-	words.add_child(ui.paragraph(str(pages[page]).format(Settings.key_hints(ui)), ui.INK))
+	words.add_child(ui.paragraph(str(pages[page]).format(_words(ui, tip_id)), ui.INK))
 	var buttons := VBoxContainer.new()
 	buttons.add_theme_constant_override("separation", 6)
 	buttons.size_flags_vertical = Control.SIZE_SHRINK_CENTER
