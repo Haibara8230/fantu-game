@@ -34,23 +34,8 @@ func _build() -> void:
 	var w: Node3D = fight.world
 	_base = w.prop("vigil", w.ground.to_local(global_position), TALL, 20.0, Color(1.05, 1.0, 0.92), 0.36)
 	var top := TALL * 0.90
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for q: Array in [[0.0, 0.52, 0.62, 1.0, 0.13], [-0.11, 0.26, 0.34, 0.7, 0.52], [0.12, 0.24, 0.30, 0.7, 0.83]]:
-		var x: float = q[0]
-		var half: float = q[1] * 0.5
-		for c: Array in [[-1, 0], [1, 0], [1, 1], [-1, 0], [1, 1], [-1, 1]]:
-			st.set_color(Color(q[3], q[4], 0))
-			st.set_uv(Vector2(c[0] * 0.5 + 0.5, 1.0 - c[1]))
-			st.add_vertex(Vector3(x + c[0] * half, c[1] * float(q[2]), 0))
-	var m := ShaderMaterial.new()
-	m.shader = load("res://fx/flame.gdshader")
-	_flame = MeshInstance3D.new()
-	_flame.mesh = st.commit()
-	_flame.material_override = m
+	_flame = Fx.blaze(Vector2(0.62, 0.86), 0.50, 0.9)
 	_flame.position.y = top
-	_flame.extra_cull_margin = 1.0
-	_flame.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(_flame)
 	_light = OmniLight3D.new()
 	_light.light_color = WARM

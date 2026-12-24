@@ -171,6 +171,25 @@ static func blade(world: Node3D, length := 1.5, tint := Color(0.16, 0.72, 0.90))
 	return n
 
 
+## A fire that stands where it is, `size` wide and tall, turned to the eye. `wide` is how broad its foot is in that.
+static func blaze(size: Vector2, wide := 0.62, quick := 1.0) -> MeshInstance3D:
+	var q := QuadMesh.new()
+	q.size = size
+	q.center_offset = Vector3(0, size.y * 0.5, 0)
+	var s := ShaderMaterial.new()
+	s.shader = load("res://fx/blaze.gdshader")
+	s.set_shader_parameter("noise", noise())
+	s.set_shader_parameter("wide", wide)
+	s.set_shader_parameter("quick", quick)
+	s.set_shader_parameter("beat", randf() * 9.0)
+	var m := MeshInstance3D.new()
+	m.mesh = q
+	m.material_override = s
+	m.extra_cull_margin = 1.0
+	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return m
+
+
 static func glow_mat(colour: Color) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
 	m.albedo_texture = dot()

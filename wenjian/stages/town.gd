@@ -263,8 +263,126 @@ func _houses() -> void:
 		["house2", 7.8, -6.4, 6.4, 270.0], ["house3", 13.6, -6.6, 4.6, 0.0],
 		["house2", -10.8, -12.8, 6.8, 278.0], ["house3", -5.2, -14.4, 5.2, -6.0], ["house2", 5.6, -15.0, 7.4, 275.0], ["house3", 11.6, -13.2, 5.6, 0.0], ["house2", 18.6, -12.4, 6.8, 262.0], ["house3", -17.8, -11.6, 5.2, 10.0]]:
 		prop(h[0], Vector3(h[1], 0, h[2]), h[3], h[4], w)
+		_awake(h)
+	_inn_front(Vector3(0.4, 0.0, -7.6 + 2.36))
 	prop("gate", Vector3(EAST - 0.2, 0, -0.2), 5.4, 90.0, Color(0.72, 0.74, 0.78))
 	prop("bridge", Vector3(8.6, WATER - 0.5, QUAY + 5.4), 3.6, 90.0, Color(0.72, 0.74, 0.76))
+
+
+## The front of the inn: its door stands open, the hall lies behind it, and paper windows glow on both sides.
+func _inn_front(p: Vector3) -> void:
+	var wood := StandardMaterial3D.new()
+	wood.albedo_texture = _tex("plank_c.jpg")
+	wood.albedo_color = Color(0.46, 0.20, 0.13)
+	wood.roughness = 0.62
+	wood.uv1_triplanar = true
+	wood.uv1_scale = Vector3.ONE * 0.8
+	var dark := _feast
+	var hall := ShaderMaterial.new()
+	hall.shader = load("res://fx/room.gdshader")
+	hall.set_shader_parameter("room", _tex("inn_hall.jpg"))
+	hall.set_shader_parameter("power", 1.0 if dark else 1.5)
+	var q := QuadMesh.new()
+	q.size = Vector2(1.84, 1.98)
+	_front(q, hall, p + Vector3(0, 1.36, 0.08))
+	# frame, lintel, threshold
+	for s: float in [-1.0, 1.0]:
+		block(Vector3(0.13, 2.10, 0.26), p + Vector3(s * 0.96, 1.40, 0.14), wood)
+	block(Vector3(2.16, 0.14, 0.30), p + Vector3(0, 2.42, 0.15), wood)
+	block(Vector3(2.06, 0.13, 0.28), p + Vector3(0, 0.40, 0.14), wood)
+	# the leaves, folded back against the wall
+	var leaf := StandardMaterial3D.new()
+	leaf.albedo_texture = _tex("inn_door.jpg")
+	leaf.albedo_color = Color(0.80, 0.70, 0.66)
+	leaf.roughness = 0.6
+	leaf.emission_enabled = true
+	leaf.emission_texture = _tex("inn_door.jpg")
+	leaf.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY
+	leaf.emission = Color(1.0, 0.62, 0.28)
+	leaf.emission_energy_multiplier = 0.35
+	leaf.cull_mode = BaseMaterial3D.CULL_DISABLED
+	for s: float in [-1.0, 1.0]:
+		var d := QuadMesh.new()
+		d.size = Vector2(0.80, 1.92)
+		var m := _front(d, leaf, p + Vector3(s * (0.92 + 0.40 * sin(0.45)), 1.42, 0.22 + 0.40 * cos(0.45)))
+		m.rotation.y = -s * (PI * 0.5 - 0.45)
+		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		var rim := block(Vector3(0.84, 1.98, 0.05), Vector3(0, 0, -0.032), wood, m, 0.01)
+		rim.layers = m.layers
+	# windows
+	var paper := _paper(0.8 if dark else 1.25)
+	for s: float in [-1.0, 1.0]:
+		var w := QuadMesh.new()
+		w.size = Vector2(1.44, 1.30)
+		_front(w, paper, p + Vector3(s * 2.10, 1.76, 0.09))
+		for e: float in [-1.0, 1.0]:
+			block(Vector3(1.60, 0.09, 0.16), p + Vector3(s * 2.10, 1.76 + e * 0.68, 0.10), wood, null, 0.015)
+			block(Vector3(0.09, 1.36, 0.16), p + Vector3(s * 2.10 + e * 0.75, 1.76, 0.10), wood, null, 0.015)
+	# upstairs
+	for q_: Array in [[-1.83, 0.86], [0.0, 2.04], [1.83, 0.86]]:
+		var w := QuadMesh.new()
+		w.size = Vector2(q_[1], 0.74)
+		_front(w, paper, p + Vector3(q_[0], 4.92, -0.62))
+	# its name
+	var board := block(Vector3(1.50, 0.46, 0.08), p + Vector3(0, 2.82, 0.52), wood, null, 0.02)
+	board.rotation_degrees.x = 14
+	var l := Label3D.new()
+	l.text = "望河楼"
+	l.font = load("res://ui/MaShanZheng.ttf")
+	l.font_size = 150
+	l.pixel_size = 0.0030
+	l.modulate = Color(0.92, 0.72, 0.34)
+	l.outline_size = 0
+	l.shaded = true
+	l.position = Vector3(0, 0, 0.045)
+	board.add_child(l)
+
+
+func _paper(power: float) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_texture = _tex("inn_win.jpg")
+	m.albedo_color = Color(0.70, 0.62, 0.55)
+	m.roughness = 0.8
+	m.emission_enabled = true
+	m.emission_texture = _tex("inn_win.jpg")
+	m.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY
+	m.emission = Color(1.0, 0.70, 0.36)
+	m.emission_energy_multiplier = power
+	return m
+
+
+## Where the windows of each kind of house are, as it was measured at one height: [height, turn, [x, y, z, wide, tall] ...]
+const PANES := {"house3": [4.4, 0.0, [0.96, 1.55, 1.72, 0.92, 0.84]], "house2": [6.4, 270.0, [-0.90, 3.90, 1.93, 0.36, 0.56], [1.29, 3.62, 2.02, 0.36, 0.60]]}
+
+
+## Somebody is still up: behind some of the windows there is a light.
+func _awake(h: Array) -> void:
+	if not PANES.has(h[0]):
+		return
+	var q: Array = PANES[h[0]]
+	var k: float = h[3] / q[0]
+	for i in range(2, q.size()):
+		var luck := fposmod(float(h[1]) * 0.37 + i * 0.41, 1.0)
+		if luck > (0.35 if _feast else 0.75):
+			continue
+		var hold := Node3D.new()
+		hold.position = Vector3(h[1], 0, h[2])
+		hold.rotation_degrees.y = h[4] - q[1]
+		ground.add_child(hold)
+		var w := QuadMesh.new()
+		w.size = Vector2(q[i][3], q[i][4]) * k
+		var m := _front(w, _paper(0.55 + 0.7 * luck), Vector3(q[i][0], q[i][1], q[i][2]) * k)
+		m.reparent(hold, false)
+
+
+func _front(mesh: QuadMesh, mat: Material, at_: Vector3) -> MeshInstance3D:
+	var m := MeshInstance3D.new()
+	m.mesh = mesh
+	m.material_override = mat
+	m.position = at_
+	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	ground.add_child(m)
+	return m
 
 
 func _goods() -> void:
@@ -283,9 +401,12 @@ func _goods() -> void:
 	prop("boat", Vector3(-7.4, WATER - 0.18, QUAY + 3.0), 1.5, 8.0, w)
 	prop("boat", Vector3(2.6, WATER - 0.18, QUAY + 5.2), 1.5, -14.0, w)
 	_lamp(at(0.4, -3.6, 1.7), Color(1.0, 0.58, 0.26), 3.4, 6.0)
-	_lamp(at(-13.4, -3.6, 1.1), Color(1.0, 0.36, 0.11), 3.6, 5.6)
+	_lamp(at(-13.6, -4.2, 1.5), Color(1.0, 0.50, 0.17), 3.6, 5.6)
 	_lamp(at(7.6, -3.4, 1.6), Color(1.0, 0.60, 0.30), 1.5, 4.2, false)
 	_lamp(at(-7.6, -3.7, 1.5), Color(1.0, 0.60, 0.30), 1.5, 4.2, false)
+	var fire := Fx.blaze(Vector2(0.95, 0.95), 0.72)
+	fire.position = Vector3(-13.8, 1.03, -5.36)
+	ground.add_child(fire)
 	motes(Vector3(-13.6, 1.0, -4.4), Color(3.2, 1.15, 0.3), 40, 1.9, 0.035, Vector2(0.4, 1.2))
 
 
