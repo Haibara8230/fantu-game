@@ -9,11 +9,13 @@ const WATER := -1.05
 
 var _beat := 1.0
 var _strike := 0
+var _feast := false          # the nights of 中元, chapter four
 
 
 func _build() -> void:
 	peace = true
 	place = "青石镇"
+	_feast = int(Me.d.chapter) >= 4 and Me.course == "tale" and not trip
 	cam_dist = 19.0
 	ground.rotation_degrees.y = 16
 	_light()
@@ -25,6 +27,10 @@ func _build() -> void:
 	hero.position = at(-6.0, 1.2)
 	if Me.next.get("from", "") == "wood":
 		hero.position = at(14.6, 0.4)
+	if _feast:
+		_mourning()
+		if _said("c4_father"):
+			hero.position = at(14.2, 0.4) if not _said("c4_blade") else at(-9.4, 0.6)
 
 
 func at(x: float, z: float, y := 0.0) -> Vector3:
@@ -44,6 +50,11 @@ func _begin() -> void:
 	fight.state = "roam"
 	fight.snd.music("calm", -13.0)
 	fight.hud.title(place)
+	if _feast:
+		fight.hud.title("七月十五" if _said("c4_blade") else "七月十四　青石镇")
+		if not _said("c4_begun") or _said("c4_father") and not _said("c4_blade") or _said("c4_blade") and not _said("c4_night"):
+			soon("arrive", 1.9)
+		return
 	if not Me.d.flags.has("arrived"):
 		soon("arrive", 1.9)
 
@@ -57,6 +68,9 @@ func inside(p: Vector3) -> Vector3:
 
 ## The smith at work, louder the nearer one stands.
 func _live(delta: float) -> void:
+	_walk_line(delta)
+	if _feast:
+		return
 	_beat -= delta
 	if _beat < 0.0 and not talk.busy():
 		_strike = (_strike + 1) % 5
@@ -73,8 +87,97 @@ func _look() -> Vector3:
 	return ground.to_global(Vector3(l.x, 0, l.z * 0.5 - 0.9))
 
 
+func _said(flag: String) -> bool:
+	return Me.d.flags.has(flag)
+
+
+## The seventh month, long after dark: a high cold moon, and every other light is a candle in paper.
+func _moonlit() -> void:
+	env.background_color = Color(0.022, 0.032, 0.055)
+	env.ambient_light_color = Color(0.40, 0.50, 0.78)
+	env.ambient_light_energy = 0.50
+	env.fog_light_color = Color(0.050, 0.066, 0.105)
+	env.fog_density = 0.0035
+	env.fog_height = -3.0
+	env.fog_height_density = 0.0
+	env.volumetric_fog_density = 0.007
+	env.ssr_enabled = true
+	env.ssr_max_steps = 48
+	env.ssr_fade_in = 0.1
+	env.ssr_fade_out = 3.0
+	sun(Vector3(-7.0, 8.0, 3.4), Color(0.62, 0.76, 1.0), 1.05, true)
+	sun(Vector3(5, 9, 5), Color(0.50, 0.62, 1.0), 0.32)
+	sun(Vector3(-4, 6, 8), Color(1.0, 0.92, 0.86), 0.70, false, 2)
+
+
+## Lamps on the river, paper horses at the doors, white lanterns over the street.
+func _mourning() -> void:
+	var clear := func(x: float, z: float) -> bool: return not (absf(x - 8.6) < 3.2 and z > -3.0)
+	RiverLamps.lay(ground, Vector3(0, WATER + 0.02, QUAY + 8.6), Vector2(50, 15.5), 260 if _said("c4_father") else 120, 5, clear)
+	var hang := PaperLamps.new()
+	ground.add_child(hang)
+	var pole := StandardMaterial3D.new()
+	pole.albedo_color = Color(0.10, 0.08, 0.07)
+	var last := Vector3.ZERO
+	for i in 7:
+		var p := Vector3(-16.0 + i * 5.3, 3.5, -3.1 if i % 2 == 0 else QUAY - 0.35)
+		block(Vector3(0.10, 3.6, 0.10), Vector3(p.x, 1.75, p.z), pole, null, 0.02)
+		if i > 0:
+			hang.string(last, p, 7, 0.7)
+		last = p
+	hang.done()
+	for x: float in [-8.0, 2.4, 13.0]:
+		hang.lights.append(_lamp(at(x, 0.0, 2.8), Color(1.0, 0.80, 0.56), 1.7, 6.0, false))
+	for q: Array in [["phorse", -3.0, -2.9, 1.7, 30.0], ["phorse", 9.0, -3.0, 1.7, -30.0], ["phouse", -8.6, -3.0, 1.9, 0.0], ["phouse", 14.9, -2.9, 2.0, 0.0]]:
+		var p := prop(q[0], Vector3(q[1], 0, q[2]), q[3], q[4], Color(0.92, 0.90, 0.88), 0.5)
+		if p:
+			var m := (p.get_child(0) as MeshInstance3D).get_surface_override_material(0) as StandardMaterial3D
+			m.metallic = 0.0
+			m.metallic_texture = null
+	for q: Array in [[-6.4, 1.9], [3.0, 2.0], [12.2, -1.9]]:
+		_pyre(Vector3(q[0], 0, q[1]))
+
+
+## An iron bowl in which paper money burns.
+func _pyre(p: Vector3) -> void:
+	var c := CylinderMesh.new()
+	c.top_radius = 0.34
+	c.bottom_radius = 0.22
+	c.height = 0.24
+	c.radial_segments = 20
+	var iron := StandardMaterial3D.new()
+	iron.albedo_color = Color(0.055, 0.05, 0.05)
+	iron.roughness = 0.7
+	c.material = iron
+	var m := MeshInstance3D.new()
+	m.mesh = c
+	m.position = p + Vector3(0, 0.12, 0)
+	ground.add_child(m)
+	var coal := CylinderMesh.new()
+	coal.top_radius = 0.29
+	coal.bottom_radius = 0.29
+	coal.height = 0.02
+	var hot := StandardMaterial3D.new()
+	hot.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	hot.albedo_color = Color(1.9, 0.62, 0.14)
+	coal.material = hot
+	var k := MeshInstance3D.new()
+	k.mesh = coal
+	k.position = p + Vector3(0, 0.235, 0)
+	k.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	ground.add_child(k)
+	motes(p + Vector3(0, 0.36, 0), Color(1.4, 0.50, 0.12), 26, 0.7, 0.34, Vector2(0.5, 1.1), 0.14)
+	motes(p + Vector3(0, 0.5, 0), Color(1.6, 0.62, 0.18), 18, 2.6, 0.045, Vector2(0.5, 1.3), 0.2)
+	_lamp(ground.to_global(p + Vector3(0, 0.6, 0)), Color(1.0, 0.48, 0.16), 1.9, 3.8, false)
+	var w := ground.to_global(p)
+	solids.append(Vector3(w.x, w.z, 0.4))
+
+
 func _light() -> void:
 	_sky()
+	if _feast:
+		_moonlit()
+		return
 	env.background_color = Color(0.060, 0.062, 0.092)
 	env.ambient_light_color = Color(0.44, 0.55, 0.72)
 	env.ambient_light_energy = 0.68
@@ -145,6 +248,10 @@ func _river() -> void:
 	var s := ShaderMaterial.new()
 	s.shader = load("res://fx/water.gdshader")
 	s.set_shader_parameter("noise", _tex("cloud.png"))
+	if _feast:
+		s.set_shader_parameter("deep", Color(0.022, 0.055, 0.080))
+		s.set_shader_parameter("sky", Color(0.075, 0.110, 0.195))
+		s.set_shader_parameter("glow", Color(0.55, 0.62, 0.80))
 	m.material_override = s
 	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	m.position = Vector3(0, WATER, QUAY + 30.0)
@@ -202,6 +309,9 @@ func _green() -> void:
 
 
 func _folk() -> void:
+	if _feast:
+		_come_back()
+		return
 	person("smith", at(-12.2, -2.2), 1.86, 16.0)
 	person("liu", at(1.2, -2.9), 1.68, 16.0)
 	person("taoist", at(8.3, 2.0), 1.70, -60.0)
@@ -213,3 +323,50 @@ func _folk() -> void:
 	spot("boat", at(-1.0, 2.4), 1.0)
 	spot("well", at(10.6, 1.0), 1.7)
 	spot("gate", at(EAST - 1.0, 0.0), 1.5, "出镇")
+
+
+## Chapter four: half of those in the street are made of paper. On the second night most have gone down to the river.
+func _come_back() -> void:
+	var late := _said("c4_blade")
+	person("smith", at(-12.2, -2.2), 1.86, 16.0)
+	person("liu", at(1.2, -2.9), 1.68, 16.0)
+	spot("boat", at(-1.0, 2.4), 1.0, "上船" if late else "查看")
+	spot("well", at(10.6, 1.0), 1.7)
+	spot("gate", at(EAST - 1.0, 0.0), 1.5, "出镇")
+	if late:
+		person("xiaogu", at(-2.6, 1.7), 1.28, 160.0)
+		person("granny", at(-5.9, -1.5), 1.45, 20.0)
+		var who := ["man", "pei", "liu", "smith", "granny", "man"]
+		for i in 5:
+			var x := 5.2 + i * 1.9
+			var a := Person.make(self, who[i], at(x, -1.05), 1.55 + 0.06 * (i % 4), -74.0)
+			var b := Person.make(self, who[(i + 2) % 6], at(x + 0.1, -0.42), 1.6 + 0.05 * (i % 3), -74.0)
+			b.pale()
+			_line.append(a)
+			_line.append(b)
+		return
+	person("taoist", at(8.3, 2.0), 1.70, -60.0)
+	person("xiaoman", at(13.2, 0.9), 1.52, 60.0)
+	person("mom", at(14.1, 1.3), 1.66, 20.0)
+	person("xiaogu", at(11.9, 2.0), 1.28, 60.0)
+	person("man", at(6.5, -1.5), 1.74, 10.0)
+	person("granny", at(-5.9, -1.5), 1.45, 40.0)
+	person("knock", at(2.6, -3.3), 1.76, 200.0)
+	if not _said("c4_father"):
+		person("pei", at(-2.4, 0.3), 1.58, 30.0)
+	for q: Array in [["man", -9.6, 0.9, 80.0], ["liu", -8.8, 1.1, 80.0], ["granny", 4.0, 0.6, 200.0], ["smith", 10.2, -1.3, 0.0]]:
+		var p := Person.make(self, q[0], at(q[1], q[2]), 1.55 if q[0] == "granny" else 1.7, q[3])
+		p.pale()
+
+
+var _line: Array[Person] = []       # those walking to the river on the second night
+
+
+## They never arrive: whoever comes to the end of the street begins it again in the dark.
+func _walk_line(delta: float) -> void:
+	for p in _line:
+		var l := ground.to_local(p.global_position)
+		l.x -= delta * 0.42
+		if l.x < 3.4:
+			l.x += 9.6
+		p.global_position = ground.to_global(l)

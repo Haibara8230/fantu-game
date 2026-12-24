@@ -4,12 +4,15 @@ extends Orb
 
 const SPEED := 15.0
 
+var silver := false         # a needle instead of a bolt
 
-static func shoot(f: Fight, who: Foe, at: Vector3, heading: float) -> void:
+
+static func shoot(f: Fight, who: Foe, at: Vector3, heading: float, speed := SPEED, needle := false) -> void:
 	var o := Dart.new()
 	o.fight = f
 	o.owner_foe = who
-	o.vel = Vector3(sin(heading), 0, cos(heading)) * SPEED
+	o.vel = Vector3(sin(heading), 0, cos(heading)) * speed
+	o.silver = needle
 	f.world.add_child(o)
 	o.global_position = at
 	o.rotation.y = heading
@@ -19,6 +22,10 @@ static func shoot(f: Fight, who: Foe, at: Vector3, heading: float) -> void:
 func _ready() -> void:
 	var wood := StandardMaterial3D.new()
 	wood.albedo_color = Color(0.20, 0.13, 0.08)
+	if silver:
+		wood.albedo_color = Color(0.85, 0.88, 0.95)
+		wood.metallic = 0.8
+		wood.roughness = 0.25
 	_part(0.012, 0.012, 0.62, 0.0, wood)
 	var iron := StandardMaterial3D.new()
 	iron.albedo_color = Color(0.75, 0.62, 0.45)
@@ -27,11 +34,13 @@ func _ready() -> void:
 	iron.emission_enabled = true
 	iron.emission = Color(1.0, 0.45, 0.12)
 	iron.emission_energy_multiplier = 1.6
+	if silver:
+		iron.emission = Color(0.9, 0.95, 1.0)
 	_part(0.0, 0.034, 0.13, 0.36, iron)
 	# the air it leaves behind
 	var q := QuadMesh.new()
 	q.size = Vector2(0.09, 1.7)
-	var glow := Fx.glow_mat(Color(1.1, 0.55, 0.20))
+	var glow := Fx.glow_mat(Color(0.9, 0.16, 0.12) if silver else Color(1.1, 0.55, 0.20))
 	glow.billboard_mode = BaseMaterial3D.BILLBOARD_DISABLED
 	glow.cull_mode = BaseMaterial3D.CULL_DISABLED
 	q.material = glow

@@ -1,8 +1,8 @@
 class_name Realm
 ## Stages of cultivation: what each asks for and what each gives.
 
-const STAGES := ["炼气七层", "炼气八层", "炼气九层", "炼气圆满", "筑基初期", "筑基中期", "筑基后期", "筑基圆满", "金丹初期", "金丹中期", "金丹后期", "金丹圆满", "元婴初期"]
-const NEED := [65, 85, 110, 135, 160, 190, 220, 260, 300, 340, 390, 450, 520]     # 修为 to leave this stage
+const STAGES := ["炼气七层", "炼气八层", "炼气九层", "炼气圆满", "筑基初期", "筑基中期", "筑基后期", "筑基圆满", "金丹初期", "金丹中期", "金丹后期", "金丹圆满", "元婴初期", "元婴中期", "元婴后期", "元婴圆满"]
+const NEED := [65, 85, 110, 135, 160, 190, 220, 260, 300, 340, 390, 450, 520, 600, 690, 800]     # 修为 to leave this stage
 
 
 static func title(level: int) -> String:

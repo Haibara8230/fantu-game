@@ -160,6 +160,8 @@ func spawn(kind: String, at: Vector3) -> Foe:
 		"archer": f = Archer.new()
 		"caller": f = Caller.new()
 		"paper": f = Paper.new()
+		"seam": f = Seam.new()
+		"fold": f = Fold.new()
 		_: f = Wolf.new()
 	f.setup(self, kind)
 	var fit: Array = plan.get("fit", {}).get(kind, [1.0, 1.0])
@@ -253,6 +255,8 @@ func _land(f: Foe, power: float, push: float, heavy: bool, from := Vector3.INF) 
 		return false
 	tally.dealt += b.amount
 	tally.hits += 1
+	if Me.has("thread") and not f.dead:
+		_pass_on(f, float(b.amount) * 0.3)
 	tally.crits += int(b.crit)
 	count += 1
 	hero.will = minf(100.0, hero.will + float(f.data.will) * (0.5 if power < 0.9 else 1.0) * (1.5 if Me.has("endless") else 1.0) * float(Me.s.will) * (0.25 if hero.lull > 0.0 else 1.0))
@@ -269,6 +273,37 @@ func _land(f: Foe, power: float, push: float, heavy: bool, from := Vector3.INF) 
 		snd.play("clang", -9.0)
 		shake(0.09)
 	return true
+
+
+## 红线: part of a blow runs on to whoever stands nearest.
+func _pass_on(f: Foe, amount: float) -> void:
+	var other: Foe = null
+	var best := 5.0
+	for q in foes:
+		if is_instance_valid(q) and q != f and not q.dead and q.position.distance_to(f.position) < best:
+			best = q.position.distance_to(f.position)
+			other = q
+	if other == null or other.state == "enter" and other.t < 0.2:
+		return
+	tally.dealt += roundf(amount)
+	other.take({"amount": maxf(1.0, roundf(amount)), "crit": false}, f.position, 0.0)
+	var a := f.chest()
+	var d := other.chest() - a
+	var c := CylinderMesh.new()
+	c.top_radius = 0.012
+	c.bottom_radius = 0.012
+	c.height = d.length()
+	c.radial_segments = 4
+	c.material = Fx.glow_mat(Color(2.2, 0.12, 0.10))
+	(c.material as StandardMaterial3D).billboard_mode = BaseMaterial3D.BILLBOARD_DISABLED
+	var m := MeshInstance3D.new()
+	m.mesh = c
+	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	world.add_child(m)
+	m.global_transform = Transform3D(Basis(Quaternion(Vector3.UP, d.normalized())) if d.length() > 0.05 else Basis(), a + d * 0.5)
+	var t := m.create_tween()
+	t.tween_property(m, "transparency", 1.0, 0.22)
+	t.tween_callback(m.queue_free)
 
 
 ## Returns true when the blow really landed.
@@ -363,6 +398,8 @@ func _fell(f: Foe) -> void:
 		hero.heal(0.10)
 	if float(Me.s.leech) > 0.0:
 		hero.hp = minf(Me.s.hp, hero.hp + float(Me.s.hp) * float(Me.s.leech))
+	if Me.has("river") and f.kind != "fold":
+		Keepsake.leave(self, f.position)
 	if twist("blast"):
 		eruption(f, f.position, 1.5, 1.0, 1.2)
 	var left := Gear.from_foe(f.kind, luck(), _rng)

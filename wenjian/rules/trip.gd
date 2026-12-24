@@ -27,15 +27,17 @@ const PLACES := {
 	"cliff": [["鹰愁栈", "一线天"], [[0.0, 0.8]]],
 	"lamps": [["荒殿", "长明旧观"], [[0.0, 3.4]]],
 	"peak": [["断剑峰", "落灰崖"], [[0.0, 3.6]]],
+	"home": [["荒宅", "无主的院子"], [[0.0, 2.6]]],
+	"ferry": [["野渡", "芦花渡"], [[-1.0, 2.4]]],
 	"terrace": [["旧剑台"], [[-1.5, 1.6]]],
 	"town": [["山下小镇", "渡口集市"], [[-3.0, 0.2]]],
 }
-const WILD := ["wood", "wood", "pass", "yard", "pool", "cliff", "lamps", "peak", "terrace"]
-const CALM := ["wood", "pass", "yard", "pool", "terrace"]
-const LORDS := [["elder", "terrace"], ["lu", "yard"], ["umb", "pool"], ["xie", "peak"]]
+const WILD := ["wood", "wood", "pass", "yard", "pool", "cliff", "lamps", "peak", "terrace", "home", "ferry"]
+const CALM := ["wood", "pass", "yard", "pool", "terrace", "ferry"]
+const LORDS := [["elder", "terrace"], ["lu", "yard"], ["umb", "pool"], ["xie", "peak"], ["seam", "ferry"]]
 
 ## Foes were made for different chapters. What each must be multiplied by to stand beside a wolf of 炼气七层: [health, attack]
-const FIT := {"golem": [0.42, 0.52], "cinder": [0.30, 0.36], "elder": [1.0, 1.0], "lu": [0.50, 0.60], "umb": [0.34, 0.56], "xie": [0.13, 0.34], "wick": [0.20, 1.0]}
+const FIT := {"golem": [0.42, 0.52], "cinder": [0.30, 0.36], "elder": [1.0, 1.0], "lu": [0.50, 0.60], "umb": [0.34, 0.56], "xie": [0.13, 0.34], "wick": [0.20, 1.0], "seam": [0.11, 0.32]}
 
 ## Who comes, by how far along: lists of waves.
 const NEAR := [
@@ -175,7 +177,7 @@ static func plan(n: Dictionary, done: int, level: int, s: Dictionary) -> Diction
 	match n.kind:
 		"boss":
 			var lord: String = LORDS[done % LORDS.size()][0]
-			out.waves = [[{"elder": "“这条路，十二年前我也走过。”", "lu": "“又见面了。这次不必留手。”", "umb": "“雪又下起来了。”", "xie": "“孩子，你还是来了。”"}[lord], [lord]]]
+			out.waves = [[{"elder": "“这条路，十二年前我也走过。”", "lu": "“又见面了。这次不必留手。”", "umb": "“雪又下起来了。”", "xie": "“孩子，你还是来了。”", "seam": "“你这个身量，我记得。”"}[lord], [lord]]]
 			out.hp *= 1.15
 			if done > 0:
 				out.twists = _some(1 if done < 4 else 2, n.roll)

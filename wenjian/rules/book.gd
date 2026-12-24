@@ -35,6 +35,8 @@ const FOES := {
 	"archer": {"name": "山匪弩手", "model": "archer", "hp": 1500.0, "atk": 165.0, "guard": 12.0, "poise": 2, "radius": 0.34, "tall": 1.8, "run": 2.5, "will": 6.0, "xp": 20},
 	"caller": {"name": "幡使", "model": "caller", "hp": 3400.0, "atk": 160.0, "guard": 18.0, "poise": 5, "radius": 0.36, "tall": 1.9, "run": 1.5, "will": 5.0, "xp": 46},
 	"paper": {"name": "纸人", "model": "paper", "hp": 420.0, "atk": 175.0, "guard": 0.0, "poise": 2, "radius": 0.26, "tall": 1.3, "run": 2.9, "will": 3.0, "xp": 4},
+	"seam": {"name": "纸衣娘", "model": "seam", "stage": "元婴初期", "hp": 200000.0, "atk": 960.0, "guard": 80.0, "poise": 14, "radius": 0.34, "tall": 1.74, "run": 2.4, "will": 2.2, "boss": true, "xp": 560},
+	"fold": {"name": "纸影", "model": "seam", "hp": 300.0, "atk": 200.0, "guard": 0.0, "poise": 99, "radius": 0.34, "tall": 1.74, "will": 1.0, "xp": 0},
 	"lock": {"name": "灯柱", "model": "props/lamps", "hp": 15000.0, "atk": 1.0, "guard": 40.0, "poise": 999, "radius": 0.60, "tall": 2.3, "will": 2.0, "xp": 20},
 	"wick": {"name": "命灯", "model": "props/lamps", "hp": 8000.0, "atk": 1.0, "guard": 40.0, "poise": 999, "radius": 0.45, "tall": 1.5, "will": 4.0, "xp": 0},
 	"xie": {"name": "谢掌门", "model": "xie", "stage": "金丹后期", "hp": 115000.0, "atk": 560.0, "guard": 70.0, "poise": 14, "radius": 0.38, "tall": 1.86, "run": 2.2, "will": 2.4, "boss": true, "xp": 460},

@@ -7,8 +7,10 @@ var world: Node3D
 var body: Node3D
 var home := 0.0            # where the face points when nobody is near
 var _mat: ShaderMaterial
+var _skin: ShaderMaterial
 
-const LIKE := {"sweeper": "taoist"}        # the same face under another name
+const LIKE := {"sweeper": "taoist", "oldtao": "taoist", "mom": "liu", "knock": "man", "servant": "granny", "queue": "xiaoman", "redpaper": "elder"}        # the same face under another name
+const PAPER := ["mom", "knock", "servant", "redpaper"]      # they came back, and are made of paper
 
 
 static func make(w: Node3D, id: String, at: Vector3, tall: float, face := 0.0) -> Person:
@@ -18,13 +20,15 @@ static func make(w: Node3D, id: String, at: Vector3, tall: float, face := 0.0) -
 	p.home = deg_to_rad(face)
 	w.add_child(p)
 	p.global_position = at
-	if ResourceLoader.exists("res://art/%s.glb" % id) and id in Book.FOES and id != "elder":
+	if ResourceLoader.exists("res://art/%s.glb" % LIKE.get(id, id)):
 		p._live(tall)
 	elif ResourceLoader.exists("res://art/people/%s.glb" % LIKE.get(id, id)):
 		p._dress(tall)
 	else:
 		p.body = Node3D.new()
 		p.add_child(p.body)
+	if id in PAPER:
+		p.pale()
 	return p
 
 
@@ -32,7 +36,7 @@ static func make(w: Node3D, id: String, at: Vector3, tall: float, face := 0.0) -
 func _live(tall: float) -> void:
 	body = Node3D.new()
 	add_child(body)
-	var g := (load("res://art/%s.glb" % who) as PackedScene).instantiate() as Node3D
+	var g := (load("res://art/%s.glb" % LIKE.get(who, who)) as PackedScene).instantiate() as Node3D
 	body.add_child(g)
 	var m := g.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
 	m.layers = 3
@@ -40,7 +44,37 @@ func _live(tall: float) -> void:
 	var an: AnimationPlayer = g.find_children("*", "AnimationPlayer", true, false)[0]
 	an.get_animation("idle").loop_mode = Animation.LOOP_LINEAR
 	an.play("idle")
+	an.seek(randf() * 2.0)
 	body.rotation.y = home
+	if LIKE.get(who, who) == "elder" or who == "father":
+		_skin = ShaderMaterial.new()
+		_skin.shader = load("res://fx/foe.gdshader")
+		_skin.set_shader_parameter("noise", Fx.noise())
+		_skin.set_shader_parameter("grain", 0.12)
+		if who == "father":
+			var was := m.mesh.surface_get_material(0) as StandardMaterial3D
+			_skin.set_shader_parameter("painted", 1.0)
+			_skin.set_shader_parameter("cloth", was.albedo_texture)
+			_skin.set_shader_parameter("bumps", was.normal_texture)
+			_skin.set_shader_parameter("grain", 0.0)
+			_skin.set_shader_parameter("ember", Color(1.0, 0.45, 0.10))
+		elif who == "redpaper":
+			_skin.set_shader_parameter("tint", Vector3(2.4, 2.1, 2.0))
+		m.set_surface_override_material(0, _skin)
+
+
+## Turns a figure into one made of paper: white, a little lit from within, without a shadow.
+func pale() -> void:
+	if _mat:
+		_mat.set_shader_parameter("paper", 1.0)
+	for m: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
+		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
+## Only for those with a skin: how much of him is burning, how much has gone.
+func scorch(heat: float, gone: float) -> void:
+	_skin.set_shader_parameter("heat", heat)
+	_skin.set_shader_parameter("gone", gone)
 
 
 func _dress(tall: float) -> void:

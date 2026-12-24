@@ -7,6 +7,7 @@ uniform float low = 0.0;
 uniform float tall = 1.0;
 uniform float beat = 0.0;
 uniform vec3 tint = vec3(1.0);
+uniform float paper = 0.0;                      // one of those who came back
 void vertex() {
 	float h = clamp((VERTEX.y - low) / tall, 0.0, 1.0);
 	float t = TIME + beat;
@@ -19,7 +20,14 @@ void vertex() {
 	VERTEX.x += sin(t * 1.5 + VERTEX.z * 9.0) * 0.006 * hem * tall;
 }
 void fragment() {
-	ALBEDO = texture(cloth, UV).rgb * tint;
+	vec3 c = texture(cloth, UV).rgb * tint;
+	if (paper > 0.5) {
+		float l = dot(c, vec3(0.30, 0.55, 0.15));
+		float ink = smoothstep(0.02, 0.16, l);
+		c = mix(vec3(0.05, 0.05, 0.06), vec3(0.80, 0.77, 0.70), ink) * mix(vec3(1.0), normalize(c + 0.08) * 1.5, 0.30);
+		EMISSION = c * vec3(1.0, 0.62, 0.34) * 0.16;
+	}
+	ALBEDO = c;
 	NORMAL_MAP = texture(bumps, UV).rgb;
 	NORMAL_MAP_DEPTH = 0.8;
 	ROUGHNESS = 0.82;

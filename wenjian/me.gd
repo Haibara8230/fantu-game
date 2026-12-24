@@ -79,6 +79,12 @@ func refresh() -> void:
 		s.crit += 0.15
 	if d.flags.has("mended"):
 		s.atk = roundf(s.atk * 1.15)
+	if d.flags.has("blade_a"):
+		s.atk = roundf(s.atk * 1.12)
+	if d.flags.has("blade_b"):
+		s.crit += 0.10
+	if d.flags.has("blade_c"):
+		s.hp = roundf(s.hp * 1.15)
 	s.atk = roundf(s.atk * (1.0 + 0.06 * clampi(int(d.bag.get("temper", 0)), 0, 3)))
 	if int(d.bag.get("coin", 0)) > 0:
 		s.guard += 15.0

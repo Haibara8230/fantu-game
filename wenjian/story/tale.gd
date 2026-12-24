@@ -1,9 +1,12 @@
 class_name Tale
 ## Reads a chapter's data against the player's record. No pictures here.
 
-const OPENS := ["town", "pass", "cliff"]          # where each chapter begins
-const TITLES := ["第一章　旧账", "第二章　白伞", "第三章　封山"]
+const OPENS := ["town", "pass", "cliff", "town"]          # where each chapter begins
+const TITLES := ["第一章　旧账", "第二章　白伞", "第三章　封山", "第四章　纸衣"]
 
+
+## The sword his father left unfinished, by the name he gives it.
+const BLADES := [["blade_a", "归尘", "攻击加一成二"], ["blade_b", "听步", "会心加一成"], ["blade_c", "不问", "气血加一成五"]]
 
 static var road := false            # on a walk (云游) the book is another one
 
@@ -14,7 +17,7 @@ static func book() -> GDScript:
 
 
 static func books() -> Array[GDScript]:
-	return [Ch1, Ch2, Ch3]
+	return [Ch1, Ch2, Ch3, Ch4]
 
 
 ## True when the chapter in hand is closed and another is written after it.
@@ -86,6 +89,9 @@ static func settle(id: String) -> Array[String]:
 		Me.d.flags[f] = true
 	if "mended" in n.get("set", []):
 		out.append("问尘　攻击加一成五")
+	for q: Array in BLADES:
+		if q[0] in n.get("set", []):
+			out.append("%s　%s" % [q[1], q[2]])
 	if n.has("xp"):
 		Me.gain(n.xp)
 		out.append("修为　+%d" % n.xp)

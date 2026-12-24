@@ -259,7 +259,7 @@ func felled(_f: Foe) -> void:
 
 ## The end of a conversation; "@wood" and the like lead somewhere.
 func _told(to: String) -> void:
-	if to in ["@town", "@wood", "@terrace", "@pass", "@yard", "@pool", "@cliff", "@lamps", "@peak"]:
+	if to in ["@town", "@wood", "@terrace", "@pass", "@yard", "@pool", "@cliff", "@lamps", "@peak", "@home", "@ferry"]:
 		go(to.trim_prefix("@"), {"tale": true})
 	elif to == "@road":
 		_road_on()

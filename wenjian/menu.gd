@@ -326,6 +326,11 @@ func _bag(x: float, full: Vector2, a: float) -> void:
 	var all := []
 	if Me.d.flags.has("mended"):
 		all.append(["问尘", "家传的剑。老秦接回了三寸。攻击加一成五。"])
+	if Me.d.flags.has("sealed") and not all.is_empty():
+		all[0] = ["无名剑", "问尘留在山上了。老秦赊的，不许断。攻击加一成五。"]
+	for q: Array in Tale.BLADES:
+		if Me.d.flags.has(q[0]):
+			all.append([q[1], "父亲没打完的剑，名字是你起的。%s。" % q[2]])
 	for k: String in Lore.ITEMS:
 		var n := int(Me.d.bag.get(k, 0))
 		if n > 0:
