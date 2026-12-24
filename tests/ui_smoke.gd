@@ -707,6 +707,19 @@ func _run() -> void:
 	check(walk.marked and walk.dates > 2, "the traveller walks the legs while the date moves")
 	check(main.world_map.figure.get("texture") is Texture2D and main.world_map.figure.region.size.x > 0.0, "the traveller is the hero's figure, not a mark")
 	check(main.session.player.location == "ridge" and main.view == "place" and main.world_map.traveller == null and not main.world_map.visible, "arriving enters the place")
+	# The same walk again on a map of its own, then with a key pressed on the way: it is over far sooner.
+	var spent: Array[int] = []
+	for hurried: bool in [false, true]:
+		var from := Time.get_ticks_msec()
+		if hurried:
+			create_timer(0.1).timeout.connect(func() -> void:
+				var key := InputEventKey.new()
+				key.keycode = KEY_SPACE
+				key.pressed = true
+				main.world_map._input(key))
+		await main.world_map.walk("market", [{"to": "ridge", "days": 12}] as Array[Dictionary], func(_index: int, _progress: float) -> void: pass)
+		spent.append(Time.get_ticks_msec() - from)
+	check(spent[1] < spent[0] * 0.6 and main.world_map.traveller == null, "a key hurries the road (%s ms)" % [spent])
 	check(main.audio.last_cue == "arrive" and main.audio.music_key == "ridge", "arrival cue and local music")
 	# A journey cut short (by an encounter or an event) is continued from the HUD, walked on the map.
 	main.session.player.journey = {"to": "ferry"}
@@ -798,6 +811,8 @@ func _run() -> void:
 	main.settings_dialog.hide()
 	# The other preferences share the settings file with the volumes.
 	main.Settings.set_text_speed(main, "slow")
+	main.Settings.set_duel_speed(main, "faster")
+	main.Settings.set_duel_speed(main, "nonsense")
 	main.audio.set_volume("SFX", 0.5)
 	var config := ConfigFile.new()
 	config.load(test_path + "/settings.cfg")
@@ -818,7 +833,7 @@ func _run() -> void:
 	main.settings_dialog.window_input.emit(escape)
 	check(main.keys.load == KEY_F9 and main.binding_action.is_empty(), "Esc cancels a binding")
 	main.Settings.load_state(main)
-	check(main.keys.save == KEY_F6 and main.keys.release == KEY_1 and main.text_speed == "slow", "settings are read back from the file")
+	check(main.keys.save == KEY_F6 and main.keys.release == KEY_1 and main.text_speed == "slow" and main.duel_speed == "faster", "settings are read back from the file")
 	var press := InputEventKey.new()
 	press.keycode = KEY_F6
 	press.pressed = true

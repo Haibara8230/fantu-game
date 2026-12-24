@@ -2721,7 +2721,16 @@ func _validate_event(event_id: String, definition: Variant) -> String:
 	if definition.has("scene"):
 		if not definition.scene is Array or definition.scene.is_empty() or not definition.has("choices"):
 			return "对话场面需要台词与选项"
-		for beat: Variant in definition.scene:
+		var beats: Array = definition.scene.duplicate()
+		# How it goes when the player comes back to it, by the choice made before (events.gd again).
+		if not definition.get("again", {}) is Dictionary:
+			return "再来时的场面无效"
+		for choice_id: Variant in definition.get("again", {}):
+			var second: Variant = definition.again[choice_id]
+			if not definition.choices.any(func(choice: Dictionary) -> bool: return choice.id == choice_id) or not second is Dictionary or not second.get("scene") is Array or second.scene.is_empty() or not second.get("text") is String:
+				return "再来时的场面无效：" + str(choice_id)
+			beats.append_array(second.scene)
+		for beat: Variant in beats:
 			if not beat is Dictionary or not beat.get("text") is String or beat.text.is_empty():
 				return "对话场面缺少台词"
 			var who: Variant = beat.get("who", "")

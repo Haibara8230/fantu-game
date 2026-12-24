@@ -26,6 +26,7 @@ static func render(ui) -> void:
 	battle_stage.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	battle_stage.scenery.enabled = ui.scenery_enabled
 	battle_stage.motion_enabled = ui.motion_enabled
+	battle_stage.pace = ui.Settings.duel_pace(ui)
 	battle_stage.configure(session.snapshot(), enemy)
 	center.add_child(battle_stage)
 	battle_stage.sound.connect(ui.audio.cue)

@@ -202,9 +202,19 @@ func _eve() -> void:
 		check(game.story_at("eve", "pei") and game.pending_event.is_empty(), "he can be put off")
 		game.world.day = int(game.world.day) + 1
 		game.Storylines.update(game)
+		check(game.Events.scene(game)[0].text.contains("另一只") and game.Events.telling(game).contains("想好了"), "put off, he goes on from there")
 		if answer == "sword":
 			game.choose_event("fight")
 			check(game.battle.get("enemy_id", "") == "pei_sanhui", "or fought")
+			# Lost: the next day he remembers, and the save does too.
+			game.battle = {}
+			game.world.day = int(game.world.day) + 1
+			game.Storylines.update(game)
+			var kept := Session.new()
+			check(kept.restore(JSON.parse_string(JSON.stringify(game.snapshot()))), "the second visit can be saved")
+			for each: Session in [game, kept]:
+				check(each.pending_event.get("id", "") == "eve_pei" and each.Events.scene(each)[1].text == "“还来？”" and each.Events.telling(each).contains("这回别想"), "beaten, he speaks of the last time")
+			game.choose_event("fight")
 			game.battle = {}
 			game.Storylines.record(game, "win:pei_sanhui")
 		else:

@@ -12,6 +12,10 @@ const DEFAULT_SIZE := Vector2i(1600, 900)
 const TEXT_SPEEDS := {"instant": 0, "fast": 60, "normal": 30, "slow": 15}
 const TEXT_SPEED_NAMES := {"instant": "即时", "fast": "快", "normal": "中", "slow": "慢"}
 const DEFAULT_TEXT_SPEED := "fast"
+# How many times as fast as drawn a duel's turns are played out.
+const DUEL_SPEEDS := {"normal": 1.0, "fast": 1.6, "faster": 2.5}
+const DUEL_SPEED_NAMES := {"normal": "常速", "fast": "快", "faster": "很快"}
+const DEFAULT_DUEL_SPEED := "normal"
 # The rebindable keys, in the order the dialog lists them.
 const ACTIONS := ["save", "load", "skill_1", "skill_2", "skill_3", "skill_4", "skill_5", "skill_6", "skill_7", "skill_8", "skill_9", "skill_10", "end_turn", "release"]
 const ACTION_NAMES := {"save": "保存", "load": "读取", "skill_1": "第一门神通", "skill_2": "第二门神通", "skill_3": "第三门神通", "skill_4": "第四门神通", "skill_5": "第五门神通", "skill_6": "第六门神通", "skill_7": "第七门神通", "skill_8": "第八门神通", "skill_9": "第九门神通", "skill_10": "第十门神通", "end_turn": "确认／结束回合", "release": "祭出兵刃"}
@@ -25,6 +29,7 @@ static func load_state(ui) -> void:
 	ui.fullscreen = false
 	ui.window_size = DEFAULT_SIZE
 	ui.text_speed = DEFAULT_TEXT_SPEED
+	ui.duel_speed = DEFAULT_DUEL_SPEED
 	ui.autosave_enabled = true
 	ui.goals_enabled = true
 	ui.scenery_enabled = true
@@ -43,6 +48,9 @@ static func load_state(ui) -> void:
 	var speed: Variant = config.get_value("text", "speed", DEFAULT_TEXT_SPEED)
 	if speed is String and TEXT_SPEEDS.has(speed):
 		ui.text_speed = speed
+	var dueling: Variant = config.get_value("play", "duel_speed", DEFAULT_DUEL_SPEED)
+	if dueling is String and DUEL_SPEEDS.has(dueling):
+		ui.duel_speed = dueling
 	# Only an explicit false switches auto-save off.
 	var autosave: Variant = config.get_value("saves", "autosave", true)
 	ui.autosave_enabled = not (autosave is bool and not autosave)
@@ -97,6 +105,7 @@ static func save_state(ui) -> void:
 	config.set_value("text", "speed", ui.text_speed)
 	config.set_value("saves", "autosave", ui.autosave_enabled)
 	config.set_value("play", "goals", ui.goals_enabled)
+	config.set_value("play", "duel_speed", ui.duel_speed)
 	config.set_value("play", "auto_release", ui.session.auto_release)
 	config.set_value("play", "brush_weak", ui.session.brush_weak)
 	config.set_value("controls", "keys", ui.keys.duplicate())
@@ -143,6 +152,16 @@ static func set_text_speed(ui, speed: String) -> void:
 	if TEXT_SPEEDS.has(speed):
 		ui.text_speed = speed
 		save_state(ui)
+
+static func set_duel_speed(ui, speed: String) -> void:
+	if DUEL_SPEEDS.has(speed):
+		ui.duel_speed = speed
+		save_state(ui)
+		if is_instance_valid(ui.battle_stage):
+			ui.battle_stage.pace = duel_pace(ui)
+
+static func duel_pace(ui) -> float:
+	return float(DUEL_SPEEDS.get(ui.duel_speed, 1.0))
 
 static func characters_per_second(ui) -> int:
 	return int(TEXT_SPEEDS.get(ui.text_speed, 0))
@@ -302,6 +321,13 @@ static func build(ui) -> void:
 	speeds.item_selected.connect(func(index: int) -> void: set_text_speed(ui, TEXT_SPEEDS.keys()[index]))
 	_row(ui, play, "文字速度").add_child(speeds)
 	controls.speeds = speeds
+	var duels := OptionButton.new()
+	for speed: String in DUEL_SPEEDS:
+		duels.add_item(DUEL_SPEED_NAMES[speed])
+	duels.tooltip_text = "只改招式演出的快慢，规则不变。演出当中按任意键或点一下，余下的会快进。"
+	duels.item_selected.connect(func(index: int) -> void: set_duel_speed(ui, DUEL_SPEEDS.keys()[index]))
+	_row(ui, play, "斗法演出").add_child(duels)
+	controls.duels = duels
 	var autosave := CheckBox.new()
 	autosave.text = "自动存档"
 	autosave.toggled.connect(func(on: bool) -> void: set_autosave(ui, on))
@@ -370,6 +396,7 @@ static func sync(ui) -> void:
 	sizes.select(WINDOW_SIZES.find(ui.window_size))
 	sizes.disabled = ui.fullscreen
 	controls.speeds.select(TEXT_SPEEDS.keys().find(ui.text_speed))
+	controls.duels.select(DUEL_SPEEDS.keys().find(ui.duel_speed))
 	controls.autosave.set_pressed_no_signal(ui.autosave_enabled)
 	controls.goals.set_pressed_no_signal(ui.goals_enabled)
 	controls.scenery.set_pressed_no_signal(ui.scenery_enabled)

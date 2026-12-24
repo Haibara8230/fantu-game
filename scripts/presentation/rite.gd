@@ -51,6 +51,11 @@ func _gui_input(event: InputEvent) -> void:
 		hurry = true
 		accept_event()
 
+## A key hurries it as a click does; the one that began it is past by the time it is under way.
+func _input(event: InputEvent) -> void:
+	if elapsed > 0.0 and event is InputEventKey and event.pressed and not event.echo:
+		hurry = true
+
 ## A retreat: the figure meditates while the date and the xp run from their old to their new values.
 func play_retreat(from_day: int, to_day: int, from_xp: int, to_xp: int, xp_goal: int) -> void:
 	kind = "retreat"

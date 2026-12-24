@@ -718,6 +718,9 @@ static func telling(s) -> String:
 		return ""
 	var definition: Dictionary = s.pending_definition()
 	var values: Dictionary = s.pending_event.get("values", {})
+	var second := again(s)
+	if not second.is_empty():
+		return str(second.text).format(values)
 	var ways: Dictionary = definition.get("tellings", {})
 	var own: Array = ways.get(str(values.get("enemy", "")), [])
 	var choices: Array = own if not own.is_empty() else [str(definition.get("text", ""))] + ways.get("any", [])
@@ -757,7 +760,16 @@ static func valid_told(saved: Variant) -> Variant:
 static func scene(s) -> Array:
 	if s.pending_event.is_empty():
 		return []
-	return s.pending_definition().get("scene", []).filter(func(beat: Dictionary) -> bool: return all_met(s, beat.get("conditions", [])))
+	return again(s).get("scene", s.pending_definition().get("scene", [])).filter(func(beat: Dictionary) -> bool: return all_met(s, beat.get("conditions", [])))
+
+## How a scene goes that the player has already walked out of: its `again`, by the choice then made (put off, or
+## a duel lost), else {}. The first listed that was ever made counts.
+static func again(s) -> Dictionary:
+	var definition: Dictionary = s.pending_definition()
+	for choice_id: String in definition.get("again", {}):
+		if times_told(s, "%s:|%s" % [str(s.pending_event.id), choice_id]) > 0:
+			return definition.again[choice_id]
+	return {}
 
 ## Whether the pending event offers a choice that would end the life (`final`), so the interface writes
 ## a 抉择前 save before it is made.
@@ -798,6 +810,8 @@ static func choose(s, choice_id: String) -> String:
 			var of := event_id + ":|" + choice_id
 			args["way"] = way(s, choice, int(s.world.get("events", {}).get(event_id, {}).get("count", -1)), of)
 			tell(s, of)
+		elif definition.has("again"):
+			tell(s, event_id + ":|" + choice_id)
 		# A choice may raise the next event itself (rival.gd: the pill before 天南大比); that one stays.
 		if is_same(s.pending_event, raised):
 			s.pending_event = {}

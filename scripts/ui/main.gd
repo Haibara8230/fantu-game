@@ -255,6 +255,7 @@ var settings_path := Settings.DEFAULT_PATH
 var fullscreen := false
 var window_size := Settings.DEFAULT_SIZE
 var text_speed := Settings.DEFAULT_TEXT_SPEED
+var duel_speed := Settings.DEFAULT_DUEL_SPEED
 var autosave_enabled := true
 # Whether the HUD shows the first current goal (goals.gd).
 var goals_enabled := true

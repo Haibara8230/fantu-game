@@ -43,6 +43,11 @@ var traveller: Variant = null
 var figure: Dictionary = {}
 var facing := 1.0
 var stride := 0.0
+# A journey being played back, the leg under way, and whether the player has pressed on.
+const HURRY := 5.0
+var _walking := false
+var _hurried := false
+var _leg: Tween
 # Riding a flying sword (御剑, from 金丹): the figure floats over a blade instead of walking.
 var flying := false
 
@@ -107,6 +112,8 @@ static func leg_seconds(days: int) -> float:
 ## `on_leg` is called with each leg's index and progress (0–1) so the date can move with it.
 func walk(start: String, legs: Array[Dictionary], on_leg: Callable) -> void:
 	var from := start
+	_hurried = false
+	_walking = true
 	for index: int in legs.size():
 		var to: String = legs[index].to
 		# A road out of the region (a 传送阵): the map turns to the other region, the time still passes.
@@ -118,7 +125,7 @@ func walk(start: String, legs: Array[Dictionary], on_leg: Callable) -> void:
 			queue_redraw()
 			var crossing := create_tween()
 			crossing.tween_method(func(progress: float) -> void: on_leg.call(index, progress), 0.0, 1.0, leg_seconds(int(legs[index].days)))
-			await crossing.finished
+			await _step(crossing)
 			continue
 		var a := node_position(from)
 		var b := node_position(to)
@@ -133,15 +140,34 @@ func walk(start: String, legs: Array[Dictionary], on_leg: Callable) -> void:
 			stride = progress * steps
 			on_leg.call(index, progress)
 			queue_redraw(), 0.0, 1.0, seconds)
-		await tween.finished
+		await _step(tween)
 		current = to
 		from = to
 	traveller = null
 	stride = 0.0
 	flying = false
+	_walking = false
 	queue_redraw()
 
+## One leg played to its end, at once quicker when the player presses on.
+func _step(leg: Tween) -> void:
+	_leg = leg
+	leg.set_speed_scale(HURRY if _hurried else 1.0)
+	await leg.finished
+
+## A key or a click hurries the rest of a journey being played back.
+func _input(event: InputEvent) -> void:
+	if not _walking or _hurried:
+		return
+	if (event is InputEventKey and event.pressed and not event.echo) or (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT):
+		_hurried = true
+		if _leg != null and _leg.is_valid():
+			_leg.set_speed_scale(HURRY)
+
 func _gui_input(event: InputEvent) -> void:
+	# Nothing is picked on the map while the road is being walked.
+	if _walking:
+		return
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		var hit := location_at(event.position)
 		if not hit.is_empty():

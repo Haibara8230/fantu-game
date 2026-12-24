@@ -89,6 +89,14 @@ var hero_element := "fire"
 var enemy_element := "fire"
 var busy := false
 var motion_enabled := true
+## How fast a turn is played out (the player's setting), and how much faster once they press on.
+var pace := 1.0
+const HURRY := 4.0
+var _hurried := false
+var _can_hurry := false
+var _frozen := false
+# The clock's own speed before the show, given back after it.
+var _clock := 1.0
 var last_cue := ""
 var banner := ""
 var cue_count := 0
@@ -295,12 +303,29 @@ func add_trauma(amount: float, direction: Vector2 = Vector2.ZERO) -> void:
 func _freeze(seconds: float) -> void:
 	if seconds <= 0.0 or not is_inside_tree():
 		return
+	var before := Engine.time_scale
+	_frozen = true
 	Engine.time_scale = 0.02
-	await get_tree().create_timer(seconds, true, false, true).timeout
-	Engine.time_scale = 1.0
+	await get_tree().create_timer(seconds / _speed(), true, false, true).timeout
+	_frozen = false
+	Engine.time_scale = _clock * _speed() if busy else before
+
+func _speed() -> float:
+	return maxf(pace, HURRY) if _hurried else pace
+
+## A key or a click while a turn plays hurries the rest of it; the duel itself takes no input then.
+func _input(event: InputEvent) -> void:
+	if not busy or not _can_hurry or _hurried:
+		return
+	var pressed: bool = (event is InputEventKey and event.pressed and not event.echo) or (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT)
+	if pressed:
+		_hurried = true
+		if not _frozen:
+			Engine.time_scale = _clock * _speed()
 
 func _exit_tree() -> void:
-	Engine.time_scale = 1.0
+	if busy or _frozen:
+		Engine.time_scale = _clock
 
 ## How near to falling the player is: 0 above PERIL_SHARE of their health, 1 at the last of it.
 func peril() -> float:
@@ -586,8 +611,14 @@ func play(events: Array[Dictionary]) -> void:
 	if not is_inside_tree():
 		busy = false
 		return
-	# Container layout settles one frame after this stage is inserted.
+	_clock = Engine.time_scale
+	_hurried = false
+	_can_hurry = false
+	Engine.time_scale = _clock * _speed()
+	# Container layout settles one frame after this stage is inserted. The key that began the turn is
+	# done with by then too, so it hurries nothing.
 	await get_tree().process_frame
+	_can_hurry = true
 	_layout()
 	for event: Dictionary in events:
 		match event.type:
@@ -748,6 +779,7 @@ func play(events: Array[Dictionary]) -> void:
 	hero.set_pose("idle")
 	enemy.set_pose("hit" if staggered else "idle")
 	busy = false
+	Engine.time_scale = _clock
 
 func _attack(event: Dictionary) -> void:
 	var attacking = hero if event.actor == "player" else enemy

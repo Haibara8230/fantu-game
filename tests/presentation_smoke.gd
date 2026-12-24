@@ -238,6 +238,22 @@ func _run() -> void:
 	check(int(textured.particles) >= 3 and int(textured.sprites) >= 3, "textured sparks, flashes and trails over the drawn effect: %s" % [textured])
 	check(float(trauma_seen.most) > 0.3 and bool(trauma_seen.frame), "a heavy blow shakes the screen and shows an impact frame")
 	check(is_equal_approx(Engine.time_scale, 1.0), "the hit-stop ends and the duel runs at its own speed again")
+	# The same blow at the player's chosen pace, and hurried by a key while it plays.
+	var spent := {}
+	for way: String in ["plain", "fast", "hurried"]:
+		stage.pace = 2.5 if way == "fast" else 1.0
+		var from := Time.get_ticks_msec()
+		if way == "hurried":
+			create_timer(0.1).timeout.connect(func() -> void:
+				var key := InputEventKey.new()
+				key.keycode = KEY_SPACE
+				key.pressed = true
+				stage._input(key))
+		await stage.play(strikes)
+		spent[way] = Time.get_ticks_msec() - from
+		check(is_equal_approx(Engine.time_scale, 1.0), "the clock is given back after a %s turn (%s)" % [way, Engine.time_scale])
+	stage.pace = 1.0
+	check(int(spent.fast) < int(spent.plain) * 0.65 and int(spent.hurried) < int(spent.plain) * 0.65, "a quicker pace or a key pressed shortens the show: %s" % spent)
 	check(stage.enemy_chip >= float(stage.enemy_hp), "the health bar keeps a pale chip of what was lost")
 	layer_kinds.clear()
 	cue_sequence.clear()
