@@ -1,0 +1,7 @@
+.godot/
+# pulled out of the models again on every import
+art/props/*_*.jpg
+art/props/*_*.png
+art/props/*_*.jpg.import
+art/props/*_*.png.import
+art/hero_*_*.png
