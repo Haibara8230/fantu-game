@@ -206,6 +206,18 @@ func _run() -> void:
 		await create_timer(1.2).timeout
 		await _shot("02h_scene_%s%s" % [told[0], told[3] if told.size() > 3 else ""])
 		main.session.pending_event = {}
+	for told: Array in [["epiphany", 1, "ferry"], ["humble_spring", 3, "ridge"], ["humble_echo", 2, "sect"], ["humble_temper", 9, "ridge"], ["bounty_found", 1, "ridge"], ["bounty_twist", 9, "market"]]:
+		main.session.player.location = told[2]
+		main.session.pending_event = {"id": told[0], "day": int(main.session.world.day), "values": {"foe": "「鬼影」萧舟", "board_name": "云溪告示"}}
+		main.scene_step = 0
+		main.render()
+		for step: int in int(told[1]):
+			if main.scene_step < main.session.Events.scene(main.session).size():
+				main.scene_on()
+		await create_timer(1.2).timeout
+		await _shot("02h_scene_%s" % told[0])
+		main.session.pending_event = {}
+	main.session.player.location = "town"
 	# One line for each feeling drawn beside a speaker.
 	for told: Array in [["sweat", "ye_dry"], ["angry", "ye_dry"], ["shy", "lu_debt"], ["laugh", "wr_maps"], ["sigh", "eve_pei"], ["startle", "wr_jar"], ["think", "wr_maps"], ["glad", "lu_debt"], ["down", "lu_fail"]]:
 		main.session.pending_event = {"id": told[1], "day": int(main.session.world.day)}

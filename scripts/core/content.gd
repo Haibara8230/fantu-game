@@ -2745,6 +2745,8 @@ func _validate_event(event_id: String, definition: Variant) -> String:
 			problem = _validate_conditions(beat.get("conditions", []))
 			if not problem.is_empty():
 				return problem
+	if definition.has("once") and (not definition.once is bool or not definition.has("scene") or definition.get("tellings", {}).get("any", []).is_empty()):
+		return "只演一次的场面需要另几种说法"
 	# Key events gate important resources and must offer more than one way in.
 	if definition.get("key", false) and _alternatives(definition.get("conditions", [])) < 2:
 		return "关键事件至少需要两条入场途径"

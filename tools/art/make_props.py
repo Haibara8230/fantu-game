@@ -28,7 +28,7 @@ def wheel(s, x, y, k, cut=None):
         s.group([tube([(x, y), (x + math.cos(a) * k * .84, y + math.sin(a) * k * .84)], [9, 8])], WOOD, w=6, drop=6)
     s.group([oval(x, y, k * .2, k * .2)], WOOD_L, w=6, drop=8)
 
-def hat_man(s, x, y, k, coat, flip=1):
+def hat_man(s, x, y, k, coat, flip=1, beard=True):
     """Somebody squatting under a straw hat, seen from the side: the hat hides the face."""
     f = lambda p: (x + p[0] * k * flip, y + p[1] * k)
     g = lambda *ps: [f(p) for p in ps]
@@ -37,7 +37,7 @@ def hat_man(s, x, y, k, coat, flip=1):
     s.group([tube(g((26, -140), (-20, -96), (-84, -92)), [22 * k, 18 * k, 14 * k])], coat)
     s.group([oval(*f((-94, -92)), 15 * k, 13 * k)], rgb("#e0b48c"), w=7)
     s.group([curve(g((-40, -170), (-46, -206), (0, -220), (30, -196), (26, -162)))], rgb("#e0b48c"))
-    s.group([curve(g((-46, -176), (-62, -160), (-30, -120), (-14, -168)))], rgb("#d9d6cf"), w=6)
+    if beard: s.group([curve(g((-46, -176), (-62, -160), (-30, -120), (-14, -168)))], rgb("#d9d6cf"), w=6)
     s.group([g((-116, -186), (-4, -272), (102, -186), (-6, -168))], rgb("#d8b46a"), marks=[([g((-116, -186), (-4, -272), (-30, -178))], rgb("#ecd08c"))])
 
 def ox(s, x, y):

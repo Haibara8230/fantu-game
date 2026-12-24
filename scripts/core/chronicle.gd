@@ -34,9 +34,24 @@ func add(day: int, id: String, args: Dictionary = {}, major: bool = false, at: S
 func _trim() -> void:
 	if entries.size() <= RECENT_LIMIT:
 		return
-	var kept: Array[Dictionary] = []
 	var minor_count := 0
 	var major_count := 0
+	for entry: Dictionary in entries:
+		if entry.major:
+			major_count += 1
+		else:
+			minor_count += 1
+	if minor_count <= RECENT_LIMIT and major_count <= MAJOR_LIMIT:
+		return
+	# Nearly always one everyday line too many was just added: the oldest of them goes.
+	if minor_count == RECENT_LIMIT + 1 and major_count <= MAJOR_LIMIT:
+		for index: int in entries.size():
+			if not entries[index].major:
+				entries.remove_at(index)
+				return
+	var kept: Array[Dictionary] = []
+	minor_count = 0
+	major_count = 0
 	# Walk newest first so each category keeps its most recent entries in one pass.
 	for index: int in range(entries.size() - 1, -1, -1):
 		var entry: Dictionary = entries[index]

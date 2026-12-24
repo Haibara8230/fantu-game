@@ -336,7 +336,7 @@ static func meet_during(s, first_day: int, last_day: int) -> void:
 		var ids := {}
 		var start_map := _people_on(s, first_day)
 		var end_map := _people_on(s, last_day)
-		for map: Dictionary in ([start_map] if start_map == end_map else [start_map, end_map]):
+		for map: Dictionary in ([start_map] if is_same(start_map, end_map) else [start_map, end_map]):
 			for person_id: String in map.get(here, []):
 				if not bool(s.world.people.get(person_id, NO_RECORD).get("met", false)) and is_generated(s, person_id):
 					ids[person_id] = true

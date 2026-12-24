@@ -26,6 +26,7 @@ func _initialize() -> void:
 		if data.events[event_id].get("group", "") != "peers":
 			data.events.erase(event_id)
 	_eve()
+	_outlaws()
 	_order()
 	_moods()
 	_words()
@@ -172,6 +173,29 @@ func _order() -> void:
 			check(Session.new().restore(older), "and an older save has none")
 		wolves.world.day = int(wolves.world.day) + 40
 	check(heard.size() == ways, "%d wolves on the road, %d ways of meeting them" % [ways, heard.size()])
+
+## An outlaw's scene carries their name; put off, the same one is found again otherwise, another one afresh.
+func _outlaws() -> void:
+	var game := _game()
+	for event_id: String in ["bounty_found", "bounty_twist"]:
+		game.player.quests = []
+		game.pending_event = {"id": event_id, "day": int(game.world.day), "values": {"quest": "a", "foe": "鬼影", "board_name": "云溪告示"}}
+		var beats: Array = game.Events.scene(game)
+		check(beats.any(func(beat: Dictionary) -> bool: return str(beat.get("name", "")) == "鬼影") and not beats.any(func(beat: Dictionary) -> bool: return (str(beat.text) + str(beat.get("name", ""))).contains("{")), event_id + ": the outlaw speaks under their own name")
+		check(not game.Events.telling(game).contains("{"), event_id + ": and so do the closing words")
+		game.choose_event("wait")
+		game.pending_event = {"id": event_id, "day": int(game.world.day), "values": {"quest": "a", "foe": "鬼影", "board_name": "云溪告示"}}
+		check(game.Events.scene(game)[0].text != beats[0].text, event_id + ": found again, it goes on from there")
+		game.pending_event = {"id": event_id, "day": int(game.world.day), "values": {"quest": "b", "foe": "瘸腿", "board_name": "云溪告示"}}
+		check(game.Events.scene(game).is_empty() and game.Events.telling(game).contains("瘸腿"), event_id + ": another outlaw is told otherwise, not played out again")
+		game.pending_event = {}
+	for clue: String in ["humble_spring", "humble_echo", "humble_temper"]:
+		game.pending_event = {"id": clue, "day": int(game.world.day)}
+		var first: Array = game.Events.scene(game)
+		game.choose_event("later")
+		game.pending_event = {"id": clue, "day": int(game.world.day)}
+		check(first.size() > 2 and game.Events.scene(game)[0].text != first[0].text, clue + ": followed up later, it is not found anew")
+		game.pending_event = {}
 
 ## 筑基之前 (storylines.json eve): at 炼气圆满 the ferry, the ridge and the inn, each answer open, each
 ## remembered; the old man on the ridge is fought or heard out, and once 筑基 he has something to ask.

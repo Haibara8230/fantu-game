@@ -1724,6 +1724,11 @@
   },
   "event_props": {
     "_note": "没有插画的小事：景物（tools/art/make_props.py 画出）立在一处平地上，height 是它占画面的高；ground 是斗法场地名，带斜线的是 assets/art 下的场景",
+    "humble_spring": {"texture": "res://assets/art/props/humble_spring.png", "ground": "ridge", "height": 0.72},
+    "humble_echo": {"texture": "res://assets/art/props/humble_echo.png", "ground": "sect", "tint": "#a9b8bd", "height": 0.74},
+    "humble_temper": {"texture": "res://assets/art/props/humble_temper.png", "ground": "ridge", "height": 0.62},
+    "bounty_found": {"texture": "res://assets/art/props/bounty_found.png", "ground": "ridge", "tint": "#a3a9ae", "height": 0.74},
+    "bounty_twist": {"texture": "res://assets/art/props/bounty_twist.png", "ground": "market", "tint": "#7f8fa6", "height": 0.7},
     "rushi_bench": {"texture": "res://assets/art/props/rushi_bench.png", "ground": "ferry", "height": 0.5},
     "stay_fire": {"texture": "res://assets/art/props/stay_fire.png", "ground": "ridge", "tint": "#7f8fa6", "height": 0.6},
     "stay_monkey": {"texture": "res://assets/art/props/stay_monkey.png", "ground": "ridge", "height": 0.6},

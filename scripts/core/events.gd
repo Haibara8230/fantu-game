@@ -743,6 +743,9 @@ static func telling(s) -> String:
 	var ways: Dictionary = definition.get("tellings", {})
 	var own: Array = ways.get(str(values.get("enemy", "")), [])
 	var choices: Array = own if not own.is_empty() else [str(definition.get("text", ""))] + ways.get("any", [])
+	# The words closing a scene are not told without it.
+	if own.is_empty() and played(s, definition):
+		choices.pop_front()
 	# Played out as a scene (a first time), it ends in its own words.
 	if choices.size() == 1 or not scene(s).is_empty():
 		return str(choices[0]).format(values)
@@ -780,14 +783,39 @@ static func valid_told(saved: Variant) -> Variant:
 static func scene(s) -> Array:
 	if s.pending_event.is_empty():
 		return []
-	return again(s).get("scene", s.pending_definition().get("scene", [])).filter(func(beat: Dictionary) -> bool: return all_met(s, beat.get("conditions", [])))
+	var definition: Dictionary = s.pending_definition()
+	var second := again(s)
+	# Then it is told in its other tellings (tellings.json).
+	if second.is_empty() and played(s, definition):
+		return []
+	var beats: Array = second.get("scene", definition.get("scene", [])).filter(func(beat: Dictionary) -> bool: return all_met(s, beat.get("conditions", [])))
+	var values: Dictionary = s.pending_event.get("values", {})
+	if values.is_empty():
+		return beats
+	# Raised with values (an outlaw's name), its lines and who says them carry them too.
+	return beats.map(func(beat: Dictionary) -> Dictionary:
+		var told := beat.duplicate()
+		told.text = str(beat.text).format(values)
+		if beat.has("name"):
+			told["name"] = str(beat.name).format(values)
+		return told)
+
+## Whether the pending event is one played out as a scene the first time only (`once`), and was.
+static func played(s, definition: Dictionary) -> bool:
+	return bool(definition.get("once", false)) and times_told(s, str(s.pending_event.id) + ":") > 0
+
+## Under what a choice is remembered; an outlaw's (raised for a commission) by the commission, so that the next
+## one is met for the first time.
+static func _made(s, event_id: String, choice_id: String) -> String:
+	var quest := str(s.pending_event.get("values", {}).get("quest", ""))
+	return "%s:|%s" % [event_id, choice_id] + ("|" + quest if not quest.is_empty() else "")
 
 ## How a scene goes that the player has already walked out of: its `again`, by the choice then made (put off, or
 ## a duel lost), else {}. The first listed that was ever made counts.
 static func again(s) -> Dictionary:
 	var definition: Dictionary = s.pending_definition()
 	for choice_id: String in definition.get("again", {}):
-		if times_told(s, "%s:|%s" % [str(s.pending_event.id), choice_id]) > 0:
+		if times_told(s, _made(s, str(s.pending_event.id), choice_id)) > 0:
 			return definition.again[choice_id]
 	return {}
 
@@ -831,7 +859,7 @@ static func choose(s, choice_id: String) -> String:
 			args["way"] = way(s, choice, int(s.world.get("events", {}).get(event_id, {}).get("count", -1)), of)
 			tell(s, of)
 		elif definition.has("again"):
-			tell(s, event_id + ":|" + choice_id)
+			tell(s, _made(s, event_id, choice_id))
 		# A choice may raise the next event itself (rival.gd: the pill before 天南大比); that one stays.
 		if is_same(s.pending_event, raised):
 			s.pending_event = {}
