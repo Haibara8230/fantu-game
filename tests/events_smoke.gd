@@ -331,6 +331,13 @@ func _pending_event_rules() -> void:
 func _comparable(game: Session) -> Dictionary:
 	var data := game.snapshot()
 	data.erase("chronicle")
+	# How often a line was told goes with the chronicle: it only picks the next one's words.
+	var told: Dictionary = data.world.get("told", {})
+	for of: String in told.keys():
+		if of.begins_with("way:"):
+			told.erase(of)
+	if told.is_empty():
+		data.world.erase("told")
 	# Like the chronicle, the day someone was met records what the player saw: a retreat meets no one,
 	# so coming out of seclusion every month meets the sect's newcomers sooner than one long retreat.
 	for progress: Dictionary in data.world.people.values():

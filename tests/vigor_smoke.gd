@@ -123,7 +123,7 @@ func _wins() -> void:
 	var grown := _game()
 	_at(grown, 2)
 	text = _win(grown, "wolf")
-	check(Cultivation.vigor_days(grown) == 0 and text.contains("已无所得"), "a foe two sub-stages below leaves none, and the win says so")
+	check(Cultivation.vigor_days(grown) == 0 and grown.content.retellings.lines.vigor_none.any(func(line: String) -> bool: return text.contains(line)), "a foe two sub-stages below leaves none, and the win says so")
 	text = _win(grown, "wolf_pack")
 	check(Cultivation.vigor_days(grown) == 90, "one a sub-stage below still does")
 	# A spar counts the same (the person's own realm and sub-stage).

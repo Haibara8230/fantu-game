@@ -533,7 +533,9 @@ func _tellings() -> void:
 	var falls: int = teller.content.retellings.falls.wolf.size()
 	for turn: int in falls + 1:
 		heard.append(teller.log_event("battle_victory", {"enemy": "wolf", "stones": 12, "xp": 20, "herbs": 0}))
+	# Forgotten by the chronicle, the last telling still counts.
 	teller.chronicle.clear()
+	check(teller.log_event("battle_victory", {"enemy": "wolf", "stones": 12, "xp": 20, "herbs": 0}) == heard[1], "a year later the wolf falls the next way, not the same")
 	check(not teller.log_event("lecture_teach", {"dao_name": "剑", "amount": 150}).contains("{"), "with the last telling forgotten, any will do")
 	check(heard.slice(0, falls).all(func(line: String) -> bool: return heard.count(line) == (2 if line == heard[0] else 1)) and heard[falls] == heard[0], "a wolf falls every way it can, one after another")
 	check(heard.all(func(line: String) -> bool: return line.contains("斗法获胜，得 12 灵石、20 修为。") and not line.contains("0 株")), "with only what it brought: " + heard[0])

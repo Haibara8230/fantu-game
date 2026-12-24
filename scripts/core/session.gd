@@ -309,9 +309,13 @@ func log_event(id: String, args: Dictionary = {}, major: bool = false) -> String
 	var ways: int = content.retellings_count(id, args)
 	if ways > 1 and not args.has("way"):
 		args = args.duplicate()
-		# Long since (the last telling has left the record): any of them, by the day.
-		var last: int = chronicle.last_way(id, str(args.get("enemy", "")))
-		args["way"] = (last + 1) % ways if last >= 0 else posmod(hash(int(world.day)), ways)
+		# Counted in world.told: however long ago the last telling was, the next one follows it. A save from
+		# before that count goes on from what its record still holds.
+		var enemy := str(args.get("enemy", ""))
+		var of := "way:%s|%s" % [id, enemy]
+		var last: int = chronicle.last_way(id, enemy) if Events.times_told(self, of) == 0 else -1
+		args["way"] = (last + 1) % ways if last >= 0 else Events.turn(self, of) % ways
+		Events.tell(self, of)
 	return chronicle.format(chronicle.add(int(world.day), id, args, major, str(player.get("location", ""))), content)
 
 func finish(message: String) -> String:

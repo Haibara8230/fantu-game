@@ -748,10 +748,11 @@ static func telling(s) -> String:
 		return str(choices[0]).format(values)
 	# In turn, from one that differs from life to life: none comes back before the others were heard.
 	var enemy := "" if own.is_empty() else str(values.enemy)
-	return str(choices[_turn(s, str(s.pending_event.id) + ":" + enemy) % choices.size()]).format(values)
+	return str(choices[turn(s, str(s.pending_event.id) + ":" + enemy) % choices.size()]).format(values)
 
-static func _turn(s, of: String) -> int:
-	return absi(rand_from_seed(hash("%d|%s" % [int(s.world.seed), of]))[0]) % 97 + times_told(s, of)
+## Which way a thing told in several is told next: each life begins somewhere else, then goes round.
+static func turn(s, of: String) -> int:
+	return absi(rand_from_seed(hash("%d|%s" % [int(s.world.get("seed", 0)), of]))[0]) % 97 + times_told(s, of)
 
 ## How often a thing told in several ways was told ("event:enemy", "event:|choice", "npc|interaction"), kept
 ## in world.told (optional): the chronicle forgets small things after a hundred others.
@@ -804,7 +805,7 @@ static func way(s, choice: Dictionary, turn: int = -1, of: String = "") -> int:
 	if turn >= 0:
 		return maxi(0, turn - 1) % (choice.ways.size() + 1)
 	if not of.is_empty():
-		return _turn(s, of) % (choice.ways.size() + 1)
+		return turn(s, of) % (choice.ways.size() + 1)
 	return absi(rand_from_seed(hash("%d|%s|%d" % [int(s.world.seed), str(choice.id), int(s.world.day)]))[0]) % (choice.ways.size() + 1)
 
 static func choose(s, choice_id: String) -> String:
