@@ -128,6 +128,7 @@ func draw(full: Vector2, a: float) -> void:
 	var y := full.y - 190.0
 	m.draw_polygon(PackedVector2Array([Vector2(0, y - 60), Vector2(full.x, y - 60), Vector2(full.x, full.y), Vector2(0, full.y)]), PackedColorArray([Color(0.01, 0.014, 0.02, 0), Color(0.01, 0.014, 0.02, 0), Color(0.01, 0.014, 0.02, 0.94 * a), Color(0.01, 0.014, 0.02, 0.94 * a)]))
 	m._text(n.name, Vector2(110, y + 38), 54, Color(PALE, a), m._brush, false, 0.05)
+	m._text(Trip.SKY_NAME[Trip.sky(n)], Vector2(130 + 56 * (n.name as String).length(), y + 44), 24, Color(0.66, 0.80, 0.92, 0.9 * a), null, false)
 	m._text(Trip.KINDS[n.kind][1], Vector2(110, y + 96), 28, Color(TINT[n.kind], a), null, false)
 	m._text(Trip.KINDS[n.kind][2], Vector2(260 if n.kind != "boss" else 320, y + 96), 24, Color(PALE, 0.8 * a), null, false)
 	var x := full.x * 0.52

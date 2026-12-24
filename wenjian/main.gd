@@ -12,6 +12,8 @@ func _ready() -> void:
 			Me.d.chapter = int(q[0])
 			for f in (q[1].split(",") if q.size() > 1 else PackedStringArray()):
 				Me.d.flags[f] = true
+		elif a.begins_with("sky="):
+			Me.next["sky"] = a.trim_prefix("sky=")
 		elif a.begins_with("walks="):
 			Me.d.trip.done = int(a.trim_prefix("walks="))
 		elif a.begins_with("house="):            # and house=2 for every part of the house at that level, house=2,1,0,3,1 for each

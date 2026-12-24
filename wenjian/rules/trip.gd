@@ -32,6 +32,13 @@ const PLACES := {
 	"terrace": [["旧剑台"], [[-1.5, 1.6]]],
 	"town": [["山下小镇", "渡口集市"], [[-3.0, 0.2]]],
 }
+## The hours and weathers a place may be found in; "" is the light of its own story.
+const SKIES := {
+	"wood": ["", "day", "dusk", "rain", "fog"], "pass": ["", "dusk", "night"], "yard": ["", "dusk", "night"], "pool": ["", "day", "dusk"],
+	"cliff": ["", "day", "dusk", "fog"], "peak": ["", "day", "dusk"], "terrace": ["", "day", "dusk", "rain"], "town": ["", "day", "rain"],
+	"home": ["", "day", "rain"], "ferry": ["", "dusk", "rain"], "lamps": [""],
+}
+const SKY_NAME := {"": "", "day": "晴", "dusk": "黄昏", "night": "夜", "rain": "雨　火烧不久，雷更响", "fog": "雾"}
 const WILD := ["wood", "wood", "pass", "yard", "pool", "cliff", "lamps", "peak", "terrace", "home", "ferry"]
 const CALM := ["wood", "pass", "yard", "pool", "terrace", "ferry"]
 const LORDS := [["elder", "terrace"], ["lu", "yard"], ["umb", "pool"], ["xie", "peak"], ["seam", "ferry"]]
@@ -130,6 +137,11 @@ static func _nearest(row: Array, x: float) -> int:
 		if absf(row[i].x - x) < absf(row[best].x - x):
 			best = i
 	return best
+
+
+static func sky(n: Dictionary) -> String:
+	var all: Array = SKIES[n.place]
+	return all[(int(n.roll) / 97) % all.size()]
 
 
 ## What may be chosen now: indices into the next row.

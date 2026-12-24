@@ -382,7 +382,7 @@ func _spell(part: float, m := move) -> void:
 				l.position = world.hold_in(there + (Vector3.ZERO if i == 0 else Vector3(sin(a), 0, cos(a)) * 2.4), 0.0)
 				world.add_child(l)
 		"chain":
-			_leap(int(m.count) + (3 if more else 0), float(m.power) * part, position + Vector3(0, 1.1, 0) + ahead * 0.5, null, {})
+			_leap(int(m.count) + (3 if more else 0), float(m.power) * part * (1.25 if world.sky == "rain" else 1.0), position + Vector3(0, 1.1, 0) + ahead * 0.5, null, {})
 
 
 ## 掌心雷 goes on to whoever is near and has been struck least; a man alone is struck three times and no more.

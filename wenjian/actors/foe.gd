@@ -119,7 +119,7 @@ func hand() -> Vector3:
 
 
 func burn(seconds: float) -> void:
-	fire = maxf(fire, seconds)
+	fire = maxf(fire, seconds * (0.5 if fight.world.sky == "rain" else 1.0))
 
 
 ## Fire bites twice a second.

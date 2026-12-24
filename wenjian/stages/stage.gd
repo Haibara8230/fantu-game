@@ -33,6 +33,7 @@ var _veil: ColorRect
 var _screens: Array = []    # tall things that may hide the hero: mesh, place, half width, height
 var faded: Array[String] = []     # models that show here almost without colour
 var trip := false           # on a walk: the place is only scenery, its own story keeps silent
+var sky := ""               # another hour or weather than the place was made in (see Weather)
 var _leaving := false
 var _due := ""            # a conversation that starts by itself in a moment
 var _due_in := 0.0
@@ -75,6 +76,10 @@ func _ready() -> void:
 	layer.add_child(menu)
 	add_child(layer)
 	add_child(hero)
+	sky = Me.next.get("sky", "")
+	if trip and not Trip.here(Me.d.trip).is_empty():
+		sky = Trip.sky(Trip.here(Me.d.trip))
+	Weather.over(self, sky)
 	cam = Camera3D.new()
 	cam.fov = CAM_FOV
 	cam.near = 2.0

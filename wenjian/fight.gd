@@ -429,7 +429,7 @@ func _thunder(f: Foe) -> void:
 	shake(0.10)
 	for q in foes.duplicate():
 		if is_instance_valid(q) and not q.dead and q.position.distance_to(at) < 1.6:
-			var b := Book.blow(Me.s.atk, 1.4, q.data.guard, 0.0, 1.0, 1.0, randf())
+			var b := Book.blow(Me.s.atk, 1.4 * (1.3 if world.sky == "rain" else 1.0), q.data.guard, 0.0, 1.0, 1.0, randf())
 			tally.dealt += b.amount
 			q.take(b, at, 1.0)
 
