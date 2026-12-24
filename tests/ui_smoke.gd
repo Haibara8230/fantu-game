@@ -1007,6 +1007,7 @@ func _run() -> void:
 		main.close_story()
 	var laying := _texts(main.center, "Label")
 	check(main.current_screen() == "full" and not main.session.founding.is_empty() and laying.contains("筑基 · 第 1 / 9 回合") and laying.contains("真元 ") and laying.contains("灵液 0 / 100") and _button("回合结束") != null, "the stage takes the screen: the round, the 真元, the 灵液 and the 丹田")
+	check(not laying.contains("接下委托") and laying.contains("闭关期满"), "the record tells the stage alone")
 	await _capture("founding")
 	main.session.founding.orbs = ["metal", "metal", "wood"]
 	main.render()

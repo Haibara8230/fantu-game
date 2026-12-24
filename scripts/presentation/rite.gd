@@ -7,11 +7,19 @@ extends Control
 signal done
 const ArtLibrary = preload("res://scripts/ui/art_library.gd")
 const Calendar = preload("res://scripts/core/calendar.gd")
+const DantianArt = preload("res://scripts/presentation/dantian_art.gd")
+const UiSkin = preload("res://scripts/ui/ui_skin.gd")
 const INK := Color("#e3e8dc")
 const GOLD := Color("#d5b777")
 const JADE := Color("#8fd0c4")
 const CRIMSON := Color("#c9574e")
 const MOTES := 46
+
+## How high the terrace of a breakthrough stands, how high it lifts the one on it and how wide it is, as
+## parts of the figure's side; the page after it (ceremony_scene.gd) keeps to them.
+const TERRACE := 0.2
+const LIFT := 0.15
+const WIDE := 0.92
 
 var kind := ""
 var outcome := ""
@@ -29,6 +37,8 @@ var tint := JADE
 ## of the spirit roots, which the gathering qi takes on.
 var scene: Texture2D
 var colors: Array[Color] = []
+## How full the 丹田 was when the breakthrough was settled, 0..1.
+var vessel := 0.55
 var _motes: Array[Dictionary] = []
 var _rng := RandomNumberGenerator.new()
 
@@ -77,13 +87,13 @@ func play_insight(from_day: int, to_day: int, studied: String) -> void:
 
 ## A breakthrough: "success" with the realm reached and its grade, "failure", or "demon" (心魔 rises and
 ## the moment stops there for the choice).
+## Its `tint` is set before it (the colour of the grade laid).
 func play_breakthrough(result: String, realm_title: String = "", grade: String = "") -> void:
 	kind = "breakthrough"
 	outcome = result
 	title = realm_title
 	subtitle = grade
-	tint = GOLD
-	await _run(3.4 if result != "demon" else 2.2)
+	await _run({"success": 4.6, "failure": 3.4}.get(result, 2.2))
 
 ## A brew: "fine", "done", "fail" or "burst".
 func play_brew(result: String, pill_name: String) -> void:
@@ -110,6 +120,12 @@ func _t() -> float:
 
 func _draw() -> void:
 	var t := _t()
+	if kind == "breakthrough":
+		# In the room throughout: the stage before it and the page after it are there too.
+		draw_rect(Rect2(Vector2.ZERO, size), Color(0.02, 0.05, 0.06))
+		_draw_scene(1.0, 0.5)
+		_draw_breakthrough(t)
+		return
 	var fade := minf(1.0, t * 6.0) * minf(1.0, (1.0 - t) * 8.0 + 0.2)
 	draw_rect(Rect2(Vector2.ZERO, size), Color(0.02, 0.05, 0.06, 0.9 * fade))
 	var heart := Vector2(size.x * 0.5, size.y * 0.52)
@@ -127,8 +143,6 @@ func _draw() -> void:
 			_draw_figure(heart, 0.62, fade, Vector2(0.0, sin(elapsed * 1.6) * size.y * 0.003))
 			_draw_slip(heart, t, fade)
 			_draw_insight_text(t, fade)
-		"breakthrough":
-			_draw_breakthrough(heart, t, fade)
 		"brew":
 			_draw_brew(heart, t, fade)
 
@@ -159,14 +173,14 @@ func _mote_color(mote: Dictionary) -> Color:
 	return colors[int(mote.get("hue", 0)) % colors.size()] if not colors.is_empty() else tint
 
 ## The place's own picture behind the figure, dimmed, so the retreat is seen in the chamber.
-func _draw_scene(alpha: float) -> void:
+func _draw_scene(alpha: float, dim: float = 0.62) -> void:
 	if scene == null:
 		return
 	var picture := Vector2(scene.get_size())
 	var zoom := maxf(size.x / picture.x, size.y / picture.y)
 	var shown := picture * zoom
-	draw_texture_rect(scene, Rect2((size - shown) * 0.5, shown), false, Color(1, 1, 1, alpha * 0.85))
-	draw_rect(Rect2(Vector2.ZERO, size), Color(0.02, 0.05, 0.06, 0.62 * alpha))
+	draw_texture_rect(scene, Rect2((size - shown) * 0.5, shown), false, Color(1, 1, 1, alpha * (0.85 if kind != "breakthrough" else 1.0)))
+	draw_rect(Rect2(Vector2.ZERO, size), Color(0.02, 0.05, 0.06, dim * alpha))
 
 ## A soft halo breathing behind the seated figure.
 func _draw_aura(heart: Vector2, alpha: float) -> void:
@@ -240,50 +254,83 @@ func _draw_insight_text(t: float, alpha: float) -> void:
 	draw_rect(bar, Color(0.11, 0.21, 0.22, alpha))
 	draw_rect(Rect2(bar.position, Vector2(bar.size.x * t, bar.size.y)), Color(tint, alpha))
 
-## Gathering for the first half, harder and with the figure trembling; then the burst or the crack.
-func _draw_breakthrough(heart: Vector2, t: float, alpha: float) -> void:
-	var font := get_theme_default_font()
-	var climax := 0.55 if outcome != "demon" else 1.1
-	var shake := Vector2.ZERO
+## The one sitting comes to the middle of the room from where the stage had them (`_seat`), the 丹田 behind
+## them straining; then it sets into the terrace under them, or cracks; and they go back to where the page
+## after it shows them (ceremony_scene.gd).
+func _draw_breakthrough(t: float) -> void:
+	var font := UiSkin.title_font()
+	var climax := 0.45 if outcome != "demon" else 1.1
+	var middle := _seat(t)
+	var side := middle.z
+	var foot := Vector2(middle.x, middle.y)
+	var unit := side / 372.0
+	var glass := foot - Vector2(0, side * 0.9)
+	var radius := 208.0 * unit
+	var heart := foot - Vector2(0, side * 0.4)
+	draw_set_transform(foot + Vector2(0, -20.0 * unit), 0.0, Vector2(1.0, 0.2))
+	draw_circle(Vector2.ZERO, 180.0 * unit, Color(0.03, 0.05, 0.06, 0.45))
+	draw_set_transform(Vector2.ZERO)
+	var above := Vector2(size.x * 0.5, size.y * 0.115)
 	if t < climax:
 		var strain := t / climax
-		shake = Vector2(sin(elapsed * 61.0), cos(elapsed * 47.0)) * strain * size.y * 0.006
-		_draw_figure(heart, 0.62, alpha, shake)
-		_draw_gathering(heart, t, alpha, 1.0 + strain * 3.0)
+		var shake := Vector2(sin(elapsed * 61.0), cos(elapsed * 47.0)) * strain * size.y * 0.006
+		var red := outcome == "demon"
+		DantianArt.glass(self, glass + shake, radius, clampf(vessel + 0.05 * strain, 0.0, 1.0), elapsed * (1.0 + 2.0 * strain), Color("#d8cfa8").lerp(CRIMSON if red else Color.WHITE, strain * 0.7), CRIMSON if red else GOLD, strain)
+		_draw_seated(foot + shake, side, Color.WHITE)
+		_draw_gathering(heart, t, 1.0, 1.0 + strain * 3.0)
 		for ring: int in 3:
-			var grow := fposmod(elapsed * 0.6 + ring / 3.0, 1.0)
-			draw_arc(heart, size.y * (0.08 + grow * 0.4), 0.0, TAU, 64, Color(tint, alpha * (1.0 - grow) * strain), 2.0)
-		_centered(font, "运 功 冲 关" if outcome != "demon" else "心 魔 丛 生", Vector2(size.x * 0.5, size.y * 0.12), 40, Color(GOLD if outcome != "demon" else CRIMSON, alpha))
-		if outcome == "demon":
-			draw_rect(Rect2(Vector2.ZERO, size), Color(CRIMSON, 0.18 * strain * alpha))
+			var near := fposmod(elapsed * 0.7 + ring / 3.0, 1.0)
+			draw_arc(glass, radius * (1.7 - near * 0.7), 0.0, TAU, 96, Color(CRIMSON if red else tint, 0.6 * near * strain), 3.0 * unit, true)
+		if red:
+			draw_rect(Rect2(Vector2.ZERO, size), Color(CRIMSON, 0.18 * strain))
+		_centered(font, "运 功 冲 关" if not red else "心 魔 丛 生", above, 44, Color(GOLD if not red else CRIMSON.lightened(0.25), minf(1.0, strain * 5.0)))
 		return
 	var after := (t - climax) / (1.0 - climax)
 	if outcome == "success":
-		draw_rect(Rect2(Vector2.ZERO, size), Color(1.0, 0.96, 0.85, maxf(0.0, 0.7 - after * 2.0)))
-		for ray: int in 16:
-			var angle := ray * TAU / 16.0 + after * 0.6
-			var reach := size.y * (0.2 + after * 0.6)
-			draw_line(heart + Vector2(cos(angle), sin(angle)) * size.y * 0.06, heart + Vector2(cos(angle), sin(angle)) * reach, Color(GOLD, alpha * (1.0 - after) * 0.8), 4.0)
-		_draw_figure(heart, 0.62, alpha)
-		_centered(font, title, Vector2(size.x * 0.5, size.y * 0.16), 96, Color(GOLD, alpha * minf(1.0, after * 3.0)))
-		if not subtitle.is_empty():
-			_centered(font, subtitle, Vector2(size.x * 0.5, size.y * 0.88), 30, Color(INK, alpha * minf(1.0, after * 2.0)))
-	else:
-		draw_rect(Rect2(Vector2.ZERO, size), Color(CRIMSON, maxf(0.0, 0.45 - after)))
-		_draw_figure(heart, 0.62, alpha * (1.0 - after * 0.4), Vector2(sin(elapsed * 80.0), 0.0) * (1.0 - after) * size.y * 0.01)
-		_rng.seed = 11
-		for crack: int in 9:
-			var angle := _rng.randf() * TAU
-			var point := heart
-			for step: int in 5:
-				var next := point + Vector2(cos(angle), sin(angle)) * size.y * 0.06 * minf(1.0, after * 2.5)
-				draw_line(point, next, Color(CRIMSON.lightened(0.3), alpha), 3.0)
-				point = next
-				angle += _rng.randf_range(-0.6, 0.6)
+		var set_in := clampf(after / 0.35, 0.0, 1.0)
+		var grown := 1.0 - pow(1.0 - clampf((after - 0.12) / 0.35, 0.0, 1.0), 3.0)
+		var lift := side * LIFT * grown
+		DantianArt.rays(self, heart, size.y * (0.3 + minf(1.0, after * 2.2) * 0.65), 16, after * 0.5, 0.055, Color(tint, 0.75 * minf(1.0, after * 6.0) * (1.0 - after * 0.55)))
+		# The glass sinks and closes into what is laid under the one sitting.
+		if set_in < 1.0:
+			var way := ease(set_in, 2.2)
+			DantianArt.glass(self, glass.lerp(foot - Vector2(0, 30.0 * unit), way), radius * (1.0 - way * 0.94), 1.0, elapsed * 3.0, GOLD, GOLD, 1.0)
+		DantianArt.terrace(self, foot - Vector2(0, side * TERRACE), side * WIDE * grown, tint, elapsed)
+		_draw_seated(foot - Vector2(0, lift), side, Color.WHITE)
 		for mote: Dictionary in _motes:
-			var point := heart + Vector2(cos(float(mote.angle)), sin(float(mote.angle))) * size.y * after * float(mote.radius) * 0.6
-			draw_circle(point, float(mote.size), Color(GOLD, alpha * (1.0 - after)))
-		_centered(font, "冲 关 失 败", Vector2(size.x * 0.5, size.y * 0.16), 72, Color(CRIMSON.lightened(0.2), alpha * minf(1.0, after * 3.0)))
+			var rise := fposmod(after * float(mote.speed) * 1.3 + float(mote.radius), 1.0)
+			draw_circle(foot + Vector2(cos(float(mote.angle)) * 210.0, -rise * 520.0) * unit, float(mote.size), Color(_mote_color(mote), sin(rise * PI) * minf(1.0, after * 4.0)))
+		draw_rect(Rect2(Vector2.ZERO, size), Color(1.0, 0.96, 0.85, maxf(0.0, 0.75 - after * 3.2)))
+		var told := minf(1.0, maxf(0.0, after - 0.2) * 5.0) * clampf((1.0 - after) * 8.0, 0.0, 1.0)
+		_centered(font, title, above + Vector2(0, size.y * (0.035 - 0.012 * told)), int(lerpf(118.0, 88.0, told)), Color(GOLD, told))
+		if not subtitle.is_empty():
+			_centered(font, subtitle, Vector2(size.x * 0.5, size.y * 0.225), 34, Color(INK, told))
+	else:
+		var way := minf(1.0, after * 3.0)
+		var jolt := Vector2(sin(elapsed * 80.0), cos(elapsed * 63.0)) * maxf(0.0, 1.0 - after * 1.6) * size.y * 0.012
+		DantianArt.glass(self, glass + jolt, radius, maxf(0.06, vessel * (1.0 - ease(minf(1.0, after * 1.5), 0.6))), elapsed, Color("#d8cfa8").lerp(Color("#9b8f86"), way), CRIMSON, 1.0 - way, 1.0 - 0.2 * after)
+		DantianArt.cracks(self, glass + jolt, radius, way, 1.0 - 0.25 * after)
+		for mote: Dictionary in _motes:
+			var angle := float(mote.angle)
+			draw_circle(glass + Vector2(cos(angle), sin(angle)) * radius * (0.3 + after * 2.2 * float(mote.radius)) + Vector2(0, after * after * 240.0 * unit), float(mote.size) * 1.2, Color(DantianArt.LIQUID, 1.0 - after))
+		_draw_seated(foot + jolt, side, Color.WHITE.lerp(Color(0.68, 0.7, 0.74), after))
+		draw_rect(Rect2(Vector2.ZERO, size), Color(CRIMSON, maxf(0.0, 0.5 - after * 1.6)))
+		_centered(font, "冲 关 失 败", above + Vector2(0, size.y * 0.02), 72, Color(CRIMSON.lightened(0.25), minf(1.0, after * 4.0) * clampf((1.0 - after) * 8.0, 0.0, 1.0)))
+
+## Where the one sitting is at `t`: the middle of the foot and the side of the square, in pixels.
+func _seat(t: float) -> Vector3:
+	var beside := Vector3(size.x * 0.222, size.y * 0.9, size.y * 0.517)
+	var middle := Vector3(size.x * 0.5, size.y * 0.93, size.y * 0.55)
+	var come := smoothstep(0.0, 0.16, t)
+	var back := smoothstep(0.86, 1.0, t) if outcome != "demon" else 0.0
+	return beside.lerp(middle, come * (1.0 - back))
+
+func _draw_seated(foot: Vector2, side: float, shade: Color) -> void:
+	if figure.is_empty():
+		return
+	var region: Rect2 = figure.region
+	var width := side * region.size.x / region.size.y
+	draw_texture_rect_region(figure.texture, Rect2(foot - Vector2(width * 0.5, side), Vector2(width, side)), region, shade)
 
 ## A painted tripod with animated fire and result glow; the geometric fallback also lifts its lid.
 func _draw_brew(heart: Vector2, t: float, alpha: float) -> void:

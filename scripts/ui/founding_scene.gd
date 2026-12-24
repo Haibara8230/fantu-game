@@ -6,9 +6,9 @@ extends Control
 ## founding_shown) and goes on from there. Presentation only.
 const ArtLibrary = preload("res://scripts/ui/art_library.gd")
 const Founding = preload("res://scripts/core/founding.gd")
+const DantianArt = preload("res://scripts/presentation/dantian_art.gd")
 const UiSkin = preload("res://scripts/ui/ui_skin.gd")
 const LIQUID := Color("#7fc8d8")
-const DEEP := Color("#2f7f96")
 const GOLD := Color("#ffe5a4")
 const LINE := Color("#b8a765")
 const PRESSED := Color("#d9655a")
@@ -167,22 +167,9 @@ func _draw() -> void:
 	draw_set_transform(Vector2(middle.x, size.y * 0.885), 0.0, Vector2(1.0, 0.2))
 	draw_circle(Vector2.ZERO, 175.0 * unit, Color(0.03, 0.05, 0.06, 0.4))
 	draw_set_transform(Vector2.ZERO)
-	# The glass, its glow the warmer the further the 灵液 has come.
-	var glow := GOLD if reached > 0 else LIQUID
-	for ring: int in 4:
-		draw_circle(middle, radius + (8.0 + ring * 9.0) * unit, Color(glow, 0.05 + 0.015 * reached))
-	draw_circle(middle, radius, Color(0.03, 0.08, 0.1, 0.62))
-	var share := _share(level)
-	if share > 0.01:
-		_draw_liquid(middle, radius, share, clock * 0.8 + 1.7, 5.0 * unit, Color(DEEP, 0.75))
-		_draw_liquid(middle, radius, share, clock, 4.0 * unit, Color(LIQUID, 0.62))
-		# Motes rising through it.
-		for index: int in 14:
-			var way := fposmod(clock * (0.05 + 0.012 * (index % 4)) + index * 0.137, 1.0)
-			var across := sin(index * 2.4) * 0.72
-			var at := middle + Vector2(across * radius, radius - way * 2.0 * radius * share)
-			if at.distance_to(middle) < radius - 8.0 * unit:
-				draw_circle(at, (1.6 + index % 3) * unit, Color(1, 1, 1, 0.34 * sin(way * PI)))
+	# The rim is steady, or trembles red while the 真元 runs low; the glow the warmer the further it has come.
+	var rim := Color("#d8cfa8") if not low else Color("#d8cfa8").lerp(PRESSED, 0.55 + 0.45 * sin(clock * 5.0))
+	DantianArt.glass(self, middle, radius, _share(level), clock, rim, GOLD if reached > 0 else LIQUID, reached / 3.0)
 	for index: int in lines.size():
 		var y := middle.y + radius - 2.0 * radius * _share(float(lines[index]))
 		var half := sqrt(maxf(0.0, radius * radius - pow(y - middle.y, 2.0)))
@@ -193,10 +180,6 @@ func _draw() -> void:
 		var at := Vector2(middle.x - half, y - 6.0 * unit)
 		draw_string_outline(UiSkin.title_font(), at, words, HORIZONTAL_ALIGNMENT_CENTER, 2.0 * half, int(16 * unit), int(5 * unit), Color(0.02, 0.06, 0.07, 0.8))
 		draw_string(UiSkin.title_font(), at, words, HORIZONTAL_ALIGNMENT_CENTER, 2.0 * half, int(16 * unit), GOLD if met else Color("#cfc9ac"))
-	# The rim: steady, or trembling red while the 真元 runs low.
-	var rim := Color("#d8cfa8") if not low else Color("#d8cfa8").lerp(PRESSED, 0.55 + 0.45 * sin(clock * 5.0))
-	draw_arc(middle, radius, 0.0, TAU, 96, rim, 3.0 * unit, true)
-	draw_arc(middle, radius + 7.0 * unit, 0.0, TAU, 96, Color(rim, 0.3), 1.2 * unit, true)
 	# The 灵压 closing in at the round's end.
 	var pressed := float(shown.pulse)
 	if pressed >= 0.0:
@@ -204,25 +187,6 @@ func _draw() -> void:
 		for ring: int in 3:
 			var out := clampf(1.0 - near * 1.4 + ring * 0.18, 0.0, 1.0)
 			draw_arc(middle, radius + 150.0 * out * unit, 0.0, TAU, 96, Color(PRESSED, 0.75 * (1.0 - out) * (1.0 - near * 0.5)), (5.0 - ring) * unit, true)
-
-## The 灵液 up to `share` of the glass: a surface with slow waves, closed by the glass below it.
-func _draw_liquid(middle: Vector2, radius: float, share: float, phase: float, wave: float, color: Color) -> void:
-	var from := asin(clampf(1.0 - 2.0 * share, -1.0, 1.0))
-	var half := cos(from) * radius
-	var y := middle.y + sin(from) * radius
-	var points := PackedVector2Array()
-	if half > 4.0:
-		for step: int in range(1, 32):
-			var along := float(step) / 32.0
-			points.append(Vector2(middle.x - half + 2.0 * half * along, y + (sin(along * 9.0 + phase * 2.1) + 0.6 * sin(along * 17.0 - phase * 2.9)) * wave * sin(along * PI) * minf(1.0, half / radius * 1.4)))
-	var surface := points.duplicate()
-	for step: int in 49:
-		var angle := lerpf(from, PI - from, float(step) / 48.0)
-		points.append(middle + Vector2(cos(angle), sin(angle)) * radius)
-	if points.size() > 3 and not Geometry2D.triangulate_polygon(points).is_empty():
-		draw_colored_polygon(points, color)
-		if surface.size() > 2:
-			draw_polyline(surface, Color(1, 1, 1, 0.45 * color.a), 2.0 * _unit(), true)
 
 ## Where the qi at `index` of `count` floats: along the rim, over the head of the one sitting.
 func _berth(index: int, count: int) -> Vector2:

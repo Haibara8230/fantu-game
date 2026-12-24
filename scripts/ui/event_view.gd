@@ -240,12 +240,13 @@ static func render_ceremony(ui) -> void:
 		return
 	var realm: Dictionary = session.content.realm(int(ui.ceremony.realm))
 	var before: Dictionary = ui.ceremony.before
-	center.alignment = BoxContainer.ALIGNMENT_CENTER
+	center.add_child(_gap(44.0))
 	var title: Label = ui.label(str(realm.name), 96, ui.GOLD)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	center.add_child(title)
 	var text: Label = ui.paragraph(str(realm.get("breakthrough_text", "")), ui.INK)
 	text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	text.add_theme_font_size_override("font_size", 18)
 	center.add_child(text)
 	ui.type_out(text, "ceremony|%d" % int(ui.ceremony.realm))
 	var stage: Label = ui.label(session.realm_name(), 22, ui.GOLD)
@@ -259,9 +260,12 @@ static func render_ceremony(ui) -> void:
 		var named: Label = ui.label(("元婴 · %s" if not nascent.is_empty() else ("金丹 · %s" if not core.is_empty() else "根基 · %s")) % grade.name, 26, Color("#e59d52") if int(ui.ceremony.grade) >= top else ui.INK)
 		named.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		center.add_child(named)
-	var gains: Label = ui.label("气血上限 %d → %d　·　灵力上限 %d → %d　·　寿元 %d → %d 年" % [int(before.max_hp), int(session.player.max_hp), int(before.max_qi), int(session.player.max_qi), int(before.lifespan), session.lifespan()], 17)
-	gains.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	center.add_child(gains)
+	center.add_child(HSeparator.new())
+	for gain: String in ["气血上限 %d → %d" % [int(before.max_hp), int(session.player.max_hp)], "灵力上限 %d → %d" % [int(before.max_qi), int(session.player.max_qi)], "寿元 %d → %d 年" % [int(before.lifespan), session.lifespan()]]:
+		var line: Label = ui.label(gain, 20)
+		line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		center.add_child(line)
+	center.add_child(HSeparator.new())
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	center.add_child(row)
@@ -269,16 +273,40 @@ static func render_ceremony(ui) -> void:
 	done.custom_minimum_size.x = 200
 	row.add_child(done)
 
+static func _gap(high: float) -> Control:
+	var gap := Control.new()
+	gap.custom_minimum_size.y = high
+	return gap
+
 ## A breakthrough that failed: what it cost, until 确定.
 static func _render_failure(ui) -> void:
 	var center: VBoxContainer = ui.center
-	center.alignment = BoxContainer.ALIGNMENT_CENTER
+	var session = ui.session
+	center.add_child(_gap(44.0))
 	var title: Label = ui.label("冲 关 失 败", 72, Color("#c9877a"))
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	center.add_child(title)
 	var text: Label = ui.paragraph(str(ui.ceremony.text), ui.INK)
 	text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	text.add_theme_font_size_override("font_size", 18)
 	center.add_child(text)
+	center.add_child(HSeparator.new())
+	var before: Dictionary = ui.ceremony.get("before", {})
+	var told: Array[String] = []
+	if before.has("xp"):
+		told.append("修为 %d → %d" % [int(before.xp), int(session.player.xp)])
+	told.append("气血 %d / %d" % [int(session.player.hp), int(session.player.max_hp)])
+	var lessons := int(session.player.get("lessons", 0))
+	if lessons > 0:
+		told.append("前车之鉴　下次突破把握 +%d" % (lessons * int(session.Breakthrough.rules(session).lesson.bonus)))
+	for words: String in told:
+		var line: Label = ui.label(words, 20, ui.GOLD if words.begins_with("前车") else ui.INK)
+		line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		center.add_child(line)
+	center.add_child(HSeparator.new())
+	var next: Label = ui.paragraph("养好经脉，补回修为，再备些突破之物，下回仍有机会。")
+	next.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	center.add_child(next)
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	center.add_child(row)

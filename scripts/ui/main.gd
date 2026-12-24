@@ -47,6 +47,8 @@ const FormingView = preload("res://scripts/ui/forming_view.gd")
 const NascentView = preload("res://scripts/ui/nascent_view.gd")
 const FoundingView = preload("res://scripts/ui/founding_view.gd")
 const FoundingScene = preload("res://scripts/ui/founding_scene.gd")
+const CeremonyScene = preload("res://scripts/ui/ceremony_scene.gd")
+const DantianArt = preload("res://scripts/presentation/dantian_art.gd")
 const DeifyingView = preload("res://scripts/ui/deifying_view.gd")
 const ForgeView = preload("res://scripts/ui/forge_view.gd")
 const EventView = preload("res://scripts/ui/event_view.gd")
@@ -109,6 +111,8 @@ var battle_payment: Array = []
 var battle_discarding := false
 # What of 筑基 has been seen so far, and what is still flying (founding_scene.gd).
 var founding_shown := {}
+# How full the 丹田 was, 0..1, when the last breakthrough was settled (rite.gd).
+var _vessel := 0.55
 # 筑基, 结丹 and 结婴 (founding_view.gd, forming_view.gd, nascent_view.gd): the 秘术 or pearl picked and the qi chosen for it;
 # nothing is spent until 确定.
 var forming_selection := ""
@@ -532,7 +536,7 @@ func _arrange(screen: String) -> void:
 	world_map.visible = screen == "map"
 	# In a telling the people stand in it, behind the words.
 	var laying := laying_foundation()
-	scene_layer.visible = laying or screen in ["place", "map", "trip", "retreat", "alchemy", "forge"] or (screen == "full" and session.ended.is_empty() and ceremony.is_empty() and (not story.is_empty() or not session.pending_event.is_empty()))
+	scene_layer.visible = laying or (screen == "full" and not ceremony.is_empty() and session.ended.is_empty()) or screen in ["place", "map", "trip", "retreat", "alchemy", "forge"] or (screen == "full" and session.ended.is_empty() and ceremony.is_empty() and (not story.is_empty() or not session.pending_event.is_empty()))
 	if not screen in ["place", "trip"]:
 		_sketch_backdrop(false)
 	var dueling: bool = screen == "full" and not session.battle.is_empty() and ceremony.is_empty() and story.is_empty() and session.pending_event.is_empty() and session.ended.is_empty()
@@ -582,6 +586,13 @@ func _arrange(screen: String) -> void:
 			if dueling:
 				# The duel's stage is the screen; its dock runs along the bottom.
 				_place_window(0.0, 1.0, 0.0, 0.0)
+			elif not ceremony.is_empty() and session.ended.is_empty():
+				# What came of it, in the same room (ceremony_scene.gd).
+				backdrop.texture = RoomView.picture(self, "retreat")
+				backdrop.visible = backdrop.texture != null
+				shade.color.a = 0.5
+				_place_window(0.43, 1.0, 22.0, -26.0)
+				window.offset_right = -20.0
 			elif laying:
 				# In the room of the retreat, the scroll beside the one sitting (founding_scene.gd).
 				backdrop.texture = RoomView.picture(self, "retreat")
@@ -753,6 +764,8 @@ func render() -> void:
 		RoomView.render(self, scene_layer, screen)
 	elif laying_foundation():
 		FoundingScene.render(self, scene_layer)
+	elif not ceremony.is_empty() and session.ended.is_empty():
+		CeremonyScene.render(self, scene_layer)
 	if session.founding.is_empty():
 		founding_shown = {}
 	if not session.Expedition.active(session):
@@ -1269,14 +1282,22 @@ func _breakthrough_rite(mark: int) -> void:
 				var realm_name: String = str(session.content.realm(int(session.player.realm)).name)
 				var nascent: Dictionary = session.nascent_grade()
 				var grade_name: String = ("元婴 · " + str(nascent.name)) if not nascent.is_empty() else (("金丹 · " + str(core.name)) if not core.is_empty() else ("根基 · " + str(grade.name) if not grade.is_empty() else ""))
-				await _rite(func(rite) -> void: await rite.play_breakthrough("success", realm_name, grade_name))
+				var laid := DantianArt.GOLD if int(session.player.realm) != 1 else DantianArt.grade_color(int(entry.args.get("grade", -1)))
+				await _rite(func(rite) -> void: await _breaking(rite, laid).play_breakthrough("success", realm_name, grade_name))
 				return
 			"breakthrough_failed":
-				await _rite(func(rite) -> void: await rite.play_breakthrough("failure"))
+				await _rite(func(rite) -> void: await _breaking(rite).play_breakthrough("failure"))
 				return
 			"heart_demon":
-				await _rite(func(rite) -> void: await rite.play_breakthrough("demon"))
+				await _rite(func(rite) -> void: await _breaking(rite).play_breakthrough("demon"))
 				return
+
+## A breakthrough is seen in the room of the retreat, the 丹田 as full as the stage left it.
+func _breaking(rite, laid: Color = DantianArt.GOLD):
+	rite.scene = RoomView.picture(self, "retreat")
+	rite.vessel = _vessel
+	rite.tint = laid
+	return rite
 
 ## A staged moment over the whole screen (presentation/rite.gd), input locked meanwhile.
 func _rite(play: Callable) -> void:
@@ -1296,8 +1317,15 @@ func _rite(play: Callable) -> void:
 	if not was_presenting:
 		_unlock_buttons()
 
+## The xp a failure would eat into: what the stage under way was begun with.
+func _xp_staked() -> int:
+	for stage: Dictionary in [session.founding, session.forming, session.nascent]:
+		if int(stage.get("xp", 0)) > 0:
+			return int(stage.xp)
+	return int(session.player.xp)
+
 func _breakthrough_before() -> Dictionary:
-	return {"max_hp": int(session.player.max_hp), "max_qi": int(session.player.max_qi), "lifespan": session.lifespan()}
+	return {"max_hp": int(session.player.max_hp), "max_qi": int(session.player.max_qi), "lifespan": session.lifespan(), "xp": _xp_staked()}
 
 ## Stages the outcome of a breakthrough among the entries added since `mark`, if there is one.
 func _breakthrough_outcome(mark: int, before: Dictionary) -> void:
@@ -1310,7 +1338,7 @@ func _breakthrough_outcome(mark: int, before: Dictionary) -> void:
 			ceremony = {"realm": int(session.player.realm), "before": before, "grade": int(entry.args.get("grade", -1))}
 		elif entry.id == "breakthrough_failed":
 			breakthrough_plan = {}
-			ceremony = {"failed": true, "text": session.chronicle.format(entry, session.content)}
+			ceremony = {"failed": true, "before": before, "text": session.chronicle.format(entry, session.content)}
 	if not ceremony.is_empty():
 		story = {}
 		render()
@@ -1559,6 +1587,7 @@ func forming_run(action: Callable) -> void:
 		return
 	var mark: int = session.chronicle.added
 	var before := _breakthrough_before()
+	_vessel = clampf(float(session.founding.liquid) / 175.0, 0.0, 1.0) if not session.founding.is_empty() else 0.55
 	forming_selection = ""
 	forming_payment = []
 	run(action, false)

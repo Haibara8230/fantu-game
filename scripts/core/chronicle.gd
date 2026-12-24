@@ -285,9 +285,22 @@ static func _event_text(args: Dictionary, content) -> String:
 func lines(content, limit: int = RECENT_LIMIT) -> Array[String]:
 	var result: Array[String] = []
 	for index: int in range(maxi(0, entries.size() - limit), entries.size()):
-		var entry: Dictionary = entries[index]
-		result.append("【%s】%s" % [Calendar.short_text(int(entry.day)), format(entry, content)])
+		result.append(_line(entries[index], content))
 	return result
+
+func _line(entry: Dictionary, content) -> String:
+	return "【%s】%s" % [Calendar.short_text(int(entry.day)), format(entry, content)]
+
+## The last `most` entries of the breakthrough's stage under way, from the one that opened it (one of
+## `opened`); none when it is no longer on record.
+func since(opened: Array, content, most: int) -> Array[String]:
+	var result: Array[String] = []
+	for index: int in range(entries.size() - 1, -1, -1):
+		if result.size() < most:
+			result.push_front(_line(entries[index], content))
+		if str(entries[index].id) in opened:
+			return result
+	return []
 
 func to_save() -> Array:
 	return entries.duplicate(true)

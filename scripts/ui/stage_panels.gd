@@ -135,9 +135,11 @@ static func ending(ui, session, stage) -> HBoxContainer:
 	row.add_child(ui.button("顺其自然", ui.forming_auto, "按寻常的路数运转完余下的回合（不必逐一操作，结果未必最好）"))
 	return row
 
-## The last things that happened in the stage.
+const OPENED := ["founding_start", "forming_start", "nascent_start", "deifying_start"]
+
+## The last things that happened in the stage, nothing from before it.
 static func record(ui, session, most: int = 4) -> Label:
-	var told: Array[String] = session.journal_lines().slice(-most)
+	var told: Array[String] = session.chronicle.since(OPENED, session.content, most)
 	var words: Label = ui.paragraph("\n".join(told))
 	words.add_theme_font_size_override("font_size", 14)
 	return words

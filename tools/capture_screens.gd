@@ -361,6 +361,8 @@ func _run() -> void:
 	await _shot("13_breakthrough")
 	# 筑基 under way: the first round, half full with an art being paid for, and past 中品.
 	s.founding = {"round": 1, "orbs": ["metal", "wood", "metal", "earth"], "drawn": ["metal", "wood"], "liquid": 0, "essence": 80, "most": 80, "cap": 6, "used": {}, "certain": false, "steps": 0, "xp": 0, "staked": "", "days": 90, "treasure": ""}
+	s.log_event("founding_start", {"rounds": 9, "essence": 80, "goal": 100}, true)
+	main.render()
 	await _shot("13a_founding_first")
 	s.founding.merge({"round": 5, "orbs": ["metal", "wood", "wood", "water", "earth"], "liquid": 58, "essence": 61}, true)
 	main.render()
@@ -612,7 +614,7 @@ func _run() -> void:
 	s.pending_event = {}
 	main.set_view("place")
 	# Frames from the middle of the staged moments.
-	for moment: Array in [["20_rite_retreat", "retreat", "", 1.6, 3.6], ["20b_rite_insight", "insight", "", 1.4, 3.0], ["21_rite_gather", "breakthrough", "success", 1.2, 3.4], ["22_rite_success", "breakthrough", "success", 2.7, 3.4], ["23_rite_failure", "breakthrough", "failure", 2.6, 3.4], ["24_rite_brew", "brew", "fine", 1.8, 2.2]]:
+	for moment: Array in [["20_rite_retreat", "retreat", "", 1.6, 3.6], ["20b_rite_insight", "insight", "", 1.4, 3.0], ["21_rite_gather", "breakthrough", "success", 1.4, 4.6], ["21b_rite_sets", "breakthrough", "success", 2.75, 4.6], ["22_rite_success", "breakthrough", "success", 3.6, 4.6], ["23_rite_failure", "breakthrough", "failure", 2.3, 3.4], ["24_rite_brew", "brew", "fine", 1.8, 2.2]]:
 		var rite = main.Rite.new()
 		rite.scene = main.backdrop.texture
 		rite.colors.assign([Color("#e8e2c4"), Color("#a4e9a6"), Color("#ffb579")])
@@ -624,10 +626,27 @@ func _run() -> void:
 		rite.tint = Color("#d5b777") if moment[2] != "" else Color("#8fd0c4")
 		rite.days = [0, 90]
 		rite.xp = [0, 180, 500]
+		if moment[1] == "breakthrough":
+			rite.scene = main.RoomView.picture(main, "retreat")
+			rite.vessel = 0.8 if moment[2] == "success" else 0.35
+			rite.tint = main.DantianArt.grade_color(2)
 		rite.elapsed = moment[3]
 		rite.length = moment[4]
 		await _shot(moment[0])
 		rite.queue_free()
+	# The page after it: a foundation laid, and an attempt that failed.
+	main.ceremony = {"realm": 1, "grade": 2, "before": {"max_hp": 132, "max_qi": 42, "lifespan": 120}}
+	main.render()
+	await create_timer(1.2).timeout
+	await _shot("23b_ceremony")
+	s.player["lessons"] = 1
+	main.ceremony = {"failed": true, "before": {"xp": 8000}, "text": "闭关一月，冲关失败：筑基丹随之散尽，修为退回 7200，经脉受创，需将养 60 日。所幸性命无碍，有了这番前车之鉴，下次把握更大。"}
+	main.render()
+	await create_timer(1.2).timeout
+	await _shot("23c_failed")
+	main.ceremony = {}
+	s.player.erase("lessons")
+	main.set_view("place")
 	# The walk in the wild (expedition_view.gd): at the mouth, and deep in with a pack half full.
 	s.player.location = "wild"
 	s.world.flags.erase("serpent_rampage")
