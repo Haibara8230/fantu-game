@@ -13,7 +13,7 @@ func _build() -> void:
 	cam_dist = 18.5
 	ground.rotation_degrees.y = -8
 	_light()
-	lay(56, 46, Vector2(0, -4), "stone", 0.35)
+	lay(56, 46, Vector2(0, -4), "stone", 0.35).set_shader_parameter("combed", 1.0)
 	_water()
 	_things()
 	prints()
@@ -91,19 +91,15 @@ func _water() -> void:
 	var m := MeshInstance3D.new()
 	m.mesh = pm
 	var s := ShaderMaterial.new()
-	s.shader = load("res://fx/water.gdshader")
+	s.shader = load("res://fx/still.gdshader")
 	s.set_shader_parameter("noise", _tex("cloud.png"))
-	s.set_shader_parameter("deep", Color(0.012, 0.030, 0.045))
-	s.set_shader_parameter("sky", Color(0.10, 0.16, 0.26))
-	s.set_shader_parameter("glow", Color(0.42, 0.52, 0.68))
-	s.set_shader_parameter("flow", Vector2(0.004, 0.002))
-	s.set_shader_parameter("chop", 0.5)
+	s.set_shader_parameter("to_ground", Projection(ground.global_transform.affine_inverse()))
 	m.material_override = s
 	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	m.position = Vector3(0.5, -0.42, -10.4)
 	ground.add_child(m)
 	# breath over the water: it is warmer than the air
-	var p := motes(at(0.5, -9.0, -0.2), Color(0.10, 0.14, 0.19), 60, 7.0, 2.6, Vector2(0.05, 0.16), 0.0, 0.0, Vector3(8.0, 0.1, 3.4))
+	var p := motes(at(0.5, -9.0, -0.2), Color(0.035, 0.050, 0.070), 70, 7.0, 4.2, Vector2(0.05, 0.16), 0.0, 0.0, Vector3(8.0, 0.1, 3.4))
 	p.preprocess = 7.0
 
 
@@ -116,6 +112,15 @@ func _things() -> void:
 	prop("bamboo", Vector3(10.0, 0.3, -1.4), 4.8, 90.0, w)
 	lantern(Vector3(4.4, 0, 3.6), 1.7)
 	lantern(Vector3(-4.8, 0, -3.5), 1.5)
+	# a boat nobody has untied since the first snow
+	var b := prop("boat", Vector3(5.6, -0.52, -6.9), 1.55, 62.0, w, 0.0, null, Vector3(4, 0, -5))
+	if b:
+		_screens = _screens.filter(func(s: Array) -> bool: return s[0] != b.get_child(0))
+	for q: Array in [[-3.2, -4.9, 0.42], [-2.1, -5.0, 0.30], [2.9, -5.0, 0.36], [3.6, -4.4, 0.55], [-6.4, 6.3, 0.9], [-5.2, 7.2, 0.6], [6.9, 5.6, 1.1], [5.6, 6.9, 0.6], [1.4, 7.4, 0.5], [-1.0, 7.3, 0.7]]:
+		prop("snowrock", Vector3(q[0], rise(q[0], q[1]) - 0.10, q[1]), q[2], q[0] * 77.0, w)
+	reeds([[-4.4, -5.0, 1.0, 30], [-5.6, -4.8, 0.7, 24], [4.9, -4.9, 0.9, 34], [6.7, -4.6, 0.7, 22], [-7.6, 5.0, 0.8, 26], [-3.4, 7.1, 0.9, 22], [3.6, 7.0, 0.8, 24], [8.0, 4.4, 0.7, 24]])
+	# he came round the plum tree and stopped at the water; nobody else has been here
+	track([Vector2(-8.4, 1.6), Vector2(-5.2, 1.2), Vector2(-2.4, -0.9), Vector2(-0.3, -2.9), STAND])
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 6
 	for i in 130:

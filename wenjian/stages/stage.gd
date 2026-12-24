@@ -30,6 +30,7 @@ const GROWN := ["snowfir", "snowrock", "bamboo", "sgate", "slamp", "hall", "towe
 
 var _veil: ColorRect
 var _screens: Array = []    # tall things that may hide the hero: mesh, place, half width, height
+var faded: Array[String] = []     # models that show here almost without colour
 var trip := false           # on a walk: the place is only scenery, its own story keeps silent
 var _leaving := false
 var _due := ""            # a conversation that starts by itself in a moment
@@ -167,6 +168,21 @@ func _road_on() -> void:
 		menu.open("trip")
 		return
 	fight.hud.close_chapter("第%s程　走完了" % Hud.han(int(Me.d.trip.done)), "拦路的人让开了。前面还有山，山后面还有。")
+
+
+## The same picture with its colour almost gone: moss under ash.
+func _faded(n: String, tex: Texture2D) -> Texture2D:
+	if not _cache.has("faded " + n):
+		var im := tex.get_image()
+		if im == null:                 # nothing is drawn without a window
+			return tex
+		if im.is_compressed():
+			im.decompress()
+		im.clear_mipmaps()
+		im.adjust_bcs(1.0, 1.0, 0.28)
+		im.generate_mipmaps()
+		_cache["faded " + n] = ImageTexture.create_from_image(im)
+	return _cache["faded " + n]
 
 
 ## Somewhere a foe may come from: in reach of the eye, not on top of him.
@@ -507,6 +523,8 @@ func prop(n: String, at: Vector3, tall: float, turn := 0.0, tint := Color(1, 1, 
 	var mat := (_cache[n][1] as StandardMaterial3D).duplicate() as StandardMaterial3D
 	mat.albedo_color = tint
 	mat.cull_mode = BaseMaterial3D.CULL_BACK
+	if n in faded:
+		mat.albedo_texture = _faded(n, mat.albedo_texture)
 	if n in GROWN:
 		mat.metallic_texture = null
 		mat.metallic = 0.0
@@ -763,6 +781,9 @@ func motes(at: Vector3, colour: Color, amount: int, life: float, size: float, sp
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	mat.albedo_texture = _tex("dot.png")
 	mat.vertex_color_use_as_albedo = true
+	if size > 0.5:                # large soft ones must not be cut where they meet the ground
+		mat.proximity_fade_enabled = true
+		mat.proximity_fade_distance = 0.8
 	pm.gravity = Vector3(0.05, 0.12, 0)
 	pm.turbulence_enabled = true
 	pm.turbulence_noise_strength = 0.35

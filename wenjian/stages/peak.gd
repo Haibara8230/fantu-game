@@ -115,7 +115,7 @@ func _pit() -> void:
 func _things() -> void:
 	var w := Color(0.72, 0.72, 0.75)
 	if ResourceLoader.exists("res://art/props/gsword.glb"):
-		_sword = prop("gsword", Vector3(PIT.x, -1.9, PIT.y), 9.4, 0.0, Color(0.70, 0.70, 0.74))
+		_sword = prop("gsword", Vector3(PIT.x, -3.1, PIT.y), 10.6, 0.0, Color(0.70, 0.70, 0.74))
 	if ResourceLoader.exists("res://art/props/column.glb"):
 		for q: Array in [[-7.0, -3.4, 2.6, 0.0], [7.0, -3.4, 3.4, 80.0], [-7.9, 1.6, 1.9, 200.0], [7.8, 2.0, 2.3, 130.0]]:
 			prop("column", Vector3(q[0], -0.05, q[1]), q[2], q[3], w, 0.55)

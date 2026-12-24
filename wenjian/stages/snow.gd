@@ -113,6 +113,91 @@ func prints() -> void:
 	add_child(mi)
 
 
+## Old footprints along a line of points, half filled with snow.
+func track(line: Array) -> void:
+	var xs: Array[Transform3D] = []
+	var side := 1.0
+	for i in line.size() - 1:
+		var a: Vector2 = line[i]
+		var b: Vector2 = line[i + 1]
+		var d := (b - a).normalized()
+		var l := 0.0
+		while l < a.distance_to(b):
+			var p := a.lerp(b, l / a.distance_to(b)) + Vector2(-d.y, d.x) * 0.11 * side
+			xs.append(Transform3D(Basis(Vector3.UP, atan2(d.x, d.y) + PI + 0.16 * sin(l * 9.0)), Vector3(p.x, 0.016, p.y)))
+			side = -side
+			l += STEP
+	var quad := PlaneMesh.new()
+	quad.size = Vector2(0.18, 0.35)
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_colors = true
+	mm.mesh = quad
+	mm.instance_count = xs.size()
+	for i in xs.size():
+		mm.set_instance_transform(i, xs[i])
+		mm.set_instance_color(i, Color(1, 1, 1, 0.62))
+	var mi := MultiMeshInstance3D.new()
+	mi.multimesh = mm
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var m := ShaderMaterial.new()
+	m.shader = load("res://fx/print.gdshader")
+	mi.material_override = m
+	ground.add_child(mi)
+
+
+## Dry reeds, broken by the frost: [x, z, spread, how many].
+func reeds(beds: Array) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 17
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for bed: Array in beds:
+		for i in int(bed[3]):
+			var x: float = bed[0] + rng.randfn(0, 0.42) * bed[2]
+			var z: float = bed[1] + rng.randfn(0, 0.26) * bed[2]
+			var tall := rng.randf_range(0.65, 1.65)
+			var lean := Vector3(rng.randfn(0.10, 0.12), 0, rng.randfn(0, 0.12))
+			var c := Color(0.34, 0.27, 0.17).lerp(Color(0.52, 0.45, 0.33), rng.randf())
+			var foot := Vector3(x, rise(x, z) - 0.06, z)
+			var bend := rng.randf_range(0.5, 0.9) if rng.randf() < 0.22 else 9.0          # snapped at that height
+			var last := foot
+			for k in range(1, 6):
+				var u := k / 5.0
+				var p := foot + Vector3(0, tall * u, 0) + lean * tall * u * u * 2.0
+				if u > bend:
+					p = last + Vector3(signf(lean.x) * 0.16, -0.10, lean.z)
+				_blade(st, last, p, 0.015 * (1.35 - u * 0.75), c)
+				if k in [2, 3] and rng.randf() < 0.7:
+					var out := Vector3(rng.randf_range(-1, 1), 0, rng.randf_range(-1, 1)).normalized()
+					_blade(st, last, last + out * 0.20 + Vector3(0, 0.16, 0), 0.013, c * 0.9)
+					_blade(st, last + out * 0.20 + Vector3(0, 0.16, 0), last + out * 0.42 + Vector3(0, 0.04, 0), 0.007, c * 0.9)
+				last = p
+			if bend > 1.0 and rng.randf() < 0.6:         # the plume, white with rime
+				var up := (lean * 1.6 + Vector3(0.25, 0.75, 0)).normalized()
+				for k in 11:
+					var q := last + up * (0.024 * k - 0.05)
+					var fan := 0.055 * sin(PI * (k + 1.0) / 12.0)
+					_blade(st, q, q + up * 0.075 + Vector3(fan * (1.0 if k % 2 else -0.6), 0, 0), 0.010, Color(0.50, 0.47, 0.42).lerp(Color(0.72, 0.72, 0.72), k / 10.0))
+	st.generate_normals()
+	var mi := MeshInstance3D.new()
+	mi.mesh = st.commit()
+	var m := StandardMaterial3D.new()
+	m.vertex_color_use_as_albedo = true
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	m.roughness = 0.9
+	mi.material_override = m
+	ground.add_child(mi)
+
+
+## A flat strip from a to b, turned to the south so the camera sees its width.
+func _blade(st: SurfaceTool, a: Vector3, b: Vector3, w: float, c: Color) -> void:
+	var s := Vector3(w, 0, 0)
+	st.set_color(c)
+	for v: Vector3 in [a - s, a + s, b + s * 0.6, a - s, b + s * 0.6, b - s * 0.6]:
+		st.add_vertex(v)
+
+
 func _init() -> void:
 	gleam = 0.34
 

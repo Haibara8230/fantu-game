@@ -12,7 +12,7 @@ func _build() -> void:
 	cam_dist = 19.0
 	ground.rotation_degrees.y = -12
 	_light()
-	lay(56, 44, Vector2(0, -4))
+	lay(56, 44, Vector2(0, -4)).set_shader_parameter("combed", 0.7)
 	_stairs()
 	_things()
 	prints()

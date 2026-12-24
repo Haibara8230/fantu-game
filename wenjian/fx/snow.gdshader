@@ -8,6 +8,7 @@ uniform float tile = 3.6;
 uniform vec3 snow : source_color = vec3(0.86, 0.90, 0.95);
 uniform vec3 wet = vec3(0.42, 0.45, 0.48);
 uniform vec3 crag : source_color = vec3(0.62, 0.64, 0.68);     // colour of that bare rock
+uniform float combed = 0.0;                     // 1: ridges left by the wind
 uniform float rocky = 0.0;                      // 1: steep ground is bare rock, painted from the side
 varying vec3 wp;
 varying vec3 wn;
@@ -24,11 +25,18 @@ void vertex() {
 }
 void fragment() {
 	vec2 p = wp.xz;
+	vec3 gn = normalize(cross(dFdx(wp), dFdy(wp)));         // of the face itself, not smoothed
+	float aside = rocky * step(abs(gn.y), 0.74);
+	// on a steep face everything is laid on from the side, or it would be drawn out into threads
+	vec2 su = abs(gn.x) > abs(gn.z) ? wp.zy : wp.xy;
+	vec2 uv = UV;
+	if (aside > 0.5) { p = su; uv = su / tile; }
 	float n = texture(noise, p * 0.13).r * 0.6 + texture(noise, p * 0.61).r * 0.4;
-	vec3 st = texture(pave, UV).rgb;
-	float steep = rocky * smoothstep(0.80, 0.55, normalize(wn).y);
-	vec3 side = mix(texture(pave, wp.xy / tile).rgb, texture(pave, wp.zy / tile).rgb, smoothstep(0.4, 0.7, abs(normalize(wn).x)));
-	st = mix(st, side * crag, steep);
+	vec3 st = textureGrad(pave, uv, dFdx(uv), dFdy(uv)).rgb;
+	// how much rock shows follows the rounded slope, and snow holds on in patches and runs down the cracks
+	float hang = texture(noise, vec2(wp.x + wp.z, wp.y * 0.35) * 0.42).r;
+	float steep = rocky * smoothstep(0.93, 0.70, normalize(wn).y + (n - 0.5) * 0.34 + (hang - 0.5) * 0.40);
+	st *= mix(vec3(1.0), crag, steep);
 	// snow stays longest in the joints and hollows of the stone
 	float joint = 1.0 - smoothstep(0.10, 0.34, dot(st, vec3(0.33)));
 	float bare = smoothstep(0.42, 0.60, COLOR.r + (n - 0.5) * 0.55 - joint * 0.16);
@@ -37,10 +45,13 @@ void fragment() {
 	float e = 0.06;
 	float c = h(p);
 	vec3 sn = normalize(vec3((c - h(p + vec2(e, 0.0))) * 5.0, (c - h(p + vec2(0.0, e))) * 5.0, 1.0));
-	vec3 pn = texture(pave_n, UV).rgb * 2.0 - 1.0;
+	vec3 pn = texture(pave_n, uv).rgb * 2.0 - 1.0;
+	// long low ridges where the wind has combed the snow
+	float w0 = texture(noise, p * vec2(0.10, 0.42) + 0.3).r, w1 = texture(noise, (p + vec2(0.0, 0.10)) * vec2(0.10, 0.42) + 0.3).r;
+	sn = normalize(sn + vec3(0.0, (w0 - w1) * 3.2 * combed, 0.0));
 	vec3 nn = normalize(mix(sn, pn, bare));
 	NORMAL_MAP = vec3(nn.x * 0.5 + 0.5, nn.y * 0.5 + 0.5, nn.z * 0.5 + 0.5);
-	vec3 s = snow * (0.93 + 0.14 * c) * mix(vec3(1.0), vec3(0.76, 0.80, 0.86), slush);
+	vec3 s = snow * (0.93 + 0.14 * c) * mix(1.0, 0.80 + 0.40 * w0, combed * 0.6) * mix(vec3(1.0), vec3(0.76, 0.80, 0.86), slush);
 	ALBEDO = mix(s, st * wet * 1.7, bare) * mix(1.0, 0.72, COLOR.g);
 	ROUGHNESS = mix(mix(0.88, 0.62, slush), 0.42, bare);
 	SPECULAR = mix(0.28, 0.5, bare);

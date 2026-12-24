@@ -3,12 +3,13 @@ extends Snow
 
 const N := -3.0             # foot of the cliff
 const LEDGES := [Vector3(-14.5, 5.4, 2.7), Vector3(0.0, 5.2, 3.3), Vector3(14.5, 5.6, 3.1)]      # middle x, half length, southern edge
-const PLANK := Vector2(-1.55, 0.95)      # the planks' northern and southern edge
+const PLANK := Vector2(-2.55, 0.95)      # the planks' northern and southern edge
 
 var _wave := 0
 
 
 func _build() -> void:
+	faded = ["rock1", "rock2"]
 	peace = true
 	place = "云栈"
 	cam_dist = 19.0
