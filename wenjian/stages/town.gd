@@ -45,8 +45,7 @@ func _begin() -> void:
 	fight.snd.music("calm", -13.0)
 	fight.hud.title(place)
 	if not Me.d.flags.has("arrived"):
-		await get_tree().create_timer(1.9).timeout
-		talk.begin("arrive")
+		soon("arrive", 1.9)
 
 
 func inside(p: Vector3) -> Vector3:

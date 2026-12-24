@@ -143,8 +143,7 @@ func _opened(_layer: CanvasLayer) -> void:
 	fight.cleared.connect(func() -> void:
 		peace = true
 		fight.snd.music("calm", -13.0)
-		await get_tree().create_timer(1.1).timeout
-		talk.begin("lu_after"))
+		soon("lu_after", 1.1))
 
 
 ## Three rows of four at the west side, every face to the south.
@@ -194,8 +193,7 @@ func _begin() -> void:
 	fight.snd.music("calm", -13.0)
 	fight.hud.title(place)
 	if not Me.d.flags.has("yard_seen"):
-		await get_tree().create_timer(1.7).timeout
-		talk.begin("yard")
+		soon("yard", 1.7)
 
 
 func _who(id: String) -> Person:

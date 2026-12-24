@@ -245,8 +245,7 @@ func _opened(_layer: CanvasLayer) -> void:
 	fight.cleared.connect(func() -> void:
 		peace = true
 		fight.snd.music("calm", -14.0)
-		await get_tree().create_timer(1.6).timeout
-		talk.begin("lamps_after"))
+		soon("lamps_after", 1.6))
 
 
 func _live(delta: float) -> void:
@@ -312,8 +311,7 @@ func _begin() -> void:
 	fight.snd.music("calm", -16.0)
 	fight.hud.title(place)
 	if not Me.d.flags.has("c3_han") and not Me.d.flags.has("c3_lamps_out"):
-		await get_tree().create_timer(1.9).timeout
-		talk.begin("lamps")
+		soon("lamps", 1.9)
 
 
 func _told(to: String) -> void:

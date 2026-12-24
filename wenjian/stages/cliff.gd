@@ -275,8 +275,7 @@ func _begin() -> void:
 	if Me.d.flags.has("c3_cliff_b"):
 		hero.position = at(-3.6, 0.4) if not Me.d.flags.has("c3_cliff_c") else at(12.0, 0.6)
 	if not Me.d.flags.has("ch3_begun"):
-		await get_tree().create_timer(1.9).timeout
-		talk.begin("ashfall")
+		soon("ashfall", 1.9)
 
 
 func _retry() -> void:

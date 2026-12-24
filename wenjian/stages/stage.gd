@@ -31,6 +31,8 @@ const GROWN := ["snowfir", "snowrock", "bamboo", "sgate", "slamp", "hall", "towe
 var _veil: ColorRect
 var _screens: Array = []    # tall things that may hide the hero: mesh, place, half width, height
 var _leaving := false
+var _due := ""            # a conversation that starts by itself in a moment
+var _due_in := 0.0
 var _t := 0.0
 
 
@@ -159,9 +161,25 @@ func person(who: String, at: Vector3, tall: float, face := 0.0, solid := true) -
 	return p
 
 
+## A conversation that begins by itself after a while. Until then nobody else can be spoken to, and it waits for open pages.
+func soon(who: String, seconds: float) -> void:
+	_due = who
+	_due_in = seconds
+
+
+func _speak_up(delta: float) -> void:
+	if _due == "" or quiet() or hero.dead:
+		return
+	_due_in -= delta
+	if _due_in <= 0.0:
+		var who := _due
+		_due = ""
+		talk.begin(who)
+
+
 func _reach() -> void:
 	near = {}
-	if quiet() or not fight.foes.is_empty() or fight.state == "still":
+	if _due != "" or quiet() or not fight.foes.is_empty() or fight.state == "still":
 		return
 	var best := 99.0
 	for p in people:
@@ -180,7 +198,7 @@ func _reach() -> void:
 
 ## 打坐突破, whenever the 修为 is there and nobody is hunting him.
 func may_sit() -> bool:
-	return Me.course == "tale" and Me.ready_to_rise() and fight.foes.is_empty() and not quiet() and not hero.dead
+	return Me.course == "tale" and Me.ready_to_rise() and fight.foes.is_empty() and _due == "" and not quiet() and not hero.dead
 
 
 func _unhandled_input(e: InputEvent) -> void:
@@ -236,6 +254,7 @@ func _process(delta: float) -> void:
 	surge = move_toward(surge, 0.0, delta * 0.8)
 	jolt = move_toward(jolt, 0.0, delta * 0.45)
 	_live(delta)
+	_speak_up(delta)
 	_reach()
 	_see_through(delta)
 	_move_camera(1.0 - exp(-delta * 4.0))

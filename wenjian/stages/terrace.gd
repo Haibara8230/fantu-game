@@ -22,8 +22,7 @@ func _build() -> void:
 
 func _opened(_layer: CanvasLayer) -> void:
 	fight.cleared.connect(func() -> void:
-		await get_tree().create_timer(1.6).timeout
-		talk.begin("kneel"))
+		soon("kneel", 1.6))
 
 
 const NIGHT := {"story": true, "hp": 1.75, "atk": 1.5, "extra": 0, "waves": [
@@ -72,8 +71,7 @@ func _begin() -> void:
 		fight.state = "roam"
 		fight.hud.title("问剑台")
 		fight.snd.music("calm", -16.0)
-		await get_tree().create_timer(1.8).timeout
-		talk.begin("stage")
+		soon("stage", 1.8)
 	elif Me.next.has("trial"):
 		enter(Me.next.trial)
 	else:

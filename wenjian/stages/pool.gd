@@ -140,8 +140,7 @@ func _opened(_layer: CanvasLayer) -> void:
 	p.who = "umbrella"
 	fight.cleared.connect(func() -> void:
 		fight.snd.music("calm", -13.0)
-		await get_tree().create_timer(1.6).timeout
-		talk.begin("umb_after"))
+		soon("umb_after", 1.6))
 
 
 func _begin() -> void:
@@ -151,8 +150,7 @@ func _begin() -> void:
 	fight.state = "roam"
 	fight.snd.music("calm", -18.0)
 	fight.hud.title(place)
-	await get_tree().create_timer(2.0).timeout
-	talk.begin("pool")
+	soon("pool", 2.0)
 
 
 func _told(to: String) -> void:

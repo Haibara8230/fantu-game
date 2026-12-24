@@ -146,8 +146,7 @@ func _opened(_layer: CanvasLayer) -> void:
 	spot("puppet", at(0.0, -2.6), 1.5)
 	spot("door", at(0.0, -5.2), 1.0, "进山门")
 	fight.cleared.connect(func() -> void:
-		await get_tree().create_timer(1.2).timeout
-		talk.begin("stone_after"))
+		soon("stone_after", 1.2))
 
 
 ## A stone soldier asleep on his feet.
@@ -182,8 +181,7 @@ func _begin() -> void:
 	fight.snd.music("calm", -13.0)
 	fight.hud.title(place)
 	if not Me.d.flags.has("ch2_begun"):
-		await get_tree().create_timer(1.9).timeout
-		talk.begin("dawn")
+		soon("dawn", 1.9)
 
 
 func _told(to: String) -> void:

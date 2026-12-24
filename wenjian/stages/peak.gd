@@ -177,8 +177,7 @@ func _opened(_layer: CanvasLayer) -> void:
 		jolt = 0.3
 		fight.snd.play("rock", 2.0, 0.5)
 		fight.snd.music("calm", -14.0)
-		await get_tree().create_timer(2.0).timeout
-		talk.begin("xie_after"))
+		soon("xie_after", 2.0))
 
 
 func _who(id: String) -> Person:
@@ -235,8 +234,7 @@ func _begin() -> void:
 	fight.state = "roam"
 	fight.snd.music("calm", -18.0)
 	fight.hud.title(place)
-	await get_tree().create_timer(2.0).timeout
-	talk.begin("peak")
+	soon("peak", 2.0)
 
 
 func _told(to: String) -> void:

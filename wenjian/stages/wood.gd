@@ -41,8 +41,7 @@ func _begin() -> void:
 	fight.snd.music("calm", -16.0)
 	fight.hud.title(place)
 	if not Me.d.flags.has("wood_seen"):
-		await get_tree().create_timer(1.8).timeout
-		talk.begin("wood")
+		soon("wood", 1.8)
 
 
 func _live(_delta: float) -> void:
