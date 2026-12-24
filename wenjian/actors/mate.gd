@@ -29,6 +29,10 @@ var _side := 1.0
 var _gone := 1.0
 var _tall := 1.8
 var _umb: Umbrella
+var seat: Seated
+var _path: Array[Vector3] = []
+var _after := Vector3.ZERO
+var _by := Vector3.INF       # what he sits before
 var _hush := 0.0
 var _speaking := {}
 
@@ -114,7 +118,11 @@ func _process(delta: float) -> void:
 	mat.set_shader_parameter("gone", _gone)
 	if _umb and _umb.get_parent() == body:
 		_umb.visible = _gone < 0.5
-	if fight.world.quiet() or fight.hero.dead:
+	if is_instance_valid(seat):
+		facing = lerp_angle(facing, atan2(_by.x - position.x, _by.z - position.z), 1.0 - exp(-delta * 4.0))
+	elif not _path.is_empty():
+		_go_over(delta)
+	elif fight.world.quiet() or fight.hero.dead:
 		_clip("idle")
 		var h := fight.hero.position - position
 		facing = lerp_angle(facing, atan2(h.x, h.z), 1.0 - exp(-delta * 4.0))
@@ -122,6 +130,35 @@ func _process(delta: float) -> void:
 		_live(delta)
 		position = fight.world.hold_in(position, 0.35)
 	body.rotation.y = lerp_angle(body.rotation.y, facing, 1.0 - exp(-delta * 13.0))
+
+
+## Gets up, goes round to another place, and sits down again.
+func move_over(path: Array[Vector3], by: Vector3) -> void:
+	seat.up()
+	seat.tree_exited.connect(func() -> void: _path = path)
+	_after = by
+
+
+func _go_over(delta: float) -> void:
+	var d := _path[0] - position
+	d.y = 0.0
+	if d.length() < 0.08:
+		_path.pop_front()
+		if _path.is_empty():
+			sit_down(_after)
+		return
+	position += d.normalized() * minf(1.5 * delta, d.length())
+	facing = lerp_angle(facing, atan2(d.x, d.z), 1.0 - exp(-delta * 9.0))
+	_clip("walk" if anim.has_animation("walk") else "run", 0.5)
+
+
+## By the fire. He looks at `at`.
+func sit_down(at: Vector3) -> void:
+	_by = at
+	var with: Array[Node3D] = []
+	if _umb:
+		with.append(_umb)
+	seat = Seated.down(self, body, anim, false, with, id != "lu", id == "lu")
 
 
 func _live(delta: float) -> void:

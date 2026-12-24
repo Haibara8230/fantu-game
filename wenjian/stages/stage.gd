@@ -12,6 +12,7 @@ var cam: Camera3D
 var cam_dist := 17.5
 var env: Environment
 var focus := Vector3.ZERO
+var _hearth := Vector3.INF     # the fire they sit by; then the camera looks there
 var solids: Array[Vector3] = []   # x, z, radius in world space
 var embers: Array[OmniLight3D] = []
 var fight: Fight
@@ -144,7 +145,8 @@ func _travel() -> void:
 	peace = true
 	fight.snd.music("calm", -15.0)
 	if n.kind == "rest":
-		soon("rest", 1.6)
+		_by_the_fire()
+		soon("rest", 3.2)
 		return
 	var ids := Road.MEET.keys()
 	ids = ids.filter(func(i: String) -> bool: return Road.MEET[i] == "" or Road.MEET[i] != Bond.beside(Me.d))
@@ -158,6 +160,31 @@ func _travel() -> void:
 		at = hold_in(hero.position + Vector3(-3.0, 0, -0.6))
 	var q := person(who, at, {"granny": 1.5, "xiaoman": 1.3, "lu": 1.84}.get(who, 1.74), rad_to_deg(atan2(hero.position.x - at.x, hero.position.z - at.z)))
 	q.who = id
+
+
+## Night falls, there is a fire, and they sit down on two sides of it.
+func _by_the_fire() -> void:
+	var best := hero.position
+	var most := -1
+	for i in 30:
+		var a := TAU * i / 30.0
+		var p := hold_in(hero.position + Vector3(sin(a), 0, cos(a) * 0.8) * (0.4 + 2.6 * fposmod(i * 0.37, 1.0)), 1.2)
+		var free := 0
+		for k in 10:
+			var w := p + Vector3(sin(TAU * k / 10.0), 0, cos(TAU * k / 10.0)) * 1.5
+			free += int(hold_in(w, 0.3).distance_to(Vector3(w.x, 0, w.z)) < 0.15)
+		if free > most:
+			most = free
+			best = p
+	var fire := Campfire.light(self, best)
+	hero.position = hold_in(best + Vector3(-1.05, 0, -0.42))
+	hero.sit_down(best)
+	if fight.mate:
+		fire.seat(fight.mate)
+	_hearth = best
+	var t := create_tween().set_parallel()
+	t.tween_method(_set_night, 0.0, 0.66 if env.ambient_light_energy * env.ambient_light_color.v > 0.42 else 0.45, 2.4)
+	t.tween_property(self, "cam_dist", cam_dist * 0.66, 2.8).set_trans(Tween.TRANS_SINE)
 
 
 ## The last wave of a stage is down.
@@ -473,7 +500,7 @@ func _move_camera(k: float) -> void:
 		return
 	if _title_view():
 		return
-	focus = focus.lerp(_look(), k)
+	focus = focus.lerp(_look() if _hearth == Vector3.INF else _hearth + Vector3(0, 0, 0.9), k)
 	aim(focus + Vector3(0, 0.7, 0), cam_dist)
 	if jolt > 0.0:
 		cam.position += cam.global_basis * Vector3(sin(_t * 71.0), sin(_t * 93.0 + 1.0), 0) * jolt
@@ -614,6 +641,10 @@ func _bevelled(s: Vector3, b: float) -> ArrayMesh:
 					p[v] = w.y * i[v]
 					e.append(p)
 				quad.call(e[0], e[1], e[2], e[3])
+	for c in 8:                   # and the eight corners
+		var s_ := Vector3(1 if c & 1 else -1, 1 if c & 2 else -1, 1 if c & 4 else -1)
+		var z := s_ * Vector3(i.x, i.y, h.z)
+		quad.call(s_ * Vector3(h.x, i.y, i.z), s_ * Vector3(i.x, h.y, i.z), z, z)
 	return st.commit()
 
 

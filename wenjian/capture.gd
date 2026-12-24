@@ -40,6 +40,8 @@ func _process(delta: float) -> void:
 		_tale()
 	elif args[0] == "arts":
 		_all_arts(delta)
+	elif args[0] == "fire":
+		_fire()
 	elif args[0] == "vigil":
 		_vigil()
 	elif args[0] == "trip":
@@ -743,6 +745,66 @@ func _ordeal() -> void:
 		print("SHOTS ordeal %d %s in %d s, hits %d, low %d%%, last %s, page '%s', %s xp %d" % [did.lvl, "stood" if int(Me.d.level) > int(did.lvl) else "thrown", did.here, did.hits, 100.0 * float(did.low), did.what, w.menu.page, JSON.stringify(Me.d.ordeal), int(Me.d.xp)])
 		if JSON.stringify(Me.sound(JSON.parse_string(JSON.stringify(Me.d))).ordeal) != JSON.stringify(Me.d.ordeal):
 			print("SHOTS ERROR the ordeal does not survive the file")
+		get_tree().quit()
+
+
+## fire DIR stage=NAME with=WHO:POINTS: a rest on a walk.
+func _fire() -> void:
+	if get_parent() != get_tree().root:
+		reparent.call_deferred(get_tree().root)
+		return
+	if not did.has("on"):
+		did["on"] = true
+		did["log"] = []
+		Me.course = "tale"
+		Me.begin_again()
+		Me.d.level = 6
+		Me.d.flags = {"ch1_done": true, "swords": true, "mended": true, "ch4_done": true, "spared": true}
+		Me.d.hold.merge({"hall": 2, "yard": 2}, true)
+		var n := "wood"
+		for c in args:
+			if c.begins_with("stage="):
+				n = c.trim_prefix("stage=")
+			if c.begins_with("with="):
+				var q := c.trim_prefix("with=").split(":")
+				Me.d.mates.with = q[0]
+				Me.d.mates.bond[q[0]] = int(q[1])
+				for k in q.slice(2):
+					Me.d.mates.said.append(k)
+		# a walk whose next stop is a rest in this place
+		for s in 20000:
+			var rows := Trip.map(s, 0)
+			for k in rows[7].size():
+				if rows[7][k].kind == "rest" and rows[7][k].place == n and Trip.sky(rows[7][k]) == "":
+					var trail := [k]
+					for r in range(6, -1, -1):
+						for i2 in rows[r].size():
+							if trail[0] in rows[r][i2].to:
+								trail.push_front(i2)
+								break
+					trail.pop_back()
+					Me.d.trip = {"on": true, "seed": s, "trail": trail, "next": k, "hp": 0.6, "done": 0, "got": 0}
+					Me.refresh()
+					Me.next = {"trip": true}
+					did["from"] = t
+					_open_place(n)
+					return
+		print("SHOTS ERROR no such rest")
+		get_tree().quit()
+		return
+	var w: Node3D = did.w
+	if t - float(did.from) > [1.2, 2.6, 6.0, 12.5][i]:
+		get_viewport().get_texture().get_image().save_jpg(args[1] + "/fire_%d.jpg" % i, 0.93)
+		i += 1
+		if i == 3:
+			w.fight.hud.visible = false
+			w.talk.visible = false
+	if i == 3 and "on" in args:                    # read on: the last picture comes after what is said
+		w.talk._shown = 999.0
+		if not w.talk.asking:
+			w.talk._next()
+	if i > 3:
+		print("SHOTS fire at %s, mate %s" % [w.place, Me.d.mates.with])
 		get_tree().quit()
 
 

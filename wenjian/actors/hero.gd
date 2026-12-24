@@ -41,6 +41,7 @@ var _answered := false
 var _rings: Orbit
 var _defied := false
 var relic: Relic            # what hangs behind his shoulder, or null
+var seat: Seated           # while he sits on the ground
 var _shaded := false        # 灰伞 has opened in this fight
 var _seen := 0.0
 var _drift := Vector3.ZERO
@@ -518,6 +519,20 @@ func _send(power: float, big: float, push: float, heavy := false, turn := 0.0, f
 
 
 ## 回春丹.
+## Down on the ground, facing `at`; `lotus` with his hands in his lap.
+func sit_down(at: Vector3, lotus := false) -> void:
+	if is_instance_valid(seat) or dead:
+		return
+	var d := at - position
+	facing = atan2(d.x, d.z)
+	seat = Seated.down(self, body, anim, lotus)
+
+
+func get_up() -> void:
+	if is_instance_valid(seat):
+		seat.up()
+
+
 func pill() -> bool:
 	var n := int(Me.d.bag.get("pill", 0))
 	if n <= 0 or dead or hp >= float(Me.s.hp):
@@ -636,6 +651,11 @@ func _process(delta: float) -> void:
 		return
 	if Me.has("bowl") and _seen > 5.0:                     # 两副碗
 		hp = minf(Me.s.hp, hp + float(Me.s.hp) * 0.02 * delta)
+	if is_instance_valid(seat):
+		_vel = 0.0
+		_yaw = lerp_angle(_yaw, facing, 1.0 - exp(-delta * 8.0))
+		body.rotation.y = _yaw
+		return
 	qi = minf(Me.s.qi, qi + float(Me.s.qi_regen) * (0.5 if fight.twist("dry") else 1.0) * delta)
 	if script_dir == Vector3.INF:
 		if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and busy <= 0.0:
