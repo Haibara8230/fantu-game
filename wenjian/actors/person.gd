@@ -9,7 +9,7 @@ var home := 0.0            # where the face points when nobody is near
 var _mat: ShaderMaterial
 var _skin: ShaderMaterial
 
-const LIKE := {"sweeper": "taoist", "oldtao": "taoist", "mom": "liu", "knock": "man", "servant": "granny", "queue": "xiaoman", "redpaper": "elder"}        # the same face under another name
+const LIKE := {"sweeper": "taoist", "oldtao": "taoist", "mom": "liu", "knock": "man", "servant": "granny", "queue": "xiaoman", "redpaper": "elder", "guest": "zu", "walker": "man", "w2": "liu", "w3": "granny"}        # the same face under another name
 const PAPER := ["mom", "knock", "servant", "redpaper"]      # they came back, and are made of paper
 
 
@@ -67,6 +67,12 @@ func _live(tall: float) -> void:
 func pale() -> void:
 	if _mat:
 		_mat.set_shader_parameter("paper", 1.0)
+	for m: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
+		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
+## Someone whose shadow is gone.
+func shadeless() -> void:
 	for m: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
 		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 

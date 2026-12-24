@@ -30,6 +30,7 @@ const SHADES := {
 	"umb": ["撑白伞的人", ["umb"], 2, "雪落在院子里。没有声音。"],
 	"xie": ["谢掌门", ["xie"], 2, "“你让我想起一个人。”"],
 	"seam": ["纸衣娘", ["seam"], 3, "“这一件，是给你量的。”"],
+	"zu": ["没有影子的人", ["zu"], 3, "“重吗？”"],
 	"pair": ["陆沉舟与撑白伞的人", ["lu", "umb"], 3, "两个人对看了一眼，都没有说话。"],
 }
 const LESSON := 0.01        # what each opponent beaten for the first time adds to every blow

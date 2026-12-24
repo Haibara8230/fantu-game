@@ -1,7 +1,7 @@
 class_name Lore
 ## Things and people that every chapter shares.
 
-const CHAPTERS := 4        # how many are written; the same as Tale.books()
+const CHAPTERS := 5        # how many are written; the same as Tale.books()
 
 const ITEMS := {
 	"fang": ["妖狼牙", "松林妖狼的犬齿，磨粉入铁，剑能吃住灵气。"],
@@ -16,7 +16,9 @@ const ITEMS := {
 	"white": ["白伞", "补过很多次。不是挡雨用的。"],
 	"letter": ["家书", "封口沾着米汤。收信人：渡口王家。"],
 	"blank": ["剑胚", "黑沉沉的一根，折了九百多层。差一道火。"],
+	"roll": ["旧名册", "沈问记的，三百个名字。有人爱吃咸的，有人怕黑。"],
+	"oldcoin": ["旧铜钱", "三百年前的年号。茶没有喝，钱要还他。"],
 	"herb": ["月见草", "只在夜里开。老秦说能换酒，道人说能换命。"],
 }
 
-const NAMES := {"shen": "沈砚", "smith": "老秦", "liu": "柳三娘", "taoist": "葫芦道人", "xiaoman": "小满", "xiaogu": "小谷", "elder": "血衣客", "man": "货郎", "granny": "阿婆", "pei": "裴青", "lu": "陆沉舟", "han": "韩执事", "heng": "阿衡", "umb": "沈怀璧", "xie": "谢掌门", "father": "父亲", "seam": "纸衣娘", "": ""}
+const NAMES := {"shen": "沈砚", "smith": "老秦", "liu": "柳三娘", "taoist": "葫芦道人", "xiaoman": "小满", "xiaogu": "小谷", "elder": "血衣客", "man": "货郎", "granny": "阿婆", "pei": "裴青", "lu": "陆沉舟", "han": "韩执事", "heng": "阿衡", "umb": "沈怀璧", "xie": "谢掌门", "father": "父亲", "seam": "纸衣娘", "cha": "老茶倌", "guest": "撑黑伞的人", "zu": "祖师", "xing": "阿杏", "cook": "李大有", "shoe": "石头", "zhou": "赶车的老周", "": ""}

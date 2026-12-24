@@ -393,6 +393,9 @@ func _beaten() -> void:
 
 
 func _told(to: String) -> void:
+	if to == "@next":
+		go(Tale.turn_page() if Tale.may_turn(Me.d) else String(Me.d.place), {"tale": true})
+		return
 	if to != "@walk":
 		super(to)
 		return

@@ -6,6 +6,7 @@ const R := 0.78
 const RIBS := 20
 const TOP := 0.92
 
+var black := false          # the other one: new, and nobody ever had to mend it
 var _glow: OmniLight3D
 
 
@@ -26,17 +27,20 @@ func _ready() -> void:
 				st.add_vertex(q[k][0])
 	st.generate_normals()
 	var paper := StandardMaterial3D.new()
-	paper.albedo_texture = load("res://art/umbrella_c.png")
+	if black:
+		paper.albedo_color = Color(0.022, 0.024, 0.032)
+	else:
+		paper.albedo_texture = load("res://art/umbrella_c.png")
 	paper.cull_mode = BaseMaterial3D.CULL_DISABLED
-	paper.roughness = 0.7
-	paper.backlight_enabled = true
+	paper.roughness = 0.35 if black else 0.7
+	paper.backlight_enabled = not black
 	paper.backlight = Color(0.35, 0.34, 0.30)
 	var m := MeshInstance3D.new()
 	m.mesh = st.commit()
 	m.material_override = paper
 	add_child(m)
 	var wood := StandardMaterial3D.new()
-	wood.albedo_color = Color(0.42, 0.29, 0.15)
+	wood.albedo_color = Color(0.09, 0.07, 0.06) if black else Color(0.42, 0.29, 0.15)
 	wood.roughness = 0.6
 	_stick(Vector3(0, -0.32, 0), Vector3(0, TOP + 0.05, 0), 0.014, wood)
 	for i in RIBS:

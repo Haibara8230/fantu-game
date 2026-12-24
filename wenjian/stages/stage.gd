@@ -34,6 +34,9 @@ var _screens: Array = []    # tall things that may hide the hero: mesh, place, h
 var faded: Array[String] = []     # models that show here almost without colour
 var trip := false           # on a walk: the place is only scenery, its own story keeps silent
 var sky := ""               # another hour or weather than the place was made in (see Weather)
+var night := 0.0: set = _set_night       # 1 while the black umbrella hangs over everything (see Founder)
+var patch := Vector3(0, 0, -1)           # x, z, radius: the one place where it is still day
+var _by_day := {}
 var _leaving := false
 var _due := ""            # a conversation that starts by itself in a moment
 var _due_in := 0.0
@@ -76,7 +79,7 @@ func _ready() -> void:
 	layer.add_child(menu)
 	add_child(layer)
 	add_child(hero)
-	sky = Me.next.get("sky", "")
+	sky = Me.next.get("sky", sky)
 	if trip and not Trip.here(Me.d.trip).is_empty():
 		sky = Trip.sky(Trip.here(Me.d.trip))
 	Weather.over(self, sky)
@@ -274,7 +277,7 @@ func felled(_f: Foe) -> void:
 
 ## The end of a conversation; "@wood" and the like lead somewhere.
 func _told(to: String) -> void:
-	if to in ["@town", "@wood", "@terrace", "@pass", "@yard", "@pool", "@cliff", "@lamps", "@peak", "@home", "@ferry"]:
+	if to in ["@town", "@wood", "@terrace", "@pass", "@yard", "@pool", "@cliff", "@lamps", "@peak", "@home", "@ferry", "@tea", "@salt", "@heaven"]:
 		go(to.trim_prefix("@"), {"tale": true})
 	elif to == "@road":
 		_road_on()
@@ -285,6 +288,27 @@ func _told(to: String) -> void:
 		for p in people:
 			p.visible = false
 		fight.stage(Trip.plan(n, Me.d.trip.done, Me.d.level, Me.s))
+
+
+func _set_night(k: float) -> void:
+	night = k
+	if _by_day.is_empty():
+		_by_day = {"far": env.background_color, "air": env.ambient_light_energy, "mist": env.fog_light_color, "suns": []}
+		for l: Node in get_children():
+			if l is DirectionalLight3D:
+				_by_day.suns.append([l, l.light_energy])
+	var dark := Color(0.012, 0.014, 0.024)
+	env.background_color = (_by_day.far as Color).lerp(dark, k)
+	env.fog_light_color = (_by_day.mist as Color).lerp(dark, k)
+	env.ambient_light_energy = lerpf(_by_day.air, 0.10, k)
+	for q: Array in _by_day.suns:
+		(q[0] as DirectionalLight3D).light_energy = float(q[1]) * lerpf(1.0, 0.10, k)
+	_nightly(k)
+
+
+## What a place has to do besides when night falls on it.
+func _nightly(_k: float) -> void:
+	pass
 
 
 ## Something to look at (word 查看) or to go through (word 离开).
@@ -321,7 +345,7 @@ func _speak_up(delta: float) -> void:
 
 func _reach() -> void:
 	near = {}
-	if _due != "" or quiet() or not fight.foes.is_empty() or fight.state == "still":
+	if _due != "" or quiet() or not fight.foes.is_empty() or fight.state in ["still", "fight"]:
 		return
 	var best := 99.0
 	for p in people:

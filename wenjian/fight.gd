@@ -162,6 +162,8 @@ func spawn(kind: String, at: Vector3) -> Foe:
 		"paper": f = Paper.new()
 		"seam": f = Seam.new()
 		"fold": f = Fold.new()
+		"gloom": f = Gloom.new()
+		"zu": f = Founder.new()
 		_: f = Wolf.new()
 	f.setup(self, kind)
 	var fit: Array = plan.get("fit", {}).get(kind, [1.0, 1.0])
@@ -250,9 +252,17 @@ func _land(f: Foe, power: float, push: float, heavy: bool, from := Vector3.INF) 
 		return false
 	if Me.has("cold") and f.hp < f.full * 0.3:
 		power *= 1.6
+	if hero.veiled:
+		power *= 1.5
 	var b := _roll(power, float(f.data.guard) + (50.0 if twist("stone") else 0.0))
+	var asked := Me.has("name") and not f.has_meta("named")
+	if asked:                                   # 问名
+		b.amount = roundf(float(b.amount) * 1.8 * (1.0 if b.crit else float(Me.s.crit_mul)))
+		b.crit = true
 	if not f.take(b, hero.position if from == Vector3.INF else from, push, heavy):
 		return false
+	hero.veiled = false
+	f.set_meta("named", true)
 	tally.dealt += b.amount
 	tally.hits += 1
 	if Me.has("thread") and not f.dead:

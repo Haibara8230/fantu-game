@@ -138,7 +138,7 @@ func _input(e: InputEvent) -> void:
 
 func _face(who: String) -> Texture2D:
 	if not _faces.has(who):
-		var p := "res://ui/faces/%s.png" % who
+		var p := "res://ui/faces/%s.png" % {"guest": "zu", "zhou": "man"}.get(who, who)
 		_faces[who] = load(p) if ResourceLoader.exists(p) else null
 	return _faces[who]
 

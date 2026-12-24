@@ -95,7 +95,7 @@ static func grade_for(luck: float, least: int, rng: RandomNumberGenerator) -> in
 
 
 ## What a foe leaves: nothing, mostly.
-const LEAVES := {"wolf": [0.07, 0], "wraith": [0.12, 0], "alpha": [1.0, 1], "golem": [0.5, 1], "elder": [1.0, 2], "lu": [1.0, 2], "umb": [1.0, 3], "cinder": [0.10, 1], "lock": [0.4, 1], "archer": [0.10, 0], "caller": [0.30, 1], "xie": [1.0, 4], "seam": [1.0, 4]}
+const LEAVES := {"wolf": [0.07, 0], "wraith": [0.12, 0], "alpha": [1.0, 1], "golem": [0.5, 1], "elder": [1.0, 2], "lu": [1.0, 2], "umb": [1.0, 3], "cinder": [0.10, 1], "lock": [0.4, 1], "archer": [0.10, 0], "caller": [0.30, 1], "xie": [1.0, 4], "seam": [1.0, 4], "zu": [1.0, 4], "gloom": [0.08, 1]}
 
 static func from_foe(kind: String, luck: float, rng: RandomNumberGenerator) -> Dictionary:
 	var q: Array = LEAVES.get(kind, [0.0, 0])

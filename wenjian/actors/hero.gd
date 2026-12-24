@@ -14,6 +14,7 @@ var hp := 1860.0
 var ghost := 1.0
 var qi := 100.0
 var will := 0.0            # 剑意, fills by striking, spent on 神通
+var veiled := false        # 无影: he has just moved, and the next blow lands harder
 var lull := 0.0            # just after a 神通 the will comes back slowly, or it would pay for the next one by itself
 var dead := false
 var safe := 0.0            # seconds during which nothing can touch him
@@ -185,6 +186,7 @@ func act(slot: String) -> bool:
 ## 身法: a step, a leap over the space between, or none at all.
 func _step_aside(k: String, m: Dictionary) -> void:
 	_rewarded = false
+	veiled = Me.has("still")
 	if Me.has("shade"):
 		fight.shade(position, body)
 	if k == "guard":

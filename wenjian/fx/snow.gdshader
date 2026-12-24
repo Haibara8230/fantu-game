@@ -9,6 +9,7 @@ uniform vec3 snow : source_color = vec3(0.86, 0.90, 0.95);
 uniform vec3 wet = vec3(0.42, 0.45, 0.48);
 uniform vec3 crag : source_color = vec3(0.62, 0.64, 0.68);     // colour of that bare rock
 uniform float meadow = 0.0;                     // 1: short grass instead of snow
+uniform float mud = 0.0;                        // 1: where people walk there is wet earth, not stone
 uniform float combed = 0.0;                     // 1: ridges left by the wind
 uniform float rocky = 0.0;                      // 1: steep ground is bare rock, painted from the side
 varying vec3 wp;
@@ -57,13 +58,17 @@ void fragment() {
 		// lush in patches, dry and yellow in others, and a fine grain of blades that lean one way
 		float big = texture(noise, p * 0.041 + 0.37).r;
 		float mid = texture(noise, p * 0.17).r;
-		float fine = texture(noise, p * vec2(3.1, 1.3)).r * 0.55 + texture(noise, p * vec2(7.3, 2.9) + 0.2).r * 0.45;
+		float fine = texture(noise, vec2(p.x * 0.83 + p.y * 0.56, p.y * 0.38 - p.x * 0.26) * 1.27).r * 0.5 + texture(noise, vec2(p.x * 0.94 - p.y * 0.34, p.y * 0.41 + p.x * 0.15) * 3.13 + 0.2).r * 0.5;
 		vec3 g = mix(snow * vec3(0.72, 0.92, 0.70), snow * vec3(1.30, 1.12, 0.86), smoothstep(0.36, 0.64, big * 0.6 + mid * 0.4));
 		g *= mix(mix(0.62, 1.34, smoothstep(0.30, 0.70, fine)), 0.98, smoothstep(17.0, 30.0, length(VERTEX)));
-		s = mix(g, vec3(0.17, 0.125, 0.08), smoothstep(0.18, 0.46, COLOR.r + (n - 0.5) * 0.3) * 0.75);     // trodden to earth beside the path
+		s = mix(g, vec3(0.17, 0.125, 0.08), smoothstep(0.18, 0.46, COLOR.r + (n - 0.5) * 0.3) * 0.75 * (1.0 - mud));     // trodden to earth beside the path
 	}
+	float soak = mud * smoothstep(0.10, 0.24, COLOR.r + (n - 0.5) * 0.22);
+	bare *= 1.0 - mud;
+	slush = mix(slush, soak, mud);
+	s = mix(s, vec3(0.112, 0.078, 0.050) * (0.45 + 0.75 * texture(noise, p * vec2(0.23, 0.9)).r + 0.45 * texture(noise, p * vec2(1.7, 3.1) + 0.4).r) * mix(1.0, 0.66, smoothstep(0.26, 0.36, COLOR.r)), soak);
 	ALBEDO = mix(s, st * wet * 1.7, bare) * mix(1.0, 0.72, COLOR.g);
-	ROUGHNESS = mix(mix(0.88, 0.62, slush), 0.42, bare);
+	ROUGHNESS = mix(mix(0.88, 0.62 - 0.06 * mud, slush), 0.42, bare);
 	SPECULAR = mix(0.28, 0.5, bare);
 	// here and there a crystal faces the light
 	vec2 g = floor(p * 46.0);

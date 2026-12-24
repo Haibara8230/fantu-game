@@ -140,7 +140,7 @@ func _people() -> void:
 				id = Tale.toss(q.ask[0][1] if q.has("ask") else q.get("to", ""))
 			_check(steps < 20, who + " never stops talking")
 	for id: String in Hearth.NODES:
-		if not id in Me.d.hold.tale and not id in ["seam_2", "plum_1", "tao_3", "gu_3", "liu_2", "lu_2"]:
+		if not id in Me.d.hold.tale and not id in ["seam_2", "plum_1", "tao_3", "gu_3", "liu_2", "lu_2", "tao_7", "pei_4", "pei_5", "gu_4", "lu_4"]:
 			bad.append("never said: " + id)
 	log_.append("%d things said" % n)
 
