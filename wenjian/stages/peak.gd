@@ -13,6 +13,7 @@ var _sword: Node3D
 var _day := 0.0
 var _suns: Array[DirectionalLight3D] = []
 var _core: ShaderMaterial
+var _earth: ShaderMaterial
 
 
 func _build() -> void:
@@ -21,9 +22,10 @@ func _build() -> void:
 	cam_dist = 20.0
 	gleam = 0.75
 	_light()
-	var m := lay(44, 40, Vector2(0, -4.0), "pave", 0.4)
-	m.set_shader_parameter("snow", Color(0.31, 0.30, 0.305))
-	m.set_shader_parameter("rocky", 1.0)
+	_earth = lay(44, 40, Vector2(0, -4.0), "pave", 0.4)
+	for q: Array in [["snow", Color(0.215, 0.195, 0.190)], ["rocky", 1.0], ["wet", Vector3(0.37, 0.355, 0.35)], ["ember", 1.0], ["own_cut", 1.0], ["cut", _tex("stone_c.jpg")],
+			["cut_n", _tex("stone_n.jpg")], ["seal", _tex("floor_c.jpg")], ["seal_n", _tex("floor_n.jpg")], ["seal_at", Vector3(0.0, 1.3, 5.0)]]:
+		_earth.set_shader_parameter(q[0], q[1])
 	_pit()
 	_things()
 	_sea()
@@ -38,8 +40,15 @@ func at(x: float, z: float, y := 0.0) -> Vector3:
 
 func swept(x: float, z: float) -> float:
 	var r := Vector2(x, z).length()
-	var ring := 0.35 * smoothstep(1.2, 0.0, absf(r - 5.2)) + 0.45 * smoothstep(3.2, 0.6, r)
-	return clampf(maxf(0.22 + ring, smoothstep(HOLE + 2.6, HOLE, Vector2(x, z).distance_to(PIT))), 0.0, 0.9)
+	var mid := Vector2(x, z - 1.3).length()
+	var disc := smoothstep(5.6, 3.6, mid) * 0.95
+	return clampf(maxf(maxf(disc, 0.24 + 0.30 * smoothstep(1.0, 0.0, absf(r - 6.6))), smoothstep(HOLE + 2.6, HOLE, Vector2(x, z).distance_to(PIT))), 0.0, 0.95)
+
+
+## The hill is splitting from the pit outwards; the figure in the middle still holds.
+func hot(x: float, z: float) -> float:
+	var d := Vector2(x, z).distance_to(PIT)
+	return maxf(smoothstep(3.4, 5.6, Vector2(x, z - 1.3).length()), smoothstep(6.5, 4.0, d))
 
 
 func rise(x: float, z: float) -> float:
@@ -72,7 +81,7 @@ func _look() -> Vector3:
 func _light() -> void:
 	_sky()
 	env.background_color = Color(0.040, 0.050, 0.075)
-	env.ambient_light_color = Color(0.44, 0.52, 0.72)
+	env.ambient_light_color = Color(0.47, 0.50, 0.63)
 	env.ambient_light_energy = 0.34
 	env.fog_light_color = Color(0.085, 0.085, 0.110)
 	env.fog_density = 0.003
@@ -192,6 +201,7 @@ func _live(delta: float) -> void:
 	for l in _fire:
 		l.set_meta("e", float(l.get_meta("full")) * _hot)
 	_core.set_shader_parameter("heat", _hot)
+	_earth.set_shader_parameter("ember", maxf(0.002, _hot))
 	if _day > 0.0:
 		_dawn(delta)
 	if talk.node in ["xie_after", "close_1", "seal_1", "let_1"]:
@@ -217,7 +227,7 @@ func _dawn(delta: float) -> void:
 	_day = minf(1.0, _day + delta * 0.16)
 	var k := smoothstep(0.0, 1.0, _day)
 	env.background_color = Color(0.040, 0.050, 0.075).lerp(Color(0.62, 0.62, 0.68), k)
-	env.ambient_light_color = Color(0.44, 0.52, 0.72).lerp(Color(0.62, 0.70, 0.86), k)
+	env.ambient_light_color = Color(0.47, 0.50, 0.63).lerp(Color(0.62, 0.70, 0.86), k)
 	env.ambient_light_energy = lerpf(0.34, 0.55, k)
 	env.fog_light_color = Color(0.085, 0.085, 0.110).lerp(Color(0.66, 0.62, 0.64), k)
 	_suns[1].light_color = Color(1.0, 0.46, 0.18).lerp(Color(1.0, 0.74, 0.50), k)

@@ -80,7 +80,7 @@ func _think(delta: float) -> void:
 			mat.set_shader_parameter("gone", _gone)
 			if t > 0.35 and not _done:
 				_done = true
-				position = _away()
+				position = open_place()
 				Fx.burst(fight.world, chest(), Color(0.5, 0.46, 0.45), 40, 3.0, 1.0, 0.12, Vector3.UP, 180, -2.0)
 			if t > 0.75:
 				_gone = 0.0
@@ -145,20 +145,6 @@ func _choose(far: float) -> void:
 		go("cast")
 		face_hero(60.0, 0.1)
 		fight.snd.play("qi", -4.0, 0.75)
-
-
-## Somewhere open, well away from the sword.
-func _away() -> Vector3:
-	var best := position
-	var far := 0.0
-	for i in 16:
-		var a := randf() * TAU
-		var p: Vector3 = fight.world.hold_in(fight.hero.position + Vector3(sin(a), 0, cos(a)) * randf_range(4.0, 6.5), 0.5)
-		var d := p.distance_to(fight.hero.position)
-		if d > far:
-			far = d
-			best = p
-	return best
 
 
 ## Lanes of ash across the whole ground, all but one. In his second half two tides cross.

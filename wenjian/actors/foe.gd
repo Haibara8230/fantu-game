@@ -29,6 +29,8 @@ var _seen := 0.0
 var _skel: Skeleton3D
 var _palm := -1
 var _held: Array[MeshInstance3D] = []
+var _hemmed := 0.0           # seconds a lord has been held in a corner
+var _gone_out := false
 
 
 func setup(f: Fight, k: String) -> void:
@@ -91,7 +93,12 @@ func _process(delta: float) -> void:
 		var pace := (0.68 if chill > 0.0 else 1.0) * (1.2 if fight.twist("swift") else 1.0)
 		anim.speed_scale = pace
 		mat.set_shader_parameter("frost", minf(chill, 0.6))
-		_think(delta * pace)
+		if state == "slip":
+			_leave()
+		else:
+			_think(delta * pace)
+			if data.get("boss", false):
+				_hem(delta)
 	for m in _held:
 		m.transparency = _gone
 	push = push.move_toward(Vector3.ZERO, delta * 14.0)
@@ -132,6 +139,52 @@ func _smoulder(delta: float) -> void:
 	if _sear <= 0.0:
 		_sear = 0.5
 		fight.sear(self)
+
+
+## How many of the eight ways out of a place are open.
+func room(p: Vector3) -> int:
+	var n := 0
+	for i in 8:
+		var q := p + Vector3(sin(TAU * i / 8.0), 0, cos(TAU * i / 8.0)) * 1.7
+		n += int(fight.world.hold_in(q, data.radius).distance_to(Vector3(q.x, 0, q.z)) < 0.5)
+	return n
+
+
+## A lord who has been held in a corner for a while is suddenly not there: he steps out into the open.
+func _hem(delta: float) -> void:
+	_hemmed = _hemmed + delta if to_hero().length() < 3.2 and room(position) < 5 else maxf(0.0, _hemmed - delta * 0.5)
+	if _hemmed > 3.0 and state == "walk":
+		_hemmed = 0.0
+		_gone_out = false
+		go("slip")
+		fight.snd.play("qi", -6.0, 1.4)
+
+
+func _leave() -> void:
+	mat.set_shader_parameter("gone", clampf(1.0 - absf(t - 0.35) / 0.35, 0.0, 1.0))
+	if t > 0.35 and not _gone_out:
+		_gone_out = true
+		Fx.burst(fight.world, chest(), Color(0.5, 0.48, 0.50), 30, 3.0, 0.9, 0.12, Vector3.UP, 180, -2.0)
+		position = open_place()
+		facing = atan2(to_hero().x, to_hero().z)
+		Fx.burst(fight.world, chest(), Color(0.5, 0.48, 0.50), 30, 3.0, 0.9, 0.12, Vector3.UP, 180, -2.0)
+	if t > 0.75:
+		mat.set_shader_parameter("gone", 0.0)
+		go("walk")
+
+
+## The most open ground a few steps from the sword.
+func open_place() -> Vector3:
+	var best := position
+	var most := -1.0
+	for i in 24:
+		var a := randf() * TAU
+		var p: Vector3 = fight.world.hold_in(fight.hero.position + Vector3(sin(a), 0, cos(a)) * randf_range(3.5, 7.0), data.radius)
+		var s := room(p) + minf(p.distance_to(fight.hero.position), 5.0) * 0.9
+		if s > most:
+			most = s
+			best = p
+	return best
 
 
 func _think(_delta: float) -> void:
