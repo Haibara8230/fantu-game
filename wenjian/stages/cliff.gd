@@ -15,8 +15,13 @@ func _build() -> void:
 	cam_dist = 19.0
 	gleam = 0.75
 	_light()
-	var m := lay(76, 26, Vector2(0, -4.0), "stone", 0.4)
-	m.set_shader_parameter("snow", Color(0.30, 0.295, 0.30))
+	var m := lay(76, 26, Vector2(0, -4.0), "pave", 0.4)
+	m.set_shader_parameter("snow", Color(0.20, 0.185, 0.180))
+	m.set_shader_parameter("wet", Vector3(0.30, 0.285, 0.275))
+	m.set_shader_parameter("cut", _tex("stone_c.jpg"))
+	m.set_shader_parameter("cut_n", _tex("stone_n.jpg"))
+	m.set_shader_parameter("own_cut", 1.0)
+	m.set_shader_parameter("ember", 1.0)
 	m.set_shader_parameter("rocky", 1.0)
 	m.set_shader_parameter("crag", Color(0.40, 0.42, 0.46))
 	_cliff()
@@ -24,6 +29,7 @@ func _build() -> void:
 	_things()
 	_sea()
 	prints()
+	_burnt()
 	falling(520, Vector3(0.30, 0, 0.10), Color(0.52, 0.50, 0.50), 0.8)
 	_sparks()
 	hero.position = at(-19.0, 1.2)
@@ -49,7 +55,13 @@ func _ledge(x: float) -> bool:
 func swept(x: float, z: float) -> float:
 	if not _ledge(x):
 		return 1.0
-	return clampf(0.55 - 0.09 * absf(z - 0.6) + 0.18 * sin(x * 0.7 + z), 0.0, 0.8)
+	# worn slabs along the middle, ash blown up on both sides
+	return clampf(1.02 - 0.42 * absf(z - 0.4 - 0.5 * sin(x * 0.45)) + 0.16 * sin(x * 0.7 + z) , 0.0, 0.92)
+
+
+## Where fire shows through the rock: at the foot of the wall and along the broken edge, never where one walks.
+func hot(x: float, z: float) -> float:
+	return clampf(maxf(smoothstep(-1.2, -2.6, z), smoothstep(1.7, 2.9, z)), 0.0, 1.0)
 
 
 func rise(x: float, z: float) -> float:
@@ -103,8 +115,8 @@ func _light() -> void:
 	env.fog_density = 0.004
 	env.volumetric_fog_density = 0.008
 	env.tonemap_exposure = 1.05
-	sun(Vector3(-6.0, 8.0, 4.5), Color(0.68, 0.79, 0.98), 1.8, true)
-	sun(Vector3(7, 4, 6), Color(1.0, 0.52, 0.26), 0.30)
+	sun(Vector3(-6.0, 8.0, 4.5), Color(0.72, 0.80, 0.96), 1.7, true)
+	sun(Vector3(7, 4, 6), Color(1.0, 0.46, 0.20), 0.55)
 	sun(Vector3(-3, 6, 8), Color(0.92, 0.95, 1.0), 0.70, false, 2)
 
 
@@ -222,8 +234,58 @@ func _sea() -> void:
 	for q: Array in [[-24, 15, 9.0], [-8, 19, 7.5], [9, 17, 8.4], [25, 14, 10.0], [17, 24, 9.0]]:
 		prop("crag" if ResourceLoader.exists("res://art/props/crag.glb") else "rock1", Vector3(q[0], -12.5, q[1]), q[2], q[0] * 31.0, Color(0.46, 0.50, 0.56))
 	# something breathes light far below
-	_lamp(at(-4.0, 7.6, -3.0), Color(1.0, 0.36, 0.10), 2.6, 8.0, false)
-	_lamp(at(9.0, 7.0, -3.0), Color(1.0, 0.36, 0.10), 2.2, 7.0, false)
+	for x: float in [-13.0, -7.2, 0.5, 7.0, 15.0]:
+		_lamp(at(x, 4.6 if _ledge(x) else 0.8, -2.6), Color(1.0, 0.34, 0.09), 5.0, 6.5, false)
+
+
+## What the fire left: trees like charcoal, iron and paper along the edge, the bones of those who held the road.
+func _burnt() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 8
+	for q: Array in [[-12.0, N + 0.35, 3.6, 30.0], [-19.0, 2.2, 2.6, 160.0], [3.9, N + 0.3, 4.0, 200.0], [9.9, N + 0.2, 2.8, 75.0], [19.2, 1.9, 3.0, 20.0]]:
+		prop("dead", Vector3(q[0], -0.1, q[1]), q[2], q[3], Color(0.20, 0.17, 0.16), 0.22)
+	prop("bones", Vector3(-11.0, -0.04, 1.9), 0.42, 40.0, Color(0.62, 0.58, 0.52))
+	prop("bones", Vector3(11.0, -0.04, -1.9), 0.38, 210.0, Color(0.55, 0.50, 0.46))
+	# posts and chains at the edge, paper on the chains
+	var iron := stone(Color(0.26, 0.25, 0.26), 0.8)
+	var slips: Array[Transform3D] = []
+	for l: Vector3 in LEDGES:
+		var tops: Array[Vector3] = []
+		for i in 5:
+			var u := lerpf(-0.80, 0.80, i / 4.0)
+			var x := l.x + u * l.y
+			var z := _south(x) - 0.02
+			var p := block(Vector3(0.19, 1.0, 0.19), Vector3(x, 0.42, z), iron, null, 0.04)
+			p.rotation_degrees = Vector3(rng.randf_range(-5, 7), rng.randf_range(0, 40), rng.randf_range(-6, 6))
+			tops.append(at(x, z, 0.80))
+		for i in 4:
+			if rng.randf() < 0.22:
+				continue                    # torn away
+			_chain(tops[i], tops[i + 1])
+			for k in rng.randi_range(2, 4):
+				var v := rng.randf_range(0.16, 0.84)
+				var o := tops[i].lerp(tops[i + 1], v) - Vector3(0, 0.55 * 4.0 * v * (1.0 - v) + 0.02, 0)
+				slips.append(Transform3D(Basis(Vector3.UP, rng.randf_range(-0.5, 0.5)), ground.to_local(o)))
+	_papers(slips)
+
+
+func _papers(at_: Array[Transform3D]) -> void:
+	var q := QuadMesh.new()
+	q.size = Vector2(0.105, 0.30)
+	q.center_offset = Vector3(0, -0.15, 0)
+	var m := ShaderMaterial.new()
+	m.shader = load("res://fx/slip.gdshader")
+	q.material = m
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.mesh = q
+	mm.instance_count = at_.size()
+	for i in at_.size():
+		mm.set_instance_transform(i, at_[i])
+	var mi := MultiMeshInstance3D.new()
+	mi.multimesh = mm
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	ground.add_child(mi)
 
 
 ## A few of the flakes are still burning.

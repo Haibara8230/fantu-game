@@ -18,7 +18,10 @@ func _build() -> void:
 	cam_dist = 19.5
 	ground.rotation_degrees.y = 10
 	_light()
-	lay(60, 46, Vector2(0, -5), "floor")
+	var m := lay(60, 46, Vector2(0, -5), "pave")
+	m.set_shader_parameter("seal", _tex("floor_c.jpg"))
+	m.set_shader_parameter("seal_n", _tex("floor_n.jpg"))
+	m.set_shader_parameter("seal_at", Vector3(0.0, 0.6, 4.7))
 	_walls()
 	_things()
 	prints()

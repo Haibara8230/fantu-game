@@ -23,6 +23,10 @@ func rise(_x: float, _z: float) -> float:
 
 
 ## The sheet of ground, `w` by `d` metres about `mid`.
+func hot(_x: float, _z: float) -> float:
+	return 0.0
+
+
 func lay(w: float, d: float, mid := Vector2.ZERO, pave := "pave", s := 0.4) -> ShaderMaterial:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -32,7 +36,7 @@ func lay(w: float, d: float, mid := Vector2.ZERO, pave := "pave", s := 0.4) -> S
 		for k in nz + 1:
 			var x := mid.x - w * 0.5 + i * s
 			var z := mid.y - d * 0.5 + k * s
-			st.set_color(Color(swept(x, z), clampf(-rise(x, z) * 0.6, 0.0, 0.8), 0))
+			st.set_color(Color(swept(x, z), clampf(-rise(x, z) * 0.6, 0.0, 0.8), hot(x, z)))
 			st.add_vertex(Vector3(x, rise(x, z), z))
 	for i in nx:
 		for k in nz:

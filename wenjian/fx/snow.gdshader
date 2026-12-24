@@ -11,6 +11,13 @@ uniform vec3 crag : source_color = vec3(0.62, 0.64, 0.68);     // colour of that
 uniform float meadow = 0.0;                     // 1: short grass instead of snow
 uniform float mud = 0.0;                        // 1: where people walk there is wet earth, not stone
 uniform float track = 0.0;                      // 1: paving down the middle of that wet earth, where COLOR.b says so
+uniform sampler2D cut : source_color, repeat_enable, filter_linear_mipmap_anisotropic, hint_default_white;
+uniform sampler2D cut_n : hint_normal, repeat_enable, filter_linear_mipmap_anisotropic;
+uniform float own_cut = 0.0;                    // 1: steep ground has its own stone, not the paving
+uniform sampler2D seal : source_color, filter_linear_mipmap_anisotropic, hint_default_white;      // one great figure laid into the paving
+uniform sampler2D seal_n : hint_normal, filter_linear_mipmap_anisotropic;
+uniform vec3 seal_at = vec3(0.0);               // its middle (x, z) and half its side; 0: none
+uniform float ember = 0.0;                      // fire showing through cracks, where COLOR.b says so
 uniform float combed = 0.0;                     // 1: ridges left by the wind
 uniform float rocky = 0.0;                      // 1: steep ground is bare rock, painted from the side
 varying vec3 wp;
@@ -36,6 +43,11 @@ void fragment() {
 	if (aside > 0.5) { p = su; uv = su / tile; }
 	float n = texture(noise, p * 0.13).r * 0.6 + texture(noise, p * 0.61).r * 0.4;
 	vec3 st = textureGrad(pave, uv, dFdx(uv), dFdy(uv)).rgb;
+	vec2 su2 = (wp.xz - seal_at.xy) / max(seal_at.z, 0.01) * 0.5 + 0.5;
+	bool sealed = seal_at.z > 0.0 && max(abs(su2.x - 0.5), abs(su2.y - 0.5)) < 0.5;
+	vec2 sx = dFdx(wp.xz) / max(seal_at.z, 0.01) * 0.5, sy = dFdy(wp.xz) / max(seal_at.z, 0.01) * 0.5;
+	if (sealed) { st = textureGrad(seal, su2, sx, sy).rgb; }
+	if (own_cut * aside > 0.5) { st = textureGrad(cut, su * 0.21, dFdx(su) * 0.21, dFdy(su) * 0.21).rgb; }
 	// how much rock shows follows the rounded slope, and snow holds on in patches and runs down the cracks
 	float hang = texture(noise, vec2(wp.x + wp.z, wp.y * 0.35) * 0.42).r;
 	float steep = rocky * smoothstep(0.93, 0.70, normalize(wn).y + (n - 0.5) * 0.34 + (hang - 0.5) * 0.40);
@@ -49,6 +61,8 @@ void fragment() {
 	float c = h(p);
 	vec3 sn = normalize(vec3((c - h(p + vec2(e, 0.0))) * 5.0, (c - h(p + vec2(0.0, e))) * 5.0, 1.0));
 	vec3 pn = texture(pave_n, uv).rgb * 2.0 - 1.0;
+	if (sealed) { pn = textureGrad(seal_n, su2, sx, sy).rgb * 2.0 - 1.0; }
+	if (own_cut * aside > 0.5) { pn = textureGrad(cut_n, su * 0.21, dFdx(su) * 0.21, dFdy(su) * 0.21).rgb * 2.0 - 1.0; }
 	// long low ridges where the wind has combed the snow
 	float w0 = texture(noise, p * vec2(0.10, 0.42) + 0.3).r, w1 = texture(noise, (p + vec2(0.0, 0.10)) * vec2(0.10, 0.42) + 0.3).r;
 	sn = normalize(sn + vec3(0.0, (w0 - w1) * 3.2 * combed, 0.0));
@@ -70,10 +84,23 @@ void fragment() {
 	slush = mix(slush, soak, mud);
 	s = mix(s, vec3(0.112, 0.078, 0.050) * (0.45 + 0.75 * texture(noise, p * vec2(0.23, 0.9)).r + 0.45 * texture(noise, p * vec2(1.7, 3.1) + 0.4).r) * mix(1.0, 0.66, smoothstep(0.26, 0.36, COLOR.r)), soak);
 	ALBEDO = mix(s, st * wet * 1.7, bare) * mix(1.0, 0.72, COLOR.g);
-	ROUGHNESS = mix(mix(0.88, 0.62 - 0.06 * mud, slush), 0.42, bare);
+	ROUGHNESS = mix(mix(0.88, 0.62 - 0.06 * mud, slush), mix(0.42, 0.86, own_cut * aside), bare);
 	SPECULAR = mix(0.28, 0.5, bare);
+	float glow = 0.0;
+	if (ember > 0.0) {
+		vec2 q = p + (vec2(texture(noise, p * 0.23).r, texture(noise, p * 0.23 + 0.5).r) - 0.5) * 1.3;
+		// distance to the crack in metres: value over slope, so that it is a line everywhere and never a pool
+		float v0 = texture(noise, q * 0.071).r, v1 = texture(noise, q * 0.071 + vec2(0.006, 0.0)).r, v2 = texture(noise, q * 0.071 + vec2(0.0, 0.006)).r;
+		float r = abs(v0 - 0.5) / max(length(vec2(v1 - v0, v2 - v0)) / 0.006 * 0.071, 0.05);
+		float some = smoothstep(0.53, 0.68, texture(noise, p * 0.047 + 0.2).r) * COLOR.b * smoothstep(0.85, 0.6, abs(gn.x));
+		float wide = 0.022 + 0.050 * texture(noise, p * 0.9).r;
+		ALBEDO *= mix(1.0, 0.22, smoothstep(wide * 3.6, wide, r) * some);
+		float beat = 0.62 + 0.38 * sin(TIME * 0.9 + texture(noise, p * 0.06).r * 17.0);
+		glow = smoothstep(wide, wide * 0.25, r) * smoothstep(0.25, 0.7, some) * beat + 0.10 * smoothstep(wide * 5.0, 0.0, r) * some * beat;
+	}
 	// here and there a crystal faces the light
 	vec2 g = floor(p * 46.0);
 	float tw = step(0.9965, hash(g)) * step(0.55, fract(hash(g + 7.0) + dot(VIEW, vec3(1.7, 2.3, 0.9)) * 1.6));
-	EMISSION = vec3(0.55, 0.70, 0.90) * tw * (1.0 - bare) * (1.0 - slush) * (1.0 - meadow) * 0.9 * (1.0 - smoothstep(18.0, 30.0, length(VERTEX)));
+	EMISSION = vec3(0.55, 0.70, 0.90) * tw * (1.0 - bare) * (1.0 - slush) * (1.0 - meadow) * 0.9 * (1.0 - smoothstep(18.0, 30.0, length(VERTEX))) * (1.0 - step(0.001, ember));
+	EMISSION += vec3(2.6, 0.50, 0.06) * glow * ember;
 }
