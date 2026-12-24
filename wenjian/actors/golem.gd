@@ -13,7 +13,6 @@ var _done := false
 func _dress(mi: MeshInstance3D) -> void:
 	paint(mi)
 	mat.set_shader_parameter("rune", 5.0)
-	mat.set_shader_parameter("tint", Vector3(0.92, 0.71, 0.68))
 	mat.set_shader_parameter("flash_colour", Color(1.0, 0.85, 0.6))
 	var l := OmniLight3D.new()
 	l.light_color = Color(0.3, 0.85, 1.0)
