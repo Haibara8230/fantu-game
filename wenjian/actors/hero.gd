@@ -1,25 +1,41 @@
 class_name Hero
 extends Node3D
-## 沈砚. WASD / arrows to run, J or left mouse to strike, space to slip away.
+## 沈砚. Moves with the feet, strikes toward the pointer. What a move is worth stands in Book.
 
-const LIFE := 0.24
-const SPEED := 3.63      # the pace the run was captured at, so the feet hold the ground
+const LIFE := 0.24         # how long blade light hangs in the air
+const SPEED := 3.63        # the pace the run was captured at, so the feet hold the ground
 
 var world: Node3D
+var fight: Fight
 var body: Node3D
 var anim: AnimationPlayer
 var skel: Skeleton3D
+var hp := 1860.0
+var ghost := 1.0
+var qi := 100.0
+var will := 0.0            # 剑意, fills by striking, spent on 万剑归宗
+var dead := false
+var safe := 0.0            # seconds during which nothing can touch him
+var cool := {}
 var facing := 0.6
-var script_dir := Vector3.INF   # set by the capture script instead of keys
-var busy := 0.0
-var combo := 0
+var aim := Vector3(0, 0, 1)   # a point on the ground
+var script_dir := Vector3.INF # set by the capture and test drivers instead of keys
+var busy := 0.0            # until another move may follow
+var hold := 0.0            # until the feet are free
+var move := {}
 var slip := Vector3.ZERO
+var _done := false
+var _t := 0.0
+var _next := ""            # one move remembered while the last one ends
+var _next_for := 0.0
+var _rewarded := false
+var _seen := 0.0
+var _drift := Vector3.ZERO
+var _mat: StandardMaterial3D
 var _trail: ImmediateMesh
 var _hist: Array = []
 var _glow: OmniLight3D
 var _vel := 0.0
-var _was := false
-var _wave_in := 0.0
 
 
 func _ready() -> void:
@@ -44,6 +60,9 @@ func _ready() -> void:
 	m.diffuse_mode = BaseMaterial3D.DIFFUSE_LAMBERT_WRAP
 	m.cull_mode = BaseMaterial3D.CULL_DISABLED
 	mi.set_surface_override_material(0, m)
+	_mat = m
+	m.emission_enabled = true
+	m.emission = Color.BLACK
 	var steel := StandardMaterial3D.new()
 	steel.albedo_color = Color(0.72, 0.80, 0.86)
 	steel.metallic = 0.35
@@ -76,58 +95,219 @@ func _ready() -> void:
 	anim.play("idle")
 
 
-func strike() -> void:
-	if busy > 0.28:
-		return
-	combo = 1 - combo if busy > 0.0 else 0
-	var n := "slash1" if combo == 0 else "slash2"
-	anim.play(n, 0.06)
-	busy = anim.get_animation(n).length
+## Ask for a move. Returns true if it started; a press that comes a little early is kept.
+func act(n: String) -> bool:
+	if dead:
+		return false
+	var k := n
+	if n == "slash":
+		k = "slash2" if move.get("clip", "") == "slash1" and busy > -0.30 else "slash1"
+	var m: Dictionary = Book.MOVES[k]
+	if busy > 0.0 and not (n == "dodge" and _done):
+		_next = n
+		_next_for = 0.22
+		return false
+	if float(cool.get(k, 0.0)) > 0.0 or qi < float(m.get("cost", 0.0)) or will < float(m.get("will", 0.0)):
+		return false
+	qi -= float(m.get("cost", 0.0))
+	will -= float(m.get("will", 0.0))
+	cool[k] = float(m.get("cool", 0.0))
+	move = m
+	_t = 0.0
+	_done = k == "dodge"
+	busy = m.next
+	hold = m.next
+	_next = ""
+	anim.stop(true)
+	anim.play(m.clip, 0.06, m.rate)
+	if k == "dodge":
+		var d := _wish()
+		if d.length() < 0.1:
+			d = Vector3(sin(facing), 0, cos(facing))
+		facing = atan2(d.x, d.z)
+		slip = d.normalized() * 9.5
+		safe = m.safe
+		_rewarded = false
+		fight.snd.play("cloth", -4.0, 1.2)
+		fight.snd.play("whoosh", -12.0, 0.9)
+		Fx.dust(world, position, 6, 0.5, 1.4)
+		return true
+	var to := aim - position
+	if Vector2(to.x, to.z).length() > 0.25:
+		facing = atan2(to.x, to.z)
+	# a sword stroke leans toward whoever is nearly in front
+	if k.begins_with("slash"):
+		var f := fight.target(position, facing)
+		if f:
+			var v := f.position - position
+			if v.length() < 3.6 and absf(angle_difference(facing, atan2(v.x, v.z))) < 0.7:
+				facing = atan2(v.x, v.z)
+		slip = Vector3(sin(facing), 0, cos(facing)) * float(m.step)
+		fight.snd.play("whoosh", -5.0, 1.1 if k == "slash1" else 0.95)
+	elif k == "cleave":
+		slip = Vector3(sin(facing), 0, cos(facing)) * float(m.step)
+		fight.snd.play("draw", -4.0)
+	return true
 
 
-func dodge(d: Vector3) -> void:
-	if slip.length() > 0.1:
-		return
-	anim.play("dodge", 0.05)
-	busy = anim.get_animation("dodge").length
-	slip = d.normalized() * 9.0
+func _release() -> void:
+	var ahead := Vector3(sin(facing), 0, cos(facing))
+	match move.name:
+		"流云", "回风":
+			if fight.sweep(move, facing) > 0:
+				qi = minf(Book.HERO.qi, qi + float(move.gain))
+			if move.has("wave"):
+				_send(move.wave, 1.0, 1.6)
+		"飞剑诀":
+			fight.snd.play("qi", -5.0)
+			var used: Array = []
+			for i in int(move.count):
+				var s := FlySword.new()
+				s.fight = fight
+				s.heading = facing
+				s.power = move.power
+				s.push = move.push
+				s.wait = 0.24 + i * 0.055
+				var u := (i - (int(move.count) - 1) / 2.0)
+				var side := Vector3(ahead.z, 0, -ahead.x)
+				s.spot = side * u * 0.42 - ahead * 0.55 + Vector3(0, 1.75 - absf(u) * 0.16, 0)
+				var f := fight.target(position, facing, used)
+				if f == null and not used.is_empty():
+					used.clear()
+					f = fight.target(position, facing)
+				s.mark = f
+				if f:
+					used.append(f)
+				world.add_child(s)
+				s.global_position = position + s.spot
+		"断岳":
+			fight.snd.play("boom", -4.0)
+			fight.shake(0.12)
+			_send(move.power, 1.75, move.push, true)
+			Fx.dust(world, position + ahead * 0.8, 12, 0.8, 2.6)
+		"万剑归宗":
+			var to := aim - position
+			to.y = 0.0
+			var s := SwordStorm.new()
+			s.fight = fight
+			s.move = move
+			world.add_child(s)
+			s.global_position = world.hold_in(position + to.limit_length(6.0), 0.0)
+			fight.hud.title("万剑归宗")
+
+
+func _send(power: float, big: float, push: float, heavy := false) -> void:
+	var q := SwordQi.new()
+	q.heading = facing
+	q.fight = fight
+	q.power = power
+	q.push = push
+	q.big = big
+	q.heavy = heavy
+	world.add_child(q)
+	q.global_position = position + Vector3(sin(facing), 0, cos(facing)) * 0.7 + Vector3(0, 0.75, 0)
+
+
+func take(b: Dictionary, from: Vector3) -> void:
+	hp = maxf(0.0, hp - float(b.amount))
+	_seen = -0.4
+	_mat.emission = Color(1.0, 0.25, 0.15)
+	var away := position - from
+	away.y = 0.0
+	slip = away.normalized() * 3.2
+	safe = 0.45
+	if hp <= 0.0:
+		dead = true
+		anim.play("dodge", 0.1, 0.35)
+
+
+func dodge_reward() -> bool:
+	if move.get("clip", "") != "dodge" or _rewarded:
+		return false
+	_rewarded = true
+	return true
+
+
+## Where he is heading, in metres a second. Enemies aim ahead with it.
+func drift() -> Vector3:
+	return _drift
+
+
+func _wish() -> Vector3:
+	if script_dir != Vector3.INF:
+		return script_dir
+	var d := Vector3.ZERO
+	d.x = float(Input.is_physical_key_pressed(KEY_D) or Input.is_physical_key_pressed(KEY_RIGHT)) - float(Input.is_physical_key_pressed(KEY_A) or Input.is_physical_key_pressed(KEY_LEFT))
+	d.z = float(Input.is_physical_key_pressed(KEY_S) or Input.is_physical_key_pressed(KEY_DOWN)) - float(Input.is_physical_key_pressed(KEY_W) or Input.is_physical_key_pressed(KEY_UP))
+	return d
 
 
 func _unhandled_input(e: InputEvent) -> void:
-	if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
-		strike()
+	if script_dir != Vector3.INF:
+		return
+	if e is InputEventMouseButton and e.pressed:
+		if e.button_index == MOUSE_BUTTON_LEFT:
+			act("slash")
+		elif e.button_index == MOUSE_BUTTON_RIGHT:
+			act("cleave")
 	elif e is InputEventKey and e.pressed and not e.echo:
-		if e.physical_keycode == KEY_J:
-			strike()
-		elif e.physical_keycode == KEY_SPACE:
-			dodge(Vector3(sin(facing), 0, cos(facing)))
-		elif e.physical_keycode == KEY_ESCAPE:
-			get_tree().quit()
+		match e.physical_keycode:
+			KEY_J: act("slash")
+			KEY_K: act("cleave")
+			KEY_Q: act("rain")
+			KEY_R: act("array")
+			KEY_SPACE: act("dodge")
 
 
 func _process(delta: float) -> void:
-	var d := Vector3.ZERO
-	if script_dir != Vector3.INF:
-		d = script_dir
-	else:
-		d.x = float(Input.is_physical_key_pressed(KEY_D) or Input.is_physical_key_pressed(KEY_RIGHT)) - float(Input.is_physical_key_pressed(KEY_A) or Input.is_physical_key_pressed(KEY_LEFT))
-		d.z = float(Input.is_physical_key_pressed(KEY_S) or Input.is_physical_key_pressed(KEY_DOWN)) - float(Input.is_physical_key_pressed(KEY_W) or Input.is_physical_key_pressed(KEY_UP))
-	busy = maxf(0.0, busy - delta)
-	var go := d.length() > 0.1 and busy <= 0.0
+	_t += delta
+	busy -= delta
+	hold = maxf(0.0, hold - delta)
+	safe = maxf(0.0, safe - delta)
+	_next_for -= delta
+	_seen += delta
+	_mat.emission = _mat.emission.lerp(Color.BLACK, 1.0 - exp(-delta * 9.0))
+	if _seen > 0.0:
+		ghost = move_toward(ghost, hp / float(Book.HERO.hp), delta * 0.5)
+	for k: String in cool:
+		cool[k] = maxf(0.0, cool[k] - delta)
+	if dead:
+		slip = slip.move_toward(Vector3.ZERO, delta * 12.0)
+		position = world.hold_in(position + slip * delta)
+		body.rotation.x = lerpf(body.rotation.x, -1.45, 1.0 - exp(-delta * 4.0))
+		_sweep(delta)
+		return
+	qi = minf(Book.HERO.qi, qi + float(Book.HERO.qi_regen) * delta)
+	if script_dir == Vector3.INF:
+		if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and busy <= 0.0:
+			act("slash")
+		aim = world.under_mouse()
+	if not _done and busy > 0.0 and _t >= float(move.at):
+		_done = true
+		_release()
+	if busy <= 0.0 and _next != "" and _next_for > 0.0:
+		act(_next)
+	var d := _wish()
+	var go := d.length() > 0.1 and hold <= 0.0
 	_vel = move_toward(_vel, 1.0 if go else 0.0, delta * (7.0 if go else 9.0))
 	if go:
-		facing = lerp_angle(facing, atan2(d.x, d.z), 1.0 - exp(-delta * 12.0))
-	var step := Vector3(sin(facing), 0, cos(facing)) * SPEED * _vel * delta if busy <= 0.0 else Vector3.ZERO
+		facing = lerp_angle(facing, atan2(d.x, d.z), 1.0 - exp(-delta * 13.0))
+	var step := Vector3(sin(facing), 0, cos(facing)) * SPEED * _vel * delta if hold <= 0.0 else Vector3.ZERO
 	step += slip * delta
-	slip = slip.move_toward(Vector3.ZERO, delta * 30.0)
+	slip = slip.move_toward(Vector3.ZERO, delta * (30.0 if move.get("clip", "") == "dodge" else 9.0))
+	var was := position
 	position = world.hold_in(position + step)
-	body.rotation.y = facing
-	if busy <= 0.0:
-		if _vel > 0.25 and anim.current_animation != "run":
-			anim.play("run", 0.16)
-		elif _vel <= 0.25 and anim.current_animation != "idle":
+	_drift = _drift.lerp((position - was) / maxf(delta, 0.0001), 1.0 - exp(-delta * 8.0))
+	body.rotation.y = lerp_angle(body.rotation.y, facing, 1.0 - exp(-delta * 28.0))
+	if hold <= 0.0:
+		var free := anim.current_animation in ["run", "idle", ""] or _vel > 0.25
+		if _vel > 0.25:
+			if anim.current_animation != "run":
+				anim.play("run", 0.14)
+			anim.speed_scale = maxf(0.6, _vel)
+		elif free and anim.current_animation != "idle":
 			anim.play("idle", 0.22)
-		anim.speed_scale = maxf(0.6, _vel) if anim.current_animation == "run" else 1.0
+			anim.speed_scale = 1.0
 	else:
 		anim.speed_scale = 1.0
 	_sweep(delta)
@@ -137,7 +317,6 @@ func _process(delta: float) -> void:
 func _sweep(delta: float) -> void:
 	var g := skel.global_transform * skel.get_bone_global_pose(skel.find_bone("Sword"))
 	var y := g.basis.y.normalized()
-	var now := Time.get_ticks_msec()
 	var live := (anim.current_animation == "slash1" and anim.current_animation_position > 0.20 and anim.current_animation_position < 0.56) or (anim.current_animation == "slash2" and anim.current_animation_position > 0.17 and anim.current_animation_position < 0.58)
 	_hist.push_front([g.origin + y * 0.30, g.origin + y * 1.55, live, 0.0])
 	for h: Array in _hist:
@@ -148,16 +327,6 @@ func _sweep(delta: float) -> void:
 	var pts := _hist.filter(func(h: Array) -> bool: return h[2])
 	_glow.light_energy = move_toward(_glow.light_energy, 2.2 if live else 0.0, delta * (40.0 if live else 14.0))
 	_glow.global_position = g.origin + y * 0.8
-	if live and not _was and anim.current_animation == "slash2":
-		_wave_in = 0.16
-	_was = live
-	if _wave_in > 0.0:
-		_wave_in -= delta
-		if _wave_in <= 0.0:
-			var q := SwordQi.new()
-			q.heading = facing
-			get_parent().add_child(q)
-			q.global_position = global_position + Vector3(sin(facing), 0, cos(facing)) * 0.7 + Vector3(0, 0.75, 0)
 	if pts.size() < 3:
 		return
 	_trail.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)

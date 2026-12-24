@@ -14,6 +14,10 @@ var focus := Vector3.ZERO
 var solids: Array[Vector3] = []   # x, z, radius in world space
 var embers: Array[OmniLight3D] = []
 var ring_light: OmniLight3D
+var fight: Fight
+var jolt := 0.0             # camera shake, metres
+var surge := 0.0            # how strongly the formation answers a great move
+var _glow_mat: ShaderMaterial
 var shot := ""
 var _t := 0.0
 
@@ -29,8 +33,20 @@ func _ready() -> void:
 	_plants()
 	_clouds()
 	_air()
+	fight = Fight.new()
+	fight.world = self
+	fight.snd = Snd.new()
+	fight.hud = Hud.new()
+	fight.hud.fight = fight
+	var layer := CanvasLayer.new()
+	layer.add_child(fight.hud)
 	hero = Hero.new()
 	hero.world = self
+	hero.fight = fight
+	fight.hero = hero
+	fight.add_child(fight.snd)
+	add_child(fight)
+	add_child(layer)
 	hero.position = Vector3(-3.4, 0, 1.6)
 	add_child(hero)
 	cam = Camera3D.new()
@@ -46,6 +62,8 @@ func _ready() -> void:
 		c.set("world", self)
 		c.set("args", args)
 		add_child(c)
+	else:
+		fight.begin()
 	_move_camera(1.0)
 
 
@@ -54,15 +72,20 @@ func _process(delta: float) -> void:
 	for i in embers.size():
 		var l := embers[i]
 		l.light_energy = float(l.get_meta("e")) * (0.86 + 0.09 * sin(_t * 9.0 + i * 2.1) + 0.07 * sin(_t * 17.0 + i))
-	ring_light.light_energy = 1.15 + 0.25 * sin(_t * 1.3)
+	surge = move_toward(surge, 0.0, delta * 0.8)
+	jolt = move_toward(jolt, 0.0, delta * 0.45)
+	ring_light.light_energy = 1.15 + 0.25 * sin(_t * 1.3) + 3.0 * surge
+	_glow_mat.set_shader_parameter("power", 1.0 + 2.2 * surge)
 	_move_camera(1.0 - exp(-delta * 4.0))
 
 
 func _move_camera(k: float) -> void:
 	if cam.has_meta("fixed"):
 		return
-	focus = focus.lerp(hero.position * Vector3(0.72, 0, 0.72), k)
+	focus = focus.lerp(hero.position * Vector3(0.88, 0, 0.88), k)
 	aim(focus + Vector3(0, 0.7, 0), CAM_DIST)
+	if jolt > 0.0:
+		cam.position += cam.global_basis * Vector3(sin(_t * 71.0), sin(_t * 93.0 + 1.0), 0) * jolt
 
 
 func aim(at: Vector3, dist: float) -> void:
@@ -269,6 +292,7 @@ func _floor() -> void:
 	var sm := ShaderMaterial.new()
 	sm.shader = load("res://floor_glow.gdshader")
 	sm.set_shader_parameter("mask", _tex("floor_glow.png"))
+	_glow_mat = sm
 	g.material_override = sm
 	g.position.y = 0.006
 	g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -610,3 +634,22 @@ func hold_in(p: Vector3, r := 0.28) -> Vector3:
 			p.z = s.y + d.y
 	p.y = 0.0
 	return p
+
+
+## Does something flying at chest height run into a pillar or leave the stone?
+func blocked(p: Vector3) -> bool:
+	var l := terrace.to_local(p)
+	if absf(l.x) > HALF + 1.0 or absf(l.z) > HALF + 1.0:
+		return true
+	for s in solids:
+		if s.z > 0.4 and Vector2(p.x - s.x, p.z - s.y).length() < s.z * 0.8:
+			return true
+	return false
+
+
+## The point on the stone under the pointer.
+func under_mouse() -> Vector3:
+	var m := get_viewport().get_mouse_position()
+	var from := cam.project_ray_origin(m)
+	var dir := cam.project_ray_normal(m)
+	return from + dir * (from.y / maxf(-dir.y, 0.05))

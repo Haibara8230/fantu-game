@@ -1,0 +1,68 @@
+class_name Bot
+extends Node
+## Plays the fight by itself, for tests and films. `skill` 0..1 is how reliably it reads the warnings.
+
+var fight: Fight
+var skill := 0.8
+var _side := 1.0
+var _t := 0.0
+var _read := {}
+
+
+func _process(delta: float) -> void:
+	var h := fight.hero
+	_t += delta
+	if h.dead or fight.state != "fight":
+		h.script_dir = Vector3.ZERO
+		return
+	if fmod(_t, 2.3) < delta:
+		_side = -_side
+	var away := _danger(h)
+	if away != Vector3.ZERO:
+		h.script_dir = away
+		if h.act("dodge"):
+			return
+	var f := fight.target(h.position, h.facing)
+	if f == null:
+		h.script_dir = (Vector3(0, 0, 0.6) - h.position) * Vector3(1, 0, 1) if h.position.length() > 1.5 else Vector3.ZERO
+		return
+	var d := f.position - h.position
+	d.y = 0.0
+	h.aim = f.position
+	if h.will >= 100.0 and (f.data.get("boss", false) or fight.foes.size() >= 2) and f.state != "enter":
+		h.act("array")
+	elif h.qi > 40.0 and d.length() < 5.5 and h.act("cleave"):
+		pass
+	elif d.length() < 7.0 and f.state != "enter" and h.qi > 25.0 and h.act("rain"):
+		pass
+	elif d.length() < 2.5:
+		h.act("slash")
+	var n := d.normalized()
+	if away == Vector3.ZERO:
+		h.script_dir = n if d.length() > 1.9 else Vector3(n.z, 0, -n.x) * _side * 0.8
+
+
+## Which way to jump, or zero when nothing threatens. Each threat is read once: seen or missed.
+func _danger(h: Hero) -> Vector3:
+	for f in fight.foes:
+		if f is Wolf and f.state == "leap" and f.t > 0.26 and f.t < 0.6 and f.to_hero().length() < 4.0:
+			if _sees(f.get_instance_id() * 7 + int(fight.clock)):
+				var n := f.to_hero().normalized()
+				return Vector3(n.z, 0, -n.x) * _side
+	for o in fight.orbs:
+		var d := h.position - o.position
+		d.y = 0.0
+		if d.length() < 1.5 and d.dot(o.vel) > 0.0 and _sees(o.get_instance_id()):
+			var n := o.vel.normalized()
+			return Vector3(n.z, 0, -n.x) * _side
+	for q: Array in fight._queue:
+		var d: Vector3 = h.position - q[2]
+		if q[0] < 0.4 and d.length() < float(q[3]) + 0.2 and _sees(hash(q[2])):
+			return d.normalized() if d.length() > 0.05 else Vector3.RIGHT
+	return Vector3.ZERO
+
+
+func _sees(key: int) -> bool:
+	if not _read.has(key):
+		_read[key] = randf() < skill
+	return _read[key]

@@ -6,6 +6,12 @@ const REACH := 6.5
 const SPEED := 15.0
 
 var heading := 0.0
+var fight: Fight
+var power := 0.7
+var push := 1.6
+var big := 1.0
+var heavy := false
+var _hit: Array = []
 var gone := 0.0
 var _mat: ShaderMaterial
 var _light: OmniLight3D
@@ -13,6 +19,7 @@ var _light: OmniLight3D
 
 func _ready() -> void:
 	rotation.y = heading
+	scale = Vector3.ONE * big
 	_mat = ShaderMaterial.new()
 	_mat.shader = load("res://qi.gdshader")
 	_mat.set_shader_parameter("streak", load("res://art/streak.png"))
@@ -38,7 +45,17 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	gone += SPEED * delta
 	position += Vector3(sin(heading), 0, cos(heading)) * SPEED * delta
-	var u := clampf(gone / REACH, 0.0, 1.0)
+	var u := clampf(gone / (REACH * big), 0.0, 1.0)
+	if fight:
+		for f in fight.foes.duplicate():
+			if f in _hit or not is_instance_valid(f):
+				continue
+			if Vector2(f.position.x - position.x, f.position.z - position.z).length() < 0.95 * big + float(f.data.radius):
+				_hit.append(f)
+				fight.strike(f, power, push, heavy)
+		for o in fight.orbs.duplicate():
+			if o.position.distance_to(position) < 1.1 * big:
+				o.burst()
 	_mat.set_shader_parameter("life", u)
 	_light.light_energy = 3.0 * (1.0 - u)
 	if u >= 1.0:

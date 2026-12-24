@@ -12,7 +12,11 @@ const VIEWS := [["wide", Vector3(0, 0.0, 0.6), 34.0], ["play", Vector3(-0.6, 0.7
 func _process(delta: float) -> void:
 	f += 1
 	t += delta
-	if args[0] == "check":
+	if args[0] in ["still", "film", "check"] and f == 1:
+		world.fight.hud.clean = args[0] != "check"
+	if args[0] in ["battle", "sim"]:
+		_battle(delta)
+	elif args[0] == "check":
 		_check()
 	elif args[0] == "perf":
 		if f == 1:
@@ -41,6 +45,29 @@ func _process(delta: float) -> void:
 			get_tree().quit()
 	else:
 		_film()
+
+
+## The whole fight, played by the bot. `sim DIR SKILL SEED` only reports; `battle DIR SKILL SEED EVERY` also saves pictures.
+func _battle(delta: float) -> void:
+	var fi: Fight = world.fight
+	if f == 1:
+		seed(int(args[3]) if args.size() > 3 else 1)
+		var b := Bot.new()
+		b.fight = fi
+		b.skill = float(args[2]) if args.size() > 2 else 0.8
+		world.add_child(b)
+		fi.begin()
+		if args[0] == "sim":
+			fi.snd.process_mode = Node.PROCESS_MODE_DISABLED
+	if args[0] == "battle" and f > 2 and f % int(args[4]) == 0:
+		get_viewport().get_texture().get_image().save_jpg(args[1] + "/%04d.jpg" % i, 0.95)
+		i += 1
+	if fi.state in ["won", "lost"]:
+		did["end"] = float(did.get("end", 0.0)) + delta
+	if float(did.get("end", 0.0)) > 3.0 or t > 170.0:
+		var y := fi.tally
+		print("SHOTS %s wave %d clock %.0f hp %.0f hits %d crit %d dodged %d taken %.0f pictures %d" % [fi.state, fi.wave, fi.clock, fi.hero.hp, y.hits, y.crits, y.dodged, y.taken, i])
+		get_tree().quit()
 
 
 ## Drives the real keys and watches that nobody leaves the stone or walks through a pillar.
@@ -95,11 +122,11 @@ func _film() -> void:
 	for s: Array in [[6.55, "a"], [7.15, "b"]]:
 		if t > s[0] and not did.has(s[1]):
 			did[s[1]] = true
-			h.busy = minf(h.busy, 0.2)
-			h.strike()
+			h.aim = h.position + Vector3(sin(h.facing), 0, cos(h.facing)) * 3.0
+			h.act("slash")
 	if t > 8.35 and not did.has("d"):
 		did["d"] = true
-		h.dodge(-Vector3(sin(h.facing), 0, cos(h.facing)))
+		h.act("dodge")
 	if f > 2:
 		get_viewport().get_texture().get_image().save_jpg(args[1] + "/%04d.jpg" % i, 0.95)
 		i += 1

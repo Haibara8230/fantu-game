@@ -1,0 +1,69 @@
+class_name Snd
+extends Node
+## All sounds go through here. Names with several takes are picked from at random.
+
+const TAKES := {"whoosh": ["whoosh0", "whoosh1", "whoosh2"], "clang": ["clang0", "clang1", "clang2"], "hit": ["hit0", "hit1", "hit2"]}
+
+var _lib := {}
+var _pool: Array[AudioStreamPlayer] = []
+var _music: AudioStreamPlayer
+var _air: AudioStreamPlayer
+var _last := {}
+
+
+func _ready() -> void:
+	for i in 20:
+		var p := AudioStreamPlayer.new()
+		add_child(p)
+		_pool.append(p)
+	_music = AudioStreamPlayer.new()
+	add_child(_music)
+	_air = AudioStreamPlayer.new()
+	add_child(_air)
+	_loop(_air, "wind", -14.0)
+
+
+func play(n: String, db := 0.0, pitch := 1.0) -> void:
+	var now := Time.get_ticks_msec()
+	if now - int(_last.get(n, -1000)) < 35:
+		return
+	_last[n] = now
+	var takes: Array = TAKES.get(n, [n])
+	var s := _find(takes.pick_random())
+	if s == null:
+		return
+	for p in _pool:
+		if not p.playing:
+			p.stream = s
+			p.volume_db = db
+			p.pitch_scale = pitch * randf_range(0.94, 1.06)
+			p.play()
+			return
+
+
+func music(n: String, db := -11.0) -> void:
+	if _music.get_meta("n", "") == n:
+		return
+	_music.set_meta("n", n)
+	var t := create_tween()
+	if _music.playing:
+		t.tween_property(_music, "volume_db", -50.0, 0.8)
+	t.tween_callback(func() -> void: _loop(_music, n, db) if n != "" else _music.stop())
+
+
+func _loop(p: AudioStreamPlayer, n: String, db: float) -> void:
+	var s := _find(n)
+	if s is AudioStreamOggVorbis:
+		(s as AudioStreamOggVorbis).loop = true
+	p.stream = s
+	p.volume_db = db
+	p.play()
+
+
+func _find(n: String) -> AudioStream:
+	if not _lib.has(n):
+		for e in [".ogg", ".wav"]:
+			if ResourceLoader.exists("res://audio/" + n + e):
+				_lib[n] = load("res://audio/" + n + e)
+				break
+	return _lib.get(n)

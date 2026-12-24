@@ -1,0 +1,200 @@
+class_name Hud
+extends Control
+## Everything flat on the screen. Drawn at 1920x1080 and scaled by the window.
+
+const GOLD := Color(0.86, 0.72, 0.44)
+const PALE := Color(0.90, 0.93, 0.93)
+const SKILLS := [["slash", "slash1", "左键", 52.0], ["rain", "rain", "Q", 52.0], ["cleave", "cleave", "右键", 52.0], ["dodge", "dodge", "空格", 52.0], ["array", "array", "R", 66.0]]
+
+var fight: Fight
+var boss: Foe
+var clean := false          # pictures of the scene without the interface
+var _font: Font
+var _tex := {}
+var _nums: Array = []       # [world place, text, colour, size, age, sideways]
+var _say := ""
+var _say_t := 99.0
+var _title := ""
+var _title_t := 99.0
+var _end := 0               # 0 none, 1 won, 2 lost
+var _end_t := 0.0
+var _hurt := 0.0
+
+
+func _ready() -> void:
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_font = load("res://ui/LXGWWenKaiLite-Medium.ttf")
+	for n in ["slash", "rain", "cleave", "dodge", "array", "face"]:
+		_tex[n] = load("res://ui/%s.png" % n)
+
+
+func number(at: Vector3, amount: float, crit: bool, mine := false) -> void:
+	var c := Color(1.0, 0.36, 0.28) if mine else (Color(1.0, 0.80, 0.30) if crit else PALE)
+	_nums.append([at, str(int(amount)), c, 46.0 if crit else (38.0 if mine else 31.0), 0.0, randf_range(-1, 1)])
+	if mine:
+		_hurt = 1.0
+
+
+func word(at: Vector3, s: String) -> void:
+	_nums.append([at, s, Color(0.55, 0.95, 1.0), 38.0, 0.0, 0.0])
+
+
+func say(s: String) -> void:
+	_say = s
+	_say_t = 0.0
+
+
+func title(s: String) -> void:
+	_title = s
+	_title_t = 0.0
+
+
+func finish(won: bool) -> void:
+	_end = 1 if won else 2
+	_end_t = 0.0
+
+
+func _unhandled_input(e: InputEvent) -> void:
+	if e is InputEventKey and e.pressed and not e.echo:
+		if e.physical_keycode == KEY_ESCAPE:
+			get_tree().quit()
+		elif _end > 0 and _end_t > 0.8 and e.physical_keycode in [KEY_ENTER, KEY_SPACE, KEY_KP_ENTER]:
+			Engine.time_scale = 1.0
+			get_tree().reload_current_scene()
+
+
+func _process(delta: float) -> void:
+	var real := delta / maxf(Engine.time_scale, 0.05)
+	_say_t += real
+	_title_t += real
+	_end_t += real
+	_hurt = move_toward(_hurt, 0.0, real * 2.2)
+	for n: Array in _nums:
+		n[4] += real
+	_nums = _nums.filter(func(n: Array) -> bool: return n[4] < 0.95)
+	queue_redraw()
+
+
+func _text(s: String, at: Vector2, size: float, c: Color, mid := true, edge := 0.16) -> void:
+	var w := _font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, int(size)).x
+	var p := at - Vector2(w * 0.5 if mid else 0.0, -size * 0.35)
+	draw_string_outline(_font, p, s, HORIZONTAL_ALIGNMENT_LEFT, -1, int(size), int(maxf(3.0, size * edge)), Color(0.02, 0.03, 0.04, c.a * 0.85))
+	draw_string(_font, p, s, HORIZONTAL_ALIGNMENT_LEFT, -1, int(size), c)
+
+
+## A bar with cut ends, a dark bed and a late, pale part.
+func _bar(at: Vector2, size: Vector2, v: float, late: float, c: Color) -> void:
+	var k := size.y * 0.55
+	var shape := func(x0: float, x1: float, grow: float) -> PackedVector2Array:
+		return PackedVector2Array([at + Vector2(x0 - grow, size.y * 0.5), at + Vector2(x0 + k, -grow), at + Vector2(x1 - k, -grow), at + Vector2(x1 + grow, size.y * 0.5), at + Vector2(x1 - k, size.y + grow), at + Vector2(x0 + k, size.y + grow)])
+	draw_colored_polygon(shape.call(0.0, size.x, 3.0), Color(0.72, 0.59, 0.34, 0.75))
+	draw_colored_polygon(shape.call(0.0, size.x, 1.0), Color(0.045, 0.055, 0.065, 0.95))
+	for q: Array in [[late, Color(0.85, 0.80, 0.66, 0.9)], [v, c]]:
+		var w: float = size.x * clampf(q[0], 0.0, 1.0)
+		if w > k * 2.0 + 1.0:
+			draw_colored_polygon(shape.call(0.0, w, 0.0), q[1])
+	var top: float = size.x * clampf(v, 0.0, 1.0)
+	if top > k * 2.0 + 2.0:
+		draw_line(at + Vector2(k, size.y * 0.24), at + Vector2(top - k, size.y * 0.24), Color(1, 1, 1, 0.28), size.y * 0.16)
+
+
+func _draw() -> void:
+	if clean:
+		return
+	var h := fight.hero
+	var cam := get_viewport().get_camera_3d()
+	if h == null or cam == null:
+		return
+	var full := get_viewport_rect().size
+	if _hurt > 0.0 or h.hp < float(Book.HERO.hp) * 0.3:
+		var a := maxf(_hurt * 0.42, 0.20 + 0.08 * sin(Time.get_ticks_msec() * 0.006) if h.hp < float(Book.HERO.hp) * 0.3 else 0.0)
+		for i in 14:
+			var g := i * 9.0
+			draw_rect(Rect2(Vector2(g, g), full - Vector2(g, g) * 2.0), Color(0.62, 0.02, 0.01, a * pow(1.0 - i / 14.0, 2.0)), false, 9.0)
+	# small bars over wounded creatures
+	for f in fight.foes:
+		if not is_instance_valid(f) or f.dead or f.data.get("boss", false) or f.hp >= float(f.data.hp):
+			continue
+		var p := cam.unproject_position(f.global_position + Vector3(0, float(f.data.tall) + 0.25, 0))
+		_bar(p - Vector2(42, 0), Vector2(84, 7), f.hp / float(f.data.hp), f.ghost, Color(0.80, 0.16, 0.11))
+	for n: Array in _nums:
+		var u: float = n[4] / 0.95
+		var p := cam.unproject_position(n[0]) + Vector2(n[5] * (22.0 + 52.0 * u), -92.0 * (1.0 - pow(1.0 - u, 2.6)))
+		var grow := 1.0 + 0.55 * maxf(0.0, 1.0 - u * 9.0)
+		_text(n[1], p, n[3] * grow, Color(n[2], 1.0 - smoothstep(0.62, 1.0, u)))
+	_self(h)
+	_skills(h, full)
+	if is_instance_valid(boss) and not boss.dead:
+		var x := full.x * 0.5 - 330.0
+		_text(boss.data.name, Vector2(full.x * 0.5 - 26, 40), 32, PALE)
+		_text(boss.data.stage, Vector2(full.x * 0.5 + 74, 44), 20, GOLD)
+		_bar(Vector2(x, 66), Vector2(660, 15), boss.hp / float(boss.data.hp), boss.ghost, Color(0.74, 0.11, 0.08))
+	if _say_t < 4.2 and _end == 0:
+		var a := smoothstep(0.0, 0.35, _say_t) * (1.0 - smoothstep(3.5, 4.2, _say_t))
+		var y := full.y * 0.80 - 64.0
+		draw_rect(Rect2(full.x * 0.5 - 420, y - 26, 840, 52), Color(0.02, 0.03, 0.04, 0.42 * a))
+		_text(_say, Vector2(full.x * 0.5, y), 27, Color(PALE, a))
+	if _title_t < 1.5:
+		var a := smoothstep(0.0, 0.10, _title_t) * (1.0 - smoothstep(1.0, 1.5, _title_t))
+		for i in _title.length():
+			_text(_title[i], Vector2(full.x * 0.5 + (i - (_title.length() - 1) / 2.0) * (104.0 + _title_t * 14.0), full.y * 0.24), 88, Color(0.80, 0.98, 1.0, a))
+	if _end > 0:
+		_over(full)
+
+
+func _self(h: Hero) -> void:
+	var c := Vector2(92, 92)
+	draw_circle(c, 63, Color(0.03, 0.04, 0.05, 0.9))
+	draw_circle(c, 59, Color(0.13, 0.19, 0.22))
+	draw_texture_rect(_tex.face, Rect2(c - Vector2.ONE * 56, Vector2.ONE * 112), false)
+	draw_arc(c, 59, 0, TAU, 72, GOLD, 4.0, true)
+	draw_arc(c, 64, 0, TAU, 72, Color(GOLD, 0.35), 1.5, true)
+	_text(Book.HERO.name, Vector2(166, 42), 30, PALE, false)
+	_text(Book.HERO.stage, Vector2(240, 46), 20, GOLD, false)
+	_bar(Vector2(160, 66), Vector2(330, 20), h.hp / float(Book.HERO.hp), h.ghost, Color(0.72, 0.13, 0.10))
+	_text("%d / %d" % [int(h.hp), int(Book.HERO.hp)], Vector2(325, 76), 16, Color(1, 1, 1, 0.92))
+	_bar(Vector2(160, 96), Vector2(270, 12), h.qi / float(Book.HERO.qi), 0.0, Color(0.17, 0.52, 0.72))
+	_text("真气", Vector2(450, 102), 16, Color(PALE, 0.75), false)
+
+
+func _skills(h: Hero, full: Vector2) -> void:
+	var x := full.x * 0.5 - 250.0
+	for s: Array in SKILLS:
+		var r: float = s[3]
+		x += r
+		var c := Vector2(x, full.y - 92.0)
+		var m: Dictionary = Book.MOVES[s[1]]
+		var wait: float = h.cool.get(s[1], 0.0)
+		var poor: bool = h.qi < float(m.get("cost", 0.0)) or h.will < float(m.get("will", 0.0))
+		draw_circle(c, r + 3, Color(0.02, 0.03, 0.035, 0.85))
+		draw_texture_rect(_tex[s[0]], Rect2(c - Vector2.ONE * r, Vector2.ONE * r * 2), false, Color(0.38, 0.42, 0.44) if poor or wait > 0.0 else Color(0.92, 0.95, 0.95))
+		if wait > 0.0 and float(m.get("cool", 0.0)) > 0.0:
+			var u := minf(wait / float(m.cool), 0.99)
+			var pts := PackedVector2Array([c])
+			for i in 33:
+				var a := -PI * 0.5 - TAU * u * i / 32.0
+				pts.append(c + Vector2(cos(a), sin(a)) * (r - 3))
+			if u > 0.04:
+				draw_colored_polygon(pts, Color(0.01, 0.02, 0.03, 0.62))
+			if float(m.cool) > 1.2:
+				_text("%.1f" % wait, c, 26, PALE)
+		if s[0] == "array":
+			draw_arc(c, r + 6, -PI * 0.5, -PI * 0.5 + TAU, 80, Color(0.05, 0.07, 0.08, 0.9), 7.0, true)
+			if h.will > 1.0:
+				draw_arc(c, r + 6, -PI * 0.5, -PI * 0.5 + TAU * h.will / 100.0, 80, Color(0.35, 0.90, 1.0) if h.will < 100.0 else Color(0.85, 1.0, 1.0), 5.0, true)
+			if h.will >= 100.0:
+				draw_arc(c, r + 13 + 3.0 * sin(Time.get_ticks_msec() * 0.006), 0, TAU, 80, Color(0.45, 0.95, 1.0, 0.45), 2.0, true)
+		_text(s[2], c + Vector2(0, r + 18), 18, Color(PALE, 0.85))
+		x += r + 18.0
+
+
+func _over(full: Vector2) -> void:
+	var a := smoothstep(0.5, 1.6, _end_t)
+	draw_rect(Rect2(Vector2.ZERO, full), Color(0.01, 0.015, 0.02, 0.55 * a))
+	var c := full * 0.5 - Vector2(0, 90)
+	_text("胜" if _end == 1 else "败", c, 150, Color(0.92, 0.80, 0.48, a) if _end == 1 else Color(0.74, 0.18, 0.13, a))
+	_text("血衣客伏诛，问剑台重归寂静。" if _end == 1 else "剑还在手里，人已经站不起来了。", c + Vector2(0, 118), 28, Color(PALE, a))
+	var y: Dictionary = fight.tally
+	_text("用时 %d 秒　　出手命中 %d　　会心 %d　　闪过 %d　　受伤 %d" % [int(fight.clock), y.hits, y.crits, y.dodged, int(y.taken)], c + Vector2(0, 176), 22, Color(GOLD, a))
+	_text("回车 再战　　Esc 离开", c + Vector2(0, 232), 22, Color(PALE, a * 0.8))

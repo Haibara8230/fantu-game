@@ -1,0 +1,143 @@
+class_name Foe
+extends Node3D
+## What every enemy shares: a body, health, being struck, pushed back and burning away.
+
+signal fell(foe: Foe)
+
+var fight: Fight
+var kind := ""
+var data: Dictionary
+var hp := 1.0
+var ghost := 1.0            # the pale part of the health bar, which follows late
+var facing := 0.0
+var state := "enter"
+var t := 0.0                # seconds in this state
+var push := Vector3.ZERO
+var poise := 0
+var dead := false
+var body: Node3D
+var anim: AnimationPlayer
+var mat: ShaderMaterial
+var _flash := 0.0
+var _gone := 1.0
+var _seen := 0.0
+
+
+func setup(f: Fight, k: String) -> void:
+	fight = f
+	kind = k
+	data = Book.FOES[k]
+	hp = data.hp
+	poise = data.poise
+
+
+func _ready() -> void:
+	body = (load("res://art/%s.glb" % kind) as PackedScene).instantiate()
+	add_child(body)
+	anim = body.find_children("*", "AnimationPlayer", true, false)[0]
+	for n: String in ["idle", "prowl", "run", "walk"]:
+		if anim.has_animation(n):
+			anim.get_animation(n).loop_mode = Animation.LOOP_LINEAR
+	var mi := body.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
+	mat = ShaderMaterial.new()
+	mat.shader = load("res://fx/foe.gdshader")
+	mat.set_shader_parameter("noise", Fx.noise())
+	mi.set_surface_override_material(0, mat)
+	mi.layers = 3
+	mi.extra_cull_margin = 1.0
+	_dress(mi)
+	anim.play("idle")
+	anim.seek(randf() * 3.0)
+
+
+func _dress(_mi: MeshInstance3D) -> void:
+	pass
+
+
+func _process(delta: float) -> void:
+	t += delta
+	_seen += delta
+	_flash = move_toward(_flash, 0.0, delta * 7.0)
+	mat.set_shader_parameter("flash", _flash)
+	ghost = move_toward(ghost, hp / float(data.hp), delta * 0.45) if _seen > 0.0 else ghost
+	if dead:
+		if t > 1.0:
+			_gone = minf(1.0, _gone + delta * 0.9)
+			mat.set_shader_parameter("gone", _gone)
+			if _gone >= 1.0:
+				queue_free()
+	else:
+		if _gone > 0.0:
+			_gone = maxf(0.0, _gone - delta * 1.6)
+			mat.set_shader_parameter("gone", _gone)
+		_think(delta)
+	push = push.move_toward(Vector3.ZERO, delta * 14.0)
+	position += push * delta
+	if not dead and state != "enter":
+		position = fight.world.hold_in(position, data.radius)
+	body.rotation.y = lerp_angle(body.rotation.y, facing, 1.0 - exp(-delta * 14.0))
+
+
+func _think(_delta: float) -> void:
+	pass
+
+
+func go(s: String) -> void:
+	state = s
+	t = 0.0
+
+
+func to_hero() -> Vector3:
+	var d := fight.hero.position - position
+	d.y = 0.0
+	return d
+
+
+func face_hero(rate: float, delta: float) -> void:
+	var d := to_hero()
+	facing = lerp_angle(facing, atan2(d.x, d.z), 1.0 - exp(-delta * rate))
+
+
+func ahead() -> Vector3:
+	return Vector3(sin(facing), 0, cos(facing))
+
+
+func chest() -> Vector3:
+	return global_position + Vector3(0, float(data.tall) * 0.55, 0)
+
+
+## Struck. Returns false when there was nothing left to strike.
+func take(b: Dictionary, from: Vector3, force: float, heavy := false) -> bool:
+	if dead or state == "enter" and t < 0.2:
+		return false
+	hp -= b.amount
+	_flash = 1.0
+	_seen = -0.35
+	var away := position - from
+	away.y = 0.0
+	push += away.normalized() * force * (0.35 if data.get("boss", false) else 1.0)
+	fight.hud.number(chest() + Vector3(randf_range(-0.25, 0.25), 0.5, 0), b.amount, b.crit)
+	if hp <= 0.0:
+		_die(away)
+		return true
+	poise -= 2 if heavy else 1
+	if poise <= 0:
+		poise = data.poise
+		_stagger()
+	return true
+
+
+func _stagger() -> void:
+	anim.stop()
+	anim.play("hurt", 0.04)
+	go("hurt")
+
+
+func _die(away: Vector3) -> void:
+	dead = true
+	hp = 0.0
+	push += away.normalized() * 2.5
+	anim.play("die", 0.05)
+	go("dead")
+	Fx.burst(fight.world, chest(), Color(2.4, 0.25, 0.12), 34, 5.5, 0.7, 0.06)
+	fell.emit(self)

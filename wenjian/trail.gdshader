@@ -9,5 +9,5 @@ void fragment() {
 	float rim = smoothstep(0.80, 0.93, y) * (1.0 - smoothstep(0.95, 1.0, y));
 	float body = pow(y, 1.5) * (1.0 - smoothstep(0.93, 1.0, y)) * smoothstep(1.0 - x - 0.15, 1.35 - x, s + 0.12);
 	float front = pow(x, 5.0) * smoothstep(0.1, 0.5, y) * (1.0 - smoothstep(0.6, 1.0, y));
-	ALBEDO = (vec3(0.10, 0.50, 0.66) * body * 1.5 + vec3(0.55, 0.95, 1.0) * rim * 1.9 * (0.4 + s) + vec3(0.6, 0.95, 1.0) * front) * pow(x, 1.2);
+	ALBEDO = (vec3(0.10, 0.50, 0.66) * body * 1.5 + vec3(0.55, 0.95, 1.0) * rim * 1.9 * (0.4 + s) + vec3(0.6, 0.95, 1.0) * front) * pow(x, 1.2) * (1.0 - smoothstep(0.93, 1.0, x));
 }
