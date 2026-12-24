@@ -20,6 +20,7 @@ func _build() -> void:
 	place = "松林"
 	tread = "leaf"
 	cam_dist = 18.5
+	mossy = 0.8
 	_light()
 	_earth()
 	_trees()

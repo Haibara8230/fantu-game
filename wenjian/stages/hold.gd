@@ -28,6 +28,7 @@ func _build() -> void:
 	peace = true
 	place = "沈家剑阁"
 	cam_dist = 20.5
+	mossy = 0.36
 	gleam = 0.6
 	daylight = 1.0
 	faded.append("rubble")
@@ -147,7 +148,7 @@ func _walls() -> void:
 		b.rotation.y = 0.0 if fixed else rng.randf_range(-0.08, 0.08)
 	if _part("hall") < 1:
 		for q: Array in [[-5.4, 3.6, 0.6], [6.9, 3.2, 0.7], [7.3, -1.6, 0.6], [-3.6, -3.4, 0.5]]:
-			prop("rubble", Vector3(q[0], -0.04, q[1]), q[2], q[0] * 60.0, Color(0.60, 0.54, 0.52), 0.4)
+			prop("rubble", Vector3(q[0], -0.04, q[1]), q[2], q[0] * 60.0, Color(0.92, 0.90, 0.84), 0.4)
 
 
 func _hall() -> void:
@@ -234,8 +235,8 @@ func _forge() -> void:
 func _books() -> void:
 	var l := _part("books")
 	if l == 0:
-		prop("rubble", Vector3(BOOKS.x, -0.04, BOOKS.y), 1.1, 30.0, Color(0.62, 0.57, 0.55), 0.9)
-		prop("rubble", Vector3(BOOKS.x + 1.6, -0.04, BOOKS.y + 1.0), 0.7, 130.0, Color(0.62, 0.57, 0.55), 0.6)
+		prop("rubble", Vector3(BOOKS.x, -0.04, BOOKS.y), 1.1, 30.0, Color(0.92, 0.90, 0.84), 0.9)
+		prop("rubble", Vector3(BOOKS.x + 1.6, -0.04, BOOKS.y + 1.0), 0.7, 130.0, Color(0.92, 0.90, 0.84), 0.6)
 		return
 	prop("hbooks", Vector3(BOOKS.x, 0, BOOKS.y), 7.2, 16.0)
 	_lamp(at(BOOKS.x + 0.4, BOOKS.y + 2.2, 2.0), Color(1.0, 0.72, 0.42), 1.0, 4.0, false)

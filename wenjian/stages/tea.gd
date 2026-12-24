@@ -17,6 +17,7 @@ func _build() -> void:
 	place = "官道茶棚"
 	cam_dist = 19.5
 	gleam = 0.8
+	mossy = 0.7
 	daylight = 0.25
 	ground.rotation_degrees.y = -4
 	_light()
@@ -77,27 +78,14 @@ func _light() -> void:
 func _road() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 4
+	var all := []
 	for i in 26:
 		var x := rng.randf_range(-19.0, 19.0)
 		var mid := 1.6 + 0.5 * sin(x * 0.21)
 		var z := mid + (0.8 if i % 2 == 0 else -0.8) + rng.randf_range(-0.2, 0.2) if i < 18 else rng.randf_range(-2.6, 4.0)
-		_puddle(Vector3(x, 0.012 + 0.0006 * i, z), Vector2(rng.randf_range(1.6, 3.6), rng.randf_range(0.6, 1.1)))
-	_puddle(Vector3(-4.6, 0.030, 2.3), Vector2(3.8, 2.0))
-	_puddle(Vector3(4.4, 0.031, 0.4), Vector2(3.2, 1.7))
-
-
-func _puddle(p: Vector3, size: Vector2) -> void:
-	var q := PlaneMesh.new()
-	q.size = size
-	var s := ShaderMaterial.new()
-	s.shader = load("res://fx/puddle.gdshader")
-	s.set_shader_parameter("noise", _tex("cloud.png"))
-	var m := MeshInstance3D.new()
-	m.mesh = q
-	m.material_override = s
-	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	m.position = p
-	ground.add_child(m)
+		all.append([x, z, rng.randf_range(1.6, 3.6), rng.randf_range(0.6, 1.1)])
+	all.append_array([[-4.6, 2.3, 3.8, 2.0], [4.4, 0.4, 3.2, 1.7]])
+	puddles(all, Color(0.66, 0.74, 0.82))
 
 
 func _shed() -> void:

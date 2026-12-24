@@ -22,6 +22,7 @@ func _build() -> void:
 	peace = true
 	place = "沈家剑阁"
 	cam_dist = 19.0
+	mossy = 0.28
 	gleam = 0.85
 	ground.rotation_degrees.y = -10
 	_light()
@@ -101,7 +102,7 @@ func _walls() -> void:
 		var b := block(Vector3(rng.randf_range(1.0, 1.4), h, 0.42), Vector3(x, h * 0.5 - 0.03, S + 0.75 + rng.randf_range(-0.06, 0.06)), st, null, 0.05)
 		b.rotation.y = rng.randf_range(-0.05, 0.05)
 	for q: Array in [[-6.4, 3.9, 0.55], [6.9, 3.6, 0.7], [7.3, -1.8, 0.6], [-7.2, -2.0, 0.5], [1.6, -4.4, 0.5]]:
-		prop("rubble", Vector3(q[0], -0.04, q[1]), q[2], q[0] * 60.0, Color(0.50, 0.42, 0.42), 0.4)
+		prop("rubble", Vector3(q[0], -0.04, q[1]), q[2], q[0] * 60.0, Color(0.84, 0.82, 0.82), 0.4)
 
 
 func _house() -> void:

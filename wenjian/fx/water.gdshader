@@ -34,9 +34,12 @@ void fragment() {
 	ROUGHNESS = 0.07;
 	SPECULAR = 0.65;
 	if (rill > 0.5) {
-		float s = texture(noise, vec2(p.x * 1.3 + c * 0.9, p.y * 0.34 - TIME * 0.30)).r * 0.45 + texture(noise, vec2(p.x * 3.1 + c, p.y * 0.90 - TIME * 0.62)).r * 0.55;
-		float w = smoothstep(0.62 - 0.40 * COLOR.r, 0.95 - 0.38 * COLOR.r, s) * (0.10 + 0.72 * COLOR.r);
-		ALBEDO = mix(ALBEDO, vec3(0.36, 0.47, 0.56), w);
+		float l = p.y - wp.y;                                                  // metres along the water, over a fall as well
+		float s = texture(noise, vec2(p.x * 1.3 + c * 0.9, l * 0.34 - TIME * 0.30)).r * 0.45 + texture(noise, vec2(p.x * 3.1 + c, l * 0.90 - TIME * 0.62)).r * 0.55;
+		float t = texture(noise, vec2(p.x * 1.05, l * 0.10 - TIME * 0.34)).r * 0.55 + texture(noise, vec2(p.x * 2.9 + 0.4, l * 0.22 - TIME * 0.52)).r * 0.45;      // threads
+		float k = smoothstep(0.35, 0.9, COLOR.r);
+		float w = mix(smoothstep(0.62 - 0.40 * COLOR.r, 0.95 - 0.38 * COLOR.r, s) * (0.10 + 0.72 * COLOR.r), smoothstep(0.30, 0.66, t) * 0.85 + 0.06, k);
+		ALBEDO = mix(ALBEDO, mix(vec3(0.36, 0.47, 0.56), vec3(0.42, 0.52, 0.60) * (0.45 + 0.9 * t), k), w);
 		EMISSION = mix(EMISSION, vec3(0.05, 0.085, 0.115), w);
 		ROUGHNESS = mix(0.07, 0.7, w);
 	}

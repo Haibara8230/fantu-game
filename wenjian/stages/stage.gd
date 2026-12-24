@@ -27,12 +27,14 @@ var peace := false          # a place where swords stay sheathed
 var gleam := 1.0            # how strongly the ground answers sudden lights; snow answers too well
 var tread := "step"         # the sound of a foot here
 var place := ""             # name shown on arrival
+const ROCKS := ["rubble", "rock1", "rock2", "boulder", "crag"]
 const GROWN := ["snowfir", "snowrock", "bamboo", "sgate", "slamp", "hall", "tower", "dummy", "fir", "fir2", "dead", "maple", "maple2", "hillgod", "fern", "boulder", "log", "bones", "willow", "wood", "hbloom", "hbeds", "hhall", "hbooks", "hdry", "hjar", "htable", "hpile", "osman", "laundry", "stove", "horse"]      # never metal, never polished
 
 var _veil: ColorRect
 var _screens: Array = []    # tall things that may hide the hero: mesh, place, half width, height
 var faded: Array[String] = []     # models that show here almost without colour
 var snowy := false         # snow lies on the leaves
+var mossy := 0.0            # how much of a rock is green
 var trip := false           # on a walk: the place is only scenery, its own story keeps silent
 var sky := ""               # another hour or weather than the place was made in (see Weather)
 var night := 0.0: set = _set_night       # 1 while the black umbrella hangs over everything (see Founder)
@@ -491,6 +493,37 @@ func grain(m: ShaderMaterial) -> void:
 	m.set_shader_parameter("real", 1.0)
 
 
+## Loose rock keeps its shape but gets real stone, and moss where it looks up (see `mossy`).
+func _rock(was: StandardMaterial3D, tint: Color, foot: float) -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = load("res://fx/rock.gdshader")
+	for q: Array in [["own", was.albedo_texture], ["grain", _tex("stone_c.jpg")], ["grain_n", _tex("stone_n.jpg")], ["green", _tex("turf_c.jpg")], ["noise", _tex("cloud.png")], ["tint", tint], ["moss", mossy], ["snow", 1.0 if snowy else 0.0], ["foot", foot]]:
+		m.set_shader_parameter(q[0], q[1])
+	if was.normal_texture:
+		m.set_shader_parameter("bumps", was.normal_texture)
+		m.set_shader_parameter("bumpy", 1.0)
+	return m
+
+
+## Rain water left standing: [x, z, width, depth] each. One mirror serves them all.
+func puddles(all: Array, over: Color, rain := 1.0, mud := Color(0.070, 0.058, 0.044), share := 0.4) -> void:
+	var s := ShaderMaterial.new()
+	s.shader = load("res://fx/puddle.gdshader")
+	for q: Array in [["noise", _tex("cloud.png")], ["sky", over], ["rain", rain], ["mud", mud], ["vivid", 0.95 if rain > 0.0 else 0.62]]:
+		s.set_shader_parameter(q[0], q[1])
+	Mirror.under(self, s, ground.global_position.y + 0.02, share)
+	for i in all.size():
+		var q := PlaneMesh.new()
+		q.size = Vector2(all[i][2], all[i][3])
+		var m := MeshInstance3D.new()
+		m.mesh = q
+		m.material_override = s
+		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		m.layers = Mirror.WATER
+		m.position = Vector3(all[i][0], 0.012 + 0.0006 * i, all[i][1])
+		ground.add_child(m)
+
+
 func stone(tint := Color(1, 1, 1), size := 0.42) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
 	m.albedo_texture = _tex("stone_c.jpg")
@@ -597,7 +630,7 @@ func prop(n: String, at: Vector3, tall: float, turn := 0.0, tint := Color(1, 1, 
 		mat.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY
 		mat.emission_texture = _tex(n + "_e.png")
 		mat.emission_energy_multiplier = 4.5
-	m.set_surface_override_material(0, mat)
+	m.set_surface_override_material(0, _rock(mat, tint, hold.global_position.y) if n in ROCKS else mat)
 	if mesh.get_surface_count() > 1:
 		m.set_surface_override_material(1, stone(Color(0.62, 0.62, 0.62), 0.8))
 	hold.add_child(m)
