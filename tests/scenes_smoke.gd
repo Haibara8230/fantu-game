@@ -29,6 +29,7 @@ func _initialize() -> void:
 	_outlaws()
 	_omens()
 	_ledger()
+	_shop()
 	_order()
 	_moods()
 	_words()
@@ -241,6 +242,30 @@ func _omens() -> void:
 	check(open.call("spring_drawer") and hot.call(), "taken along, it is shown at the pharmacy and remembered at the hot spring")
 	game.world.flags["serpent_slain"] = true
 	check(not open.call("spring_drawer") and not open.call("spring_fish"), "once it is slain there are no more signs")
+
+## 钱货郎's shop: four scenes of the road, for who belongs to no sect, and a share in it that pays.
+func _shop() -> void:
+	var game := _game()
+	game.player.affiliation = ""
+	game.world.storylines["rushi"] = {"state": "done", "step": 0, "since": 0}
+	game.world.day = 400
+	var open := func(event_id: String) -> bool:
+		var definition: Dictionary = game.content.events[event_id]
+		return game.Events.all_met(game, definition.conditions) and not game.Events._too_soon(game, definition.apart, int(game.world.day))
+	check(open.call("qian_sign") and not open.call("xu_dew"), "the peddler sits down by who has no sect, and the ledger stays shut")
+	game.player.affiliation = "qingyun"
+	check(not open.call("qian_sign"), "and not by a disciple")
+	game.player.affiliation = ""
+	game.player.stones = 10
+	for told: Array in [["qian_sign", 400, "share"], ["qian_needle", 800, "many"], ["qian_open", 1500, "feet"], ["qian_road", 2200, "dividend"]]:
+		game.world.day = int(told[1])
+		check(open.call(str(told[0])), "%s may be told" % told[0])
+		game.pending_event = {}
+		game.Events.start(game, str(told[0]))
+		check(game.Events.scene(game).size() >= 6, "%s is a scene of its own" % told[0])
+		game.choose_event(str(told[2]))
+		check(game.pending_event.get("id", "") != told[0], "%s is answered" % told[0])
+	check(game.has_flag("qian_s4") and int(game.player.stones) == 36, "ten stones put in come back as thirty-six")
 
 ## 许清和's ledger: four scenes of the outer sect, each years after the last, for its disciples only.
 func _ledger() -> void:

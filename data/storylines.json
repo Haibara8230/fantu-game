@@ -153,7 +153,7 @@
       {
         "id": "return",
         "goal": "把货担还给行脚药贩钱货郎。",
-        "after": "钱货郎抱着货担直搓手：“恩公！往后从我这儿拿筑基丹，只收五十五灵石。”他留给你一道传音符。",
+        "after": "钱货郎抱着货担直搓手：“恩公！往后从我这儿拿筑基丹，只收二百灵石。”他留给你一道传音符。",
         "effects": [{"take_item": "peddler_pack"}, {"flag": "peddler_friend"}, {"relation": ["peddler", 20]}, {"sound": "peddler"}, {"mind": 3}]
       }
     ]
