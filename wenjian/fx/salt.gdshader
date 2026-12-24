@@ -6,7 +6,7 @@ uniform vec3 salt : source_color = vec3(0.40, 0.47, 0.55);
 uniform vec3 low : source_color = vec3(0.95, 0.80, 0.68);      // the sky near the horizon
 uniform vec3 high : source_color = vec3(0.36, 0.52, 0.68);     // and overhead
 uniform vec3 cloud : source_color = vec3(0.98, 0.95, 0.93);
-uniform sampler2D glass : filter_linear, repeat_disable;         // what a camera under the water sees (see Mirror)
+uniform sampler2D glass : source_color, filter_linear, repeat_disable;         // what a camera under the water sees (see Mirror)
 uniform float night = 0.0;
 uniform vec3 lit = vec3(0.0, 0.0, -1.0);                          // x, z, radius: where it is still day
 uniform vec4 steps[6];                                          // x, z, age, strength: where someone has just trodden
@@ -48,7 +48,7 @@ void fragment() {
 	vec2 spot = vec2(fract(h * 57.3), fract(h * 91.7)) * 0.7 + 0.15;
 	float star = step(0.80, h) * smoothstep(0.075, 0.0, distance(fract(p * 2.6 + n.xz * 1.5), spot)) * (0.55 + 0.45 * sin(TIME * (1.0 + 3.0 * fract(h * 13.0)) + h * 40.0));
 	vec3 heavens = sky * f * 0.86 * mix(1.0, 0.075, dark) + vec3(0.75, 0.86, 1.0) * star * dark * 1.5;
-	vec3 back = mix(heavens, m.rgb * mix(0.62, 0.26, dark), seen * 0.88);
+	vec3 back = mix(heavens, m.rgb * mix(0.88, 0.60, dark), seen * 0.88);
 	ALBEDO *= 1.0 - 0.72 * seen;
 	EMISSION = back + vec3(1.0, 0.95, 0.85) * abs(s.x + s.y) * 0.05 * (1.0 - dark);
 	ROUGHNESS = 0.10;

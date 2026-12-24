@@ -77,8 +77,6 @@ func _light() -> void:
 	env.fog_height = -1.0
 	env.fog_height_density = 0.10
 	env.volumetric_fog_density = 0.012
-	env.ssr_enabled = true
-	env.ssr_max_steps = 48
 	# the moon behind thin snow cloud
 	sun(Vector3(-7.0, 9.0, 2.0), Color(0.66, 0.80, 1.0), 1.0, true)
 	sun(Vector3(5, 7, 8), Color(0.45, 0.62, 1.0), 0.20)
@@ -97,7 +95,9 @@ func _water() -> void:
 	m.material_override = s
 	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	m.position = Vector3(0.5, -0.42, -10.4)
+	m.layers = Mirror.WATER
 	ground.add_child(m)
+	Mirror.under(self, s, m.global_position.y)
 	# breath over the water: it is warmer than the air
 	var p := motes(at(0.5, -9.0, -0.2), Color(0.035, 0.050, 0.070), 70, 7.0, 4.2, Vector2(0.05, 0.16), 0.0, 0.0, Vector3(8.0, 0.1, 3.4))
 	p.preprocess = 7.0

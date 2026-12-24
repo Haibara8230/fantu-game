@@ -7,17 +7,21 @@ const WATER := 1 << 19
 
 var _eye: Camera3D
 var _world: Node3D
+var _level := 0.0
 
 
-static func under(w: Node3D, on: ShaderMaterial, share := 0.5) -> Mirror:
+## `level`: how high the water lies.
+static func under(w: Node3D, on: ShaderMaterial, level := 0.0, share := 0.5) -> Mirror:
 	var m := Mirror.new()
 	m._world = w
+	m._level = level
 	m.transparent_bg = true
 	m.msaa_3d = Viewport.MSAA_DISABLED
 	m.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	m.set_meta("share", share)
 	w.add_child(m)
 	on.set_shader_parameter("glass", m.get_texture())
+	on.set_shader_parameter("clear", 1.0)
 	return m
 
 
@@ -46,8 +50,8 @@ func _process(_delta: float) -> void:
 	_eye.far = 70.0
 	var p := c.global_position
 	var b := c.global_basis
-	# the whole world is turned over at y = 0; the picture comes out upside down and the shader turns it back
-	_eye.global_transform = Transform3D(Basis(Vector3(b.x.x, -b.x.y, b.x.z), -Vector3(b.y.x, -b.y.y, b.y.z), Vector3(b.z.x, -b.z.y, b.z.z)), Vector3(p.x, -p.y, p.z))
+	# the whole world is turned over at the water; the picture comes out upside down and the shader turns it back
+	_eye.global_transform = Transform3D(Basis(Vector3(b.x.x, -b.x.y, b.x.z), -Vector3(b.y.x, -b.y.y, b.y.z), Vector3(b.z.x, -b.z.y, b.z.z)), Vector3(p.x, 2.0 * _level - p.y, p.z))
 	var e: Environment = _world.env
 	_eye.environment.ambient_light_color = e.ambient_light_color
 	_eye.environment.ambient_light_energy = e.ambient_light_energy

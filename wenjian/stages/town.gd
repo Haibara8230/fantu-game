@@ -255,7 +255,9 @@ func _river() -> void:
 	m.material_override = s
 	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	m.position = Vector3(0, WATER, QUAY + 30.0)
+	m.layers = Mirror.WATER
 	ground.add_child(m)
+	Mirror.under(self, s, m.global_position.y)
 
 
 ## name, x, z, height, turn (0 looks to the river)

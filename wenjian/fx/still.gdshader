@@ -8,6 +8,8 @@ uniform vec3 moon : source_color = vec3(0.80, 0.90, 1.0);
 uniform vec3 moon_at = vec3(-0.16, 0.45, -0.88);
 uniform vec4 rim = vec4(0.5, -10.4, 9.6, 5.4);          // middle and half axes, in the ground's own space
 uniform mat4 to_ground;
+uniform sampler2D glass : source_color, filter_linear, repeat_disable;         // what a camera under the water sees (see Mirror)
+uniform float clear = 0.0;                                                     // 1 where there is such a camera
 varying vec3 wp;
 varying vec2 gp;
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -76,7 +78,9 @@ void fragment() {
 	float fine = texture(noise, gp * 0.9).r;
 	vec3 plate = mix(vec3(0.20, 0.30, 0.40), vec3(0.66, 0.76, 0.88), smoothstep(0.42, 0.62, fine + 0.22 * (s + 1.2) + 0.25 * (hash(v.yz) - 0.5)));
 	ALBEDO = mix(deep, plate, ice * 0.86) + vec3(0.30, 0.38, 0.46) * edge * 0.5;
-	EMISSION = up * f * mix(1.0, 0.22, ice);
+	vec4 g = texture(glass, vec2(SCREEN_UV.x, 1.0 - SCREEN_UV.y) + n.xz * vec2(0.08, -0.17)) * clear;
+	up = mix(up * f, g.rgb * (0.45 + 0.55 * f), clamp(g.a, 0.0, 1.0) * 0.92);
+	EMISSION = up * mix(1.0, 0.16, ice);
 	ROUGHNESS = mix(0.06, 0.42, ice);
 	SPECULAR = mix(0.6, 0.45, ice);
 }

@@ -74,16 +74,13 @@ func _light() -> void:
 	env.fog_light_color = Color(0.045, 0.062, 0.100)
 	env.fog_density = 0.0035
 	env.volumetric_fog_density = 0.007
-	env.ssr_enabled = true
-	env.ssr_max_steps = 48
-	env.ssr_fade_in = 0.1
-	env.ssr_fade_out = 3.0
 	_suns.append(sun(Vector3(-6.5, 8.0, 1.0), Color(0.62, 0.76, 1.0), 1.25, true))
 	_suns.append(sun(Vector3(4, 6, 8), Color(1.0, 0.78, 0.60), 0.24))
 	_suns.append(sun(Vector3(3, 6, 8), Color(1.0, 0.94, 0.88), 0.72, false, 2))
 
 
 func _quay() -> void:
+	var before := ground.find_children("*", "MeshInstance3D", false, false).size()
 	var a := stone(Color(0.60, 0.62, 0.64))
 	var dark := stone(Color(0.36, 0.38, 0.40), 0.3)
 	var rng := RandomNumberGenerator.new()
@@ -99,6 +96,8 @@ func _quay() -> void:
 			var w := rng.randf_range(0.6, 1.3)
 			block(Vector3(w - 0.02, 0.44, 0.4), Vector3(x + w / 2, -0.45 - c * 0.46, N - 0.42 + rng.randf_range(-0.03, 0.05)), dark, null, 0.05)
 			x += w
+	for b: MeshInstance3D in ground.find_children("*", "MeshInstance3D", false, false).slice(before):
+		b.layers = Mirror.WATER            # it lies between the mirror's eye and the water
 	# planks out to the ship
 	var wood := StandardMaterial3D.new()
 	wood.albedo_color = Color(0.17, 0.12, 0.085)
@@ -125,7 +124,9 @@ func _water() -> void:
 	m.material_override = s
 	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	m.position = Vector3(0, -0.62, N - 30.4)
+	m.layers = Mirror.WATER
 	ground.add_child(m)
+	Mirror.under(self, s, m.global_position.y)
 	var clear := func(x: float, z: float) -> bool:
 		return not (x > -8.0 and x < 10.4 and z > -0.4 and z < 4.0)        # where the ship lies
 	_river = RiverLamps.lay(ground, Vector3(1.0, -0.60, N - 7.6), Vector2(44.0, 13.2), 210, 3, clear)

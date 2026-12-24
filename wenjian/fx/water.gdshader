@@ -7,6 +7,8 @@ uniform vec3 sky : source_color = vec3(0.24, 0.28, 0.40);
 uniform vec3 glow : source_color = vec3(0.85, 0.42, 0.22);
 uniform vec2 flow = vec2(0.020, 0.004);
 uniform float chop = 1.0;
+uniform sampler2D glass : source_color, filter_linear, repeat_disable;         // what a camera under the water sees (see Mirror)
+uniform float clear = 0.0;                                                     // 1 where there is such a camera
 varying vec3 wp;
 float h(vec2 p) {
 	return texture(noise, p * vec2(0.09, 0.17) + TIME * flow).r * 0.6
@@ -26,6 +28,8 @@ void fragment() {
 	float west = smoothstep(0.2, 0.95, dot(normalize(r.xz + vec2(1e-4)), normalize(vec2(-0.85, -0.52)))) * smoothstep(0.75, 0.2, r.y);
 	ALBEDO = deep * (0.7 + 0.6 * c);
 	EMISSION = mix(sky, glow, west) * f * 0.55 + sky * smoothstep(0.50, 0.72, c) * 0.10;
+	vec4 m = texture(glass, vec2(SCREEN_UV.x, 1.0 - SCREEN_UV.y) + n.xz * vec2(0.10, -0.42)) * clear;
+	EMISSION = mix(EMISSION, m.rgb * (0.42 + 0.58 * f), clamp(m.a, 0.0, 1.0) * 0.9);
 	ROUGHNESS = 0.07;
 	SPECULAR = 0.65;
 	METALLIC = 0.0;
