@@ -36,14 +36,24 @@ func open(p: String) -> void:
 	_t = 0.0
 	match p:
 		"title":
-			_items = [["go", "试剑　续第%s问" % Hud.han(int(Me.d.trial) + 1)]] if int(Me.d.trial) > 0 or int(Me.d.level) > 0 else []
-			_items.append(["fresh", "从头问剑"])
+			var tale: Dictionary = Me.peek("tale")
+			var tried: Dictionary = Me.peek("trial")
+			_items = []
+			if tale.place != "" and not tale.flags.has("ch1_done"):
+				_items.append(["tale", "续前缘"])
+			_items.append(["tale_new", "第一章　旧账"])
+			if int(tried.trial) > 0 or int(tried.level) > 0:
+				_items.append(["go", "试剑　续第%s问" % Hud.han(int(tried.trial) + 1)])
+			_items.append(["fresh", "试剑　从头"])
 			_items.append_array([["settings", "设置"], ["quit", "离开"]])
 		"pause":
 			_items = [["resume", "继续"], ["settings", "设置"], ["leave", "回标题"], ["quit", "离开"]]
 			get_tree().paused = true
 		"settings":
 			_items = [["music", ""], ["volume", ""], ["full", ""], ["back", "返回"]]
+		"self":
+			_items = []
+			get_tree().paused = true
 		"choose":
 			_items = cards.map(func(c: String) -> Array: return [c, ""])
 		"":
@@ -62,11 +72,20 @@ func _process(delta: float) -> void:
 
 func _input(e: InputEvent) -> void:
 	if page == "":
-		if e is InputEventKey and e.pressed and not e.echo and e.physical_keycode == KEY_ESCAPE and world.fight.state == "fight":
-			open("pause")
-			get_viewport().set_input_as_handled()
+		if e is InputEventKey and e.pressed and not e.echo and world.fight.state in ["fight", "roam"] and not world._leaving:
+			if e.physical_keycode == KEY_ESCAPE:
+				open("pause")
+				get_viewport().set_input_as_handled()
+			elif e.physical_keycode in [KEY_C, KEY_TAB] and not world.talk.busy():
+				open("self")
+				get_viewport().set_input_as_handled()
 		return
 	if page in ["choose"] and _t < 0.7:
+		return
+	if page == "self":
+		if e is InputEventKey and e.pressed and not e.echo and e.physical_keycode in [KEY_C, KEY_TAB, KEY_ESCAPE, KEY_ENTER] or e is InputEventMouseButton and e.pressed:
+			open("")
+			get_viewport().set_input_as_handled()
 		return
 	if e is InputEventMouseMotion:
 		for i in _spots.size():
@@ -126,9 +145,20 @@ func _press(way: int) -> void:
 					open(_back)
 			return
 	match id:
+		"tale":
+			Me.use("tale")
+			world.go(Me.d.place, {"tale": true})
+			page = ""
+		"tale_new":
+			Me.use("tale")
+			Me.begin_again()
+			world.go("town", {"tale": true})
+			page = ""
 		"go":
+			Me.use("trial")
 			world.enter(int(Me.d.trial) + 1)
 		"fresh":
+			Me.use("trial")
 			Me.begin_again()
 			world.enter(1)
 		"settings":
@@ -165,7 +195,7 @@ func _draw() -> void:
 			for i in 2:
 				_text("问剑"[i], Vector2(270, 250 + i * 215), 230, Color(0.93, 0.95, 0.95, a), _brush, true, 0.05)
 			_seal(Vector2(400, 560), a)
-			_list(Vector2(270, 700), a)
+			_list(Vector2(270, 660), a)
 			_text("%s　最远 第%s问" % [Realm.title(Me.d.level), Hud.han(int(Me.d.best))] if int(Me.d.best) > 0 else "败者留剑，胜者留名", Vector2(270, full.y - 62), 20, Color(PALE, 0.6 * a))
 		"pause", "settings":
 			draw_rect(Rect2(Vector2.ZERO, full), Color(0.01, 0.015, 0.02, 0.62 * a))
@@ -178,12 +208,69 @@ func _draw() -> void:
 			if page == "pause":
 				var got := (Me.d.boons as Array).map(func(b: String) -> String: return Boons.ALL[b].name)
 				_text("　".join(got) if not got.is_empty() else "尚未改命", Vector2(full.x * 0.5, full.y * 0.86), 21, Color(GOLD, a))
+		"self":
+			_self(full, a)
 		"choose":
 			draw_rect(Rect2(Vector2.ZERO, full), Color(0.01, 0.015, 0.02, 0.66 * a))
 			_text(Realm.title(Me.d.level), Vector2(full.x * 0.5, full.y * 0.13), 84, Color(GOLD, a), _brush, true, 0.06)
 			_text("逆天改命，三者取一", Vector2(full.x * 0.5, full.y * 0.215), 26, Color(PALE, a))
 			for i in cards.size():
 				_card(i, Vector2(full.x * 0.5 + (i - (cards.size() - 1) / 2.0) * 390.0, full.y * 0.56 + 40.0 * (1.0 - smoothstep(0.15 * i, 0.15 * i + 0.45, _t))), smoothstep(0.15 * i, 0.15 * i + 0.4, _t))
+
+
+## Who he is now: picture, stage, numbers, what fate gave him, what he carries.
+func _self(full: Vector2, a: float) -> void:
+	draw_rect(Rect2(Vector2.ZERO, full), Color(0.012, 0.018, 0.026, 0.88 * a))
+	if _pics.get("shen") == null:
+		_pics["shen"] = load("res://ui/faces/shen.png") if ResourceLoader.exists("res://ui/faces/shen.png") else load("res://ui/face.png")
+	var pic: Texture2D = _pics["shen"]
+	var h := full.y * 0.86
+	var w := h * pic.get_width() / pic.get_height()
+	draw_texture_rect(pic, Rect2(40.0 - 30.0 * (1.0 - a), full.y - h, w, h), false, Color(1, 1, 1, a))
+	var x := full.x * 0.42
+	_text("沈砚", Vector2(x, 130), 92, Color(PALE, a), _brush, false, 0.05)
+	_text(Realm.title(Me.d.level), Vector2(x + 230, 142), 34, Color(GOLD, a), null, false)
+	var need := Realm.need(Me.d.level)
+	var part := clampf(float(Me.d.xp) / need, 0.0, 1.0)
+	draw_rect(Rect2(x, 196, 520, 8), Color(1, 1, 1, 0.10 * a))
+	draw_rect(Rect2(x, 196, 520 * part, 8), Color(0.80, 0.62, 0.26, a))
+	_text("修为 %d / %d" % [int(Me.d.xp), need] if not Realm.is_last(Me.d.level) else "修为圆满", Vector2(x + 545, 200), 20, Color(PALE, 0.8 * a), null, false)
+	var stats := [["气血", "%d" % Me.s.hp], ["攻击", "%d" % Me.s.atk], ["护体", "%d" % Me.s.guard], ["会心", "%d%%" % roundi(Me.s.crit * 100.0)], ["回气", "%.1f" % Me.s.qi_regen]]
+	for i in stats.size():
+		var p := Vector2(x + i * 172.0, 262)
+		_text(stats[i][0], p, 20, Color(PALE, 0.6 * a), null, false)
+		_text(stats[i][1], p + Vector2(0, 38), 34, Color(PALE, a), null, false)
+	_rule(x, 350, full.x - 90.0, "改命", a)
+	var y := 400.0
+	if (Me.d.boons as Array).is_empty():
+		_text("命数未改。", Vector2(x, y), 22, Color(PALE, 0.55 * a), null, false)
+		y += 40.0
+	var two := (full.x - 90.0 - x) * 0.5
+	for i in (Me.d.boons as Array).size():
+		var b: Dictionary = Boons.ALL[Me.d.boons[i]]
+		var p := Vector2(x + (i % 2) * two, 400.0 + (i / 2) * 64.0)
+		_text(b.name, p, 26, Color((Boons.TINT[b.grade] as Color).lerp(Color.WHITE, 0.2), a), null, false)
+		_text(b.text, p + Vector2(0, 28), 16, Color(PALE, 0.62 * a), null, false)
+		y = p.y + 64.0
+	if Me.course == "tale":
+		_rule(x, y + 14.0, full.x - 90.0, "行囊", a)
+		y += 62.0
+		if Me.d.flags.has("mended"):
+			_text("问尘", Vector2(x, y), 26, Color(GOLD, a), null, false)
+			_text("家传的剑。老秦接回了三寸。攻击加一成五。", Vector2(x + 190, y + 2), 18, Color(PALE, 0.7 * a), null, false)
+			y += 42.0
+		for k: String in Lore.ITEMS:
+			var n := int(Me.d.bag.get(k, 0))
+			if n > 0:
+				_text(Lore.ITEMS[k][0] + (" ×%d" % n if n > 1 else ""), Vector2(x, y), 26, Color(GOLD, a), null, false)
+				_text(Lore.ITEMS[k][1], Vector2(x + 190, y + 2), 18, Color(PALE, 0.7 * a), null, false)
+				y += 42.0
+	_text("C 合上", Vector2(full.x - 130, full.y - 50), 20, Color(PALE, 0.6 * a))
+
+
+func _rule(x: float, y: float, to: float, word: String, a: float) -> void:
+	_text(word, Vector2(x, y), 30, Color(GOLD, a), _brush, false, 0.05)
+	draw_line(Vector2(x + 84, y), Vector2(to, y), Color(GOLD, 0.3 * a), 1.0)
 
 
 ## The left of the screen darkens under the title.

@@ -4,3 +4,4 @@ wind.ogg    synthesised for this project
 clang*, hit*, thud, bell, shard, rock   Kenney Impact Sounds, CC0 1.0
 draw, cloth Kenney RPG Audio, CC0 1.0
 growl, howl, whoosh, qi, boom           synthesised for this project
+step0-3, leaf0-3, river, night, anvil      synthesised for this project

@@ -24,6 +24,14 @@ func _process(delta: float) -> void:
 		_run()
 	elif args[0] == "save":
 		_save()
+	elif args[0] == "tale":
+		_tale()
+	elif args[0] == "talk":
+		_talk()
+	elif args[0] == "models":
+		_models()
+	elif args[0] == "look":
+		_look()
 	elif args[0] == "keys":
 		_keys()
 	elif args[0] == "menus":
@@ -79,6 +87,9 @@ func _battle(delta: float) -> void:
 		world.enter(from)
 		if args[0] == "sim":
 			fi.snd.process_mode = Node.PROCESS_MODE_DISABLED
+	if args[0] == "battle" and world.hero.move.get("name", "") == "旋雪" and world.hero.busy > 0.0 and int(did.get("spin", -99)) < i - 12:
+		did["spin"] = i
+		print("SHOTS spin at ", i)
 	if args[0] == "battle" and f > 2 and f % int(args[4]) == 0:
 		get_viewport().get_texture().get_image().save_jpg(args[1] + "/%04d.jpg" % i, 0.95)
 		i += 1
@@ -112,7 +123,7 @@ func _check() -> void:
 		_key(KEY_SPACE, false)
 	did["far"] = maxf(did.get("far", 0.0), h.position.distance_to(did["from"]))
 	did[h.anim.current_animation] = true
-	var l: Vector3 = world.terrace.to_local(h.position)
+	var l: Vector3 = world.ground.to_local(h.position)
 	var bad: bool = absf(l.x) > 5.0 or absf(l.z) > 5.0 or not h.position.is_finite()
 	for s: Vector3 in world.solids:
 		if Vector2(h.position.x - s.x, h.position.z - s.y).length() < s.z:
@@ -220,6 +231,7 @@ func _save() -> void:
 	Me.begin_again()
 	if Me.d.level != 0 or not Me.d.boons.is_empty() or not is_equal_approx(Me.d.music, 0.3):
 		bad.append("begin again")
+	bad.append_array(_trade())
 	print("SHOTS save ", "ok" if bad.is_empty() else "ERROR " + str(bad))
 	get_tree().quit()
 
@@ -227,20 +239,23 @@ func _save() -> void:
 ## Title, fight, pause, settings and back again, by the real keys.
 func _keys() -> void:
 	const STEPS := [
-		["title", KEY_UP], ["title", KEY_DOWN], ["title", KEY_ENTER], ["", KEY_ESCAPE], ["pause", KEY_S], ["pause", KEY_ENTER],
-		["settings", KEY_LEFT], ["settings", KEY_ESCAPE], ["pause", KEY_ESCAPE], ["", 0]]
+		["title", KEY_UP], ["title", KEY_DOWN], ["title", KEY_DOWN], ["title", KEY_ENTER], ["", KEY_ESCAPE], ["pause", KEY_S], ["pause", KEY_ENTER],
+		["settings", KEY_LEFT], ["settings", KEY_ESCAPE], ["pause", KEY_ESCAPE], ["", KEY_C], ["self", KEY_C], ["", 0]]
 	if f == 1:
 		did["bad"] = []
 		world.menu.open("title")
 	if f % 20 != 10:
 		return
+	if t > 20.0:
+		print("SHOTS keys ERROR stuck at step ", i)
+		get_tree().quit()
 	var s: Array = STEPS[i]
-	var stopped: bool = s[0] in ["pause", "settings"]
+	var stopped: bool = s[0] in ["pause", "settings", "self"]
 	if world.menu.page != s[0] or get_tree().paused != stopped:
 		did.bad.append("step %d: page '%s' instead of '%s', paused %s" % [i, world.menu.page, s[0], get_tree().paused])
-	if i == 3 and (world.fight.state != "fight" or world.fight.trial != 1):
+	if i == 4 and (world.fight.state != "fight" or world.fight.trial != 1):
 		did.bad.append("no fight after Enter")
-	if i == 7 and not is_equal_approx(Me.d.music, 0.6):
+	if i == 8 and not is_equal_approx(Me.d.music, 0.6):
 		did.bad.append("music did not change: %s" % Me.d.music)
 	if s[1] != 0:
 		_key(s[1], true)
@@ -252,7 +267,7 @@ func _keys() -> void:
 
 
 func _menus() -> void:
-	const PAGES := ["title", "settings", "pause", "choose", "won"]
+	const PAGES := ["title", "settings", "pause", "choose", "self", "won"]
 	if f % 260 == 1 and i < PAGES.size():
 		get_tree().paused = false
 		Me.d.best = 6
@@ -260,6 +275,14 @@ func _menus() -> void:
 		Me.d.level = 4
 		Me.d.boons = ["frost", "gold", "nine"]
 		match PAGES[i]:
+			"self":
+				world.fight.state = "roam"
+				Me.course = "tale"
+				Me.d.flags = {"mended": true}
+				Me.d.bag = {"pill": 2, "charm": 1, "herb": 1, "token": 1}
+				Me.d.boons = ["frost", "gold", "nine", "burn", "defy"]
+				Me.refresh()
+				world.menu.open("self")
 			"choose": world.menu.offer(["split", "burn", "thunder"])
 			"won":
 				world.menu.open("")
@@ -277,3 +300,286 @@ func _menus() -> void:
 		if i == PAGES.size():
 			print("SHOTS menus ", i)
 			get_tree().quit()
+
+
+## Views of a place:  look DIR stage=town   (x, z along the place, distance)
+func _look() -> void:
+	var at: Array = {"town": [[-13.0, 0.0, 19.0], [-5.0, 0.0, 19.0], [2.0, 0.0, 19.0], [9.0, 0.0, 19.0], [14.0, 0.0, 19.0], [1.0, 1.0, 9.0], [0.0, 0.0, 34.0]], "terrace": [[4.4, -4.2, 17.5], [3.9, 2.6, 17.5], [-3.9, -3.9, 17.5], [3.4, -1.9, 17.5]], "wood": [[-21.0, 0.0, 18.5], [-9.0, 0.0, 18.5], [5.0, 0.0, 18.5], [18.0, -1.0, 18.5], [23.5, -2.0, 14.0]]}.get(world_name(), [[0.0, 0.0, 18.0]])
+	if f == 1:
+		world.fight.state = "roam"
+		world.fight.snd.process_mode = Node.PROCESS_MODE_DISABLED
+		Me.course = "tale"
+		for p: Dictionary in world.get("PACKS") if world.get("PACKS") else []:
+			Me.d.flags[p.flag] = true
+	if f % 40 == 5 and i < at.size():
+		world.hero.position = world.inside(world.ground.to_global(Vector3(at[i][0], 0, at[i][1])))
+		world.cam_dist = at[i][2]
+		world.focus = world._look()
+	if f % 40 == 39 and i < at.size():
+		get_viewport().get_texture().get_image().save_jpg(args[1] + "/%s%d.jpg" % [world_name(), i], 0.95)
+		i += 1
+		if i == at.size():
+			print("SHOTS look ", world_name(), " ", i, " fps ", Engine.get_frames_per_second())
+			get_tree().quit()
+
+
+func world_name() -> String:
+	return (world.get_script() as Script).resource_path.get_file().get_basename()
+
+
+## The first chapter played as a player would, in one process: every place is built in turn, every talk walked
+## through, every pack fought by the bot.   tale DIR SKILL SEED ENDING(0 kill, 1 spare)
+func _tale() -> void:
+	if get_parent() != get_tree().root:
+		reparent.call_deferred(get_tree().root)
+		return
+	if not did.has("on"):
+		did["on"] = true
+		seed(int(args[3]))
+		Me.course = "tale"
+		Me.begin_again()
+		did["bad"] = Tale.faults()
+		did["log"] = []
+		_open_place("town")
+		return
+	var w: Node3D = did.w
+	if w == null or not is_instance_valid(w) or not w.is_inside_tree():
+		return
+	did["here"] = float(did.get("here", 0.0)) + get_process_delta_time()
+	# clip=wood:12:8 – pictures of eight seconds from the twelfth in the wood, then stop
+	for c in args:
+		if c.begins_with("clip="):
+			var k := c.trim_prefix("clip=").split(":")
+			if did.place == k[0] and did.here > float(k[1]) and f % 2 == 0:
+				get_viewport().get_texture().get_image().save_jpg(args[1] + "/%s_%04d.jpg" % [k[0], i], 0.93)
+				i += 1
+				if did.here > float(k[1]) + float(k[2]):
+					print("SHOTS clip ", k[0], " ", i)
+					get_tree().quit()
+	did["low"] = minf(did.get("low", 1.0), w.hero.hp / float(Me.s.hp))
+	if w.hero.dead:
+		# fallen: read the page, try again from the edge of the place
+		if w.fight.hud._end == 2 and w.fight.hud._end_t > 1.0:
+			did["falls"] = int(did.get("falls", 0)) + 1
+			if did.falls > 6:
+				_tale_over("fell seven times, last in " + did.place)
+			else:
+				did.log.append("fell")
+				w.after(false)
+				did.w = null
+		return
+	if did.here > 260.0 or t > 900.0:
+		_tale_over("stuck in %s, step %d, page '%s', node '%s'" % [did.place, did.step, w.menu.page, w.talk.node])
+		return
+	if w.menu.page == "choose":
+		var pick: String = w.menu.cards[randi() % w.menu.cards.size()]
+		w.menu.page = ""
+		w.menu.chosen.emit(pick)
+		return
+	if w.talk.busy():
+		did.idle = 0.0
+		if w.talk.asking:
+			var n: String = w.talk.node
+			w.talk.at = int(args[4]) if n == "kneel_2" else (0 if n.begins_with("gate") or n == "back" else (w.talk._asks.size() - 1 if n == "shop" and randf() < 0.4 else randi() % w.talk._asks.size()))
+		w.talk._shown = 999.0
+		w.talk._next()
+		return
+	if w.may_sit():
+		w.sit()
+		return
+	if w.fight.hud._end == 3:
+		_tale_over("done")
+		return
+	did.idle = float(did.get("idle", 0.0)) + get_process_delta_time()
+	if did.idle < 0.6 or not w.fight.foes.is_empty() or did.place == "terrace":
+		return
+	# walk the list of errands for this place
+	var todo: Array = ({"town": ["smith", "liu", "liu", "taoist", "xiaoman", "xiaoman", "man", "granny", "boat", "well", "gate"] if not Me.d.flags.has("wood_c") else ["smith", "liu", "liu", "xiaoman", "man", "gate"], "wood": ["bones", "temple", "back"]} as Dictionary)[did.place]
+	if did.step >= todo.size():
+		return
+	var who: String = todo[did.step]
+	var goal := Vector3.INF
+	for p: Person in w.people:
+		if p.who == who:
+			goal = p.global_position
+	for s: Dictionary in w.spots:
+		if s.who == who:
+			goal = s.at
+	var d: Vector3 = goal - w.hero.position
+	d.y = 0.0
+	if w.near.get("who", "") == who:
+		w.hero.script_dir = Vector3.ZERO
+		did.step += 1
+		did.idle = 0.0
+		w.talk.begin(who)
+	else:
+		w.hero.script_dir = _lane(w, goal) if did.place != "wood" else _along(w, goal)
+		did["walk"] = float(did.get("walk", 0.0)) + get_process_delta_time()
+		if did.walk > 60.0:
+			did.bad.append("cannot reach %s in %s (stands %.1f m off)" % [who, did.place, d.length()])
+			did.walk = 0.0
+			did.step += 1
+
+
+func _along(w: Node3D, goal: Vector3) -> Vector3:
+	var x: float = w.hero.position.x + signf(goal.x - w.hero.position.x) * 1.5
+	if absf(goal.x - w.hero.position.x) < 2.0:
+		return ((goal - w.hero.position) * Vector3(1, 0, 1)).normalized()
+	var q: Vector3 = w._near_way(x, w._near_way(x, 0.0).y)
+	return ((Vector3(q.x, 0, q.y) - w.hero.position) * Vector3(1, 0, 1)).normalized()
+
+
+func _open_place(n: String) -> void:
+	did["place"] = n
+	did["step"] = 0
+	did["here"] = 0.0
+	did["walk"] = 0.0
+	did["idle"] = -1.0
+	did.log.append("(low %d%%) %s@%d" % [100.0 * float(did.get("low", 1.0)), n, t])
+	did["low"] = 1.0
+	for old in get_tree().root.get_children():
+		if old is Stage:
+			old.queue_free()
+	if is_instance_valid(world):
+		world.queue_free()
+	Me.next = {"tale": true}
+	var w: Node3D = load("res://stages/%s.gd" % n).new()
+	w.set_meta("driven", true)
+	w.set_meta("driver", self)
+	did["w"] = w
+	get_tree().root.add_child(w)
+	w._begin()
+	w.fight.snd.process_mode = Node.PROCESS_MODE_DISABLED
+	w.hero.script_dir = Vector3.ZERO
+	var b := Bot.new()
+	b.fight = w.fight
+	b.skill = float(args[2])
+	w.add_child(b)
+
+
+func _tale_over(how: String) -> void:
+	did.log.append("(low %d%%)" % (100.0 * float(did.get("low", 1.0))))
+	print("SHOTS tale %s | %s | %s | flags %d bag %s | %s" % [how, Realm.title(Me.d.level), " ".join(Me.d.boons), Me.d.flags.size(), str(Me.d.bag), " ".join(did.log)])
+	for b: String in did.bad:
+		print("SHOTS ERROR ", b)
+	get_tree().quit()
+
+
+## Pages of conversation:  talk DIR stage=town
+func _talk() -> void:
+	const PAGES := [["smith_1", 1, false], ["liu_true", 1, false], ["kneel_2", 1, true], ["arrive", 2, false], ["tao_2", 0, true], ["smith_mend", 1, false]]
+	if f == 1:
+		world.fight.state = "roam"
+		Me.course = "tale"
+	if f % 70 == 5 and i < PAGES.size():
+		var k: Talk = world.talk
+		k._go(PAGES[i][0])
+		k.line = mini(PAGES[i][1], Tale.node(PAGES[i][0]).say.size() - 1)
+		k._shown = 999.0
+		if PAGES[i][2]:
+			k.line = Tale.node(PAGES[i][0]).say.size() - 1
+			k._next()
+	if f % 70 == 69 and i < PAGES.size():
+		get_viewport().get_texture().get_image().save_jpg(args[1] + "/%d.jpg" % i, 0.95)
+		i += 1
+		if i == PAGES.size():
+			print("SHOTS talk ", i)
+			get_tree().quit()
+
+
+## Buying and tempering: only what can be paid for is offered, the price is taken once, the goods count.
+func _trade() -> Array:
+	var bad := []
+	Me.course = "tale"
+	Me.d = Me.FRESH.duplicate(true)
+	Me.d.flags = {"mended": true, "met_man": true}
+	Me.refresh()
+	var base := [float(Me.s.atk), float(Me.s.guard)]
+	var open := func(id: String) -> Array:
+		return (Tale.node(id).ask as Array).filter(func(a: Array) -> bool: return a[1] != "" and Tale.holds(a[2])).map(func(a: Array) -> String: return a[1])
+	if open.call("shop") != [] or open.call("smith_done") != []:
+		bad.append("offered to an empty purse")
+	Me.d.bag["stone"] = 200
+	if open.call("shop") != ["buy_pill", "buy_coin"]:
+		bad.append("shop offers %s" % str(open.call("shop")))
+	Tale.settle("buy_pill")
+	Tale.settle("buy_coin")
+	if Me.d.bag.stone != 158 or Me.d.bag.pill != 1 or float(Me.s.guard) != base[1] + 15.0 or open.call("shop") != ["buy_pill"]:
+		bad.append("bought %s" % str(Me.d.bag))
+	for want: String in ["smith_temper", "smith_temper_2", "smith_temper_3"]:
+		if open.call("smith_done") != [want]:
+			bad.append("smith offers %s, not %s" % [str(open.call("smith_done")), want])
+		Tale.settle(want)
+	if Me.d.bag.stone != 53 or Me.d.bag.temper != 3 or not open.call("smith_done").is_empty() or absf(float(Me.s.atk) - base[0] * 1.18) > 1.0:
+		bad.append("tempered %s atk %s from %s" % [str(Me.d.bag), str(Me.s.atk), str(base[0])])
+	return bad
+
+
+## Every model from four sides, row by row, turned 0, 90, 180, 270:  models DIR name,name,...
+func _models() -> void:
+	var names := args[2].split(",")
+	if f == 2:
+		var v := SubViewport.new()
+		v.size = Vector2i(1200, 300)
+		v.own_world_3d = true
+		v.msaa_3d = Viewport.MSAA_4X
+		v.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+		add_child(v)
+		var e := WorldEnvironment.new()
+		e.environment = Environment.new()
+		e.environment.background_mode = Environment.BG_COLOR
+		e.environment.background_color = Color(0.25, 0.28, 0.32)
+		e.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+		e.environment.ambient_light_color = Color.WHITE
+		e.environment.ambient_light_energy = 0.55
+		v.add_child(e)
+		var s := DirectionalLight3D.new()
+		s.rotation_degrees = Vector3(-45, 30, 0)
+		v.add_child(s)
+		var c := Camera3D.new()
+		c.projection = Camera3D.PROJECTION_ORTHOGONAL
+		c.size = 1.25
+		v.add_child(c)
+		c.look_at_from_position(Vector3(0, 4, 6), Vector3(0, 0.02, 0))
+		did["v"] = v
+		did["set"] = []
+	if f < 3:
+		return
+	var at := f % 8
+	if at == 3 and i < names.size():
+		for n: Node in did.set:
+			n.queue_free()
+		did.set = []
+		var where := "res://art/props/%s.glb" % names[i]
+		if not ResourceLoader.exists(where):
+			where = "res://art/people/%s.glb" % names[i]
+		for k in 4:
+			var m := (load(where) as PackedScene).instantiate() as Node3D
+			var mi := m.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
+			var box := mi.mesh.get_aabb()
+			var hold := Node3D.new()
+			var z := 1.0 / maxf(box.size.y, Vector2(box.size.x, box.size.z).length())
+			m.position = -box.get_center() * z
+			m.scale = Vector3.ONE * z
+			hold.position.x = (k - 1.5) * 1.22
+			hold.rotation_degrees.y = k * 90
+			hold.add_child(m)
+			did.v.add_child(hold)
+			did.set.append(hold)
+	if at == 7 and i < names.size():
+		did.v.get_texture().get_image().save_jpg(args[1] + "/%02d_%s.jpg" % [i, names[i]], 0.95)
+		i += 1
+		if i == names.size():
+			print("SHOTS models ", i)
+			get_tree().quit()
+
+
+## In the street: to the clear middle first, along it, then up to whoever is wanted.
+func _lane(w: Node3D, goal: Vector3) -> Vector3:
+	const MID := -0.4
+	var at: Vector3 = w.ground.to_local(w.hero.position)
+	var to: Vector3 = w.ground.to_local(goal)
+	var go := Vector3(to.x - at.x, 0, to.z - at.z)
+	if absf(go.x) > 1.0:
+		go = Vector3(0, 0, MID - at.z) if absf(at.z - MID) > 0.25 else Vector3(go.x, 0, 0)
+	return (w.ground.global_basis * go).normalized()

@@ -2,7 +2,7 @@ class_name Snd
 extends Node
 ## All sounds go through here. Names with several takes are picked from at random.
 
-const TAKES := {"whoosh": ["whoosh0", "whoosh1", "whoosh2"], "clang": ["clang0", "clang1", "clang2"], "hit": ["hit0", "hit1", "hit2"]}
+const TAKES := {"whoosh": ["whoosh0", "whoosh1", "whoosh2"], "clang": ["clang0", "clang1", "clang2"], "hit": ["hit0", "hit1", "hit2"], "step": ["step0", "step1", "step2", "step3"], "leaf": ["leaf0", "leaf1", "leaf2", "leaf3"]}
 
 var _lib := {}
 var _pool: Array[AudioStreamPlayer] = []
@@ -66,10 +66,21 @@ func music(n: String, db := -11.0) -> void:
 	t.tween_callback(func() -> void: _loop(_music, n, db) if n != "" else _music.stop())
 
 
+## A second layer under the wind: river, insects.
+func under(n: String, db: float) -> void:
+	var p := AudioStreamPlayer.new()
+	p.bus = "Sfx"
+	add_child(p)
+	_loop(p, n, db)
+
+
 func _loop(p: AudioStreamPlayer, n: String, db: float) -> void:
 	var s := _find(n)
 	if s is AudioStreamOggVorbis:
 		(s as AudioStreamOggVorbis).loop = true
+	elif s is AudioStreamWAV:
+		(s as AudioStreamWAV).loop_mode = AudioStreamWAV.LOOP_FORWARD
+		(s as AudioStreamWAV).loop_end = int((s as AudioStreamWAV).get_length() * (s as AudioStreamWAV).mix_rate)
 	p.stream = s
 	p.volume_db = db
 	p.play()

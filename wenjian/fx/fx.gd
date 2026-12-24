@@ -193,6 +193,6 @@ static func _fade() -> GradientTexture1D:
 
 
 static func _end(n: Node, seconds: float) -> void:
-	n.get_tree().create_timer(seconds, true, false, false).timeout.connect(func() -> void:
-		if is_instance_valid(n):
-			n.queue_free())
+	var t := n.create_tween()
+	t.tween_interval(seconds)
+	t.tween_callback(n.queue_free)

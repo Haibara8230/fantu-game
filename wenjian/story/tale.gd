@@ -1,0 +1,138 @@
+class_name Tale
+## Reads a chapter's data against the player's record. No pictures here.
+
+const TITLES := ["第一章　旧账"]
+
+
+## The chapter being played: a script with START, NODES, GOALS and SIDE.
+static func book() -> GDScript:
+	return books()[clampi(int(Me.d.chapter), 1, Lore.CHAPTERS) - 1]
+
+
+static func books() -> Array[GDScript]:
+	return [Ch1]
+
+
+static func title() -> String:
+	return TITLES[clampi(int(Me.d.chapter), 1, Lore.CHAPTERS) - 1]
+
+
+static func node(id: String) -> Dictionary:
+	return book().NODES[id]
+
+
+static func holds(c: Dictionary) -> bool:
+	for f: String in c.get("flag", []):
+		if not Me.d.flags.has(f):
+			return false
+	for f: String in c.get("no", []):
+		if Me.d.flags.has(f):
+			return false
+	for k: String in c.get("bag", {}):
+		if int(Me.d.bag.get(k, 0)) < int(c.bag[k]):
+			return false
+	for k: String in c.get("less", {}):
+		if int(Me.d.bag.get(k, 0)) >= int(c.less[k]):
+			return false
+	return true
+
+
+static func first(list: Array) -> String:
+	for q: Array in list:
+		if holds(q[0]):
+			return q[1]
+	return ""
+
+
+static func start(who: String) -> String:
+	return first(book().START.get(who, []))
+
+
+## What a node does to the record once its words have been read. Returns the lines to show for it.
+static func settle(id: String) -> Array[String]:
+	var n: Dictionary = book().NODES[id]
+	var out: Array[String] = []
+	for k: String in n.get("take", {}):
+		Me.d.bag[k] = maxi(0, int(Me.d.bag.get(k, 0)) - int(n.take[k]))
+	for k: String in n.get("give", {}):
+		Me.d.bag[k] = int(Me.d.bag.get(k, 0)) + int(n.give[k])
+		out.append("得到　%s" % Lore.ITEMS[k][0] + ("×%d" % n.give[k] if int(n.give[k]) > 1 else ""))
+	for f: String in n.get("set", []):
+		Me.d.flags[f] = true
+	if "mended" in n.get("set", []):
+		out.append("问尘　攻击加一成五")
+	var b: String = n.get("boon", "")
+	if b == "heart":
+		b = heart()
+	if b != "" and not Me.has(b):
+		Me.d.boons.append(b)
+		out.append("改命　%s" % Boons.ALL[b].name)
+	Me.refresh()
+	Me.write()
+	return out
+
+
+## The answers given to the drunk Taoist, most frequent first; ties go to the last answer.
+static func heart() -> String:
+	var got: Array = Me.d.flags.get("heart", [])
+	var best := "origin"
+	var most := 0
+	for k: String in got:
+		if got.count(k) >= most:
+			most = got.count(k)
+			best = k
+	return best
+
+
+static func answer(a: Array) -> void:
+	if a.size() > 3:
+		var h: Array = Me.d.flags.get("heart", [])
+		h.append(a[3])
+		Me.d.flags["heart"] = h
+
+
+## Every way through every node must end, and every name must exist. Used by the tests.
+static func faults() -> Array[String]:
+	var bad: Array[String] = []
+	if books().size() != Lore.CHAPTERS or TITLES.size() != Lore.CHAPTERS:
+		bad.append("chapters do not add up")
+	for b: GDScript in books():
+		bad.append_array(_faults(b))
+	bad.append_array(_faults(Ch2))      # written, not yet open
+	return bad
+
+
+static func _faults(from: GDScript) -> Array[String]:
+	var bad: Array[String] = []
+	for who: String in from.START:
+		for q: Array in from.START[who]:
+			if not from.NODES.has(q[1]):
+				bad.append("start %s -> %s" % [who, q[1]])
+		if not (from.START[who][-1][0] as Dictionary).is_empty():
+			bad.append("%s may have nothing to say" % who)
+	var seen := {}
+	for id: String in from.NODES:
+		var n: Dictionary = from.NODES[id]
+		for s: Array in n.say:
+			if not Lore.NAMES.has(s[0]):
+				bad.append("%s speaker %s" % [id, s[0]])
+		var on := [n.get("to", "")]
+		for a: Array in n.get("ask", []):
+			on.append(a[1])
+		for t: String in on:
+			seen[t] = true
+			if t != "" and not t.begins_with("@") and not from.NODES.has(t):
+				bad.append("%s -> %s" % [id, t])
+		for k: String in n.get("give", {}).keys() + n.get("take", {}).keys():
+			if not Lore.ITEMS.has(k):
+				bad.append("%s item %s" % [id, k])
+		var b: String = n.get("boon", "")
+		if b != "" and b != "heart" and not Boons.ALL.has(b):
+			bad.append("%s boon %s" % [id, b])
+	for who: String in from.START:
+		for q: Array in from.START[who]:
+			seen[q[1]] = true
+	for id: String in from.NODES:
+		if not seen.has(id):
+			bad.append("never reached: %s" % id)
+	return bad

@@ -2,6 +2,8 @@ class_name Fight
 extends Node
 ## Runs the battle: waves, who may strike, what a blow does. The scenery is `world`, the picture is `hud`.
 
+signal cleared               # an ambush, or the last wave of a story fight, is over
+
 var world: Node3D
 var hero: Hero
 var hud: Hud
@@ -9,7 +11,7 @@ var snd: Snd
 var foes: Array[Foe] = []
 var orbs: Array[Orb] = []
 var wave := -1
-var state := "still"        # still, fight, won, lost
+var state := "still"        # still, roam (story, foes may come), fight, won, lost
 var clock := 0.0
 var plan := {}              # waves and strength, from Book.trial
 var trial := 0
@@ -17,6 +19,7 @@ var gained := 0
 var count := 0              # hits landed, for 引雷
 var tally := {"dealt": 0.0, "taken": 0.0, "hits": 0, "crits": 0, "dodged": 0}
 var _gap := 0.0
+var _ambush := false
 var _stop := 0.0
 var _queue: Array = []      # delayed ground bursts: [time, foe, place, radius, power]
 
@@ -30,12 +33,40 @@ func begin(n := 1) -> void:
 	snd.music("battle")
 
 
+## A fight that belongs to the story: its waves are given and nothing is counted at the end.
+func stage(p: Dictionary) -> void:
+	plan = p
+	trial = 0
+	wave = -1
+	state = "fight"
+	_gap = 1.0
+	hero._defied = false
+	hero._shaded = false
+	snd.music("battle")
+
+
+## Foes come at once at the given places while the hero is walking about.
+func ambush(names: Array, places: Array, hp := 1.0, atk := 1.0) -> void:
+	plan = {"hp": hp, "atk": atk, "waves": [], "extra": 0}
+	trial = 0
+	wave = 1
+	if state != "roam":
+		state = "roam"
+	for i in names.size():
+		spawn(names[i], places[i % places.size()])
+	if "wolf" in names or "alpha" in names:
+		snd.play("howl", -10.0)
+	snd.music("battle")
+	_ambush = true
+
+
 func again(n: int) -> void:
 	wave = -1
 	clock = 0.0
 	gained = 0
 	tally = {"dealt": 0.0, "taken": 0.0, "hits": 0, "crits": 0, "dodged": 0}
 	hero._defied = false
+	hero._shaded = false
 	begin(n)
 
 
@@ -49,16 +80,25 @@ func _process(delta: float) -> void:
 		if q[0] <= 0.0:
 			_queue.erase(q)
 			_erupt(q)
-	if state != "fight":
+	if state != "fight" and state != "roam":
 		return
 	clock += delta
 	foes = foes.filter(func(f: Foe) -> bool: return is_instance_valid(f) and not f.dead)
 	_keep_apart(delta)
+	if state == "roam":
+		if _ambush and foes.is_empty():
+			_ambush = false
+			cleared.emit()
+		return
 	if foes.is_empty():
 		_gap -= delta
 		if _gap <= 0.0:
 			_gap = 2.2
 			wave += 1
+			if wave >= plan.waves.size() and plan.get("story", false):
+				state = "roam"
+				cleared.emit()
+				return
 			if wave >= plan.waves.size():
 				state = "won"
 				Me.d.trial = trial
@@ -73,7 +113,7 @@ func _process(delta: float) -> void:
 				names.append("wolf" if i % 2 == 0 else "wraith")
 			for i in names.size():
 				var at: Array = Book.STAIRS[i % 6] if names[i] in ["wolf", "alpha"] else Book.SPOTS[i % 4]
-				spawn(names[i], world.terrace.to_global(Vector3(at[0], 0, at[1])))
+				spawn(names[i], world.ground.to_global(Vector3(at[0], 0, at[1])))
 			if "wolf" in names:
 				snd.play("howl", -10.0)
 
@@ -99,7 +139,7 @@ func spawn(kind: String, at: Vector3) -> Foe:
 func call_wolves(n: int) -> void:
 	for i in n:
 		var side := Vector3(randf_range(-1, 1), 0, 7.2) if i % 2 == 0 else Vector3(-7.2, 0, randf_range(-1, 1))
-		spawn("wolf", world.terrace.to_global(side))
+		spawn("wolf", world.ground.to_global(side))
 
 
 ## Only so many may strike at once, or it stops being a fight and becomes a pile.
@@ -165,6 +205,8 @@ func around(at: Vector3, radius: float, power: float, push: float) -> int:
 func _land(f: Foe, power: float, push: float, heavy: bool, from := Vector3.INF) -> bool:
 	if not is_instance_valid(f) or f.dead:
 		return false
+	if Me.has("cold") and f.hp < f.full * 0.3:
+		power *= 1.6
 	var b := _roll(power, f.data.guard)
 	if not f.take(b, hero.position if from == Vector3.INF else from, push, heavy):
 		return false
@@ -190,7 +232,7 @@ func _land(f: Foe, power: float, push: float, heavy: bool, from := Vector3.INF) 
 
 ## Returns true when the blow really landed.
 func hurt_hero(who: Foe, power: float, from: Vector3) -> bool:
-	if state != "fight" or hero.dead:
+	if not state in ["fight", "roam"] or hero.dead or world.quiet():
 		return false
 	if hero.safe > 0.0:
 		if hero.dodge_reward():
@@ -216,7 +258,7 @@ func hurt_hero(who: Foe, power: float, from: Vector3) -> bool:
 
 ## 裂地: the stone bursts under whoever stands there.
 func crack(at: Vector3, wait: float) -> void:
-	get_tree().create_timer(wait, false).timeout.connect(func() -> void:
+	later(wait, func() -> void:
 		around(at, 1.15, 0.9, 1.5)
 		Fx.burst(world, at + Vector3(0, 0.1, 0), Color(0.8, 1.9, 2.2), 26, 6.0, 0.5, 0.07, Vector3.UP, 28)
 		Fx.dust(world, at, 8, 0.9, 2.4)
@@ -231,7 +273,7 @@ func shade(at: Vector3, body: Node3D) -> void:
 	b.global_position = at
 	b.rotation.y = body.rotation.y
 	Fx.warn(world, at, Vector2.ONE * 3.0, 0.5, false, 0.0, Color(0.10, 0.62, 0.85))
-	get_tree().create_timer(0.5, false).timeout.connect(func() -> void:
+	later(0.5, func() -> void:
 		b.queue_free()
 		around(at, 1.5, 1.3, 3.0)
 		Fx.burst(world, at + Vector3(0, 0.6, 0), Color(0.8, 1.9, 2.2), 34, 6.5, 0.45, 0.06, Vector3.UP, 90)
@@ -258,12 +300,17 @@ func _erupt(q: Array) -> void:
 
 func _fell(f: Foe) -> void:
 	hero.qi = minf(Me.s.qi, hero.qi + 12.0)
-	var xp := int(f.data.xp * (0.75 + 0.05 * trial))
+	var xp := int(f.data.xp * (0.75 + 0.05 * trial if trial > 0 else 1.0))
 	gained += xp
 	Me.gain(xp)
 	if Me.has("blood"):
 		hero.heal(0.10)
 	stop(0.09)
+	if Me.course == "tale":
+		var n := int(3 + f.data.xp * 0.12)
+		Me.d.bag["stone"] = int(Me.d.bag.get("stone", 0)) + n
+		hud.word(f.global_position + Vector3(0, 0.8, 0), "灵石 +%d" % n)
+	world.felled(f)
 	if f.data.get("boss", false):
 		Engine.time_scale = 0.25
 		_stop = 0.9
@@ -282,6 +329,13 @@ func _thunder(f: Foe) -> void:
 			var b := Book.blow(Me.s.atk, 1.4, q.data.guard, 0.0, 1.0, 1.0, randf())
 			tally.dealt += b.amount
 			q.take(b, at, 1.0)
+
+
+## Does something after a while, unless the fight is gone by then.
+func later(seconds: float, what: Callable) -> void:
+	var t := create_tween()
+	t.tween_interval(seconds)
+	t.tween_callback(what)
 
 
 func shake(a: float) -> void:

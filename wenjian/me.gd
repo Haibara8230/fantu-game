@@ -1,13 +1,15 @@
 extends Node
 ## The player's own record: stage, 修为, what was chosen, what was done. Autoloaded as `Me`.
 
-const PATH := "user://save.json"
-const FRESH := {"version": 1, "level": 0, "xp": 0, "boons": [], "trial": 0, "best": 0, "flags": {}, "bag": {}, "volume": 0.8, "music": 0.7, "full": false}
+const FILES := {"trial": "user://save.json", "tale": "user://tale.json"}      # 试剑 and the story are kept apart
+const FRESH := {"version": 1, "level": 0, "xp": 0, "boons": [], "trial": 0, "best": 0, "chapter": 1, "flags": {}, "bag": {}, "place": "", "volume": 0.8, "music": 0.7, "full": false}
+const SHARED := ["volume", "music", "full"]
 
 var d: Dictionary = FRESH.duplicate(true)
 var s := {}                 # stats as they stand now
 var next := {}              # what the next scene should open with
 var keep := true            # tests switch saving off
+var course := "trial"
 
 
 func _ready() -> void:
@@ -16,6 +18,36 @@ func _ready() -> void:
 	else:
 		read()
 	refresh()
+
+
+## Switches between 试剑 and the story. Settings come along.
+func use(c: String) -> void:
+	if c == course:
+		return
+	write()
+	var held := {}
+	for k: String in SHARED:
+		held[k] = d[k]
+	course = c
+	d = FRESH.duplicate(true)
+	if keep:
+		read()
+	d.merge(held, true)
+	refresh()
+
+
+## A short look at the other record, for the title page.
+func peek(c: String) -> Dictionary:
+	if c == course:
+		return d
+	if not keep or not FileAccess.file_exists(FILES[c]):
+		return FRESH
+	return sound(JSON.parse_string(FileAccess.get_file_as_string(FILES[c])))
+
+
+## 万剑归宗 has to be learnt first in the story.
+func knows(move: String) -> bool:
+	return move != "array" or course == "trial" or d.flags.has("swords")
 
 
 func has(boon: String) -> bool:
@@ -32,6 +64,15 @@ func refresh() -> void:
 		s.qi_regen *= 1.6
 	if has("clear"):
 		s.crit += 0.15
+	if d.flags.has("mended"):
+		s.atk = roundf(s.atk * 1.15)
+	s.atk = roundf(s.atk * (1.0 + 0.06 * clampi(int(d.bag.get("temper", 0)), 0, 3)))
+	if int(d.bag.get("coin", 0)) > 0:
+		s.guard += 15.0
+	if int(d.bag.get("charm", 0)) > 0:
+		s.hp = roundf(s.hp * 1.15)
+	if int(d.bag.get("knot", 0)) > 0:
+		s.hp = roundf(s.hp * 1.10)
 
 
 func gain(xp: int) -> void:
@@ -70,18 +111,19 @@ func begin_again() -> void:
 func write() -> void:
 	if not keep:
 		return
-	var f := FileAccess.open(PATH + ".new", FileAccess.WRITE)
+	var path: String = FILES[course]
+	var f := FileAccess.open(path + ".new", FileAccess.WRITE)
 	if f == null:
 		return
 	f.store_string(JSON.stringify(d, "\t"))
 	f.close()
-	DirAccess.rename_absolute(PATH + ".new", PATH)
+	DirAccess.rename_absolute(path + ".new", path)
 
 
 func read() -> void:
-	if not FileAccess.file_exists(PATH):
+	if not FileAccess.file_exists(FILES[course]):
 		return
-	d = sound(JSON.parse_string(FileAccess.get_file_as_string(PATH)))
+	d = sound(JSON.parse_string(FileAccess.get_file_as_string(FILES[course])))
 
 
 ## Takes whatever was in the file and returns a record that can be trusted.
@@ -102,5 +144,6 @@ static func sound(raw: Variant) -> Dictionary:
 			out[k] = v
 	out.level = clampi(out.level, 0, Realm.STAGES.size() - 1)
 	out.boons = out.boons.filter(func(b: Variant) -> bool: return b is String and Boons.ALL.has(b))
+	out.chapter = clampi(out.chapter, 1, Lore.CHAPTERS)
 	out.version = 1
 	return out

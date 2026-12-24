@@ -1,0 +1,32 @@
+shader_type spatial;
+render_mode diffuse_burley, specular_schlick_ggx, cull_back;
+// a slow river at night: dark, glossy, with long smears of lamplight
+uniform sampler2D noise : repeat_enable, filter_linear_mipmap;
+uniform vec3 deep : source_color = vec3(0.085, 0.215, 0.235);
+uniform vec3 sky : source_color = vec3(0.24, 0.28, 0.40);
+uniform vec3 glow : source_color = vec3(0.85, 0.42, 0.22);
+uniform vec2 flow = vec2(0.020, 0.004);
+uniform float chop = 1.0;
+varying vec3 wp;
+float h(vec2 p) {
+	return texture(noise, p * vec2(0.09, 0.17) + TIME * flow).r * 0.6
+		+ texture(noise, p * vec2(0.23, 0.42) - TIME * flow * 1.7).r * 0.28
+		+ texture(noise, p * vec2(0.71, 1.20) + TIME * flow * vec2(2.9, -3.0)).r * 0.12;
+}
+void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
+void fragment() {
+	vec2 p = wp.xz;
+	float e = 0.05;
+	float c = h(p);
+	vec3 n = normalize(vec3((c - h(p + vec2(e, 0.0))) * 1.5 * chop, 1.0, (c - h(p + vec2(0.0, e))) * 1.5 * chop));
+	NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
+	vec3 v = normalize(CAMERA_POSITION_WORLD - wp);
+	float f = 0.13 + 0.87 * pow(1.0 - clamp(dot(n, v), 0.0, 1.0), 3.0);   // seen from high up, so more sky than nature gives
+	vec3 r = reflect(-v, n);
+	float west = smoothstep(0.2, 0.95, dot(normalize(r.xz + vec2(1e-4)), normalize(vec2(-0.85, -0.52)))) * smoothstep(0.75, 0.2, r.y);
+	ALBEDO = deep * (0.7 + 0.6 * c);
+	EMISSION = mix(sky, glow, west) * f * 0.55 + sky * smoothstep(0.50, 0.72, c) * 0.10;
+	ROUGHNESS = 0.07;
+	SPECULAR = 0.65;
+	METALLIC = 0.0;
+}

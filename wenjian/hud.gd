@@ -12,13 +12,14 @@ var clean := false          # pictures of the scene without the interface
 var _font: Font
 var _brush: Font
 var _tex := {}
-var _nums: Array = []       # [world place, text, colour, size, age, sideways]
+var _nums: Array = []       # [world place, text, colour, size, age, sideways, row]
 var _say := ""
 var _say_t := 99.0
 var _title := ""
 var _title_t := 99.0
 var _end := 0               # 0 none, 1 won, 2 lost
 var _end_t := 0.0
+var _close: Array = []
 var _hurt := 0.0
 
 
@@ -33,13 +34,22 @@ func _ready() -> void:
 
 func number(at: Vector3, amount: float, crit: bool, mine := false) -> void:
 	var c := Color(1.0, 0.36, 0.28) if mine else (Color(1.0, 0.80, 0.30) if crit else PALE)
-	_nums.append([at, str(int(amount)), c, 46.0 if crit else (38.0 if mine else 31.0), 0.0, randf_range(-1, 1)])
+	_nums.append([at, str(int(amount)), c, 46.0 if crit else (38.0 if mine else 31.0), 0.0, randf_range(-1, 1), _row(at)])
 	if mine:
 		_hurt = 1.0
 
 
+## Numbers that rise from one spot stand on rows of their own; a later one starts lower, so it never catches up.
+func _row(at: Vector3) -> int:
+	var used := _nums.filter(func(n: Array) -> bool: return n[4] < 0.72 and (n[0] as Vector3).distance_to(at) < 1.3).map(func(n: Array) -> int: return n[6])
+	for r in 5:
+		if not r in used:
+			return r
+	return randi() % 5
+
+
 func word(at: Vector3, s: String) -> void:
-	_nums.append([at, s, Color(0.55, 0.95, 1.0), 38.0, 0.0, 0.0])
+	_nums.append([at, s, Color(0.55, 0.95, 1.0), 38.0, 0.0, 0.0, _row(at)])
 
 
 func say(s: String) -> void:
@@ -61,13 +71,24 @@ func _unhandled_input(e: InputEvent) -> void:
 	if e is InputEventKey and e.pressed and not e.echo and _end > 0 and _end_t > 0.8:
 		if e.physical_keycode in [KEY_ENTER, KEY_SPACE, KEY_KP_ENTER]:
 			get_viewport().set_input_as_handled()
+			if _end == 3:
+				Me.next = {}
+				get_tree().reload_current_scene()
+				return
 			fight.world.after(_end == 1)
 		elif e.physical_keycode == KEY_ESCAPE:
 			Me.next = {}
 			Engine.time_scale = 1.0
 			get_tree().reload_current_scene()
-	elif e is InputEventMouseButton and e.pressed and _end > 0 and _end_t > 2.0:
+	elif e is InputEventMouseButton and e.pressed and _end in [1, 2] and _end_t > 2.0:
 		fight.world.after(_end == 1)
+
+
+## The last page of a chapter; any key goes back to the title.
+func close_chapter(name_: String, line_: String) -> void:
+	_close = [name_, line_]
+	_end = 3
+	_end_t = 0.0
 
 
 func clear() -> void:
@@ -148,11 +169,16 @@ func _draw() -> void:
 		_bar(p - Vector2(42, 0), Vector2(84, 7), f.hp / f.full, f.ghost, Color(0.80, 0.16, 0.11))
 	for n: Array in _nums:
 		var u: float = n[4] / 0.95
-		var p := cam.unproject_position(n[0]) + Vector2(n[5] * (22.0 + 52.0 * u), -92.0 * (1.0 - pow(1.0 - u, 2.6)))
+		var p := cam.unproject_position(n[0]) + Vector2(n[5] * (22.0 + 52.0 * u), -92.0 * (1.0 - pow(1.0 - u, 2.6)) + 34.0 * n[6] - 40.0)
 		var grow := 1.0 + 0.55 * maxf(0.0, 1.0 - u * 9.0)
 		_text(n[1], p, n[3] * grow, Color(n[2], 1.0 - smoothstep(0.62, 1.0, u)))
+	if fight.world.talk.busy():
+		return
 	_self(h)
-	_skills(h, full)
+	if not fight.world.peace and not fight.world.talk.busy():
+		_skills(h, full)
+	if Me.course == "tale":
+		_tale(full, cam)
 	if is_instance_valid(boss) and not boss.dead:
 		var x := full.x * 0.5 - 330.0
 		_text(boss.data.name, Vector2(full.x * 0.5 - 26, 40), 32, PALE)
@@ -189,6 +215,8 @@ func _self(h: Hero) -> void:
 func _skills(h: Hero, full: Vector2) -> void:
 	var x := full.x * 0.5 - 250.0
 	for s: Array in SKILLS:
+		if not Me.knows(s[1]):
+			continue
 		var r: float = s[3]
 		x += r
 		var c := Vector2(x, full.y - 92.0)
@@ -217,12 +245,55 @@ func _skills(h: Hero, full: Vector2) -> void:
 		x += r + 18.0
 
 
+## Goals, the hint over whoever is near, and what is in the bag.
+func _tale(full: Vector2, cam: Camera3D) -> void:
+	var w: Node3D = fight.world
+	if w.talk.busy() or _end > 0:
+		return
+	var y := 60.0
+	var mark := Tale.first(Tale.book().GOALS)
+	for q: Array in [[mark, PALE, 24]] + (Tale.book().SIDE as Array).filter(func(s: Array) -> bool: return Tale.holds(s[0])).map(func(s: Array) -> Array: return [s[1], Color(0.70, 0.78, 0.80), 21]):
+		var s: String = q[0]
+		var l := _font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, q[2]).x
+		var x := full.x - 60.0 - l
+		draw_polygon(PackedVector2Array([Vector2(x - 110, y - 21), Vector2(full.x, y - 21), Vector2(full.x, y + 21), Vector2(x - 110, y + 21)]), PackedColorArray([Color(0, 0, 0, 0), Color(0.02, 0.03, 0.04, 0.66), Color(0.02, 0.03, 0.04, 0.66), Color(0, 0, 0, 0)]))
+		var g := Vector2(x - 24, y)
+		draw_colored_polygon(PackedVector2Array([g + Vector2(-7, 0), g + Vector2(0, -7), g + Vector2(7, 0), g + Vector2(0, 7)]), GOLD)
+		_text(s, Vector2(x, y), q[2], q[1], false)
+		y += 50.0
+	if Me.d.flags.has("smith_asked") and not Me.d.flags.has("mended"):
+		_text("妖狼牙　%d / 3" % mini(3, int(Me.d.bag.get("fang", 0))), Vector2(full.x - 60 - 150, y), 21, GOLD, false)
+	if not w.near.is_empty():
+		var p := cam.unproject_position(w.near.at)
+		var word := "E　" + String(w.near.word)
+		var l := _font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x
+		draw_rect(Rect2(p.x - l * 0.5 - 18, p.y - 21, l + 36, 42), Color(0.02, 0.03, 0.04, 0.78))
+		draw_rect(Rect2(p.x - l * 0.5 - 18, p.y - 21, l + 36, 42), Color(GOLD, 0.55), false, 1.5)
+		_text(word, p, 24, PALE)
+	var low: Array[String] = []
+	if int(Me.d.bag.get("stone", 0)) > 0:
+		low.append("灵石　%d" % int(Me.d.bag.stone))
+	if int(Me.d.bag.get("pill", 0)) > 0:
+		low.append("F　回春丹 ×%d" % int(Me.d.bag.pill))
+	if w.may_sit():
+		low.append("T　打坐突破")
+	for i in low.size():
+		_text(low[i], Vector2(60, 150 + i * 36), 22, GOLD, false)
+
+
 func _over(full: Vector2) -> void:
+	if _end == 3:
+		var b := smoothstep(0.3, 2.2, _end_t)
+		draw_rect(Rect2(Vector2.ZERO, full), Color(0.008, 0.011, 0.016, 0.94 * b))
+		_glyph(_close[0], full * 0.5 - Vector2(0, 60), 96, Color(0.92, 0.80, 0.48, b))
+		_text(_close[1], full * 0.5 + Vector2(0, 50), 28, Color(PALE, smoothstep(1.6, 2.8, _end_t)))
+		_text("回车 回标题", Vector2(full.x * 0.5, full.y - 90), 22, Color(PALE, 0.7 * smoothstep(2.6, 3.4, _end_t)))
+		return
 	var a := smoothstep(0.5, 1.6, _end_t)
 	draw_rect(Rect2(Vector2.ZERO, full), Color(0.01, 0.015, 0.02, 0.55 * a))
 	var c := full * 0.5 - Vector2(0, 90)
 	_glyph("胜" if _end == 1 else "败", c - Vector2(0, 40), 210, Color(0.92, 0.80, 0.48, a) if _end == 1 else Color(0.74, 0.18, 0.13, a))
-	_text("第%s问，过。" % han(fight.trial) if _end == 1 else "剑还在手里，人已经站不起来了。", c + Vector2(0, 118), 28, Color(PALE, a))
+	_text("" if fight.trial == 0 and _end == 1 else "第%s问，过。" % han(fight.trial) if _end == 1 else "剑还在手里，人已经站不起来了。", c + Vector2(0, 118), 28, Color(PALE, a))
 	var y: Dictionary = fight.tally
 	var part := minf(1.0, float(Me.d.xp) / Realm.need(Me.d.level))
 	_text("%s　修为 +%d" % [Realm.title(Me.d.level), fight.gained], c + Vector2(0, 172), 24, Color(PALE, a))
