@@ -157,11 +157,18 @@ static func render(ui) -> void:
 		landscape.location_id = location_id
 		landscape.terrain = location.terrain
 		landscape.spot_id = spot.id
-		landscape.custom_minimum_size.y = 148
+		var errands: Array[Dictionary] = session.Commissions.gathered_here(session) if "gather" in spot.actions else ([] as Array[Dictionary])
+		landscape.custom_minimum_size.y = 148 - 32 * mini(errands.size(), 2)
 		center.add_child(landscape)
 		if ui.scenery_enabled:
 			landscape.live(int(session.world.day))
 		center.add_child(ui.paragraph(spot.description if not str(spot.description).is_empty() else location.description, ui.INK))
+		# What a commission wants from here, and whether there is time to fetch it.
+		for errand: Dictionary in errands:
+			var spare := int(errand.left) - int(errand.back)
+			var lacking := "已经够数" if int(errand.short) == 0 else "还差%s %d 份" % [session.content.item(str(errand.item)).name, int(errand.short)]
+			var time := "回去交付要 %d 日，这里至多再留 %d 日" % [int(errand.back), spare] if spare >= 0 else "回去交付要 %d 日，已经赶不上了" % int(errand.back)
+			center.add_child(ui.paragraph("委托「%s」%s，限 %s：%s。" % [str(errand.title), lacking, Calendar.short_text(int(errand.deadline)), time], Color("#e39a82") if spare < 30 else ui.MUTED))
 	# The hall's own lineage comes first, above the everyday actions and the stays.
 	if "study" in spot.actions and not ui.preview_mode:
 		sect_choices(ui, center, false)

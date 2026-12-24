@@ -546,7 +546,7 @@ func _gather(rounds: int) -> String:
 		told.append_array(Fortune.after_gather(self))
 		var still := Commissions.short_of_goods(self)
 		for key: String in wanting:
-			if long_stay and not still.has(key) and player.quests.any(func(quest: Dictionary) -> bool: return str(quest.key) == key):
+			if long_stay and not still.has(key) and player.quests.any(func(quest: Dictionary) -> bool: return str(quest.key) == key and int(world.day) <= int(quest.deadline)):
 				told.append(log_event("gather_enough", {"item": str(wanting[key])}))
 				rounds = turn + 1
 		wanting = still

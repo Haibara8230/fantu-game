@@ -12,6 +12,7 @@ const NEVER := ["离开游戏", "退出", "来源", "许可", "作者"]
 var main
 var rng := RandomNumberGenerator.new()
 var tried := {}
+var covered := {}
 var problems := 0
 
 func _initialize() -> void:
@@ -172,7 +173,9 @@ func _act(step: int) -> String:
 	while above != null:
 		if above is ScrollContainer:
 			above.ensure_control_visible(chosen)
-			await process_frame
+			await _frames(3)
+			if not is_instance_valid(chosen):
+				return "gone"
 			break
 		above = above.get_parent()
 	if not is_instance_valid(chosen):
@@ -190,6 +193,11 @@ func _act(step: int) -> String:
 	# Something lies over it: a player could not click it either.
 	var under: Control = root.gui_get_hovered_control()
 	if not is_instance_valid(chosen) or under == null or under != chosen and not chosen.is_ancestor_of(under):
+		if is_instance_valid(chosen) and under != null:
+			var over := "%s under %s of %s (%s)" % [words, under.get_class(), str(under.get_path()).get_slice("/", 4) if under.get_path().get_name_count() > 4 else "-", main.current_screen()]
+			if not covered.has(over):
+				covered[over] = true
+				print("COVERED %d: %s at %s" % [step, over, at])
 		return await _act(step) if rng.randf() < 0.97 else "covered"
 	print("%d CLICK %s | %s" % [step, words, _state()])
 	for down: bool in [true, false]:

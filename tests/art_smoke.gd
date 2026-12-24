@@ -110,6 +110,7 @@ func _run() -> void:
 		main.session.player.location = location_id
 		main.render()
 		check(main.backdrop.texture.resource_path == ArtLibrary.fullscreen_location_path(location_id), location_id + " full-screen art reaches the place view")
+	_tags(main.session.content)
 	_scenery(main)
 	var frame: Dictionary = load("res://scripts/ui/ui_skin.gd").FRAME
 	check(main.window_style is StyleBoxTexture and main.window_style.get_minimum_size().y <= frame[SIDE_TOP] + frame[SIDE_BOTTOM] + 18.0 and main.window_style.get_minimum_size().y < main.window_style.texture.get_height() / 2.0, "painted frame does not impose image-sized minimums, only room for its border")
@@ -124,6 +125,17 @@ func _run() -> void:
 ## Every technique and 宝物 has a composed icon (art_library.gd): each archetype in each element and tier,
 ## each sect's handwritten art, each base in each tier and element, a 玉简; the parts are the vector art in
 ## assets/art/icons. The same kind shares one texture.
+## The tags of a place (place_view.gd) hang clear of one another, whichever of them the player may see.
+func _tags(content) -> void:
+	for id: String in content.locations:
+		var hung: Array = []
+		for spot: Dictionary in content.locations[id].get("spots", []):
+			if spot.has("tag"):
+				var at := Rect2(float(spot.tag[0]) * 1280.0, float(spot.tag[1]) * 720.0, 36.0, 24.0 * str(spot.name).length() + 20.0)
+				check(not hung.any(func(other: Rect2) -> bool: return other.intersects(at)), "at %s the tag %s hangs on another" % [id, spot.name])
+				hung.append(at)
+				check(at.end.y <= 720.0 and at.end.x <= 1280.0, "at %s the tag %s hangs inside the screen" % [id, spot.name])
+
 func _icons() -> void:
 	var game := Session.new()
 	game.new_game("图标", 5, ["metal", "wood", "fire"])

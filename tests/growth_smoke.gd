@@ -224,6 +224,13 @@ func _pacing() -> void:
 	long.player.location = "ridge"
 	long.set_item_count("ninglu_grass", 0)
 	long.player.quests = [{"key": "market:0:0", "kind": "gather", "board": "market", "item": "ninglu_grass", "count": 1, "days": 600, "deadline": int(long.world.day) + 600, "progress": 0, "reward": {"stones": 30, "xp": 0, "contribution": 0}}]
+	var errand: Dictionary = long.Commissions.gathered_here(long)[0]
+	check(int(errand.short) == 1 and int(errand.left) == 600 and int(errand.back) == long.path_days(long.path_to("market")), "the place tells what is lacking, how long is left and how far it is back")
+	# Enough picked after the day has passed is not called enough for it.
+	var late := Session.new()
+	late.restore(long.snapshot())
+	late.player.quests[0].deadline = int(late.world.day) + 1
+	check(not late.gather_long().contains("已经够数"), "a commission run out is not said to be filled")
 	var stay_from := int(long.world.day)
 	var stay_told: String = long.gather_long()
 	check(long.item_count("ninglu_grass") >= 1 and stay_told.contains("已经够数") and int(long.world.day) < stay_from + 30, "enough for the commission ends the stay (%s)" % stay_told)

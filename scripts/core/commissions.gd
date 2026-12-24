@@ -280,6 +280,19 @@ static func short_of_goods(s) -> Dictionary:
 			short[str(quest.key)] = str(quest.item)
 	return short
 
+## The commissions in hand after something that grows where the player stands: {"title", "item", "short" (how many
+## still wanting), "deadline", "left" (days until it), "back" (days on the road to where it is handed in)}.
+static func gathered_here(s) -> Array[Dictionary]:
+	var found: Array[Dictionary] = []
+	var here := str(s.player.location)
+	var table: Array = s.content.locations.get(here, {}).get("gather", {}).get("table", [])
+	for quest: Dictionary in s.player.get("quests", []):
+		if not quest.has("item") or not table.any(func(entry: Dictionary) -> bool: return str(entry.item) == str(quest.item)):
+			continue
+		var board := str(s.content.commission_data.boards[quest.board].location)
+		found.append({"title": str(text(s, quest).title), "item": str(quest.item), "short": maxi(0, int(quest.count) - s.pill_count(str(quest.item))), "deadline": int(quest.deadline), "left": int(quest.deadline) - int(s.world.day), "back": 0 if board == here else s.path_days(s.path_to(board))})
+	return found
+
 ## Whether a commission in hand still wants this enemy beaten, or something only such beasts leave.
 static func sought(s, enemy_id: String) -> bool:
 	if s.player.get("quests", []).any(func(quest: Dictionary) -> bool: return str(quest.get("enemy", "")) == enemy_id and int(quest.progress) < int(quest.count)):

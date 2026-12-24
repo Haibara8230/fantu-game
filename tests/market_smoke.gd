@@ -279,6 +279,9 @@ func _arbitrage() -> void:
 	var rich: Array[String] = []
 	var growing: Array[String] = []
 	var lasting: Array[String] = []
+	# One trader sent back to the first day for every good: a journey of its own each time took over a minute.
+	var trader := _game()
+	var first_day: Dictionary = trader.snapshot()
 	for from: String in MARKETS:
 		game.player.location = from
 		var goods: Array = game.content.locations[from].get("shop", [])
@@ -293,7 +296,9 @@ func _arbitrage() -> void:
 				var item_id := str(good.item)
 				if not str(game.content.item(item_id).category) in ["herb", "material", "pill"]:
 					continue
-				var trader := _game()
+				if not trader.restore(first_day):
+					check(false, "the trader starts over")
+					return
 				var profits: Array[int] = []
 				for trip: int in 4:
 					var done := _trip(trader, from, to, item_id)

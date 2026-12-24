@@ -612,6 +612,17 @@ func _run() -> void:
 	main.set_view("place")
 	main.select_spot("entrance")
 	await _shot("40a_trip_spot")
+	# The same with commissions to gather for: one with time to spare, one too late.
+	var in_hand: Array = s.player.quests.duplicate(true)
+	s.player.quests = [{"key": "market:0:0", "kind": "gather", "board": "market", "item": "huichun_grass", "count": 6, "days": 60, "deadline": int(s.world.day) + 50, "progress": 0, "reward": {"stones": 30, "xp": 0, "contribution": 0}}, {"key": "market:0:1", "kind": "gather", "board": "market", "item": "ninglu_grass", "count": 3, "days": 60, "deadline": int(s.world.day) + 4, "progress": 0, "reward": {"stones": 30, "xp": 0, "contribution": 0}}]
+	s.player.location = "ridge"
+	main.set_view("place")
+	main.select_spot("pines")
+	await _shot("40a2_gather_errands")
+	s.player.quests = in_hand
+	s.player.location = "wild"
+	main.set_view("place")
+	main.select_spot("entrance")
 	main.trip_go(func() -> String: return s.Expedition.begin(s, "valley"))
 	main.GainsCard.close(main)
 	main.trip_pick = "maple"

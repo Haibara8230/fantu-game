@@ -173,10 +173,13 @@ func _stays() -> void:
 ## its disciples, the inn's for the rest; each once, days apart, and what was begun is met again later.
 func _homes() -> void:
 	var content = _game().content
-	for home: Array in [["sect", "qingyun", 13], ["market", "", 8]]:
+	for home: Array in [["sect", "qingyun", 13, ""], ["market", "", 6, ""], ["market", "", 5, "yunxi_abode"]]:
 		var game := _game()
 		game.player.location = home[0]
 		game.player.affiliation = home[1]
+		# At the inn, or in the hut by the stream let for a year: what happens there differs.
+		if not str(home[3]).is_empty():
+			game.world.flags[home[3]] = true
 		game.player.stage = 1
 		game.player.stones = 50
 		Events.roll_home(game, 60)

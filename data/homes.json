@@ -971,6 +971,11 @@
    "conditions": [
     {
      "not": {
+      "flag": "yunxi_abode"
+     }
+    },
+    {
+     "not": {
       "affiliation": "qingyun"
      }
     },
@@ -1032,6 +1037,9 @@
    "weight": 4,
    "conditions": [
     {
+     "flag": "yunxi_abode"
+    },
+    {
      "not": {
       "affiliation": "qingyun"
      }
@@ -1082,6 +1090,9 @@
    "location": "market",
    "weight": 4,
    "conditions": [
+    {
+     "flag": "yunxi_abode"
+    },
     {
      "not": {
       "affiliation": "qingyun"
@@ -1141,6 +1152,11 @@
    "conditions": [
     {
      "not": {
+      "flag": "yunxi_abode"
+     }
+    },
+    {
+     "not": {
       "affiliation": "qingyun"
      }
     },
@@ -1193,6 +1209,11 @@
    "location": "market",
    "weight": 4,
    "conditions": [
+    {
+     "not": {
+      "flag": "yunxi_abode"
+     }
+    },
     {
      "not": {
       "affiliation": "qingyun"
