@@ -58,6 +58,11 @@ func _run() -> void:
 
 
 func _rules() -> void:
+	var pieces: Array = Snd.LORDS.values() + ["boss"]
+	for q: Array in Snd.SCORE.values():
+		pieces.append_array(q)
+	for n: String in pieces:
+		_check(ResourceLoader.exists("res://audio/%s.ogg" % n), "no music " + n)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 3
 	var d: Dictionary = Me.FRESH.duplicate(true)

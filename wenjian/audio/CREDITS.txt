@@ -6,3 +6,4 @@ draw, cloth Kenney RPG Audio, CC0 1.0
 growl, howl, whoosh, qi, boom           synthesised for this project
 step0-3, leaf0-3, river, night, anvil      synthesised for this project
 snow0-3.wav: 脚踩雪地，程序合成（自制）
+town, wood, snow, ash, ghost, salt, home, fight2, boss, founder .ogg   written for this project with ACE-Step 1.5 (MIT), run locally; trimmed and looped by hand-made script
