@@ -89,7 +89,7 @@ func _look() -> Vector3:
 
 
 func _title_view() -> bool:
-	if menu.page == "title" or menu.page == "settings" and fight.state == "still":
+	if menu.page in ["title", "chapters"] or menu.page == "settings" and fight.state == "still":
 		aim(Vector3(-2.6 + 0.5 * sin(_t * 0.11), 1.2, -0.4), 27.0 + 0.8 * sin(_t * 0.07))
 		focus = Vector3(0, 0, -4)
 		return true

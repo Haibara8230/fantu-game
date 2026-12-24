@@ -56,7 +56,9 @@ func open(p: String) -> void:
 				_items.append(["hold", "沈家剑阁"])
 			if tale.flags.has("ch1_done"):
 				_items.append(["trip", "云游　第%s程%s" % [Hud.han(int(tale.trip.done) + 1), "　续" if tale.trip.on else ""]])
-			_items.append(["tale_new", "第一章　旧账"])
+			if tale.place == "" and int(tale.chapter) == 1:
+				_items.append(["tale_new", "第一章　旧账"])
+			_items.append(["chapters", "选章"])
 			if int(tried.trial) > 0 or int(tried.level) > 0:
 				_items.append(["go", "试剑　续第%s问" % Hud.han(int(tried.trial) + 1)])
 			_items.append(["fresh", "试剑　从头"])
@@ -65,13 +67,26 @@ func open(p: String) -> void:
 			_items = [["resume", "继续"], ["settings", "设置"], ["leave", "回标题"], ["quit", "离开"]]
 			get_tree().paused = true
 		"settings":
-			_items = [["music", ""], ["volume", ""], ["full", ""], ["back", "返回"]]
+			_items = [["music", ""], ["volume", ""], ["full", ""], ["fine", ""], ["ease", ""], ["shake", ""], ["figures", ""], ["teach", ""], ["back", "返回"]]
+		"chapters":
+			_items = []
+			var at_: Dictionary = Me.peek("tale")
+			for i in range(1, Lore.CHAPTERS + 1):
+				var was: Dictionary = Me.lying(Me.MARK % i)
+				_items.append(["at_%d" % i, "%s　　%s" % [Tale.TITLES[i - 1], "从头" if i == 1 else (Realm.title(was.level) if not was.is_empty() else "借一身行装")]])
+				if at_.place != "" and int(at_.chapter) == i:
+					at = i - 1
+			var last: Dictionary = Me.lying(Me.LAST)
+			if not last.is_empty():
+				_items.append(["last", "回到先前　　第%s章　%s" % [Hud.han(int(last.chapter)), Realm.title(last.level)]])
+			_items.append(["home", "返回"])
 		"trip":
 			_items = []
 			_road.ready()
 		"self":
 			_items = []
 			_arts.ready()
+			world.fight.hud.did("self")
 			get_tree().paused = true
 		"choose":
 			_items = cards.map(func(c: String) -> Array: return [c, ""])
@@ -162,8 +177,16 @@ func _input(e: InputEvent) -> void:
 					_press(1)
 			KEY_ESCAPE:
 				if page == "pause": open("")
-				elif page == "settings": open(_back)
+				elif page == "settings":
+					_keep()
+					open(_back)
+				elif page == "chapters": open("title")
 		get_viewport().set_input_as_handled()
+
+
+func _keep() -> void:
+	Me.write()
+	Me.write_own()
 
 
 func _turn_leaf(n: int) -> void:
@@ -191,14 +214,33 @@ func _press(way: int) -> void:
 				"full":
 					Me.d.full = not Me.d.full
 					DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if Me.d.full else DisplayServer.WINDOW_MODE_WINDOWED)
+				"fine", "ease":
+					Me.d[id] = posmod(int(Me.d[id]) + way, 3)
+					Fine.apply(world, Me.d.fine)
+				"shake", "figures":
+					Me.d[id] = not Me.d[id]
+				"teach":
+					Me.d.learnt = [] if not Me.d.learnt.is_empty() else Lessons.ALL.keys()
 				"back":
-					Me.write()
+					_keep()
 					open(_back)
 			return
 	match id:
 		"tale":
 			Me.use("tale")
 			world.go(Me.d.place, {"tale": true})
+			page = ""
+		"chapters":
+			open("chapters")
+		"home":
+			open("title")
+		"last":
+			var was: Dictionary = Me.lying(Me.LAST)
+			Me.take_up(was)
+			world.go(Me.d.place if Me.d.place != "" else Tale.OPENS[int(Me.d.chapter) - 1], {"tale": true})
+			page = ""
+		"at_1", "at_2", "at_3", "at_4", "at_5", "at_6":
+			world.go(Tale.open_at(int(id.trim_prefix("at_"))), {"tale": true})
 			page = ""
 		"tale_on":
 			Me.use("tale")
@@ -274,10 +316,23 @@ func _draw() -> void:
 				_items[0][1] = "音乐　%d" % roundi(float(Me.d.music) * 10)
 				_items[1][1] = "音效　%d" % roundi(float(Me.d.volume) * 10)
 				_items[2][1] = "全屏　" + ("开" if Me.d.full else "关")
-			_list(Vector2(full.x * 0.5, full.y * 0.45), a)
+				_items[3][1] = "画质　" + Fine.NAMES[Me.d.fine]
+				_items[4][1] = "难度　" + String(Me.EASE[Me.d.ease][0])
+				_items[5][1] = "震屏　" + ("开" if Me.d.shake else "关")
+				_items[6][1] = "伤害数字　" + ("开" if Me.d.figures else "关")
+				_items[7][1] = "按键提示　" + ("学过了，再来一遍" if not Me.d.learnt.is_empty() else "开")
+				var tell: Dictionary = {"fine": "机器带不动时往下调：流畅、均衡、精细", "ease": "只管故事和云游里挨打有多疼。试剑人人一样", "teach": "第一次用到哪个键，屏幕下方会说一声"}
+				if at < _items.size() and tell.has(_items[at][0]):
+					_text(tell[_items[at][0]], Vector2(full.x * 0.5, full.y * 0.94), 22, Color(PALE, 0.75 * a))
+			_list(Vector2(full.x * 0.5, full.y * (0.45 if page == "pause" else 0.40)), a)
 			if page == "pause":
 				var got := (Me.d.boons as Array).map(func(b: String) -> String: return Boons.ALL[b].name)
 				_text("　".join(got) if not got.is_empty() else "尚未改命", Vector2(full.x * 0.5, full.y * 0.86), 21, Color(GOLD, a))
+		"chapters":
+			draw_rect(Rect2(Vector2.ZERO, full), Color(0.01, 0.015, 0.02, 0.70 * a))
+			_text("选章", Vector2(full.x * 0.5, full.y * 0.22), 96, Color(PALE, a), _brush, true, 0.06)
+			_list(Vector2(full.x * 0.5, full.y * 0.38), a)
+			_text("现在的进度会另存一份，随时可以“回到先前”。没读到的章节，借你一身合适的行装。", Vector2(full.x * 0.5, full.y * 0.94), 22, Color(PALE, 0.75 * a))
 		"trip":
 			_road.draw(full, a)
 		"hold":
@@ -384,13 +439,14 @@ func _seal(p: Vector2, a: float) -> void:
 
 
 func _list(p: Vector2, a: float) -> void:
+	var wide := 250.0 if page == "chapters" else 178.0
 	for i in _items.size():
 		var c := p + Vector2(0, i * 58)
 		var on := i == at
-		_spots.append(Rect2(c - Vector2(190, 27), Vector2(380, 54)))
+		_spots.append(Rect2(c - Vector2(wide + 12.0, 27), Vector2(wide * 2.0 + 24.0, 54)))
 		if on:
 			for s: float in [-1.0, 1.0]:
-				draw_colored_polygon(PackedVector2Array([c + Vector2(s * 178, 0), c + Vector2(s * 166, -6), c + Vector2(s * 154, 0), c + Vector2(s * 166, 6)]), Color(GOLD, a))
+				draw_colored_polygon(PackedVector2Array([c + Vector2(s * wide, 0), c + Vector2(s * (wide - 12.0), -6), c + Vector2(s * (wide - 24.0), 0), c + Vector2(s * (wide - 12.0), 6)]), Color(GOLD, a))
 		_text(_items[i][1], c, 32 if on else 28, Color(GOLD if on else PALE, a * (1.0 if on else 0.75)))
 
 

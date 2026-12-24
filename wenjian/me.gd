@@ -2,8 +2,12 @@ extends Node
 ## The player's own record: stage, 修为, what was chosen, what was done. Autoloaded as `Me`.
 
 const FILES := {"trial": "user://save.json", "tale": "user://tale.json"}      # 试剑 and the story are kept apart
-const FRESH := {"version": 1, "level": 0, "xp": 0, "boons": [], "trial": 0, "best": 0, "salt": 0, "chapter": 1, "flags": {}, "bag": {}, "gear": {"on": {}, "bag": []}, "place": "", "arts": {"known": {}, "on": {}}, "trip": {"on": false, "seed": 0, "trail": [], "next": -1, "hp": 1.0, "done": 0, "got": 0}, "hold": {"hall": 0, "forge": 0, "books": 0, "herbs": 0, "yard": 0, "crop": 0, "bless": "", "fought": [], "beaten": [], "tale": []}, "volume": 0.8, "music": 0.7, "full": false}
-const SHARED := ["volume", "music", "full"]
+const FRESH := {"version": 1, "level": 0, "xp": 0, "boons": [], "trial": 0, "best": 0, "salt": 0, "chapter": 1, "flags": {}, "bag": {}, "gear": {"on": {}, "bag": []}, "place": "", "arts": {"known": {}, "on": {}}, "trip": {"on": false, "seed": 0, "trail": [], "next": -1, "hp": 1.0, "done": 0, "got": 0}, "hold": {"hall": 0, "forge": 0, "books": 0, "herbs": 0, "yard": 0, "crop": 0, "bless": "", "fought": [], "beaten": [], "tale": []}, "volume": 0.8, "music": 0.7, "full": false, "fine": 2, "ease": 1, "shake": true, "figures": true, "learnt": []}
+const SHARED := ["volume", "music", "full", "fine", "ease", "shake", "figures", "learnt"]      # settings: they belong to the player, not to a story
+const OWN := "user://settings.json"
+const MARK := "user://tale_ch%d.json"        # the story as it stood when a chapter was opened
+const LAST := "user://tale_last.json"        # and as it stood before he turned back
+const EASE := [["从容", 0.60], ["寻常", 1.0], ["凌厉", 1.40]]
 
 var d: Dictionary = FRESH.duplicate(true)
 var s := {}                 # stats as they stand now
@@ -19,12 +23,20 @@ func _ready() -> void:
 		keep = false
 	else:
 		read()
+		read_own()
+		if d.full:
+			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
 	refresh()
 
 
 ## What part of a blow still reaches him.
 func mercy() -> float:
 	return 1.0 - 0.10 * mini(falls, 4) if course == "tale" else 1.0
+
+
+## And how hard the player wants them. 试剑 is the same for everybody.
+func ease_() -> float:
+	return EASE[d.ease][1] if course == "tale" else 1.0
 
 
 ## Switches between 试剑 and the story. Settings come along.
@@ -192,7 +204,9 @@ func rise(boon: String) -> void:
 
 func begin_again() -> void:
 	falls = 0
-	var held := {"best": d.best, "volume": d.volume, "music": d.music, "full": d.full}
+	var held := {"best": d.best}
+	for k: String in SHARED:
+		held[k] = d[k]
 	d = FRESH.duplicate(true)
 	d.merge(held, true)
 	d.salt = randi() % 1000000
@@ -210,6 +224,65 @@ func write() -> void:
 	f.store_string(JSON.stringify(d, "\t"))
 	f.close()
 	DirAccess.rename_absolute(path + ".new", path)
+
+
+## The settings lie in a file of their own.
+func write_own() -> void:
+	if not keep:
+		return
+	var out := {}
+	for k: String in SHARED:
+		out[k] = d[k]
+	var f := FileAccess.open(OWN + ".new", FileAccess.WRITE)
+	if f == null:
+		return
+	f.store_string(JSON.stringify(out, "\t"))
+	f.close()
+	DirAccess.rename_absolute(OWN + ".new", OWN)
+
+
+func read_own() -> void:
+	if not FileAccess.file_exists(OWN):
+		return
+	var raw: Variant = JSON.parse_string(FileAccess.get_file_as_string(OWN))
+	if raw is Dictionary:
+		var good := sound(raw)
+		for k: String in SHARED:
+			if raw.has(k):
+				d[k] = good[k]
+
+
+## Called when a chapter opens: from here it can be read again.
+func mark() -> void:
+	if keep and course == "tale":
+		write()
+		DirAccess.copy_absolute(FILES.tale, MARK % int(d.chapter))
+
+
+func marked(chapter: int) -> bool:
+	return keep and FileAccess.file_exists(MARK % chapter)
+
+
+## The story as it lies in one of those files; {} when there is none.
+func lying(path: String) -> Dictionary:
+	return sound(JSON.parse_string(FileAccess.get_file_as_string(path))) if keep and FileAccess.file_exists(path) else {}
+
+
+## Takes up another record of the story. What was in hand goes to LAST, so nothing is lost by turning back.
+func take_up(was: Dictionary) -> void:
+	use("tale")
+	write()
+	if keep and (d.place != "" or int(d.chapter) > 1):
+		DirAccess.copy_absolute(FILES.tale, LAST)
+	if was.is_empty():
+		begin_again()
+		return
+	falls = 0
+	for k: String in SHARED:
+		was[k] = d[k]
+	d = was
+	refresh()
+	write()
 
 
 func read() -> void:
@@ -241,5 +314,8 @@ static func sound(raw: Variant) -> Dictionary:
 	out.arts = Arts.sound(out.arts)
 	out.hold = Hold.sound(out.hold)
 	out.chapter = clampi(out.chapter, 1, Lore.CHAPTERS)
+	out.fine = clampi(out.fine, 0, 2)
+	out.ease = clampi(out.ease, 0, 2)
+	out.learnt = out.learnt.filter(func(l: Variant) -> bool: return l is String and Lessons.ALL.has(l))
 	out.version = 1
 	return out

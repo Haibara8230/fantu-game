@@ -84,6 +84,7 @@ func _ready() -> void:
 	if trip and not Trip.here(Me.d.trip).is_empty():
 		sky = Trip.sky(Trip.here(Me.d.trip))
 	Weather.over(self, sky)
+	Fine.apply(self, Me.d.fine)
 	cam = Camera3D.new()
 	cam.fov = CAM_FOV
 	cam.near = 2.0
@@ -373,6 +374,7 @@ func _unhandled_input(e: InputEvent) -> void:
 		return
 	if e.physical_keycode == KEY_E and not near.is_empty():
 		get_viewport().set_input_as_handled()
+		fight.hud.did("talk")
 		talk.begin(near.who)
 	elif e.physical_keycode == KEY_T and may_sit():
 		get_viewport().set_input_as_handled()
@@ -380,6 +382,7 @@ func _unhandled_input(e: InputEvent) -> void:
 
 
 func sit() -> void:
+	fight.hud.did("rise")
 	surge = 2.0
 	fight.snd.play("bell", -2.0, 0.8)
 	Fx.burst(self, hero.position + Vector3(0, 0.3, 0), Color(2.4, 1.9, 0.8), 80, 4.0, 1.4, 0.06, Vector3.UP, 30, 2.0)

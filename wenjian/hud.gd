@@ -23,6 +23,11 @@ var _end_t := 0.0
 var _close: Array = []
 var _got: Array = []        # [item, word, age]
 var _hurt := 0.0
+var _lesson := ""           # shown now
+var _lesson_t := 0.0
+var _rest := {}             # lesson: seconds until it may be said again
+var _strokes := 0
+var _from := Vector3.INF
 
 
 func _ready() -> void:
@@ -36,6 +41,9 @@ func _ready() -> void:
 
 
 func number(at: Vector3, amount: float, crit: bool, mine := false) -> void:
+	if not Me.d.figures:
+		_hurt = 1.0 if mine else _hurt
+		return
 	var c := Color(1.0, 0.36, 0.28) if mine else (Color(1.0, 0.80, 0.30) if crit else PALE)
 	_nums.append([at, str(int(amount)), c, 46.0 if crit else (38.0 if mine else 31.0), 0.0, randf_range(-1, 1), _row(at)])
 	if mine:
@@ -113,6 +121,74 @@ func clear() -> void:
 	boss = null
 
 
+## He has done what a lesson speaks of.
+func did(id: String) -> void:
+	if Lessons.off or not Lessons.ALL.has(id) or id in Me.d.learnt:
+		return
+	if id == "slash":
+		_strokes += 1
+		if _strokes < 4:
+			return
+	Me.d.learnt.append(id)
+	Me.write_own()
+	if _lesson == id:
+		_lesson = ""
+
+
+func _teach(real: float) -> void:
+	for k: String in _rest:
+		_rest[k] -= real
+	var w: Node3D = fight.world
+	var h := fight.hero
+	if Lessons.off or not fight.state in ["fight", "roam"] or w.quiet() or h.dead:
+		return
+	if _from == Vector3.INF:
+		_from = h.position
+	elif h.position.distance_to(_from) > 2.5:
+		did("walk")
+	_lesson_t += real
+	var st := {"foes": fight.foes.size(), "near": not w.near.is_empty(), "qi": h.qi, "will": h.will if Me.knows("array") else 0.0, "hp": h.hp / float(Me.s.hp),
+		"pill": int(Me.d.bag.get("pill", 0)), "threat": fight.foes.any(func(f: Foe) -> bool: return f.threat() != Vector3.ZERO), "sit": w.may_sit(),
+		"new": not Me.d.gear.on.is_empty() or not Me.d.arts.known.is_empty()}
+	if _lesson != "":
+		if _lesson_t > Lessons.LASTS:
+			_rest[_lesson] = Lessons.PAUSE
+			_lesson = ""
+		elif st.foes == 0 if _lesson == "dodge" else not Lessons.fits(_lesson, st, Me.d.learnt):      # the red light is gone sooner than one can read
+			_lesson = ""
+		return
+	var resting := (Me.d.learnt as Array) + _rest.keys().filter(func(k: String) -> bool: return _rest[k] > 0.0)
+	_lesson = Lessons.now(st, resting)
+	_lesson_t = 0.0
+
+
+## Key caps and a few words, above the skills.
+func _draw_lesson(full: Vector2) -> void:
+	if _lesson == "" or fight.world.quiet() or _end > 0:
+		return
+	var q: Array = Lessons.ALL[_lesson]
+	var a := smoothstep(0.0, 0.35, _lesson_t) * smoothstep(Lessons.LASTS, Lessons.LASTS - 0.8, _lesson_t)
+	var size := 27
+	var wide := 24.0 + _font.get_string_size(q[1], HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+	var caps := []
+	for k: String in q[0]:
+		var l := maxf(44.0, _font.get_string_size(k, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x + 26.0)
+		caps.append([k, l])
+		wide += l + 8.0
+	var y := full.y - 218.0
+	var x := full.x * 0.5 - wide * 0.5
+	draw_polygon(PackedVector2Array([Vector2(x - 130, y - 34), Vector2(x - 20, y - 34), Vector2(x + wide + 20, y - 34), Vector2(x + wide + 130, y - 34), Vector2(x + wide + 130, y + 34), Vector2(x + wide + 20, y + 34), Vector2(x - 20, y + 34), Vector2(x - 130, y + 34)]),
+		PackedColorArray([Color(0, 0, 0, 0), Color(0.02, 0.03, 0.04, 0.74 * a), Color(0.02, 0.03, 0.04, 0.74 * a), Color(0, 0, 0, 0), Color(0, 0, 0, 0), Color(0.02, 0.03, 0.04, 0.74 * a), Color(0.02, 0.03, 0.04, 0.74 * a), Color(0, 0, 0, 0)]))
+	for c: Array in caps:
+		var r := Rect2(x, y - 21, c[1], 40)
+		draw_rect(Rect2(r.position + Vector2(0, 4), r.size), Color(0, 0, 0, 0.5 * a))
+		draw_rect(r, Color(0.13, 0.16, 0.18, 0.95 * a))
+		draw_rect(r, Color(GOLD, a * (0.65 + 0.35 * sin(_lesson_t * 4.0))), false, 2.0)
+		_text(c[0], r.get_center(), 24, Color(PALE, a))
+		x += float(c[1]) + 8.0
+	_text(q[1], Vector2(x + 16, y), size, Color(PALE, a), false)
+
+
 ## The way a child counts, up to a thousand: 503 -> 五百零三, 310 -> 三百一十
 static func count(n: int) -> String:
 	if n < 100:
@@ -143,6 +219,7 @@ func _process(delta: float) -> void:
 	_say_t += real
 	_title_t += real
 	_end_t += real
+	_teach(real)
 	_hurt = move_toward(_hurt, 0.0, real * 2.2)
 	for n: Array in _nums:
 		n[4] += real
@@ -224,6 +301,7 @@ func _draw() -> void:
 	if fight.state == "fight":
 		_twists(full)
 	_self(h)
+	_draw_lesson(full)
 	if not fight.world.peace and not fight.world.talk.busy():
 		_skills(h, full)
 	if Me.course == "tale":

@@ -32,8 +32,21 @@ static func may_turn(d: Dictionary) -> bool:
 static func turn_page() -> String:
 	Me.d.chapter = int(Me.d.chapter) + 1
 	Me.d.place = OPENS[int(Me.d.chapter) - 1]
-	Me.write()
+	Me.mark()
 	return Me.d.place
+
+
+## Opens the book at a chapter: as he stood there the first time, or, where he has never been, as one usually stands there.
+static func open_at(chapter: int) -> String:
+	if chapter == 1:
+		Me.take_up({})
+		return OPENS[0]
+	if Me.marked(chapter):
+		Me.take_up(Me.lying(Me.MARK % chapter))
+		return Me.d.place if Me.d.place != "" else OPENS[chapter - 1]
+	Me.take_up({})
+	Skip.as_of(chapter - 1)
+	return turn_page()
 
 
 static func title() -> String:

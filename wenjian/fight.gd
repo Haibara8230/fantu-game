@@ -337,7 +337,7 @@ func hurt_hero(who: Foe, power: float, from: Vector3) -> bool:
 		return false
 	var atk: float = Book.FOES["elder"].atk if not is_instance_valid(who) else who.atk
 	var b := Book.blow(atk, power, Me.s.guard, 0.05, 1.5, randf(), randf())
-	b.amount = roundf(float(b.amount) * Me.mercy() * float(Me.s.tough))
+	b.amount = roundf(float(b.amount) * Me.mercy() * Me.ease_() * float(Me.s.tough))
 	tally.taken += b.amount
 	hero.take(b, from)
 	if twist("thirst") and is_instance_valid(who) and not who.dead:
@@ -465,7 +465,8 @@ func later(seconds: float, what: Callable) -> void:
 
 
 func shake(a: float) -> void:
-	world.jolt = maxf(world.jolt, a)
+	if Me.d.shake:
+		world.jolt = maxf(world.jolt, a)
 
 
 func stop(seconds: float) -> void:

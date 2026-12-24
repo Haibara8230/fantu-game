@@ -140,6 +140,7 @@ func act(slot: String) -> bool:
 	if m.has("will"):
 		will -= float(m.will)
 		lull = 4.5
+	fight.hud.did(slot)
 	var deep := Arts.force(Me.d.arts, art)
 	cool[slot] = float(m.get("cool", 0.0)) * float(Me.s.haste) / (deep if slot == "dodge" else 1.0)
 	if slot == "slash":
@@ -502,6 +503,7 @@ func pill() -> bool:
 	if n <= 0 or dead or hp >= float(Me.s.hp):
 		return false
 	Me.d.bag.pill = n - 1
+	fight.hud.did("pill")
 	heal(0.40)
 	fight.snd.play("bell", -10.0, 1.7)
 	return true

@@ -11,6 +11,11 @@ const VIEWS := [["wide", Vector3(0, 0.0, 0.6), 34.0], ["play", Vector3(-0.6, 0.7
 
 
 func _ready() -> void:
+	for a in args:
+		if a.begins_with("fine="):
+			Me.d.fine = int(a.trim_prefix("fine="))
+			Fine.apply.call_deferred(world, Me.d.fine)
+	Lessons.off = not "lessons" in args
 	process_mode = Node.PROCESS_MODE_ALWAYS      # the pause page must not stop the camera man
 	if args[0] == "hold":
 		var h: Node = load("res://capture_hold.gd").new()
@@ -340,14 +345,59 @@ func _save() -> void:
 		bad.append("begin again")
 	bad.append_array(_trade())
 	bad.append_array(_wardrobe())
+	bad.append_array(_pages())
 	print("SHOTS save ", "ok" if bad.is_empty() else "ERROR " + str(bad))
 	get_tree().quit()
+
+
+## Turning back to another chapter and forward again: nothing may be lost, and the settings stay.
+func _pages() -> Array:
+	var bad := []
+	for p: String in ["user://tale.json", Me.LAST, Me.MARK % 2, Me.MARK % 3, Me.MARK % 5]:
+		if FileAccess.file_exists(p):
+			DirAccess.remove_absolute(p)
+	Me.use("tale")
+	Me.begin_again()
+	Skip.as_of(1)
+	Me.d.bag["pill"] = 7
+	Me.d.ease = 2
+	Me.d.learnt = ["walk", "slash"]
+	Me.write_own()
+	if Tale.turn_page() != "pass" or not Me.marked(2):
+		bad.append("chapter two left no mark")
+	Me.d.level = 9
+	Me.d.place = "yard"
+	Me.write()
+	if Tale.open_at(5) != "tea" or Me.d.level != Skip.LEVEL[3] or not Me.marked(5) or Me.d.ease != 2:
+		bad.append("chapter five from nothing")
+	if Me.lying(Me.LAST).get("level", 0) != 9:
+		bad.append("what was in hand is lost")
+	if Tale.open_at(2) != "pass" or int(Me.d.bag.pill) != 7 or Me.d.level != Skip.LEVEL[0]:
+		bad.append("chapter two is not as it was")
+	if Tale.open_at(1) != "town" or Me.d.level != 0 or int(Me.d.chapter) != 1 or Me.d.learnt != ["walk", "slash"]:
+		bad.append("chapter one from the start")
+	if Me.lying(Me.LAST).get("chapter", 0) != 2:
+		bad.append("the last one should be chapter two")
+	Me.take_up(Me.lying(Me.LAST))
+	if int(Me.d.chapter) != 2 or int(Me.d.bag.pill) != 7:
+		bad.append("back to the last one")
+	Me.d.ease = 0
+	Me.d.learnt = []
+	Me.read_own()
+	if Me.d.ease != 2 or Me.d.learnt != ["walk", "slash"]:
+		bad.append("settings file")
+	for raw: Variant in [{"ease": 77, "fine": -3, "learnt": [3, "walk", "nope"], "shake": 4}, {"learnt": "x"}]:
+		var s: Dictionary = Me.sound(raw)
+		if not s.ease in [0, 1, 2] or not s.fine in [0, 1, 2] or not s.shake is bool or not s.learnt in [["walk"], []]:
+			bad.append("damaged settings %s" % str(raw))
+	DirAccess.remove_absolute(Me.OWN)
+	return bad
 
 
 ## Title, fight, pause, settings and back again, by the real keys.
 func _keys() -> void:
 	const STEPS := [
-		["title", KEY_UP], ["title", KEY_DOWN], ["title", KEY_DOWN], ["title", KEY_ENTER], ["", KEY_ESCAPE], ["pause", KEY_S], ["pause", KEY_ENTER],
+		["title", KEY_UP], ["title", KEY_DOWN], ["title", KEY_DOWN], ["title", KEY_ENTER], ["chapters", KEY_DOWN], ["chapters", KEY_ESCAPE], ["title", KEY_DOWN], ["title", KEY_DOWN], ["title", KEY_ENTER], ["", KEY_ESCAPE], ["pause", KEY_S], ["pause", KEY_ENTER],
 		["settings", KEY_LEFT], ["settings", KEY_ESCAPE], ["pause", KEY_ESCAPE], ["", KEY_C], ["self", KEY_C], ["", 0]]
 	if f == 1:
 		did["bad"] = []
@@ -361,9 +411,9 @@ func _keys() -> void:
 	var stopped: bool = s[0] in ["pause", "settings", "self"]
 	if world.menu.page != s[0] or get_tree().paused != stopped:
 		did.bad.append("step %d: page '%s' instead of '%s', paused %s" % [i, world.menu.page, s[0], get_tree().paused])
-	if i == 4 and (world.fight.state != "fight" or world.fight.trial != 1):
+	if i == 9 and (world.fight.state != "fight" or world.fight.trial != 1):
 		did.bad.append("no fight after Enter")
-	if i == 8 and not is_equal_approx(Me.d.music, 0.6):
+	if i == 13 and not is_equal_approx(Me.d.music, 0.6):
 		did.bad.append("music did not change: %s" % Me.d.music)
 	if s[1] != 0:
 		_key(s[1], true)
@@ -375,7 +425,7 @@ func _keys() -> void:
 
 
 func _menus() -> void:
-	const PAGES := ["title", "settings", "pause", "choose", "self", "worn", "road", "full", "bag", "arts", "won"]
+	const PAGES := ["title", "settings", "chapters", "pause", "choose", "self", "worn", "road", "full", "bag", "arts", "won"]
 	if f % 260 == 1 and i < PAGES.size():
 		get_tree().paused = false
 		Me.d.best = 6
@@ -505,16 +555,9 @@ func _tale() -> void:
 		Me.begin_again()
 		did["bad"] = Tale.faults()
 		did["log"] = []
-		if args[2].begins_with("c2"):
-			_as_if_first_is_done()
-		elif args[2].begins_with("c3"):
-			_as_if_second_is_done()
-		elif args[2].begins_with("c6"):
-			_as_if_fifth_is_done()
-		elif args[2].begins_with("c5"):
-			_as_if_fourth_is_done()
-		elif args[2].begins_with("c4"):
-			_as_if_third_is_done()
+		if args[2].begins_with("c"):                 # c4 before the skill: from chapter four on
+			Skip.as_of(int(args[2][1]) - 1, int(args[4]))
+			_open_place(Tale.turn_page())
 		else:
 			_open_place("town")
 		return
@@ -740,77 +783,6 @@ func _trip_over(how: String) -> void:
 	for b: String in did.bad:
 		print("SHOTS ERROR ", b)
 	get_tree().quit()
-
-
-## Chapter two alone, from where a player usually stands after the first.
-func _as_if_first_is_done() -> void:
-	Me.d.level = 5
-	Me.d.boons = ["gold", "edge", "leech"].filter(func(b: String) -> bool: return Boons.ALL.has(b))
-	Me.d.bag = {"token": 1, "pill": 2, "herb": 1, "charm": 1}
-	Me.d.flags = {"ch1_done": true, "spared": true, "swords": true, "mended": true}
-	Me.refresh()
-	_open_place(Tale.turn_page())
-
-
-## Chapter three alone: 金丹, some gear, the umbrella believed.
-func _as_if_second_is_done() -> void:
-	Me.d.chapter = 2
-	Me.d.level = 8
-	Me.d.boons = ["gold", "edge", "leech", "clear", "blood", "frost", "endless"].filter(func(b: String) -> bool: return Boons.ALL.has(b))
-	Me.d.bag = {"token": 1, "pill": 2, "half": 1, "knot": 1, "charm": 1, "white": 1}
-	Me.d.flags = {"ch1_done": true, "ch2_done": true, "spared": true, "believed": true, "swords": true, "mended": true, "han_owned": true}
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 5
-	for s: String in Gear.SLOTS:
-		Me.receive(Gear.make(s, 2, rng), null)
-	Me.refresh()
-	_open_place(Tale.turn_page())
-
-
-## As it usually is when the mountain is quiet again. ENDING 0 leaves the sword there, 1 lets the uncle go down.
-func _as_if_third_is_done() -> void:
-	Me.d.chapter = 3
-	Me.d.level = 11
-	Me.d.boons = ["gold", "edge", "clear", "blood", "frost", "endless", "split", "triple", "defy", "cold", "grand"]
-	Me.d.bag = {"token": 1, "pill": 3, "half": 1, "knot": 1, "charm": 1, "white": 1, "stone": 300}
-	Me.d.flags = {"ch1_done": true, "ch2_done": true, "ch3_done": true, "swords": true, "mended": true, "gu_home": true}
-	Me.d.flags.merge({"spared": true, "believed": true, "let_go": true} if int(args[4]) == 1 else {"killed": true, "refused": true, "sealed": true})
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 7
-	for s: String in Gear.SLOTS:
-		Me.receive(Gear.make(s, 3, rng), null)
-	Me.refresh()
-	_open_place(Tale.turn_page())
-
-
-func _as_if_fourth_is_done() -> void:
-	Me.d.chapter = 4
-	Me.d.level = 13
-	Me.d.boons = ["gold", "edge", "clear", "blood", "frost", "endless", "split", "triple", "defy", "cold", "grand", "thread", "borrow"]
-	Me.d.bag = {"token": 1, "pill": 3, "half": 1, "knot": 1, "charm": 1, "white": 1, "stone": 300}
-	Me.d.flags = {"ch1_done": true, "ch2_done": true, "ch3_done": true, "ch4_done": true, "blade_a": true, "c4_read": true, "swords": true, "mended": true, "gu_home": true}
-	Me.d.flags.merge({"spared": true, "believed": true, "let_go": true} if int(args[4]) == 1 else {"killed": true, "refused": true, "sealed": true})
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 7
-	for s: String in Gear.SLOTS:
-		Me.receive(Gear.make(s, 3, rng), null)
-	Me.refresh()
-	_open_place(Tale.turn_page())
-
-
-func _as_if_fifth_is_done() -> void:
-	Me.d.chapter = 5
-	Me.d.level = 15
-	Me.d.boons = ["gold", "edge", "clear", "blood", "frost", "endless", "split", "triple", "defy", "cold", "grand", "thread", "borrow", "name", "still"].filter(func(b: String) -> bool: return Boons.ALL.has(b))
-	Me.d.bag = {"token": 1, "pill": 3, "half": 1, "knot": 1, "charm": 1, "white": 1, "stone": 300}
-	Me.d.flags = {"ch1_done": true, "ch2_done": true, "ch3_done": true, "ch4_done": true, "ch5_done": true, "blade_a": true, "c4_read": true, "swords": true, "mended": true, "gu_home": true}
-	Me.d.flags.merge({"spared": true, "believed": true, "let_go": true, "c5_truth": true} if int(args[4]) == 1 else {"killed": true, "refused": true, "sealed": true, "c5_lie": true})
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 9
-	for s: String in Gear.SLOTS:
-		Me.receive(Gear.make(s, 4, rng), null)
-	Me.refresh()
-	_open_place(Tale.turn_page())
 
 
 ## Straight on; where something stands in the way, round it.
