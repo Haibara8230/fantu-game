@@ -117,6 +117,9 @@ func _ready() -> void:
 func act(slot: String) -> bool:
 	if dead or world.quiet() or (world.peace and slot != "dodge") or not Me.knows(slot):
 		return false
+	if is_instance_valid(seat):
+		seat.up()
+		return false
 	var art := Me.art(slot)
 	var k := art
 	if slot == "slash":
@@ -652,6 +655,8 @@ func _process(delta: float) -> void:
 	if Me.has("bowl") and _seen > 5.0:                     # 两副碗
 		hp = minf(Me.s.hp, hp + float(Me.s.hp) * 0.02 * delta)
 	if is_instance_valid(seat):
+		if _wish().length() > 0.1 and not world.quiet():
+			seat.up()
 		_vel = 0.0
 		_yaw = lerp_angle(_yaw, facing, 1.0 - exp(-delta * 8.0))
 		body.rotation.y = _yaw

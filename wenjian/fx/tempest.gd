@@ -48,6 +48,7 @@ func _ready() -> void:
 	fight.state = "roam"
 	hero.hp = Me.s.hp
 	hero.qi = Me.s.qi
+	hero.sit_down(hero.position + Vector3(0.12, 0, 1.0), true)          # he was sitting when it found him
 	fight.hud.title(Ordeal.NAMES[level])
 	fight.hud.say(Ordeal.OPENS[level])
 	fight.snd.music("battle")
@@ -77,6 +78,8 @@ func _process(delta: float) -> void:
 	if hero.hp <= 1.0:
 		_fail()
 		return
+	if _t < 1.7 and _t + delta >= 1.7:
+		hero.get_up()
 	_t += delta
 	_disc.position = _disc.position.lerp(Vector3(hero.position.x, 0.05, hero.position.z), 1.0 - exp(-delta * 1.2))
 	for q: Array in spots.duplicate():

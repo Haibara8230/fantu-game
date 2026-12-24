@@ -224,7 +224,7 @@ func _run() -> void:
 		var pick: String = world.menu.cards[randi() % world.menu.cards.size()]
 		world.menu.page = ""
 		world.menu.chosen.emit(pick)
-	elif fi.state in ["won", "lost"] and fi.hud._end_t > 1.0:
+	elif fi.state in ["won", "lost"] and fi.hud._end_t > 1.0 and not world.quiet():
 		did.log.append("%d:%ds,%d%%" % [fi.trial, fi.clock, 100.0 * fi.hero.hp / float(Me.s.hp)])
 		if fi.state == "lost" or fi.trial >= int(args[4]):
 			print("SHOTS run ended %s at trial %d, %s, %s | %s" % [fi.state, fi.trial, Realm.title(Me.d.level), " ".join(Me.d.boons), " ".join(did.log)])
@@ -232,7 +232,7 @@ func _run() -> void:
 			return
 		var was := fi.trial
 		world.after(true)
-		if world.menu.page == "" and fi.trial != was + 1:
+		if not world.quiet() and fi.trial != was + 1:
 			print("SHOTS ERROR did not go on from ", was)
 	if t > 1500.0:
 		print("SHOTS ERROR run stuck in trial %d wave %d state %s" % [fi.trial, fi.wave, fi.state])
@@ -741,8 +741,18 @@ func _ordeal() -> void:
 		did["what"] = w.ordeal._what
 	elif not did.has("end"):
 		did["end"] = did.here
-	if did.has("end") and did.here > float(did.end) + 1.0 or did.here > 120.0:
-		print("SHOTS ordeal %d %s in %d s, hits %d, low %d%%, last %s, page '%s', %s xp %d" % [did.lvl, "stood" if int(Me.d.level) > int(did.lvl) else "thrown", did.here, did.hits, 100.0 * float(did.low), did.what, w.menu.page, JSON.stringify(Me.d.ordeal), int(Me.d.xp)])
+		did["page"] = ""
+	if did.has("end") and w.menu.page == "choose":
+		did["page"] = "choose"
+		did["read"] = float(did.get("read", 0.0)) + get_process_delta_time()
+		if did.read > 1.2:
+			var pick: String = w.menu.cards[0]
+			w.menu.page = ""
+			w.menu.chosen.emit(pick)
+	if did.has("end") and did.here > float(did.end) + 9.0 or did.here > 120.0:
+		if is_instance_valid(w.hero.seat) or w.close != 1.0 or w.quiet():
+			print("SHOTS ERROR still sitting")
+		print("SHOTS ordeal %d %s in %d s, hits %d, low %d%%, last %s, page '%s', %s xp %d" % [did.lvl, "stood" if int(Me.d.level) > int(did.lvl) else "thrown", did.here, did.get("hits", 0), 100.0 * float(did.low), did.get("what", "none"), did.get("page", ""), JSON.stringify(Me.d.ordeal), int(Me.d.xp)])
 		if JSON.stringify(Me.sound(JSON.parse_string(JSON.stringify(Me.d))).ordeal) != JSON.stringify(Me.d.ordeal):
 			print("SHOTS ERROR the ordeal does not survive the file")
 		get_tree().quit()

@@ -19,6 +19,7 @@ var _chest: Array[int] = []
 var _was: Array[Vector3] = []
 var _fell := 0.76
 var _t := 0.0
+var _blade := -1             # when it hangs in the air
 
 
 ## `lotus`: hands in the lap and not on the knees; `long`: a robe down to
@@ -40,6 +41,8 @@ static func down(host: Node, body_: Node3D, anim_: AnimationPlayer, lotus := fal
 
 
 func up() -> void:
+	if want > 0.0:
+		seconds = 0.5
 	want = 0.0
 
 
@@ -100,9 +103,12 @@ func _measure(lotus: bool, long: bool) -> void:
 			if long and r == 3:
 				after = -out - Vector3(0, 0.12, 0)
 			_bend(at[b], before, after, line[r])
-	# across the knees, or beside him: its blade runs along the bone's y
+	# across the knees, upright in the air behind him, or beside him: its blade runs along the bone's y
 	if at.has("Sword") and lap:
 		_bend(at.Sword, _to[at.Sword].basis.y, Vector3(-1.0, 0.0, 0.12), Vector3(0.52, 0.27, 0.24) * size)
+	elif at.has("Sword") and lotus:
+		_blade = at.Sword
+		_bend(_blade, _to[_blade].basis.y, Vector3(0.0, -1.0, 0.0), Vector3(0.0, 1.78, -0.42) * size)
 	elif at.has("Sword"):
 		var i: int = at.Sword
 		_bend(i, _to[i].basis.y, Vector3(0.16, 0.0, 1.0), Vector3(-0.66, 0.035, -0.45) * size)
@@ -167,6 +173,8 @@ func _process(delta: float) -> void:
 	for n in _chest.size():
 		var i: int = _chest[n]
 		skel.set_bone_pose_position(i, skel.get_bone_pose_position(i) + Vector3(0, up_ * (n + 1) * 0.4, 0))
+	if _blade >= 0:
+		skel.set_bone_pose_position(_blade, skel.get_bone_pose_position(_blade) + Vector3(0, 0.035 * sin(_t * 1.3) * u, 0))
 	for i in carried.size():
 		if is_instance_valid(carried[i]):
 			carried[i].position = _was[i] - Vector3(0, _fell * u, 0)

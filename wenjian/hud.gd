@@ -270,6 +270,8 @@ func _process(delta: float) -> void:
 	_title_t += real
 	_end_t += real
 	_teach(real)
+	var away: bool = is_instance_valid(fight.world.trance) and not fight.world.trance.through
+	modulate.a = move_toward(modulate.a, 0.0 if away else 1.0, real * 2.5)
 	_hurt = move_toward(_hurt, 0.0, real * 2.2)
 	for n: Array in _nums:
 		n[4] += real
@@ -530,7 +532,7 @@ func _tale(full: Vector2, cam: Camera3D) -> void:
 	if w.may_sit():
 		low.append("T　打坐突破")
 	for i in low.size():
-		_text(low[i], Vector2(60, 150 + i * 36), 22, GOLD, false)
+		_text(low[i], Vector2(178, 134 + i * 34), 22, GOLD, false)
 
 
 func _over(full: Vector2) -> void:

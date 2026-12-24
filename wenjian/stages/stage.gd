@@ -12,6 +12,9 @@ var cam: Camera3D
 var cam_dist := 17.5
 var env: Environment
 var focus := Vector3.ZERO
+var close := 1.0               # how near the camera goes for a while; see fx/trance.gd
+var _rapt := false             # breaking through
+var trance: Trance
 var _hearth := Vector3.INF     # the fire they sit by; then the camera looks there
 var solids: Array[Vector3] = []   # x, z, radius in world space
 var embers: Array[OmniLight3D] = []
@@ -162,20 +165,26 @@ func _travel() -> void:
 	q.who = id
 
 
-## Night falls, there is a fire, and they sit down on two sides of it.
-func _by_the_fire() -> void:
+## The best place to sit within `reach`: bare ground all round it and nothing tall between it and the eye.
+func room_to_sit(reach: float) -> Vector3:
 	var best := hero.position
-	var most := -1
-	for i in 30:
-		var a := TAU * i / 30.0
-		var p := hold_in(hero.position + Vector3(sin(a), 0, cos(a) * 0.8) * (0.4 + 2.6 * fposmod(i * 0.37, 1.0)), 1.2)
-		var free := 0
-		for k in 10:
-			var w := p + Vector3(sin(TAU * k / 10.0), 0, cos(TAU * k / 10.0)) * 1.5
-			free += int(hold_in(w, 0.3).distance_to(Vector3(w.x, 0, w.z)) < 0.15)
+	var most := -99.0
+	for i in 41:
+		var a := TAU * i / 40.0
+		var p := hero.position if i == 40 else hold_in(hero.position + Vector3(sin(a), 0, cos(a) * 0.8) * (0.4 + (reach - 0.4) * fposmod(i * 0.37, 1.0)), 1.2)
+		var free := -0.35 * p.distance_to(hero.position)
+		for k in 16:
+			var w := p + (Vector3(sin(TAU * k / 10.0), 0, cos(TAU * k / 10.0)) * 1.5 if k < 10 else Vector3(-0.8 + 0.8 * (k % 3), 0, 2.2 + 0.9 * ((k - 10) / 3)))
+			free += float(hold_in(w, 0.3).distance_to(Vector3(w.x, 0, w.z)) < 0.15)
 		if free > most:
 			most = free
 			best = p
+	return best
+
+
+## Night falls, there is a fire, and they sit down on two sides of it.
+func _by_the_fire() -> void:
+	var best: Vector3 = room_to_sit(3.0)
 	var fire := Campfire.light(self, best)
 	hero.position = hold_in(best + Vector3(-1.05, 0, -0.42))
 	hero.sit_down(best)
@@ -296,7 +305,7 @@ func _live(_delta: float) -> void:
 
 ## True while the player is reading or choosing and nobody should move.
 func quiet() -> bool:
-	return talk.busy() or menu.page != "" or _leaving
+	return _rapt or talk.busy() or menu.page != "" or _leaving
 
 
 ## Whatever stands between the camera and the hero turns to glass.
@@ -447,12 +456,29 @@ func after_ordeal(won: bool) -> void:
 
 
 func _ascend() -> void:
+	if _rapt:
+		return
 	fight.hud.did("rise")
+	_rapt = true
+	var great := Ordeal.NAMES.has(int(Me.d.level))
+	trance = Trance.begin(self, great)
+	trance.risen.connect(_risen.bind(great))
+	trance.over.connect(_choose_boon)
+
+
+func _risen(great: bool) -> void:
 	surge = 2.0
 	fight.snd.play("bell", -2.0, 0.8)
 	Fx.burst(self, hero.position + Vector3(0, 0.3, 0), Color(2.4, 1.9, 0.8), 80, 4.0, 1.4, 0.06, Vector3.UP, 30, 2.0)
-	Fx.warn(self, hero.position, Vector2.ONE * 5.0, 1.2, false, 0.0, Color(0.85, 0.62, 0.20))
+	Fx.dust(self, hero.position, 14 if great else 8, 1.2, 3.4)
+	fight.shake(0.22 if great else 0.10)
+	if great:
+		fight.snd.play("boom", -7.0, 0.7)
 	Me.rise("")
+
+
+func _choose_boon() -> void:
+	_rapt = false
 	var rng := RandomNumberGenerator.new()
 	rng.randomize()
 	var three := Boons.offer(Me.d.boons, Me.d.level, rng)
@@ -501,7 +527,7 @@ func _move_camera(k: float) -> void:
 	if _title_view():
 		return
 	focus = focus.lerp(_look() if _hearth == Vector3.INF else _hearth + Vector3(0, 0, 0.9), k)
-	aim(focus + Vector3(0, 0.7, 0), cam_dist)
+	aim(focus + Vector3(0, 0.7, 0), cam_dist * close)
 	if jolt > 0.0:
 		cam.position += cam.global_basis * Vector3(sin(_t * 71.0), sin(_t * 93.0 + 1.0), 0) * jolt
 
@@ -833,6 +859,8 @@ func enter(n: int) -> void:
 
 ## The result has been read. Rise if there is enough 修为, otherwise straight on.
 func after(won: bool) -> void:
+	if _rapt:
+		return
 	if menu.page != "":
 		return
 	if not won and trip:
