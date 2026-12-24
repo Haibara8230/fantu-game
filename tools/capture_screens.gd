@@ -217,6 +217,16 @@ func _run() -> void:
 		await create_timer(1.2).timeout
 		await _shot("02h_scene_%s" % told[0])
 		main.session.pending_event = {}
+	# Who is met with a blade in hand: beaten and waiting, come for a brother, come for the reward.
+	main.session.player.location = "ridge"
+	for met: Array in [["victory_terms", "rogue"], ["victory_terms", "shui_fei"], ["victory_terms", "mo_tan"], ["victory_terms", "zhui_bing"], ["grudge_ambush", "rogue"], ["bounty_hunter", "zhui_bing"]]:
+		main.session.pending_event = {"id": met[0], "day": int(main.session.world.day), "values": {"enemy": met[1], "foe": str(main.session.content.enemies[met[1]].name), "words": str(main.session.content.feuds.causes.comrade), "pay": "60", "bounty": "300", "grudge": "shot"}}
+		main.session.world["grudges"] = [{"id": "shot", "enemy": met[1], "name": "拦路劫修", "cause": "comrade", "region": "tiannan", "since": 0}]
+		main.scene_step = 0
+		main.render()
+		await create_timer(1.0).timeout
+		await _shot("02j_%s_%s" % met)
+		main.session.pending_event = {}
 	main.session.player.location = "town"
 	# One line for each feeling drawn beside a speaker.
 	for told: Array in [["sweat", "ye_dry"], ["angry", "ye_dry"], ["shy", "lu_debt"], ["laugh", "wr_maps"], ["sigh", "eve_pei"], ["startle", "wr_jar"], ["think", "wr_maps"], ["glad", "lu_debt"], ["down", "lu_fail"]]:

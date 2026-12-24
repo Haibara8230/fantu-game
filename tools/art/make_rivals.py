@@ -121,7 +121,24 @@ def bun_cloth(b, cloth, dark):
     b.shape([(-22, 4), (-44, 12), (-54, 34), (-38, 29), (-18, 12)], cloth, [([(-42, 14), (-54, 36), (-34, 25)], dark)])
     b.line([(-22, -1), (-8, 2), (5, -3)], 1.4)
 
+def hood(b, cloth, dark, light):
+    """Pulled forward over hair and brow; the face looks out of its shadow."""
+    b.shape([(-10, -4), (2, -20), (20, -22), (32, -8), (30, 6), (14, 8), (-4, 12)], (24, 18, 26), line=0, alpha=190)
+    b.shape([(-36, 56), (-46, 40), (-42, 12), (-42, -14), (-30, -38), (-8, -50), (14, -46), (30, -30), (38, -8), (33, -5), (22, -17), (6, -20), (-7, -8), (-10, 14), (-6, 34), (6, 50), (-14, 60)], cloth,
+        [([(-40, 60), (-50, 36), (-46, -10), (-32, -34), (-28, 0), (-24, 40)], dark), ([(2, -50), (22, -42), (36, -18), (18, -32)], light)], 2.0)
+    b.line([(-8, -46), (-20, -22), (-20, 10), (-28, 44)], 1.3, dark); b.line([(24, -34), (8, -30), (-10, -14)], 1.1, dark)
+
+def dyed(hue, sat, val, trim, trim_sat=1.0, trim_val=1.0):
+    """The black robe in a colour, its red trim in another."""
+    def change(h, s, v):
+        if red(h, s, v): return trim, s * trim_sat, v * trim_val
+        if s < .22 and v < .4: return hue, sat, v * val
+    return change
+
 RIVALS = {
+    "shui_fei": ("rogue", dyed(204, .46, 1.45, 34, .5, 1.25), lambda b, c, x, y: head_cloth(b, rgb("#c7b48a"), rgb("#97845d"))),
+    "mo_tan": ("rogue", dyed(272, .34, 1.05, 286, .7, .95), lambda b, c, x, y: hood(b, rgb("#2f2838"), rgb("#1f1a27"), rgb("#4b3f5b"))),
+    "xuesha_tu": ("rogue", dyed(354, .66, 1.75, 42, .78, 1.2), lambda b, c, x, y: hood(b, rgb("#6c2024"), rgb("#4a1418"), rgb("#8d2f32"))),
     "disciple": ("cultivator_qingyun_male", hemp, lambda b, c, x, y: bun_cloth(b, rgb("#7d8fa6"), rgb("#566679"))),
     "zhui_bing": ("rogue", reds_to(212, .82, .95), lambda b, c, x, y: straw_hat(b, rgb("#5a5148"), rgb("#3f3833"), rgb("#7b7064"))),
     "guzhong_jie": ("rogue", valley, lambda b, c, x, y: wolf_pelt(b)),

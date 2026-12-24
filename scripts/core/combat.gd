@@ -2492,6 +2492,7 @@ static func _win(s, brushed: bool = false) -> String:
 	var grudge_id := str(s.battle.get("grudge", ""))
 	var wanted_key := str(s.battle.get("wanted", ""))
 	var hunter := bool(s.battle.get("hunter", false))
+	var fought_at := str(s.battle.get("place", ""))
 	s.record_kill(enemy_id)
 	s.record_deed("duel")
 	s.record_deed("win:" + enemy_id)
@@ -2512,7 +2513,7 @@ static func _win(s, brushed: bool = false) -> String:
 		message += " " + s.Feuds.caught(s, wanted_key)
 	elif series_id.is_empty() and npc.is_empty():
 		# A named person's fate belongs to their story; a nameless road outlaw's to the player.
-		message = _with_milestones(message, [s.Feuds.offer_terms(s, enemy_id)])
+		message = _with_milestones(message, [s.Feuds.offer_terms(s, enemy_id, fought_at)])
 	# A defeated regional threat changes the world; the journey itself continues.
 	var flag: String = enemy.get("world_flag", "")
 	if not flag.is_empty() and not s.has_flag(flag):

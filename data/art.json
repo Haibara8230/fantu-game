@@ -236,7 +236,7 @@
     "disciple": {"texture": "res://assets/art/rival_atlas_v2.png", "columns": 3, "rows": 2, "frames": {"idle": 0, "prepare": 1, "attack": 2, "cast": 3, "hit": 4, "guard": 5}, "faces_right": true, "height_ratio": 0.85, "preferred": "res://assets/art/actors/disciple.png", "sect_look": "res://assets/art/actors/cultivator_%s_%s.png"},
     "shui_fei": {
       "texture": "res://assets/art/rival_atlas_v2.png",
-      "preferred": "res://assets/art/actors/rogue.png",
+      "preferred": "res://assets/art/actors/shui_fei.png",
       "columns": 3,
       "rows": 2,
       "frames": {
@@ -284,7 +284,7 @@
     },
     "mo_tan": {
       "texture": "res://assets/art/rival_atlas_v2.png",
-      "preferred": "res://assets/art/actors/rogue.png",
+      "preferred": "res://assets/art/actors/mo_tan.png",
       "columns": 3,
       "rows": 2,
       "frames": {
@@ -300,7 +300,7 @@
     },
     "xuesha_tu": {
       "texture": "res://assets/art/rival_atlas_v2.png",
-      "preferred": "res://assets/art/actors/rogue.png",
+      "preferred": "res://assets/art/actors/xuesha_tu.png",
       "columns": 3,
       "rows": 2,
       "frames": {
@@ -1924,6 +1924,9 @@
     "res://assets/art/actors/cultivator_wanderer_male.png": [0.211, 0.92],
     "res://assets/art/actors/cultivator_xuanyue_female.png": [0.201, 0.92],
     "res://assets/art/actors/cultivator_xuanyue_male.png": [0.197, 0.92],
+    "res://assets/art/actors/shui_fei.png": [0.205, 0.92],
+    "res://assets/art/actors/mo_tan.png": [0.205, 0.92],
+    "res://assets/art/actors/xuesha_tu.png": [0.205, 0.92],
     "res://assets/art/actors/rogue.png": [0.205, 0.92],
     "res://assets/art/actors/zhui_bing.png": [0.205, 0.92],
     "res://assets/art/actors/guzhong_jie.png": [0.205, 0.92],

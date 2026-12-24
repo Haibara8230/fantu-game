@@ -327,8 +327,36 @@ static func event_prop(event_id: String) -> Dictionary:
 	var prop: Variant = _config().get("event_props", {}).get(event_id, {})
 	return prop if prop is Dictionary else {}
 
+## Someone met with a blade in hand, as a thing standing on the ground of `place`: the duel figure in one pose
+## (`frame`), or, once beaten, down on their knees (assets/art/props/beaten_<figure>.png); {} when undrawn.
+static func foe_prop(enemy_id: String, frame: String, place: String, beaten: bool = false) -> Dictionary:
+	var ground := duel_ground(place)
+	var shown := actor_frame(enemy_id, frame)
+	if ground.is_empty() or shown.is_empty():
+		return {}
+	var definition := actor_definition(enemy_id)
+	if beaten:
+		var down := ROOT + "props/beaten_%s.png" % str(definition.get("texture", "")).get_file().get_basename()
+		return {"texture": down, "ground_path": ground, "height": 0.42} if ResourceLoader.exists(down) else {}
+	var stands: Array = definition.get("figure", [0.0, 1.0])
+	# A little more above, for a hat stands higher than the head it was measured by.
+	var top := maxf(0.0, float(stands[0]) - 0.05)
+	var cut := AtlasTexture.new()
+	cut.atlas = shown.texture
+	cut.region = Rect2(shown.region.position + Vector2(0.0, shown.region.size.y * top), Vector2(shown.region.size.x, shown.region.size.y * (float(stands[1]) - top)))
+	return {"picture": cut, "ground_path": ground, "height": 0.56, "shadow": 0.3}
+
+## The picture a duel at `place` is fought before (battle_stage.gd), "" when it has none of its own.
+static func duel_ground(place: String) -> String:
+	for path: String in [str(_config().get("place_background", "")) % place, str(_config().get("place_battle_art", {}).get(place, ""))]:
+		if not path.is_empty() and ResourceLoader.exists(path):
+			return path
+	return ""
+
 ## Where that thing stands: a duelling ground by name, or a scene (`scenes/town_inn`).
 static func prop_ground(prop: Dictionary) -> String:
+	if prop.has("ground_path"):
+		return str(prop.ground_path)
 	var ground := str(prop.get("ground", ""))
 	return "res://assets/art/%s.png" % (ground if ground.contains("/") else "battle/" + ground)
 

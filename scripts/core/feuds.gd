@@ -123,7 +123,7 @@ static func fight_over(s, grudge_id: String, won: bool) -> String:
 ## A road outlaw beaten (not in a series, nor a grudge or a bounty fight): the player decides what to do
 ## with them (`victory_terms`). Letting them go ends it there; searching them or pressing them for their
 ## gang's hoard may leave a comrade who remembers (after_win).
-static func offer_terms(s, enemy_id: String) -> String:
+static func offer_terms(s, enemy_id: String, at: String = "") -> String:
 	var enemy: Dictionary = s.content.enemies[enemy_id]
 	if not enemy_id in rules(s).avengers or not s.pending_event.is_empty():
 		return ""
@@ -134,6 +134,9 @@ static func offer_terms(s, enemy_id: String) -> String:
 		s.Events.tell(s, "victory_terms:|release")
 		return " ".join([message] + s.gain_insight("event"))
 	s.pending_event = {"id": "victory_terms", "day": int(s.world.day), "values": {"enemy": enemy_id, "foe": str(enemy.name)}}
+	# On the road they are down where the road is, not in the place behind it.
+	if at == "road":
+		s.pending_event.values["ground"] = at
 	return ""
 
 static func _terms_enemy(s) -> String:

@@ -39,6 +39,12 @@ func _run() -> void:
 		var prop := ArtLibrary.event_prop(event_id)
 		if not prop.is_empty():
 			check((roads.events.has(event_id) or homes.events.has(event_id) or events.has(event_id) or scenes.events.has(event_id)) and ResourceLoader.exists(str(prop.texture)) and ResourceLoader.exists(ArtLibrary.prop_ground(prop)) and float(prop.height) > 0.1 and float(prop.height) < 0.8, event_id + " has its thing and its ground")
+	# Whoever may be left to the player's mercy kneels on the ground of the fight, in their own clothes.
+	var feuds: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/world.json")).feuds
+	for enemy_id: String in feuds.avengers:
+		var down := ArtLibrary.foe_prop(enemy_id, "hit", "ridge", true)
+		check(not down.is_empty() and ArtLibrary.texture(str(down.texture)) != null and ResourceLoader.exists(ArtLibrary.prop_ground(down)), enemy_id + " kneels when beaten")
+		check(ArtLibrary.foe_prop(enemy_id, "prepare", "road").get("picture") is Texture2D, enemy_id + " stands in the way")
 	var wilds: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/expeditions.json"))
 	for place: String in ["valley", "pinewood"]:
 		for meeting_id: String in wilds[place].meetings:

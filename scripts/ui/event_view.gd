@@ -14,7 +14,7 @@ static func render_event(ui) -> void:
 	var center: VBoxContainer = ui.center
 	var definition: Dictionary = session.pending_definition()
 	var beats: Array = session.Events.scene(session)
-	_prop(ui, ArtLibrary.event_prop(str(session.pending_event.id)))
+	_prop(ui, thing(session))
 	if not beats.is_empty():
 		_stand(ui, beats)
 		if ui.scene_step < beats.size():
@@ -123,6 +123,20 @@ static func _feel(ui, picture: Control, person_id: String, side: int, kind: Stri
 	ui.set_meta("felt", line)
 	picture.add_child(mood)
 
+## What stands in the pending event's scene: the thing it is about, or whoever is met there with a blade in hand.
+static func thing(session) -> Dictionary:
+	var event_id := str(session.pending_event.get("id", ""))
+	var values: Dictionary = session.pending_event.get("values", {})
+	var place := "road" if event_id in ["grudge_ambush", "bounty_hunter"] else str(values.get("ground", session.player.get("location", "")))
+	match event_id:
+		"victory_terms":
+			return ArtLibrary.foe_prop(str(values.get("enemy", "")), "hit", place, true)
+		"grudge_ambush":
+			return ArtLibrary.foe_prop(str(session.Feuds.pending(session).get("enemy", "")), "prepare", place)
+		"bounty_hunter":
+			return ArtLibrary.foe_prop(session.Renown.hunter_enemy(session), "idle", place)
+	return ArtLibrary.event_prop(event_id)
+
 ## The thing met on the way stands on the ground of its scene, right above the scroll. The ground is drawn
 ## larger and higher than elsewhere, for its horizon to show behind the thing and not behind the scroll.
 const GROUND_SCALE := 1.42
@@ -144,7 +158,7 @@ static func _prop(ui, prop: Dictionary) -> void:
 	shadow.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ui.scene_layer.add_child(shadow)
 	var picture := TextureRect.new()
-	picture.texture = ArtLibrary.texture(str(prop.texture))
+	picture.texture = prop.picture if prop.has("picture") else ArtLibrary.texture(str(prop.texture))
 	picture.name = "Prop"
 	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	picture.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
@@ -154,7 +168,7 @@ static func _prop(ui, prop: Dictionary) -> void:
 		if bool(prop.get("floats", false)):
 			return
 		shadow.draw_set_transform(Vector2(picture.position.x + picture.size.x * 0.5, picture.position.y + picture.size.y * 0.965), 0.0, Vector2(1.0, 0.11))
-		shadow.draw_circle(Vector2.ZERO, picture.size.x * 0.54, Color(0.05, 0.07, 0.08, 0.42)))
+		shadow.draw_circle(Vector2.ZERO, picture.size.x * float(prop.get("shadow", 0.54)), Color(0.05, 0.07, 0.08, 0.42)))
 	var stand := func() -> void:
 		if not is_instance_valid(picture) or not picture.is_inside_tree():
 			return
