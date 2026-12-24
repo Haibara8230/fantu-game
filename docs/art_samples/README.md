@@ -21,6 +21,7 @@
 
 **天外一剑**：只有一把，很大。
 ![天外一剑](art_giant.webp)
+![天外一剑静帧](art_giant.jpg)
 
 **火莲诀**与**叠浪**
 ![火莲诀](art_lotus.webp)
