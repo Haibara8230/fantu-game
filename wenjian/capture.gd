@@ -40,6 +40,8 @@ func _process(delta: float) -> void:
 		_tale()
 	elif args[0] == "arts":
 		_all_arts(delta)
+	elif args[0] == "vigil":
+		_vigil()
 	elif args[0] == "trip":
 		_trip()
 	elif args[0] == "ordeal":
@@ -741,6 +743,35 @@ func _ordeal() -> void:
 		print("SHOTS ordeal %d %s in %d s, hits %d, low %d%%, last %s, page '%s', %s xp %d" % [did.lvl, "stood" if int(Me.d.level) > int(did.lvl) else "thrown", did.here, did.hits, 100.0 * float(did.low), did.what, w.menu.page, JSON.stringify(Me.d.ordeal), int(Me.d.xp)])
 		if JSON.stringify(Me.sound(JSON.parse_string(JSON.stringify(Me.d))).ordeal) != JSON.stringify(Me.d.ordeal):
 			print("SHOTS ERROR the ordeal does not survive the file")
+		get_tree().quit()
+
+
+## vigil DIR SKILL SEED ROW: one night by the lamp, played by the bot; `every=N` saves every n-th picture.
+func _vigil() -> void:
+	var fi: Fight = world.fight
+	if f == 1:
+		seed(int(args[3]))
+		Me.course = "tale"
+		Me.begin_again()
+		Me.d.level = 6
+		Me.d.boons = ["edge", "gold", "clear"]
+		Me.refresh()
+		world.hero.hp = Me.s.hp
+		world.peace = false
+		if float(args[2]) >= 0.0:
+			var b := Bot.new()
+			b.fight = fi
+			b.skill = float(args[2])
+			world.add_child(b)
+		fi.cleared.connect(func() -> void: did.merge({"end": t, "kept": fi.plan.get("kept", 0.0)}))
+		var rows := int(args[4])
+		fi.stage(Trip.plan({"kind": "guard", "row": rows, "roll": int(args[3]) * 7919}, 0, 6, Me.s))
+	for c in args:
+		if c.begins_with("every=") and f % int(c.trim_prefix("every=")) == 0 and i < 300:
+			get_viewport().get_texture().get_image().save_jpg(args[1] + "/vigil_%04d.jpg" % i, 0.92)
+			i += 1
+	if world.hero.dead or did.has("end") and t > float(did.end) + 1.5 or t > 150.0:
+		print("SHOTS vigil: %s, lamp %d%%, hero %d%%, kills %d, %d s" % ["fell" if world.hero.dead else ("over" if did.has("end") else "ERROR stuck"), 100.0 * float(did.get("kept", 0.0)), 100.0 * world.hero.hp / float(Me.s.hp), fi.gained, t])
 		get_tree().quit()
 
 

@@ -204,6 +204,21 @@ func _last_stroke(full: Vector2, w: Tempest) -> void:
 	_bar(Vector2(x, 66), Vector2(660, 15), k, k, Color(0.42, 0.50, 1.0) if w.level != 7 else Color(1.0, 0.46, 0.12))
 
 
+## 守灯: how long until morning, and how much of the lamp is left.
+func _vigil(full: Vector2, cam: Camera3D) -> void:
+	if fight.lamp == null or not fight.plan.has("guard") or _end > 0:
+		return
+	var q: Dictionary = fight.plan.guard
+	var k := fight.lamp.share()
+	_text("守灯", Vector2(full.x * 0.5 - 74, 44), 34, PALE)
+	_text("天亮还有 %d 息" % ceili(q.left), Vector2(full.x * 0.5 + 54, 46), 24, GOLD)
+	var c := Color(0.95, 0.62, 0.20) if k > 0.35 or fmod(_say_t, 0.5) < 0.25 else Color(0.90, 0.20, 0.12)
+	_bar(Vector2(full.x * 0.5 - 220, 68), Vector2(440, 12), k, k, c)
+	if fight.lamp.hit < 2.5 or k < 0.35:
+		var p := cam.unproject_position(fight.lamp.global_position + Vector3(0, Vigil.TALL + 0.75, 0))
+		_bar(p - Vector2(50, 0), Vector2(100, 9), k, k, c)
+
+
 ## How many are still coming, and how many fell in one breath.
 func _flood(full: Vector2) -> void:
 	var left := fight.flood_left()
@@ -350,12 +365,13 @@ func _draw() -> void:
 		_text(boss.data.stage, Vector2(full.x * 0.5 + (l - r + 16.0) * 0.5, 44), 20, GOLD, false)
 		_bar(Vector2(x, 66), Vector2(660, 15), boss.hp / boss.full, boss.ghost, Color(0.74, 0.11, 0.08))
 	_flood(full)
+	_vigil(full, cam)
 	if fight.world.ordeal and fight.world.ordeal.left > 0.0:
 		_last_stroke(full, fight.world.ordeal)
 	if _say_t < 4.2 and _end == 0:
 		var a := smoothstep(0.0, 0.35, _say_t) * (1.0 - smoothstep(3.5, 4.2, _say_t))
 		var y := full.y * 0.80 - 64.0
-		draw_rect(Rect2(full.x * 0.5 - 420, y - 26, 840, 52), Color(0.02, 0.03, 0.04, 0.42 * a))
+		draw_rect(Rect2(full.x * 0.5 - 420, y - 26, 840, 52), Color(0.02, 0.03, 0.04, 0.62 * a))
 		_text(_say, Vector2(full.x * 0.5, y), 27, Color(PALE, a))
 	if _title_t < 1.5:
 		var a := smoothstep(0.0, 0.10, _title_t) * (1.0 - smoothstep(1.0, 1.5, _title_t))

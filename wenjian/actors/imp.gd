@@ -109,7 +109,7 @@ func _walk(far: float, delta: float) -> void:
 		return
 	if _way == "leap" and far > 2.0 and far < 5.2:
 		_from = position
-		_to = fight.world.hold_in(fight.hero.position + fight.hero.drift() * 0.25, data.radius)
+		_to = fight.world.hold_in(quarry() + (Vector3.ZERO if astray() else fight.hero.drift() * 0.25), data.radius)
 		Fx.warn(fight.world, _to, Vector2.ONE * 1.9, 0.72, false, 0.0, RAGE)
 		_begin(0.72)
 	elif far < float(data.near):
@@ -181,7 +181,10 @@ func _cut(delta: float) -> void:
 func _strike(reach: float, power: float) -> void:
 	if not _hit and to_hero().length() < reach:
 		_hit = true
-		fight.hurt_hero(self, power, position)
+		if astray():
+			prey.struck(power, position)
+		else:
+			fight.hurt_hero(self, power, position)
 
 
 func _end() -> void:
@@ -191,7 +194,7 @@ func _end() -> void:
 
 
 func threat() -> Vector3:
-	if state != "cut":
+	if state != "cut" or astray():
 		return Vector3.ZERO
 	var d := to_hero()
 	match _way:

@@ -37,6 +37,10 @@ func _process(delta: float) -> void:
 		if h.act("dodge"):
 			return
 	var f := fight.target(h.position, h.facing)
+	if f and fight.lamp and fight.lamp.alight and skill > 0.3:
+		for q in fight.foes:                # whoever stands nearest to the lamp comes first
+			if q.astray() and q.position.distance_to(fight.lamp.position) < 2.6 and (not f.astray() or q.position.distance_to(h.position) < f.position.distance_to(h.position)):
+				f = q
 	if f == null:
 		h.script_dir = (Vector3(0, 0, 0.6) - h.position) * Vector3(1, 0, 1) if h.position.length() > 1.5 else Vector3.ZERO
 		return

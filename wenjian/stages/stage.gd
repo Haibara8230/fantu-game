@@ -137,7 +137,7 @@ func _travel() -> void:
 	fight.cleared.connect(_road_clear)
 	if Bond.beside(Me.d) != "":
 		Mate.join(fight, Bond.beside(Me.d))
-	if n.kind in ["fight", "tide", "elite", "boss"]:
+	if n.kind in ["fight", "tide", "guard", "elite", "boss"]:
 		peace = false
 		fight.stage(Trip.plan(n, Me.d.trip.done, Me.d.level, Me.s, Bond.weight(Me.d)))
 		return
@@ -168,6 +168,15 @@ func _road_clear() -> void:
 	peace = true
 	fight.snd.music("calm", -14.0)
 	var got := Trip.prize(n, Me.d.trip.done)
+	if n.kind == "guard":
+		var kept := float(fight.plan.get("kept", 0.0))
+		if kept <= 0.0:                     # nobody thanks him
+			got.xp = got.xp / 2
+			got.gear = []
+		else:
+			hero.heal(0.20 * kept)
+			if kept > 0.3 and randf() < 0.5:
+				fight.give_book(hero.position + Vector3(-0.9, 0, 0.5))
 	Me.gain(got.xp)
 	hero.heal(0.10)
 	fight.hud.word(hero.position + Vector3(0, 2.2, 0), "修为 +%d" % got.xp)

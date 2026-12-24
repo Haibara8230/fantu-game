@@ -4,7 +4,7 @@ extends RefCounted
 
 const GOLD := Color(0.93, 0.78, 0.48)
 const PALE := Color(0.90, 0.93, 0.93)
-const TINT := {"fight": Color(0.80, 0.80, 0.78), "elite": Color(0.95, 0.36, 0.26), "tide": Color(0.96, 0.58, 0.24), "event": Color(0.52, 0.80, 0.96), "rest": Color(0.52, 0.86, 0.58), "market": Color(0.96, 0.80, 0.40), "boss": Color(0.98, 0.28, 0.20)}
+const TINT := {"fight": Color(0.80, 0.80, 0.78), "elite": Color(0.95, 0.36, 0.26), "tide": Color(0.96, 0.58, 0.24), "guard": Color(1.0, 0.74, 0.36), "event": Color(0.52, 0.80, 0.96), "rest": Color(0.52, 0.86, 0.58), "market": Color(0.96, 0.80, 0.40), "boss": Color(0.98, 0.28, 0.20)}
 
 var m: Menu
 var at := 0                 # which of the open ones

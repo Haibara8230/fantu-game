@@ -14,6 +14,7 @@ var chill := 0.0            # seconds of frost left
 var fire := 0.0             # seconds it goes on burning
 var bound := 0.0            # seconds it cannot stir
 var dull := 0.0             # seconds during which its blows are weaker
+var prey: Vigil              # what it has come for, if not for him
 var _sear := 0.0
 var ghost := 1.0            # the pale part of the health bar, which follows late
 var facing := 0.0
@@ -200,8 +201,8 @@ func open_place() -> Vector3:
 	var most := -1.0
 	for i in 24:
 		var a := randf() * TAU
-		var p: Vector3 = fight.world.hold_in(fight.hero.position + Vector3(sin(a), 0, cos(a)) * randf_range(3.5, 7.0), data.radius)
-		var s := room(p) + minf(p.distance_to(fight.hero.position), 5.0) * 0.9
+		var p: Vector3 = fight.world.hold_in(quarry() + Vector3(sin(a), 0, cos(a)) * randf_range(3.5, 7.0), data.radius)
+		var s := room(p) + minf(p.distance_to(quarry()), 5.0) * 0.9
 		if s > most:
 			most = s
 			best = p
@@ -249,8 +250,18 @@ func go(s: String) -> void:
 	t = 0.0
 
 
+## True while it is after the lamp.
+func astray() -> bool:
+	return is_instance_valid(prey) and prey.alight
+
+
+## Where the one stands that it is after.
+func quarry() -> Vector3:
+	return prey.position if astray() else fight.hero.position
+
+
 func to_hero() -> Vector3:
-	var d := fight.hero.position - position
+	var d := quarry() - position
 	d.y = 0.0
 	return d
 
@@ -273,6 +284,8 @@ func take(b: Dictionary, from: Vector3, force: float, heavy := false) -> bool:
 	if dead or state == "enter" and t < 0.2:
 		return false
 	hp -= b.amount
+	if prey and randf() < 0.6:         # whoever struck it matters more now
+		prey = null
 	_flash = 1.0
 	_seen = -0.35
 	var away := position - from

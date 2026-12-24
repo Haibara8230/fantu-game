@@ -10,6 +10,7 @@ var hud: Hud
 var snd: Snd
 var foes: Array[Foe] = []
 var mate: Mate               # whoever walks beside him, or null
+var lamp: Vigil              # what has to be kept burning, or null
 var orbs: Array[Orb] = []
 var wave := -1
 var state := "still"        # still, roam (story, foes may come), fight, won, lost
@@ -112,6 +113,9 @@ func _process(delta: float) -> void:
 	if plan.has("tide"):
 		_flood(delta)
 		return
+	if plan.has("guard"):
+		_vigil(delta)
+		return
 	if foes.is_empty():
 		_gap -= delta
 		if _gap <= 0.0:
@@ -193,6 +197,79 @@ func _flood(delta: float) -> void:
 		_gap = 1.6
 		if plan.waves.is_empty():
 			_over()
+
+
+## 守灯: they come for the lamp until the night is over. If it goes out, those who are left turn on him.
+func _vigil(delta: float) -> void:
+	var q: Dictionary = plan.guard
+	if lamp == null:
+		wave = 0
+		lamp = Vigil.light(self, _open_ground(), q.life)
+		hud.say("一盏没人看的魂灯。天亮以前，别让它灭。")
+		snd.play("qi", -6.0, 0.7)
+		create_tween().tween_method(world._set_night, 0.0, 0.80 if world.env.ambient_light_energy * world.env.ambient_light_color.v > 0.42 else 0.56, 2.6)
+		_gap = 2.8
+	if not lamp.alight:
+		plan.erase("guard")
+		plan["kept"] = 0.0
+		hud.say("灯灭了。它们转过头来看你。")
+		_gap = 1.6
+		create_tween().tween_method(world._set_night, world.night, 0.0, 9.0)
+		return
+	q.left = float(q.left) - delta
+	if q.left <= 0.0:
+		plan.erase("guard")
+		plan["kept"] = lamp.share()
+		hud.say("天亮了。")
+		lamp.dawn()
+		create_tween().tween_method(world._set_night, world.night, 0.0, 1.6)
+		for f in foes.duplicate():
+			f.take({"amount": f.hp + 1.0, "crit": false}, lamp.position, 6.0)
+		_gap = 2.0
+		return
+	_gap -= delta
+	if _gap <= 0.0 and foes.size() < int(q.most) and float(q.left) > 3.0:
+		_gap = float(q.every)
+		var at := _dark_spot()
+		for i in mini(2 + _rng.randi() % 2, int(q.most) - foes.size() + 1):
+			var a := _rng.randf() * TAU
+			var f := spawn(q.kinds[_rng.randi() % q.kinds.size()], world.hold_in(at + Vector3(sin(a), 0, cos(a)) * _rng.randf_range(0.2, 1.2), 0.35))
+			if _rng.randf() < 0.8:
+				f.prey = lamp
+	if not q.guests.is_empty() and 1.0 - float(q.left) / float(q.seconds) > float(q.guests[0][0]):
+		for k: String in q.guests.pop_front()[1]:
+			spawn(k, _dark_spot())
+		hud.say("这几个不是来看灯的。")
+
+
+## Beside him, with room to fight all round.
+func _open_ground() -> Vector3:
+	var best := hero.position
+	var most := -1.0
+	for i in 24:
+		var a := _rng.randf() * TAU
+		var p: Vector3 = world.hold_in(hero.position + Vector3(sin(a), 0, cos(a) * 0.8) * _rng.randf_range(1.5, 3.2), 0.5)
+		var s := 0.0
+		for k in 12:
+			var w := p + Vector3(sin(TAU * k / 12.0), 0, cos(TAU * k / 12.0)) * 2.2
+			s += float((world.hold_in(w, 0.4) as Vector3).distance_to(Vector3(w.x, 0, w.z)) < 0.2)
+		if p.distance_to(hero.position) > 1.0 and s > most:
+			most = s
+			best = p
+	return best
+
+
+## Somewhere at the edge of the lamp's light.
+func _dark_spot() -> Vector3:
+	var best := lamp.position
+	for i in 14:
+		var a := _rng.randf() * TAU
+		var p: Vector3 = world.hold_in(lamp.position + Vector3(sin(a) * 6.6, 0, cos(a) * 5.0), 0.5)
+		if p.distance_to(lamp.position) > best.distance_to(lamp.position):
+			best = p
+		if best.distance_to(lamp.position) > 4.6:
+			break
+	return best
 
 
 ## How many of the flood are still to fall; -1 when there is none.

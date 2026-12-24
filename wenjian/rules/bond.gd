@@ -69,7 +69,7 @@ static func grow(d: Dictionary, n: int) -> bool:
 
 
 static func worth(kind: String) -> int:
-	return {"fight": 2, "tide": 3, "elite": 3, "boss": 6, "rest": 1}.get(kind, 1)
+	return {"fight": 2, "tide": 3, "guard": 3, "elite": 3, "boss": 6, "rest": 1}.get(kind, 1)
 
 
 ## A new walk begins.

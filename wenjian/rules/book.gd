@@ -90,6 +90,15 @@ static func tide(which: int, many: int, most: int, lords: Array) -> Dictionary:
 	return {"say": q[0], "kinds": q[1], "many": many, "most": most, "lords": lords}
 
 
+## 守灯: `seconds` until morning, never more than `most` who come for the lamp, which bears `life` ordinary blows.
+## guests: larger ones who come for him and not for it, each at a share of the time.
+static func vigil(roll: int, seconds: float, most: int, life: float, row: int) -> Dictionary:
+	const GUESTS := [["wolf", "wolf"], ["wraith"], ["archer"], ["cinder"], ["alpha"]]
+	return {"kinds": [["egui", "egui", "shanxiao"], ["egui", "huoya", "egui", "egui"], ["yong", "egui", "egui"], ["shanxiao", "egui", "egui", "huoya"]][roll % 4],
+		"seconds": seconds, "left": seconds, "most": most, "life": life, "every": 2.6,
+		"guests": [[0.34, GUESTS[roll / 5 % 5]], [0.70, GUESTS[roll / 31 % 5]]] if row > 3 else [[0.5, GUESTS[roll / 5 % 5]]]}
+
+
 ## The waves of trial n (from 1) and how much stronger everything in it is.
 ## 变数: from the fourth trial on, something is different each time. id: [name, what it does]
 const TWISTS := {
