@@ -2636,6 +2636,8 @@ func _validate_event(event_id: String, definition: Variant) -> String:
 		return "口信需要文字、地点与记号"
 	if definition.has("halts") and (not definition.halts is bool or trigger != "location" or not definition.has("choices")):
 		return "只有带选项的地点事件能拦下行程"
+	if definition.has("wayside") and (not definition.wayside is bool or trigger != "location"):
+		return "只有带选项的地点事件能拦下行程"
 	if definition.has("apart"):
 		if not definition.apart is Dictionary:
 			return "相隔日数格式错误"

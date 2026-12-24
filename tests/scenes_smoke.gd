@@ -27,6 +27,7 @@ func _initialize() -> void:
 			data.events.erase(event_id)
 	_eve()
 	_outlaws()
+	_omens()
 	_order()
 	_moods()
 	_words()
@@ -215,6 +216,30 @@ func _outlaws() -> void:
 		game.pending_event = {"id": clue, "day": int(game.world.day)}
 		check(first.size() > 2 and game.Events.scene(game)[0].text != first[0].text, clue + ": followed up later, it is not found anew")
 		game.pending_event = {}
+
+## What sleeps under the valley's spring gives signs of itself years before it wakes: a scale in the stream, taken
+## to 沈墨 (who has a drawer of them), and remembered when the spring runs hot. Slain, it gives none.
+func _omens() -> void:
+	var game := _game()
+	game.world.flags["rushi_done"] = true
+	game.world.day = 2 * 360 + 40
+	var open := func(event_id: String) -> bool:
+		var definition: Dictionary = game.content.events[event_id]
+		return game.Events.open_for(game, event_id, {"occurrence": 0}, int(game.world.day)) and game.Events.all_met(game, definition.get("conditions", []))
+	check(open.call("spring_scale") and not open.call("spring_drawer"), "a scale lies in the stream; 沈墨 has nothing to be asked yet")
+	var hot := func() -> bool:
+		game.pending_event = {"id": "spring_omen", "day": int(game.world.day)}
+		var told: bool = game.Events.scene(game).any(func(beat: Dictionary) -> bool: return str(beat.text).contains("最底下那一格"))
+		game.pending_event = {}
+		return told
+	check(not hot.call(), "nothing to remember without it")
+	game.pending_event = {"id": "spring_scale", "day": int(game.world.day)}
+	game.choose_event("keep")
+	game.pending_event = {}
+	game.world.people["shen_mo"] = {"met": true}
+	check(open.call("spring_drawer") and hot.call(), "taken along, it is shown at the pharmacy and remembered at the hot spring")
+	game.world.flags["serpent_slain"] = true
+	check(not open.call("spring_drawer") and not open.call("spring_fish"), "once it is slain there are no more signs")
 
 ## 筑基之前 (storylines.json eve): at 炼气圆满 the ferry, the ridge and the inn, each answer open, each
 ## remembered; the old man on the ridge is fought or heard out, and once 筑基 he has something to ask.

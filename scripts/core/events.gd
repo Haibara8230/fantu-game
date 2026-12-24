@@ -698,6 +698,9 @@ static func check_location(s, passing: bool = false) -> Array[String]:
 		# worked out; open_for would refuse it anyway.
 		if not definition.has("periodic") and not definition.has("repeat") and s.world.events.has(event_id) and str(s.world.events[event_id].state) in STATES:
 			continue
+		# Merely come across there ("wayside"), it is an encounter, as those of the road are.
+		if bool(definition.get("wayside", false)) and not s.encounters_enabled:
+			continue
 		# What it asks for first: most wait on that for years, and it is quicker told than the calendar.
 		if not all_met(s, definition.get("conditions", [])):
 			continue
