@@ -260,7 +260,7 @@ func take(b: Dictionary, from: Vector3, force: float, heavy := false) -> bool:
 	var away := position - from
 	away.y = 0.0
 	push += away.normalized() * force * (0.35 if data.get("boss", false) else 1.0)
-	fight.hud.number(chest() + Vector3(randf_range(-0.25, 0.25), 0.5, 0), b.amount, b.crit)
+	fight.hud.number(chest() + Vector3(randf_range(-0.25, 0.25), 0.5, 0), b.amount, b.crit, false, b.get("mate", false))
 	if hp <= 0.0:
 		_die(away)
 		return true

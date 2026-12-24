@@ -87,6 +87,7 @@ static func start(d: Dictionary, seed_: int) -> void:
 	var done := int(d.trip.get("done", 0))
 	d.trip = NONE.duplicate(true)
 	d.trip.merge({"on": true, "seed": seed_, "done": done}, true)
+	Bond.set_out(d)
 
 
 ## The whole map, always the same for one seed: rows of {kind, place, name, x (0..1 across), to: [indices in the next row]}.
@@ -187,13 +188,13 @@ static func failed(trip: Dictionary) -> void:
 
 ## The fight at a node: waves and strength. `level` and `s` are his stage and his stats as they stand;
 ## strength follows both, so that good things to wear are worth wearing and yet the road does not become empty.
-static func plan(n: Dictionary, done: int, level: int, s: Dictionary) -> Dictionary:
+static func plan(n: Dictionary, done: int, level: int, s: Dictionary, heavier := 1.0) -> Dictionary:
 	var r: int = n.row
 	var bare := Realm.stats(level)
 	var a := lerpf(bare.atk, s.atk, 0.55) / 165.0
 	var h := lerpf(bare.hp, s.hp, 0.55) / 1500.0
 	var out := {"story": true, "road": true, "extra": 0, "fit": FIT, "twists": [], "waves": [],
-		"hp": a * (1.25 + 0.14 * r) * (1.0 + 0.22 * done), "atk": h * (1.45 + 0.11 * r) * (1.0 + 0.10 * done)}
+		"hp": a * (1.25 + 0.14 * r) * (1.0 + 0.22 * done) * heavier, "atk": h * (1.45 + 0.11 * r) * (1.0 + 0.10 * done)}
 	var names: Array
 	match n.kind:
 		"tide":

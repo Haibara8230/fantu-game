@@ -132,9 +132,11 @@ func _travel() -> void:
 	fight.state = "roam"
 	fight.hud.title(n.name)
 	fight.cleared.connect(_road_clear)
+	if Bond.beside(Me.d) != "":
+		Mate.join(fight, Bond.beside(Me.d))
 	if n.kind in ["fight", "tide", "elite", "boss"]:
 		peace = false
-		fight.stage(Trip.plan(n, Me.d.trip.done, Me.d.level, Me.s))
+		fight.stage(Trip.plan(n, Me.d.trip.done, Me.d.level, Me.s, Bond.weight(Me.d)))
 		return
 	peace = true
 	fight.snd.music("calm", -15.0)
@@ -142,6 +144,7 @@ func _travel() -> void:
 		soon("rest", 1.6)
 		return
 	var ids := Road.MEET.keys()
+	ids = ids.filter(func(i: String) -> bool: return Road.MEET[i] == "" or Road.MEET[i] != Bond.beside(Me.d))
 	var id: String = "market" if n.kind == "market" else ids[n.roll % ids.size()]
 	var who: String = "man" if n.kind == "market" else Road.MEET[id]
 	if who == "":
@@ -177,7 +180,9 @@ func _road_on() -> void:
 	var n := Trip.here(Me.d.trip)
 	if n.is_empty():
 		return
+	Bond.grow(Me.d, Bond.worth(n.kind))
 	Trip.passed(Me.d.trip, hero.hp / float(Me.s.hp))
+	Me.refresh()
 	if Me.d.trip.on:
 		Me.write()
 		menu.open("trip")
@@ -292,7 +297,7 @@ func _told(to: String) -> void:
 		peace = false
 		for p in people:
 			p.visible = false
-		fight.stage(Trip.plan(n, Me.d.trip.done, Me.d.level, Me.s))
+		fight.stage(Trip.plan(n, Me.d.trip.done, Me.d.level, Me.s, Bond.weight(Me.d)))
 
 
 func _set_night(k: float) -> void:

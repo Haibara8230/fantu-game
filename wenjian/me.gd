@@ -2,7 +2,7 @@ extends Node
 ## The player's own record: stage, 修为, what was chosen, what was done. Autoloaded as `Me`.
 
 const FILES := {"trial": "user://save.json", "tale": "user://tale.json"}      # 试剑 and the story are kept apart
-const FRESH := {"version": 1, "level": 0, "xp": 0, "boons": [], "trial": 0, "best": 0, "salt": 0, "chapter": 1, "flags": {}, "bag": {}, "gear": {"on": {}, "bag": []}, "place": "", "arts": {"known": {}, "on": {}}, "trip": {"on": false, "seed": 0, "trail": [], "next": -1, "hp": 1.0, "done": 0, "got": 0}, "hold": {"hall": 0, "forge": 0, "books": 0, "herbs": 0, "yard": 0, "crop": 0, "bless": "", "fought": [], "beaten": [], "tale": []}, "volume": 0.8, "music": 0.7, "full": false, "fine": 2, "ease": 1, "shake": true, "figures": true, "learnt": []}
+const FRESH := {"version": 1, "level": 0, "xp": 0, "boons": [], "trial": 0, "best": 0, "salt": 0, "chapter": 1, "flags": {}, "bag": {}, "gear": {"on": {}, "bag": []}, "place": "", "arts": {"known": {}, "on": {}}, "trip": {"on": false, "seed": 0, "trail": [], "next": -1, "hp": 1.0, "done": 0, "got": 0}, "hold": {"hall": 0, "forge": 0, "books": 0, "herbs": 0, "yard": 0, "crop": 0, "bless": "", "fought": [], "beaten": [], "tale": []}, "mates": {"with": "", "bond": {}, "said": [], "used": false}, "volume": 0.8, "music": 0.7, "full": false, "fine": 2, "ease": 1, "shake": true, "figures": true, "learnt": []}
 const SHARED := ["volume", "music", "full", "fine", "ease", "shake", "figures", "learnt"]      # settings: they belong to the player, not to a story
 const OWN := "user://settings.json"
 const MARK := "user://tale_ch%d.json"        # the story as it stood when a chapter was opened
@@ -119,6 +119,7 @@ func refresh() -> void:
 	s["will"] = 1.0 + g.will / 100.0
 	s["leech"] = g.leech / 100.0
 	s["tough"] = 1.0 - g.tough / 100.0
+	Bond.lend(d, s)
 	for k: String in ["slash", "rain", "cleave", "array"]:
 		s[k] = 1.0 + g[k] / 100.0
 
@@ -313,6 +314,7 @@ static func sound(raw: Variant) -> Dictionary:
 	out.trip = Trip.sound(out.trip)
 	out.arts = Arts.sound(out.arts)
 	out.hold = Hold.sound(out.hold)
+	out.mates = Bond.sound(out.mates)
 	out.chapter = clampi(out.chapter, 1, Lore.CHAPTERS)
 	out.fine = clampi(out.fine, 0, 2)
 	out.ease = clampi(out.ease, 0, 2)

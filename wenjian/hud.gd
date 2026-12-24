@@ -40,13 +40,16 @@ func _ready() -> void:
 		_tex[id] = load("res://ui/%s.png" % Arts.ALL[id].icon)
 
 
-func number(at: Vector3, amount: float, crit: bool, mine := false) -> void:
+func number(at: Vector3, amount: float, crit: bool, mine := false, other := false) -> void:
 	if _nums.size() > 26 and not mine and not crit:
 		return
 	if not Me.d.figures:
 		_hurt = 1.0 if mine else _hurt
 		return
 	var c := Color(1.0, 0.36, 0.28) if mine else (Color(1.0, 0.80, 0.30) if crit else PALE)
+	if other:
+		_nums.append([at, str(int(amount)), Color(0.62, 0.78, 0.95, 0.9), 25.0, 0.0, randf_range(-1, 1), _row(at)])
+		return
 	_nums.append([at, str(int(amount)), c, 46.0 if crit else (38.0 if mine else 31.0), 0.0, randf_range(-1, 1), _row(at)])
 	if mine:
 		_hurt = 1.0
@@ -323,6 +326,7 @@ func _draw() -> void:
 	if fight.state == "fight":
 		_twists(full)
 	_self(h)
+	_beside()
 	_draw_lesson(full)
 	if not fight.world.peace and not fight.world.talk.busy():
 		_skills(h, full)
@@ -392,6 +396,41 @@ func _self(h: Hero) -> void:
 	_text("%d / %d" % [int(h.hp), int(Me.s.hp)], Vector2(325, 76), 16, Color(1, 1, 1, 0.92))
 	_bar(Vector2(160, 96), Vector2(270, 12), h.qi / float(Me.s.qi), 0.0, Color(0.17, 0.52, 0.72))
 	_text("真气", Vector2(450, 102), 16, Color(PALE, 0.75), false)
+
+
+## The same picture cut to a circle.
+static func round_face(tex: Texture2D) -> Texture2D:
+	var im := tex.get_image()
+	if im == null:
+		return tex
+	if im.is_compressed():
+		im.decompress()
+	im.convert(Image.FORMAT_RGBA8)
+	im.resize(192, 192, Image.INTERPOLATE_LANCZOS)
+	for y in 192:
+		for x in 192:
+			var c := im.get_pixel(x, y)
+			c.a *= clampf(95.0 - Vector2(x - 95.5, y - 95.5).length(), 0.0, 1.0)
+			im.set_pixel(x, y, c)
+	im.generate_mipmaps()
+	return ImageTexture.create_from_image(im)
+
+
+## Whoever walks beside him: a small face, and round it how soon he may do what only he can.
+func _beside() -> void:
+	var w := fight.mate
+	if w == null or not is_instance_valid(w):
+		return
+	if not _tex.has("mate"):
+		_tex["mate"] = round_face(load("res://ui/faces/%s.png" % w.id))
+	var c := Vector2(62, 262)
+	draw_circle(c, 34, Color(0.03, 0.04, 0.05, 0.9))
+	draw_texture_rect(_tex.mate, Rect2(c - Vector2.ONE * 31, Vector2.ONE * 62), false)
+	draw_arc(c, 34, 0, TAU, 48, Color(PALE, 0.22), 2.0, true)
+	var k := clampf(1.0 - w.cool / float(Mate.WAIT[w.id]), 0.0, 1.0)
+	draw_arc(c, 34, -PI * 0.5, -PI * 0.5 + TAU * k, 48, Color(Mate.TINT[w.id], 0.95), 3.0, true)
+	_text(Bond.MATES[w.id].name, Vector2(108, 253), 22, PALE, false)
+	_text(Bond.TIERS[Bond.tier(Me.d, w.id)], Vector2(108, 278), 16, GOLD, false)
 
 
 func _skills(h: Hero, full: Vector2) -> void:

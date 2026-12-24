@@ -13,6 +13,8 @@ var _open: Array = []
 var _spots: Array[Rect2] = []
 var _pic: Texture2D
 var _t := 0.0
+var _who := Rect2()         # where the companion is shown
+var _faces := {}
 
 
 func _init(menu: Menu) -> void:
@@ -35,6 +37,12 @@ func _place(q: Dictionary, full: Vector2) -> Vector2:
 
 func input(e: InputEvent) -> void:
 	if _open.is_empty():
+		return
+	if _may_ask() and (e is InputEventKey and e.pressed and not e.echo and e.physical_keycode in [KEY_Q, KEY_TAB] or e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT and _who.has_point(e.position)):
+		Bond.ask_next(Me.d)
+		Me.refresh()
+		Me.write()
+		m.world.fight.snd.play("cloth", -10.0, 1.2)
 		return
 	if e is InputEventMouseMotion:
 		for i in _spots.size():
@@ -65,6 +73,11 @@ func input(e: InputEvent) -> void:
 					m.world.go("terrace")
 				else:
 					m.open("title")
+
+
+## Who comes along is settled before the first step.
+func _may_ask() -> bool:
+	return (Me.d.trip.trail as Array).is_empty() and not Bond.may(Me.d).is_empty()
 
 
 ## Sets out for the chosen place.
@@ -123,6 +136,7 @@ func draw(full: Vector2, a: float) -> void:
 				m.draw_line(p + Vector2(-big * 0.5, big * 0.4), p + Vector2(big * 0.55, -big * 0.45), Color(GOLD, 0.8 * a), 3.0, true)
 	if _open.is_empty():
 		return
+	_company(full, a)
 	# what is known about the chosen one
 	var n: Dictionary = _rows[done][_open[at]]
 	var y := full.y - 190.0
@@ -137,6 +151,43 @@ func draw(full: Vector2, a: float) -> void:
 	m.draw_rect(Rect2(x, y + 58, 260 * float(t.hp), 7), Color(0.76, 0.16, 0.12, a))
 	m._text("灵石　%d　　回春丹　%d　　%s" % [int(Me.d.bag.get("stone", 0)), int(Me.d.bag.get("pill", 0)), Realm.title(Me.d.level)], Vector2(x, y + 96), 22, Color(GOLD, a), null, false)
 	m._text("回车 动身　　Esc 回标题" + ("　　T 打坐突破" if Me.ready_to_rise() else ""), Vector2(full.x - 330, y + 38), 22, Color(PALE, 0.75 * a))
+
+
+## The one who comes along: face, how close they are, and what he does.
+func _company(full: Vector2, a: float) -> void:
+	var id: String = Me.d.mates.with
+	if id == "" and not _may_ask():
+		return
+	var at_ := Vector2(full.x - 620, 60)
+	_who = Rect2(at_ - Vector2(20, 14), Vector2(550, 136))
+	var hot := _may_ask()
+	m.draw_rect(_who, Color(0.02, 0.026, 0.036, 0.72 * a))
+	m.draw_rect(_who, Color(GOLD, (0.55 + 0.25 * sin(m._t * 3.0) if hot else 0.22) * a), false, 1.5)
+	var c := at_ + Vector2(48, 54)
+	m.draw_circle(c, 47, Color(0.10, 0.14, 0.17, a))
+	if id == "":
+		m._text("独", c, 50, Color(PALE, 0.6 * a), m._brush)
+		m._text("一个人走", at_ + Vector2(118, 30), 36, Color(PALE, a), m._brush, false, 0.05)
+		m._text("路上清静，也没有人替你看着背后。", at_ + Vector2(118, 72), 19, Color(PALE, 0.75 * a), null, false)
+	else:
+		if not _faces.has(id):
+			_faces[id] = Hud.round_face(load("res://ui/faces/%s.png" % id))
+		m.draw_texture_rect(_faces[id], Rect2(c - Vector2.ONE * 45, Vector2.ONE * 90), false, Color(1, 1, 1, a))
+		var k := Bond.tier(Me.d, id)
+		m._text(Bond.MATES[id].name, at_ + Vector2(118, 22), 36, Color(PALE, a), m._brush, false, 0.05)
+		m._text(Bond.TIERS[k], at_ + Vector2(136 + 34 * (Bond.MATES[id].name as String).length(), 26), 20, Color(GOLD, a), null, false)
+		for i in 4:
+			var q := at_ + Vector2(410 + i * 24, 26)
+			m.draw_colored_polygon(PackedVector2Array([q + Vector2(-8, 0), q + Vector2(0, -8), q + Vector2(8, 0), q + Vector2(0, 8)]), Color(GOLD, a) if i <= k else Color(PALE, 0.16 * a))
+		var way: String = Bond.MATES[id].way
+		m._text(way.substr(0, 21), at_ + Vector2(118, 56), 18, Color(PALE, 0.8 * a), null, false)
+		m._text(way.substr(21), at_ + Vector2(118, 80), 18, Color(PALE, 0.8 * a), null, false)
+		var has: Array[String] = []
+		for i in range(1, k + 1):
+			has.append(Bond.MATES[id].gift if i == 1 else Bond.BRINGS[i])
+		m._text("　".join(has) if k > 0 else "再走近些：" + String(Bond.MATES[id].gift), at_ + Vector2(118, 106), 17, Color(GOLD, (0.95 if k > 0 else 0.5) * a), null, false)
+	if hot:
+		m._text("Q 换人", _who.position + Vector2(_who.size.x - 78, _who.size.y + 20), 19, Color(PALE, 0.7 * a), null, false)
 
 
 ## A brush line between two places, bent a little, dotted where nobody has walked.

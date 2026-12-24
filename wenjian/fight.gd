@@ -9,6 +9,7 @@ var hero: Hero
 var hud: Hud
 var snd: Snd
 var foes: Array[Foe] = []
+var mate: Mate               # whoever walks beside him, or null
 var orbs: Array[Orb] = []
 var wave := -1
 var state := "still"        # still, roam (story, foes may come), fight, won, lost
@@ -125,6 +126,8 @@ func _process(delta: float) -> void:
 				_gap = 0.4
 				return
 			hud.say(plan.waves[wave][0])
+			if mate:
+				mate.say("self" if mate.id in plan.waves[wave][1] else "come", mate.id in plan.waves[wave][1])
 			var names: Array = plan.waves[wave][1].duplicate()
 			for i in int(plan.extra):
 				names.append("wolf" if i % 2 == 0 else "wraith")
@@ -359,6 +362,20 @@ func _land(f: Foe, power: float, push: float, heavy: bool, from := Vector3.INF) 
 	return true
 
 
+## A companion's blow. It is his own: it feeds nothing of the hero's.
+func mate_hit(who: Mate, f: Foe, power: float, push: float, heavy := false) -> void:
+	if not is_instance_valid(f) or f.dead:
+		return
+	var b := Book.blow(float(Me.s.atk) * Bond.arm(Me.d, who.id), power, float(f.data.guard) + (50.0 if twist("stone") else 0.0), 0.08, 1.6, randf(), randf())
+	b["mate"] = true
+	if not f.take(b, who.position, push, heavy):
+		return
+	Fx.star(world, f.chest(), Mate.TINT[who.id] * 1.5, 0.7)
+	snd.play("hit", -9.0, 1.1)
+	if f.dead and not f.data.get("small", false):
+		who.say("kill")
+
+
 ## 红线: part of a blow runs on to whoever stands nearest.
 func _pass_on(f: Foe, amount: float) -> void:
 	var other: Foe = null
@@ -371,12 +388,16 @@ func _pass_on(f: Foe, amount: float) -> void:
 		return
 	tally.dealt += roundf(amount)
 	other.take({"amount": maxf(1.0, roundf(amount)), "crit": false}, f.position, 0.0)
-	var a := f.chest()
-	var d := other.chest() - a
+	thread(f.chest(), other.chest())
+
+
+## A red line between two places, there for a moment.
+func thread(a: Vector3, to: Vector3) -> void:
+	var d := to - a
 	var c := CylinderMesh.new()
-	c.top_radius = 0.012
-	c.bottom_radius = 0.012
-	c.height = d.length()
+	c.top_radius = 0.018
+	c.bottom_radius = 0.018
+	c.height = maxf(d.length(), 0.01)
 	c.radial_segments = 4
 	c.material = Fx.glow_mat(Color(2.2, 0.12, 0.10))
 	(c.material as StandardMaterial3D).billboard_mode = BaseMaterial3D.BILLBOARD_DISABLED
@@ -386,7 +407,7 @@ func _pass_on(f: Foe, amount: float) -> void:
 	world.add_child(m)
 	m.global_transform = Transform3D(Basis(Quaternion(Vector3.UP, d.normalized())) if d.length() > 0.05 else Basis(), a + d * 0.5)
 	var t := m.create_tween()
-	t.tween_property(m, "transparency", 1.0, 0.22)
+	t.tween_property(m, "transparency", 1.0, 0.34)
 	t.tween_callback(m.queue_free)
 
 

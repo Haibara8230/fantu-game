@@ -273,6 +273,8 @@ func _release() -> void:
 					fight.crack(position + ahead * (1.6 + 1.5 * i), 0.18 + 0.16 * i)
 		"array":
 			fight.hud.title(move.name)
+			if fight.mate:
+				fight.mate.together()
 			var to := aim - position
 			to.y = 0.0
 			var there: Vector3 = world.hold_in(position + to.limit_length(6.0), 0.0)
@@ -522,6 +524,9 @@ func take(b: Dictionary, from: Vector3) -> void:
 		safe = 1.6
 		fight.hud.title("逆命")
 		Fx.burst(world, position + Vector3(0, 1, 0), Color(2.6, 1.6, 0.5), 50, 6.0, 0.8, 0.07, Vector3.UP, 180, 0.0)
+	if hp <= 0.0 and fight.mate and fight.mate.stands_in():
+		hp = float(Me.s.hp) * 0.3
+		safe = 1.6
 	_seen = -0.4
 	_mat.emission = Color(1.0, 0.25, 0.15)
 	var away := position - from

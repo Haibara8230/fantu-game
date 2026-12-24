@@ -439,7 +439,7 @@ func _keys() -> void:
 
 
 func _menus() -> void:
-	const PAGES := ["title", "settings", "chapters", "pause", "choose", "self", "worn", "road", "full", "bag", "arts", "won"]
+	const PAGES := ["title", "settings", "chapters", "pause", "choose", "self", "worn", "road", "company", "full", "bag", "arts", "won"]
 	if f % 260 == 1 and i < PAGES.size():
 		get_tree().paused = false
 		Me.d.best = 6
@@ -455,6 +455,12 @@ func _menus() -> void:
 				Me.d.boons = ["frost", "gold", "nine", "burn", "defy"]
 				Me.refresh()
 				world.menu.open("self")
+			"company":
+				Me.d.trip = {"on": true, "seed": 5, "trail": [], "next": -1, "hp": 1.0, "done": 1, "got": 0}
+				Me.d.flags.merge({"ch4_done": true, "spared": true})
+				Me.d.hold.merge({"hall": 2, "yard": 2}, true)
+				Me.d.mates = {"with": "umb", "bond": {"umb": 44}, "said": [], "used": false}
+				world.menu.open("trip")
 			"road":
 				Me.d.trip = {"on": true, "seed": 5, "trail": [], "next": -1, "hp": 0.72, "done": 1, "got": 0}
 				var rows := Trip.map(5, 1)
@@ -700,6 +706,13 @@ func _trip() -> void:
 		Me.d.boons = ["edge", "gold", "clear", "blood"]
 		Me.d.bag = {"pill": 2, "stone": 40}
 		Me.d.flags = {"ch1_done": true, "swords": true, "mended": true}
+		for c in args:
+			if c.begins_with("with="):           # with=lu:40 somebody comes along, so many points old
+				var q := c.trim_prefix("with=").split(":")
+				Me.d.flags.merge({"ch4_done": true, "spared": true})
+				Me.d.hold.merge({"hall": 2, "yard": 2}, true)
+				Me.d.mates.with = q[0]
+				Me.d.mates.bond[q[0]] = int(q[1])
 		Me.refresh()
 		_set_out()
 		return
@@ -768,6 +781,8 @@ func _choose_way(w: Node3D) -> void:
 	var held: Dictionary = Me.sound(JSON.parse_string(JSON.stringify(Me.d)))
 	if JSON.stringify(held.trip) != JSON.stringify(Me.d.trip):
 		did.bad.append("the walk does not survive the file: %s / %s" % [str(held.trip), str(Me.d.trip)])
+	if JSON.stringify(held.mates) != JSON.stringify(Me.d.mates):
+		did.bad.append("the company does not survive the file: %s / %s" % [str(held.mates), str(Me.d.mates)])
 	w.menu._road.at = randi() % w.menu._road._open.size()
 	w.menu._road._t = 1.0
 	Me.next = {"trip": true}
@@ -794,6 +809,8 @@ func _map_ok(seed_: int) -> void:
 
 func _trip_over(how: String) -> void:
 	print("SHOTS trip %s | %s | %s | stone %d | %s" % [how, Realm.title(Me.d.level), " ".join(Me.d.boons), int(Me.d.bag.get("stone", 0)), " ".join(did.log)])
+	if Me.d.mates.with != "":
+		print("SHOTS with ", JSON.stringify(Me.d.mates))
 	for b: String in did.bad:
 		print("SHOTS ERROR ", b)
 	get_tree().quit()

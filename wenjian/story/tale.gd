@@ -66,6 +66,7 @@ static func toss(id: String) -> String:
 
 
 ## What a line may ask for: flag, no (flags); bag, less (how much of a thing); part (how far a part of the house is built);
+## with, tier (who walks beside him, and how close they are); fresh (what they have not talked about by a fire yet);
 ## walks (how many are behind him); told, new (what has been said in the house); beaten (in thought).
 static func holds(c: Dictionary) -> bool:
 	for p: String in c.get("part", {}):
@@ -73,6 +74,11 @@ static func holds(c: Dictionary) -> bool:
 			return false
 	if int(Me.d.trip.done) < int(c.get("walks", 0)):
 		return false
+	if c.has("with") and (Bond.beside(Me.d) != c.with or Bond.tier(Me.d, c.with) < int(c.get("tier", 0))):
+		return false
+	for f: String in c.get("fresh", []):
+		if f in Me.d.mates.said:
+			return false
 	for f: String in c.get("told", []):
 		if not f in Me.d.hold.tale:
 			return false
@@ -126,6 +132,10 @@ static func settle(id: String) -> Array[String]:
 	for q: Array in BLADES:
 		if q[0] in n.get("set", []):
 			out.append("%s　%s" % [q[1], q[2]])
+	if n.has("bond"):
+		Me.d.mates.said.append(id)
+		if Bond.grow(Me.d, n.bond):
+			out.append("%s　%s" % [Bond.MATES[Me.d.mates.with].name, Bond.TIERS[Bond.tier(Me.d, Me.d.mates.with)]])
 	if n.has("xp"):
 		Me.gain(n.xp)
 		out.append("修为　+%d" % n.xp)
