@@ -70,6 +70,9 @@ func format(entry: Dictionary, content) -> String:
 	var forming_nascent: bool = entry.id == "breakthrough" and int(entry.args.get("realm", 1)) == 3
 	if entry.id == "travel" and bool(entry.args.get("fly", false)):
 		template = str(content.chronicle.get("fly", template))
+	# Something on the road came first (journey.gd).
+	elif entry.id == "travel" and bool(entry.args.get("met", false)):
+		template = str(content.chronicle.get("travel_met", template))
 	if entry.id == "breakthrough" and entry.args.has("grade"):
 		template += str(content.chronicle.get("breakthrough_core_grade" if forming_core else ("breakthrough_nascent_grade" if forming_nascent else "breakthrough_grade"), ""))
 	var values: Dictionary = entry.args.duplicate()

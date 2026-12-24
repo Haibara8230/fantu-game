@@ -108,7 +108,8 @@ static func _walk(s) -> String:
 		var leg := {"days": passed.elapsed, "location": next}
 		if s.flying():
 			leg.fly = true
-		parts.append(s.log_event("travel", leg))
+		var entry: Dictionary = s.chronicle.add(int(s.world.day), "travel", leg, false, next)
+		var before := parts.size()
 		# Beasts leave a newcomer on the guided start alone, and nothing on the road troubles one in flight.
 		# Nothing waylays a paid passage (a 传送阵).
 		if s.encounters_enabled and s.guide_step().is_empty() and not s.flying() and not route.has("fee"):
@@ -117,6 +118,10 @@ static func _walk(s) -> String:
 			# carried (market.gd).
 			if not s.Feuds.ambush(s, route) and not s.Renown.ambush(s, route) and not s.Market.waylay(s, route):
 				parts.append(Events.roll_encounter(s, route))
+			# What the road brings comes before the gate is reached.
+			if not s.pending_event.is_empty() or not s.battle.is_empty():
+				entry.args["met"] = true
+		parts.insert(before, s.chronicle.format(entry, s.content))
 		# A sect the player raided sets on them at its gate (standing.gd).
 		var set_on := ""
 		if s.pending_event.is_empty() and s.battle.is_empty():

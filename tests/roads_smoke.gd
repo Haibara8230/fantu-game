@@ -19,6 +19,7 @@ func _initialize() -> void:
 	_choices()
 	_once()
 	_memory()
+	_before_the_gate()
 	_tellings()
 	_stays()
 	_homes()
@@ -106,6 +107,29 @@ func _memory() -> void:
 	copy.choose_event("wait")
 	copy.pending_event = {}
 	check(not copy.player.journey.is_empty(), "and the way goes on")
+
+## What the road brings is told before the arrival, not after it.
+func _before_the_gate() -> void:
+	var game := _game()
+	game.encounters_enabled = true
+	var met := 0
+	for step: int in 60:
+		var here := str(game.player.location)
+		var told: String = game.travel("market" if here == "ferry" else "ferry")
+		var road: bool = not game.pending_event.is_empty() and str(game.content.events[game.pending_event.id].get("trigger", "")) == "route"
+		var last: Dictionary = game.chronicle.entries.filter(func(entry: Dictionary) -> bool: return entry.id == "travel").back()
+		if road:
+			met += 1
+			check(bool(last.args.get("met", false)) and told.contains("已经在望") and not told.ends_with("抵达%s。" % game.content.locations[game.player.location].name), "still on the road: " + told.right(40))
+		elif game.pending_event.is_empty() and game.battle.is_empty():
+			check(not last.args.has("met") and told.contains("抵达"), "nothing in the way: " + told.left(40))
+		game.pending_event = {}
+		game.battle = {}
+		game.player.journey = {}
+		if met >= 3:
+			break
+	check(met >= 3, "the road brought something (%d)" % met)
+	check(Session.new().restore(JSON.parse_string(JSON.stringify(game.snapshot()))), "and it can be saved")
 
 ## 住下时的事: a long stay gathering may bring one small thing of that place, each once, and what the
 ## player left there is found again only after some months; a short round brings nothing.

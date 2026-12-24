@@ -23,7 +23,8 @@ static func render_event(ui) -> void:
 	title_row.add_theme_constant_override("separation", 20)
 	center.add_child(title_row)
 	title_row.add_child(ui.label(definition.title, 30, ui.GOLD))
-	title_row.add_child(ui.label(session.content.locations[session.player.location].name, 16, ui.MUTED))
+	var where := str(session.content.locations[session.player.location].name)
+	title_row.add_child(ui.label("往%s的路上" % where if str(definition.get("trigger", "")) == "route" else where, 16, ui.MUTED))
 	# An event raised with values (an avenger's name, an outlaw's) shows them in its words.
 	var values: Dictionary = session.pending_event.get("values", {})
 	var text: Label = ui.paragraph(session.Events.telling(session), ui.INK)
