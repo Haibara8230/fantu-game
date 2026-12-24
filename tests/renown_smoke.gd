@@ -141,6 +141,8 @@ func _rob() -> void:
 	var mark := _someone(game)
 	game.interact(mark, "rob")
 	check(str(game.battle.get("context", "")) == "rob" and bool(game.battle.get("deadly", false)), "a robbery is a 死斗 with them")
+	var midway := Session.new()
+	check(midway.restore(JSON.parse_string(JSON.stringify(game.snapshot()))) and str(midway.battle.context) == "rob", "and may be saved half-way")
 	var goods: Array = game.Rapport.goods(game, mark)
 	# What they really hold (people.gd): every stone of it goes to the robber.
 	game.People.bring_near(game, mark)

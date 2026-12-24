@@ -187,6 +187,8 @@ static func _battle_place(s) -> String:
 ## less), 蓄势 (focus: the next blow lands harder, then it is spent), 召唤 (minions: helpers strike each
 ## turn); each [amount, turns]. docs/COMBAT_PLAN.md, part one, stage one. 冻结 (frozen, flows.gd 霜): a
 ## frozen opponent's planned moves come to nothing; a frozen player draws no orbs that turn.
+# Every kind of duel that can be saved half-way (the prologue's "dream" cannot be saved).
+const CONTEXTS := ["event", "spar", "tournament", "summit", "arena", "demon", "tribulation", "tianji", "mijing", "guishi", "phantom", "raid", "rob"]
 const LINGERING := ["burn", "weaken", "sunder", "slow", "bleed", "entangle", "wound", "focus", "minions", "fervor", "frozen"]
 # Lingering effects kept as a share rather than a whole amount.
 const SHARES := ["weaken", "sunder", "wound", "focus", "fervor"]

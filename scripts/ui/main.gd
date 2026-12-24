@@ -1843,7 +1843,7 @@ func _save_manual() -> void:
 	if not dream.is_empty():
 		notice("梦里存不了档。醒来再说。")
 		return
-	if manual_store.save_game(session):
+	if manual_store.save_game(session, true):
 		if is_instance_valid(load_button):
 			load_button.disabled = false
 		notice("手动存档已保存。可以按 %s 回到这个时刻。" % Settings.key_name(self, "load"))

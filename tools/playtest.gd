@@ -216,6 +216,13 @@ func _year_report() -> void:
 	var year := int(s.world.day) / Calendar.DAYS_PER_YEAR
 	if year != reported_year:
 		reported_year = year
+		# PLAYTEST_KEEP=<folder>: a snapshot of every year, for tools/monkey.gd to start from.
+		var folder := OS.get_environment("PLAYTEST_KEEP")
+		if not folder.is_empty():
+			DirAccess.make_dir_recursive_absolute(folder)
+			var file := FileAccess.open(folder.path_join("%s_%d_%d.json" % [route, int(OS.get_cmdline_user_args()[0]) if not OS.get_cmdline_user_args().is_empty() else 0, year + 1]), FileAccess.WRITE)
+			file.store_string(JSON.stringify(s.snapshot()))
+			file.close()
 		_say("YEAR", "第 %d 年开始 · 心境 %d%% · 疲劳效率 %d%% · 瓶颈 %s · 委托 %d · 行囊 %s" % [year + 1, s.mind_percent(), s.retreat_efficiency(), str(s.at_bottleneck()), s.player.quests.size(), str(s.player.items)])
 
 ## What the chronicle told since `mark` that a player would see as story or letters.

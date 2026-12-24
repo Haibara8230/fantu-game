@@ -392,7 +392,7 @@ static func restore(s, data: Variant) -> bool:
 		for skill_id: Variant in saved_battle.cooldowns:
 			if not skill_id is String or content.technique(skill_id).is_empty() or not _whole_nonnegative(saved_battle.cooldowns[skill_id]):
 				return false
-		if saved_battle.has("context") and not saved_battle.context in ["event", "spar", "tournament", "summit", "arena", "demon", "tribulation", "tianji", "mijing", "guishi", "phantom", "raid"]:
+		if saved_battle.has("context") and not saved_battle.context in s.Combat.CONTEXTS:
 			return false
 		# The 金丹's opening qi held back while a quicker foe moved first (combat.gd open_hand).
 		var held_back: Variant = saved_battle.get("core_orbs", [])

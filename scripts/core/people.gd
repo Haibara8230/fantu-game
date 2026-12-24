@@ -457,13 +457,13 @@ static func request_open(s, person_id: String) -> bool:
 	return answered < 0 or answered / int(s.content.rules.requests.period_days) != int(request.period)
 
 ## Everything the player could do with a person here: {"id", "label", "available", "reason"}.
-static func npc_options(s, person_id: String) -> Array[Dictionary]:
+## `gifts` false leaves out whether there is anything to give (counting over the whole bag), for those who only ask
+## after errands, about everyone in a place at once.
+static func npc_options(s, person_id: String, gifts: bool = true) -> Array[Dictionary]:
 	var options: Array[Dictionary] = []
 	var someone: Dictionary = person(s, person_id)
 	if someone.attitude != "hostile" and not someone.get("talk", []).is_empty():
 		options.append({"id": "talk", "label": "交谈", "cooldown_days": TALK_COOLDOWN_DAYS})
-	var gift_item: String = s.Inventory.gift_herb(s)
-	var giftable: Array[String] = s.Rapport.giftable(s)
 	if someone.attitude != "hostile" and int(someone.get("gift_favor", 0)) > 0:
 		options.append({"id": "gift", "label": "赠礼（情分 %d · 按价值长好感）" % s.Rapport.bond(s, person_id), "cooldown_days": TALK_COOLDOWN_DAYS})
 	# 探查 and 交易 (rapport.gd): with generated people, once met.
@@ -500,7 +500,7 @@ static func npc_options(s, person_id: String) -> Array[Dictionary]:
 			reason = "此事已了。"
 		elif last.has(option.id) and int(s.world.day) < int(last[option.id]) + int(option.get("cooldown_days", 0)):
 			reason = "%s后再来。" % Calendar.duration_text(int(last[option.id]) + int(option.cooldown_days) - int(s.world.day))
-		elif str(option.id) == "gift" and giftable.is_empty():
+		elif str(option.id) == "gift" and gifts and s.Rapport.giftable(s).is_empty():
 			reason = "没有可赠之物，交付预留的东西会保留。"
 		elif not _monthly_block(s, someone, option, last).is_empty():
 			reason = _monthly_block(s, someone, option, last)

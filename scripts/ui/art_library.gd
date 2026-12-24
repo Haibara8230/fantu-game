@@ -377,6 +377,27 @@ static func local_texture(path: String) -> Texture2D:
 
 ## Pool images by group ("male_young", ..., or "any"), each list sorted for stable assignment.
 static func pool_index(root: String) -> Dictionary:
+	# Listing the folder for every face of a crowd was most of what drawing a place cost; pictures the player adds
+	# show up a moment later.
+	if root == _pool_root and Time.get_ticks_msec() < _pool_until:
+		return _pool_groups
+	_pool_groups = _list_pool(root)
+	_pool_hash = _pool_groups.hash()
+	_pool_root = root
+	_pool_until = Time.get_ticks_msec() + 2000
+	return _pool_groups
+
+static var _pool_groups := {}
+static var _pool_hash := 0
+static var _pool_root := ""
+static var _pool_until := 0
+
+## Tells one state of the pool from another.
+static func pool_mark(root: String) -> int:
+	pool_index(root)
+	return _pool_hash
+
+static func _list_pool(root: String) -> Dictionary:
 	var groups := {}
 	var pool := root.path_join("pool")
 	if not DirAccess.dir_exists_absolute(ProjectSettings.globalize_path(pool)):

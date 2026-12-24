@@ -157,7 +157,7 @@ static func render(ui) -> void:
 		landscape.location_id = location_id
 		landscape.terrain = location.terrain
 		landscape.spot_id = spot.id
-		landscape.custom_minimum_size.y = 170
+		landscape.custom_minimum_size.y = 148
 		center.add_child(landscape)
 		if ui.scenery_enabled:
 			landscape.live(int(session.world.day))

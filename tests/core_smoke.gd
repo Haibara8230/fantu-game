@@ -211,6 +211,22 @@ func _initialize() -> void:
 	broken_file.store_string("{broken")
 	broken_file.close()
 	check(store.load_game(loaded) and loaded.world.day == old_day, "damaged newest save falls back to previous generation")
+	# What cannot be read back never takes the place of the last save that can, however often it is written.
+	check(store.save_game(game), "saved again over the damaged one")
+	var kept_day: int = game.world.day
+	var sick = Session.new()
+	sick.restore(game.snapshot())
+	sick.player.hp = -1
+	for time: int in 3:
+		store.save_game(sick)
+	check(store.load_game(loaded) and loaded.world.day == kept_day, "unreadable saves leave the last good one alone")
+	check(not store.save_game(sick, true) and not store.last_error.is_empty(), "a save asked for by hand says when it cannot be kept")
+	# Every kind of duel the rules start is one that a save may hold.
+	var kinds := RegEx.create_from_string("context\"?\\s*[=:]\\s*\"([a-z]+)\"")
+	for file: String in DirAccess.get_files_at("res://scripts/core"):
+		if file.ends_with(".gd"):
+			for found: RegExMatch in kinds.search_all(FileAccess.get_file_as_string("res://scripts/core/" + file)):
+				check(found.get_string(1) in game.Combat.CONTEXTS, "a duel of the kind %s (%s) can be saved" % [found.get_string(1), file])
 	print("CORE: %d checks, %d failures" % [checks, failures])
 	quit(0 if failures == 0 else 1)
 

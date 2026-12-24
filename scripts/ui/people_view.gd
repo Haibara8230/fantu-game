@@ -270,7 +270,7 @@ static func filtered_here(ui, people: Array[String]) -> Array[String]:
 		if ui.people_filter == "familiar":
 			keep = ui.session.favor(person_id) >= 40
 		elif ui.people_filter in ["story", "trade"]:
-			for option: Dictionary in ui.session.npc_options(person_id):
+			for option: Dictionary in ui.session.People.npc_options(ui.session, person_id, false):
 				if str(option.reason) == "此事已了。" or ConditionText.future(ui.session, option.get("conditions", [])):
 					continue
 				if ui.people_filter == "story" and is_errand(ui, person_id, str(option.id)):
@@ -284,7 +284,7 @@ static func filtered_here(ui, people: Array[String]) -> Array[String]:
 ## Whether the person has something for the player now: a step of a story, the start of one, or a
 ## request for help (marked ❗ in the drawer).
 static func beckons(ui, person_id: String) -> bool:
-	for option: Dictionary in ui.session.npc_options(person_id):
+	for option: Dictionary in ui.session.People.npc_options(ui.session, person_id, false):
 		if option.available and is_errand(ui, person_id, str(option.id)):
 			return true
 	return false
@@ -672,7 +672,7 @@ static func _local_portrait(ui, person_id: String) -> String:
 	if not own.is_empty() or not person_id.begins_with("g:"):
 		return own
 	var index := ArtLibrary.pool_index(root)
-	var key := "%d:%s" % [int(session.world.get("seed", 0)), str(index.hash())]
+	var key := "%d:%s" % [int(session.world.get("seed", 0)), str(ArtLibrary.pool_mark(root))]
 	if key != ui._pool_key:
 		ui._pool_key = key
 		ui._pool_assignments = {}
