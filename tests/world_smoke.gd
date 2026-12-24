@@ -55,7 +55,18 @@ func _unified_time() -> void:
 	var entry: Dictionary = game.chronicle.entries.back()
 	check(entry.id == "travel" and entry.args.days == 3 and entry.args.location == "wild", "each leg recorded with structured arguments")
 	check(game.journal_lines().back().begins_with("【1年1月初八】跋涉 3 日，抵达落霞谷"), "chronicle renders from template and date")
+	# A road of several legs with nothing on it is told as one, though each leg keeps its own record.
 	game.travel("market")
+	var far := Session.new()
+	far.encounters_enabled = false
+	far.new_game("远行", 11)
+	far.player.location = "sect"
+	# There, people met on the way break it up; back, nobody does.
+	far.travel("market")
+	far.pending_event = {}
+	var from_day := int(far.world.day)
+	var said: String = far.travel("sect")
+	check(said.contains("跋涉 %s，经" % game.Calendar.duration_text(int(far.world.day) - from_day)) and said.count("跋涉") == 1 and said.contains("、") and said.contains("抵达青云山"), "a quiet road is one sentence: " + said)
 	var day: int = game.world.day
 	game.act("sell")
 	check(game.world.day == day, "trading takes no time")

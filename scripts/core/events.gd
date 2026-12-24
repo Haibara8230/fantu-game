@@ -429,6 +429,8 @@ static func person(s, person_id: String) -> Dictionary:
 	return _person(s, person_id)
 
 static func _progress(s, event_id: String) -> Dictionary:
+	# Asked for only to be written to: the calendar's next item may be another now.
+	s._dated = {}
 	if not s.world.events.has(event_id):
 		s.world.events[event_id] = {"state": "", "count": 0, "last_day": -1, "last_occurrence": -1, "reminded": -1}
 	return s.world.events[event_id]
@@ -483,9 +485,10 @@ static func hear_word(s) -> String:
 		return ""
 	for event_id: String in s.content.worded_events:
 		var definition: Dictionary = s.content.events[event_id]
-		if s.world.flags.has(event_id + "_heard") or s.world.events.has(event_id) or str(definition.location) == str(s.player.location) or not s.location_visible(str(definition.location)) or s.content.location_sealed(str(definition.location), s.world.flags):
+		# In the order that settles it soonest: this is asked every month for a whole life.
+		if s.world.events.has(event_id) or not all_met(s, definition.get("conditions", [])) or s.world.flags.has(event_id + "_heard"):
 			continue
-		if not all_met(s, definition.get("conditions", [])) or _too_soon(s, definition.get("apart", {}), int(s.world.day)):
+		if str(definition.location) == str(s.player.location) or not s.location_visible(str(definition.location)) or s.content.location_sealed(str(definition.location), s.world.flags) or _too_soon(s, definition.get("apart", {}), int(s.world.day)):
 			continue
 		s.world.flags[event_id + "_heard"] = true
 		return s.log_event("event", {"event": event_id, "part": "word"})
@@ -525,6 +528,24 @@ static func next_due(s, from_day: int) -> Dictionary:
 	var bond: Dictionary = s.Bonds.next_due(s, from_day)
 	if not bond.is_empty():
 		best = _earlier(best, {"day": int(bond.day), "kind": str(bond.kind), "event": ""})
+	var dated := _next_dated(s, from_day)
+	if not dated.is_empty():
+		best = _earlier(best, dated)
+	var lease: Dictionary = s.Leases.next_end(s, from_day)
+	if not lease.is_empty():
+		best = _earlier(best, {"day": int(lease.day), "kind": "lease_end", "event": str(lease.flag)})
+	# Last, so on a shared day the appointment's own reminder is told before the retreat ends for it.
+	for wake: Dictionary in s.player.get("wake", []):
+		best = _earlier(best, {"day": maxi(from_day, int(wake.day)), "kind": "wake", "event": str(wake.event)})
+	return best
+
+## The earliest item of the event calendar alone. Worked out once and kept (session._dated) until its day has
+## come or any event has fired: whatever comes later cannot come sooner in the meantime.
+static func _next_dated(s, from_day: int) -> Dictionary:
+	var kept: Dictionary = s._dated
+	if not kept.is_empty() and is_same(kept.events, s.world.events) and int(kept.size) == s.world.events.size() and from_day >= int(kept.from) and (kept.best.is_empty() or from_day <= int(kept.best.day)):
+		return kept.best
+	var best := {}
 	for event_id: String in s.content.scheduled_events():
 		var definition: Dictionary = s.content.events[event_id]
 		# Completed fixed windows cannot become due again. Avoid rebuilding their calendars.
@@ -566,12 +587,7 @@ static func next_due(s, from_day: int) -> Dictionary:
 		if definition.has("remind") and int(progress.reminded) != 0 and from_day <= int(fixed.to):
 			best = _earlier(best, {"day": maxi(from_day, int(fixed.from)), "kind": "remind", "event": event_id})
 		best = _earlier(best, {"day": maxi(from_day, int(fixed.to) + 1), "kind": "expire", "event": event_id})
-	var lease: Dictionary = s.Leases.next_end(s, from_day)
-	if not lease.is_empty():
-		best = _earlier(best, {"day": int(lease.day), "kind": "lease_end", "event": str(lease.flag)})
-	# Last, so on a shared day the appointment's own reminder is told before the retreat ends for it.
-	for wake: Dictionary in s.player.get("wake", []):
-		best = _earlier(best, {"day": maxi(from_day, int(wake.day)), "kind": "wake", "event": str(wake.event)})
+	s._dated = {"events": s.world.events, "size": s.world.events.size(), "from": from_day, "best": best}
 	return best
 
 static func _earlier(a: Dictionary, b: Dictionary) -> Dictionary:
@@ -682,8 +698,11 @@ static func check_location(s, passing: bool = false) -> Array[String]:
 		# worked out; open_for would refuse it anyway.
 		if not definition.has("periodic") and not definition.has("repeat") and s.world.events.has(event_id) and str(s.world.events[event_id].state) in STATES:
 			continue
+		# What it asks for first: most wait on that for years, and it is quicker told than the calendar.
+		if not all_met(s, definition.get("conditions", [])):
+			continue
 		var window := window_at(definition, day)
-		if window.is_empty() or venue(definition, window) != str(s.player.location) or not open_for(s, event_id, window, day) or not all_met(s, definition.get("conditions", [])):
+		if window.is_empty() or venue(definition, window) != str(s.player.location) or not open_for(s, event_id, window, day):
 			continue
 		if definition.has("choices") and not s.pending_event.is_empty():
 			continue

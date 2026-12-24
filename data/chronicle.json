@@ -24,6 +24,8 @@
   "buy_pill": "花费 {price} 灵石，购入一枚筑基丹。",
   "breakthrough": "闭关 {duration}，丹田化海，你已踏入{realm_name}。",
   "travel": "跋涉 {duration}，抵达{location_name}。",
+  "travel_via": "跋涉 {duration}，经{via}，抵达{location_name}。",
+  "travel_via_met": "跋涉 {duration}，经{via}，{location_name}已经在望。",
   "travel_met": "跋涉 {duration}，{location_name}已经在望。",
   "fly": "御剑而行 {duration}，落在{location_name}。",
   "lizard_down": "熔窟火蜥伏诛，火蜥巢后通往地火之心的岔道露了出来。",

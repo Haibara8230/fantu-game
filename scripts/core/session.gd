@@ -132,6 +132,8 @@ var _met_through := {}
 var _obituary_cache := {"dirty": true}
 # How many generated people hold a 传音符 with the player (-1 until counted again), kept by bonds.gd.
 var _writers := -1
+# The event calendar's next item, kept between spans (events.gd _next_dated).
+var _dated := {}
 var chronicle = Chronicle.new()
 # Ephemeral presentation events; not part of the save format.
 var combat_events: Array[Dictionary] = []

@@ -72,7 +72,9 @@ func format(entry: Dictionary, content) -> String:
 		template = str(content.chronicle.get("fly", template))
 	# Something on the road came first (journey.gd).
 	elif entry.id == "travel" and bool(entry.args.get("met", false)):
-		template = str(content.chronicle.get("travel_met", template))
+		template = str(content.chronicle.get("travel_via_met" if entry.args.has("via") else "travel_met", template))
+	elif entry.id == "travel" and entry.args.has("via"):
+		template = str(content.chronicle.get("travel_via", template))
 	if entry.id == "breakthrough" and entry.args.has("grade"):
 		template += str(content.chronicle.get("breakthrough_core_grade" if forming_core else ("breakthrough_nascent_grade" if forming_nascent else "breakthrough_grade"), ""))
 	var values: Dictionary = entry.args.duplicate()

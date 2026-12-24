@@ -79,6 +79,8 @@ static func continue_journey(s) -> String:
 ## encounter, then the node's own events fire. Anything that needs the player stops the journey there.
 static func _walk(s) -> String:
 	var parts: Array[String] = []
+	# The legs walked since anything last happened are told as one road, not one by one.
+	var road := {"days": 0, "via": PackedStringArray(), "told": -1}
 	while not s.player.journey.is_empty():
 		var mode := str(s.player.journey.get("mode", "fast"))
 		var path := path_to(s, s.player.journey.to, mode)
@@ -121,7 +123,17 @@ static func _walk(s) -> String:
 			# What the road brings comes before the gate is reached.
 			if not s.pending_event.is_empty() or not s.battle.is_empty():
 				entry.args["met"] = true
-		parts.insert(before, s.chronicle.format(entry, s.content))
+		var quiet := int(road.told) >= 0 and parts.slice(int(road.told) + 1, before).all(func(part: String) -> bool: return part.is_empty())
+		if not quiet or bool(entry.args.get("fly", false)):
+			road = {"days": 0, "via": PackedStringArray(), "told": before}
+			parts.insert(before, "")
+		road.days = int(road.days) + int(passed.elapsed)
+		var telling: Dictionary = entry.duplicate(true)
+		telling.args.days = road.days
+		if not road.via.is_empty():
+			telling.args.via = "、".join(road.via)
+		parts[int(road.told)] = s.chronicle.format(telling, s.content)
+		road.via.append(str(s.content.locations[next].name))
 		# A sect the player raided sets on them at its gate (standing.gd).
 		var set_on := ""
 		if s.pending_event.is_empty() and s.battle.is_empty():
