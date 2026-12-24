@@ -287,6 +287,18 @@ func run() -> void:
 	main.forge_plan.materials = {"ore_qinggang": 2, "silk_qing": 1}
 	main.render()
 	check(words().contains("青钢锭 ×2") and words().contains("青丝 ×1"), "forge preview lists each selected material count")
+	# Lit, the forge makes a piece and stages it (rite.gd).
+	main.session.player.stones = maxi(500, int(main.session.player.stones))
+	main.forge_plan.materials = {"ore_qinggang": 3}
+	main.render()
+	var bag_before: Array = main.session.player.items.keys()
+	check(not button("开炉炼器").disabled, "the forge can be lit: " + button("开炉炼器").tooltip_text)
+	button("开炉炼器").pressed.emit()
+	await process_frame
+	check(main.session.player.items.keys().any(func(id: String) -> bool: return not id in bag_before) and main.session.chronicle.entries.any(func(entry: Dictionary) -> bool: return entry.id == "forged") and not main.presenting, "and the piece is told when it is done")
+	main.GainsCard.close(main)
+	main.session.pending_event = {}
+	main.story = {}
 	# The goals' slips: the way to one elsewhere opens the map with it chosen; tracking puts it first.
 	main.session.player.location = "sect"
 	main.session.world.storylines["mirror"] = {"state": "active", "step": 0, "since": int(main.session.world.day), "begun": true, "base": {}}

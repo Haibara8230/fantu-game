@@ -90,7 +90,7 @@ static func render(ui) -> void:
 		costs.append("%s ×1" % session.content.item(flux_id).name)
 	var spent := "%s\n消耗 %s　·　%d 灵石　·　耗时 %s" % [plain.get("name", ""), "、".join(costs), forge.fee(session, material), Calendar.duration_text(forge.days(session, material))]
 	var reason: String = forge.block(session, plan)
-	var light: Button = ui.button("开炉炼器", func() -> void: ui.run(func() -> String: return session.forge_item(ui.forge_plan)), reason if not reason.is_empty() else "材料入炉，打出一件宝物")
+	var light: Button = ui.button("开炉炼器", ui.forge_now, reason if not reason.is_empty() else "材料入炉，打出一件宝物")
 	light.disabled = not reason.is_empty()
 	light.custom_minimum_size = Vector2(180, 44)
 	ui.at_foot(spent, ui.GOLD, light)

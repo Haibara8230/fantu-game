@@ -1105,7 +1105,10 @@ func brew_now() -> void:
 	for entry: Dictionary in session.chronicle.entries.slice(-count) if count > 0 else []:
 		if str(entry.id) in ["alchemy_done", "alchemy_fine", "alchemy_fail", "alchemy_burst"]:
 			var result := str(entry.id).trim_prefix("alchemy_")
-			await _rite(func(rite) -> void: await rite.play_brew(result, pill_name))
+			var made := int(str(entry.args.get("loot", "")).get_slice(":", str(entry.args.get("loot", "")).count(":"))) if entry.args.has("loot") else 0
+			await _rite(func(rite) -> void:
+				rite.scene = RoomView.picture(self, "alchemy")
+				await rite.play_brew(result, pill_name, made))
 			break
 	# The same herbs are set out again, the 药引 fitted afresh to what is left.
 	alchemy_plan = plan
@@ -1116,6 +1119,21 @@ func brew_now() -> void:
 	if session.Alchemy.furnace(session, alchemy_plan).item != str(plan.get("furnace", "")):
 		alchemy_plan.furnace = str(session.Alchemy.furnace(session).item)
 	render()
+
+## Forges what is set out (forge_view.gd): hammer and sparks, then the piece.
+func forge_now() -> void:
+	var plan := forge_plan.duplicate(true)
+	var mark: int = session.chronicle.added
+	run(func() -> String: return session.forge_item(plan))
+	var count := mini(int(session.chronicle.added) - mark, session.chronicle.entries.size())
+	for entry: Dictionary in session.chronicle.entries.slice(-count) if count > 0 else []:
+		if str(entry.id) == "forged":
+			var item: Dictionary = session.content.item(str(entry.args.item))
+			await _rite(func(rite) -> void:
+				rite.scene = RoomView.picture(self, "forge")
+				rite.struck.connect(func() -> void: audio.cue("impact_sword"))
+				await rite.play_forge(str(item.get("name", "")), ArtLibrary.item_icon(session.content, item), session.content.rarity_color(session.content.rarity_of(item))))
+			break
 
 # --- The trading table (trade_view.gd): goods are laid out, and only 确定 trades them. --------------
 

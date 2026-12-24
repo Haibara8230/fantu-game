@@ -624,7 +624,7 @@ func _run() -> void:
 	s.pending_event = {}
 	main.set_view("place")
 	# Frames from the middle of the staged moments.
-	for moment: Array in [["20_rite_retreat", "retreat", "", 1.6, 3.6], ["20b_rite_insight", "insight", "", 1.4, 3.0], ["21_rite_gather", "breakthrough", "success", 1.4, 4.6], ["21b_rite_sets", "breakthrough", "success", 2.75, 4.6], ["22_rite_success", "breakthrough", "success", 3.6, 4.6], ["23_rite_failure", "breakthrough", "failure", 2.3, 3.4], ["24_rite_brew", "brew", "fine", 1.8, 2.2]]:
+	for moment: Array in [["20_rite_retreat", "retreat", "", 1.6, 3.6], ["20b_rite_insight", "insight", "", 1.4, 3.0], ["21_rite_gather", "breakthrough", "success", 1.4, 4.6], ["21b_rite_sets", "breakthrough", "success", 2.75, 4.6], ["22_rite_success", "breakthrough", "success", 3.6, 4.6], ["23_rite_failure", "breakthrough", "failure", 2.3, 3.4], ["24_rite_brew", "brew", "fine", 1.3, 3.0], ["24b_rite_brewed", "brew", "fine", 2.5, 3.0], ["24c_rite_burst", "brew", "burst", 2.0, 3.0], ["24d_rite_smoke", "brew", "fail", 2.4, 3.0], ["24e_rite_forge", "forge", "", 1.02, 3.4], ["24f_rite_forged", "forge", "", 3.0, 3.4]]:
 		var rite = main.Rite.new()
 		rite.scene = main.backdrop.texture
 		rite.colors.assign([Color("#e8e2c4"), Color("#a4e9a6"), Color("#ffb579")])
@@ -640,6 +640,14 @@ func _run() -> void:
 			rite.scene = main.RoomView.picture(main, "retreat")
 			rite.vessel = 0.8 if moment[2] == "success" else 0.35
 			rite.tint = main.DantianArt.grade_color(2)
+		if moment[1] in ["brew", "forge"]:
+			rite.amount = 3
+			rite.scene = main.RoomView.picture(main, "alchemy" if moment[1] == "brew" else "forge")
+			rite.tint = {"fine": Color("#d5b777"), "burst": Color("#c9574e"), "fail": Color("#8b8f88")}.get(moment[2], Color("#9ad0ff"))
+			if moment[1] == "forge":
+				var piece: Dictionary = s.content.item("qingyu_pei") if s.content.items.has("qingyu_pei") else s.content.item(str(s.player.items.keys()[0]))
+				rite.thing = main.ArtLibrary.item_icon(s.content, piece)
+				rite.title = str(piece.get("name", "青钢剑"))
 		rite.elapsed = moment[3]
 		rite.length = moment[4]
 		await _shot(moment[0])

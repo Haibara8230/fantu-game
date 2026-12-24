@@ -1,13 +1,16 @@
 extends Control
 ## Short staged moments over the whole screen, in the flat hand-drawn style of the duels: a retreat (the
 ## figure in meditation, qi gathering, the days and the xp going by), a breakthrough (qi gathering
-## harder and faster, then a golden burst with the realm's name or a red crack of backlash) and a brew
-## (the furnace's fire, then the glow of what came out). Presentation only: the rules have already run.
+## harder and faster, then a golden burst with the realm's name or a red crack of backlash), a brew
+## (the furnace's fire, then the glow of what came out) and a forging (the hammer, then the piece). Presentation only: the rules have already run.
 ## Each play_* returns when the moment is over; a click hurries it. Headless runs (the tests) skip it.
 signal done
+## The hammer has come down (a forging).
+signal struck
 const ArtLibrary = preload("res://scripts/ui/art_library.gd")
 const Calendar = preload("res://scripts/core/calendar.gd")
 const DantianArt = preload("res://scripts/presentation/dantian_art.gd")
+const HearthArt = preload("res://scripts/presentation/hearth_art.gd")
 const UiSkin = preload("res://scripts/ui/ui_skin.gd")
 const INK := Color("#e3e8dc")
 const GOLD := Color("#d5b777")
@@ -28,6 +31,11 @@ var length := 1.0
 var hurry := false
 var figure: Dictionary = {}
 var furnace_texture: Texture2D
+var anvil_texture: Texture2D
+## What was made, its picture, and how many of it.
+var thing: Texture2D
+var amount := 1
+var _blow := -1
 var title := ""
 var subtitle := ""
 var days := [0, 0]
@@ -49,6 +57,7 @@ func _ready() -> void:
 	var meditation := ArtLibrary.texture(ArtLibrary.ui_art("rite_meditation"))
 	figure = {"texture": meditation, "region": Rect2(Vector2.ZERO, meditation.get_size())} if meditation != null else ArtLibrary.actor_frame("hero", "cast")
 	furnace_texture = ArtLibrary.texture(ArtLibrary.ui_art("rite_furnace"))
+	anvil_texture = ArtLibrary.texture(ArtLibrary.ui_art("anvil"))
 	_rng.seed = 7
 	for index: int in MOTES:
 		_motes.append({"angle": _rng.randf() * TAU, "radius": _rng.randf_range(0.55, 1.25), "speed": _rng.randf_range(0.5, 1.2), "size": _rng.randf_range(2.0, 5.0), "hue": index})
@@ -96,12 +105,21 @@ func play_breakthrough(result: String, realm_title: String = "", grade: String =
 	await _run({"success": 4.6, "failure": 3.4}.get(result, 2.2))
 
 ## A brew: "fine", "done", "fail" or "burst".
-func play_brew(result: String, pill_name: String) -> void:
+func play_brew(result: String, pill_name: String, count: int = 1) -> void:
 	kind = "brew"
+	amount = count
 	outcome = result
 	title = pill_name
 	tint = {"fine": GOLD, "done": JADE, "fail": Color("#8b8f88"), "burst": CRIMSON}.get(result, JADE)
-	await _run(2.2)
+	await _run(3.0)
+
+## A forging: the piece `made`, its picture and the colour of its grade.
+func play_forge(made: String, picture: Texture2D, color: Color) -> void:
+	kind = "forge"
+	title = made
+	thing = picture
+	tint = color
+	await _run(3.4)
 
 func _run(seconds: float) -> void:
 	length = seconds
@@ -126,6 +144,14 @@ func _draw() -> void:
 		_draw_scene(1.0, 0.5)
 		_draw_breakthrough(t)
 		return
+	if kind in ["brew", "forge"]:
+		draw_rect(Rect2(Vector2.ZERO, size), Color(0.02, 0.05, 0.06))
+		_draw_scene(1.0, 0.5)
+		if kind == "brew":
+			_draw_brew(t)
+		else:
+			_draw_forge(t)
+		return
 	var fade := minf(1.0, t * 6.0) * minf(1.0, (1.0 - t) * 8.0 + 0.2)
 	draw_rect(Rect2(Vector2.ZERO, size), Color(0.02, 0.05, 0.06, 0.9 * fade))
 	var heart := Vector2(size.x * 0.5, size.y * 0.52)
@@ -143,8 +169,6 @@ func _draw() -> void:
 			_draw_figure(heart, 0.62, fade, Vector2(0.0, sin(elapsed * 1.6) * size.y * 0.003))
 			_draw_slip(heart, t, fade)
 			_draw_insight_text(t, fade)
-		"brew":
-			_draw_brew(heart, t, fade)
 
 ## The hero's figure, centred on the dantian.
 func _draw_figure(heart: Vector2, height_ratio: float, alpha: float, shake: Vector2 = Vector2.ZERO) -> void:
@@ -179,7 +203,7 @@ func _draw_scene(alpha: float, dim: float = 0.62) -> void:
 	var picture := Vector2(scene.get_size())
 	var zoom := maxf(size.x / picture.x, size.y / picture.y)
 	var shown := picture * zoom
-	draw_texture_rect(scene, Rect2((size - shown) * 0.5, shown), false, Color(1, 1, 1, alpha * (0.85 if kind != "breakthrough" else 1.0)))
+	draw_texture_rect(scene, Rect2((size - shown) * 0.5, shown), false, Color(1, 1, 1, alpha * (1.0 if kind in ["breakthrough", "brew", "forge"] else 0.85)))
 	draw_rect(Rect2(Vector2.ZERO, size), Color(0.02, 0.05, 0.06, dim * alpha))
 
 ## A soft halo breathing behind the seated figure.
@@ -332,47 +356,122 @@ func _draw_seated(foot: Vector2, side: float, shade: Color) -> void:
 	var width := side * region.size.x / region.size.y
 	draw_texture_rect_region(figure.texture, Rect2(foot - Vector2(width * 0.5, side), Vector2(width, side)), region, shade)
 
-## A painted tripod with animated fire and result glow; the geometric fallback also lifts its lid.
-func _draw_brew(heart: Vector2, t: float, alpha: float) -> void:
-	var font := get_theme_default_font()
-	var base := heart + Vector2(0.0, size.y * 0.12)
-	var w := size.y * 0.2
-	var flare := 0.5 + 0.5 * sin(elapsed * 14.0)
-	for tongue: int in 5:
-		var x := base.x + (tongue - 2) * w * 0.18
-		var tall := size.y * (0.06 + 0.03 * sin(elapsed * 9.0 + tongue)) * (1.6 if outcome == "burst" and t > 0.6 else 1.0)
-		draw_colored_polygon(PackedVector2Array([Vector2(x - w * 0.08, base.y + w * 0.62), Vector2(x, base.y + w * 0.62 - tall), Vector2(x + w * 0.08, base.y + w * 0.62)]), Color("#e8894a", alpha * (0.6 + 0.4 * flare)))
+## The furnace over its fire: the fire climbs, the furnace trembles; then the lid gives and the pills rise in
+## their light, or it smokes, or it bursts.
+func _draw_brew(t: float) -> void:
+	var font := UiSkin.title_font()
+	var unit := size.y / 720.0
+	var foot := Vector2(size.x * 0.5, size.y * 0.88)
+	var side := size.y * 0.56
+	var climax := 0.55
+	var after := clampf((t - climax) / (1.0 - climax), 0.0, 1.0)
+	var heat := clampf(t / climax, 0.0, 1.0)
+	var burst := outcome == "burst" and after > 0.0
+	draw_set_transform(foot + Vector2(0, -10.0 * unit), 0.0, Vector2(1.0, 0.2))
+	draw_circle(Vector2.ZERO, side * 0.5, Color(0.03, 0.04, 0.05, 0.5))
+	draw_set_transform(Vector2.ZERO)
+	var ember := foot - Vector2(0, side * 0.1)
+	for ring: int in 4:
+		draw_circle(ember, side * (0.3 + ring * 0.13), Color(Color("#f08a3c"), 0.07 * (0.6 + 0.6 * heat) * (1.0 - after * 0.6)))
+	# The tongues behind the furnace, the furnace, then the low ones before it.
+	var fire := (0.6 + 0.7 * heat) * (1.0 - 0.55 * after * float(outcome != "burst"))
+	for tongue: int in 6:
+		HearthArt.tongue(self, foot + Vector2((tongue - 2.5) * side * 0.145, -side * 0.03), side * 0.17, side * (0.3 + 0.07 * ((tongue * 5) % 3)) * fire, elapsed, tongue)
+	var shake := Vector2(sin(elapsed * 57.0), cos(elapsed * 43.0)) * side * 0.006 * heat * (1.0 - after)
+	if burst:
+		shake = Vector2(sin(elapsed * 71.0), cos(elapsed * 59.0)) * side * 0.03 * (1.0 - after)
 	if furnace_texture != null:
-		var height := w * 2.4
-		var width := height * furnace_texture.get_width() / furnace_texture.get_height()
-		draw_texture_rect(furnace_texture, Rect2(base + Vector2(-width * 0.5, w * 0.66 - height), Vector2(width, height)), false, Color(1, 1, 1, alpha))
-	else:
-		var body := PackedVector2Array([Vector2(base.x - w * 0.6, base.y - w * 0.2), Vector2(base.x + w * 0.6, base.y - w * 0.2), Vector2(base.x + w * 0.48, base.y + w * 0.42), Vector2(base.x - w * 0.48, base.y + w * 0.42)])
-		draw_colored_polygon(body, Color("#3e5a55", alpha))
-		draw_polyline(body + PackedVector2Array([body[0]]), Color("#1c2b29", alpha), 3.0)
-		for leg: int in [-1, 1]:
-			draw_line(Vector2(base.x + leg * w * 0.4, base.y + w * 0.4), Vector2(base.x + leg * w * 0.5, base.y + w * 0.66), Color("#1c2b29", alpha), 6.0)
-		var lift := maxf(0.0, (t - 0.6) / 0.4) * w * 0.35 if outcome != "burst" else 0.0
-		var lid := PackedVector2Array([Vector2(base.x - w * 0.5, base.y - w * 0.2 - lift), Vector2(base.x + w * 0.5, base.y - w * 0.2 - lift), Vector2(base.x + w * 0.2, base.y - w * 0.42 - lift), Vector2(base.x - w * 0.2, base.y - w * 0.42 - lift)])
-		draw_colored_polygon(lid, Color("#4d6f68", alpha))
-		draw_polyline(lid + PackedVector2Array([lid[0]]), Color("#1c2b29", alpha), 3.0)
-	_centered(font, "开 炉 炼 丹", Vector2(size.x * 0.5, size.y * 0.14), 40, Color(GOLD, alpha))
-	if t > 0.6:
-		var shown := (t - 0.6) / 0.4
-		match outcome:
-			"fine", "done":
-				draw_circle(base - Vector2(0.0, w * 0.45), w * (0.15 + 0.25 * shown), Color(tint, alpha * 0.35))
-				for ray: int in 12:
-					var angle := ray * TAU / 12.0 + elapsed
-					draw_line(base - Vector2(0.0, w * 0.45), base - Vector2(0.0, w * 0.45) + Vector2(cos(angle), sin(angle)) * w * (0.4 + shown), Color(tint, alpha * (1.0 - shown) * 0.7), 3.0)
-				_centered(font, ("丹成 · 上品 " if outcome == "fine" else "丹成 · ") + title, Vector2(size.x * 0.5, size.y * 0.86), 34, Color(tint, alpha * minf(1.0, shown * 3.0)))
-			"fail":
-				for puff: int in 6:
-					draw_circle(base - Vector2((puff - 2.5) * w * 0.12, w * (0.5 + shown * 0.6 + puff * 0.05)), w * (0.08 + shown * 0.1), Color(tint, alpha * (1.0 - shown) * 0.6))
-				_centered(font, "火候失当 · 化作药渣", Vector2(size.x * 0.5, size.y * 0.86), 30, Color(INK, alpha * minf(1.0, shown * 3.0)))
-			"burst":
-				draw_rect(Rect2(Vector2.ZERO, size), Color(CRIMSON, maxf(0.0, 0.5 - shown)))
-				_centered(font, "丹炉炸开", Vector2(size.x * 0.5, size.y * 0.86), 36, Color(CRIMSON.lightened(0.3), alpha * minf(1.0, shown * 3.0)))
+		draw_texture_rect(furnace_texture, Rect2(foot + shake - Vector2(side * 0.5, side), Vector2(side, side)), false, Color.WHITE.lerp(Color(0.5, 0.46, 0.44), after if burst or outcome == "fail" else 0.0))
+	for tongue: int in 7:
+		HearthArt.tongue(self, foot + Vector2((tongue - 3.0) * side * 0.12, side * 0.02), side * 0.1, side * (0.12 + 0.05 * ((tongue * 3) % 4)) * fire, elapsed, tongue + 11.0)
+	var mouth := foot - Vector2(0, side * 0.93)
+	# Steam from the lid while it cooks.
+	for curl: int in 5:
+		var way := fposmod(elapsed * 0.5 + curl * 0.2, 1.0)
+		HearthArt.puff(self, mouth + Vector2(sin(elapsed * 1.3 + curl * 2.0) * 26.0 * way, -way * 130.0) * unit, (34.0 + 46.0 * way) * unit, way, Color("#e8efe6", 0.5 * heat * (1.0 - after)))
+	_centered(font, "开 炉 炼 丹", Vector2(size.x * 0.5, size.y * 0.115), 44, Color(GOLD, minf(1.0, t * 6.0) * (1.0 - minf(1.0, after * 4.0))))
+	if after <= 0.0:
+		return
+	var told := minf(1.0, after * 4.0)
+	match outcome:
+		"fine", "done":
+			var rise := 1.0 - pow(1.0 - minf(1.0, after * 1.8), 3.0)
+			var height := mouth - Vector2(0, 74.0 * unit * rise)
+			DantianArt.rays(self, height, 330.0 * unit * rise, 12, elapsed * 0.4, 0.08, Color(tint, 0.6))
+			draw_circle(mouth, 150.0 * unit * maxf(0.0, 1.0 - after * 3.0), Color(1, 1, 0.92, maxf(0.0, 0.8 - after * 3.0)))
+			for pill: int in clampi(amount, 1, 5):
+				var spread := (pill - (clampi(amount, 1, 5) - 1) * 0.5) * 58.0 * unit * rise
+				_pill(height + Vector2(spread, absf(spread) * 0.16 + 5.0 * unit * sin(elapsed * 3.0 + pill)), 21.0 * unit * rise)
+			_centered(font, title + (" ×%d" % amount if amount > 1 else ""), Vector2(size.x * 0.5, size.y * 0.125), 52, Color(tint.lightened(0.2), told))
+			if outcome == "fine":
+				_centered(font, "上 品", Vector2(size.x * 0.5, size.y * 0.055), 24, Color(GOLD, told))
+		"fail":
+			for curl: int in 9:
+				var way := clampf(after * 1.2 - curl * 0.05, 0.0, 1.0)
+				HearthArt.puff(self, mouth + Vector2((curl - 4) * 22.0 * way, -way * (90.0 + 14.0 * (curl % 4)) + 20.0) * unit, (70.0 + 60.0 * way) * unit, way, Color("#6f726c", 0.95))
+			_centered(font, "火候失当 · 化作药渣", Vector2(size.x * 0.5, size.y * 0.125), 40, Color(INK, told))
+		"burst":
+			draw_rect(Rect2(Vector2.ZERO, size), Color(Color("#ffd9a8"), maxf(0.0, 0.85 - after * 3.0)))
+			for ring: int in 2:
+				draw_arc(foot - Vector2(0, side * 0.5), (80.0 + 620.0 * after + ring * 60.0) * unit, 0.0, TAU, 72, Color(Color("#f0953c"), 0.7 * (1.0 - after)), (14.0 - ring * 6.0) * unit * (1.0 - after) + 1.0, true)
+			HearthArt.sparks(self, foot - Vector2(0, side * 0.55), unit * 1.8, after * 0.95, 5, 46)
+			for curl: int in 9:
+				var way := clampf(after * 1.1 - curl * 0.03, 0.0, 1.0)
+				HearthArt.puff(self, foot + Vector2((curl - 4) * 46.0, -side / unit * 0.5 - way * 150.0) * unit, (110.0 + 80.0 * way) * unit, way, Color("#3f3b3a", 0.95))
+			_centered(font, "丹炉炸开", Vector2(size.x * 0.5, size.y * 0.125), 52, Color(CRIMSON.lightened(0.3), told))
+
+func _pill(at: Vector2, radius: float) -> void:
+	draw_circle(at, radius * 1.9, Color(tint, 0.22))
+	draw_circle(at, radius, Color("#2b2320"))
+	draw_circle(at, radius * 0.88, tint)
+	draw_circle(at + Vector2(-0.12, -0.14) * radius, radius * 0.62, tint.lightened(0.28))
+	draw_circle(at + Vector2(-0.3, -0.34) * radius, radius * 0.2, Color(1, 1, 1, 0.9))
+
+## The smith's corner: the hammer comes down on the beat with sparks and a jolt; quenched, the piece rises.
+const BEAT := 0.46
+const STRUCK := Vector2(0.258, 0.345)
+
+func _draw_forge(t: float) -> void:
+	var font := UiSkin.title_font()
+	var unit := size.y / 720.0
+	var climax := 0.6
+	var after := clampf((t - climax) / (1.0 - climax), 0.0, 1.0)
+	var beat := fposmod(elapsed, BEAT)
+	var blow := int(elapsed / BEAT)
+	if after <= 0.0 and blow != _blow:
+		_blow = blow
+		struck.emit()
+	var jolt := Vector2(sin(blow * 2.1), 1.0) * 7.0 * unit * maxf(0.0, 1.0 - beat * 7.0) * float(after <= 0.0)
+	var wide := size.y * 0.86
+	var high := wide * (float(anvil_texture.get_height()) / anvil_texture.get_width() if anvil_texture != null else 0.68)
+	var corner := Vector2(size.x * 0.5 - wide * 0.5, size.y * 0.93 - high) + jolt
+	draw_set_transform(Vector2(size.x * 0.5, size.y * 0.915), 0.0, Vector2(1.0, 0.14))
+	draw_circle(Vector2.ZERO, wide * 0.52, Color(0.03, 0.04, 0.05, 0.5))
+	draw_set_transform(Vector2.ZERO)
+	if anvil_texture != null:
+		draw_texture_rect(anvil_texture, Rect2(corner, Vector2(wide, high)), false)
+	var at := corner + Vector2(wide * STRUCK.x, high * STRUCK.y)
+	_centered(font, "开 炉 炼 器", Vector2(size.x * 0.5, size.y * 0.115), 44, Color(GOLD, minf(1.0, t * 6.0) * (1.0 - minf(1.0, after * 4.0))))
+	if after <= 0.0:
+		var flash := maxf(0.0, 1.0 - beat * 6.0)
+		draw_circle(at, (26.0 + 60.0 * flash) * unit, Color(Color("#ffe5a4"), 0.7 * flash))
+		HearthArt.sparks(self, at, unit * 1.25, beat, blow, 26)
+		if blow > 0:
+			HearthArt.sparks(self, at, unit * 1.25, beat + BEAT, blow - 1, 26)
+		return
+	# Quenched: steam, then the piece in its light.
+	draw_rect(Rect2(Vector2.ZERO, size), Color(0.02, 0.05, 0.06, 0.45 * minf(1.0, after * 3.0)))
+	for curl: int in 10:
+		var way := clampf(after * 1.6 - curl * 0.04, 0.0, 1.0)
+		HearthArt.puff(self, at + Vector2((curl - 4) * 40.0 * way, -way * (130.0 + 22.0 * (curl % 4))) * unit, (90.0 + 90.0 * way) * unit, way, Color("#dfe8e4", 0.8))
+	var rise := 1.0 - pow(1.0 - minf(1.0, after * 2.0), 3.0)
+	var height := at.lerp(Vector2(size.x * 0.5, size.y * 0.42), rise)
+	DantianArt.rays(self, height, 360.0 * unit * rise, 14, elapsed * 0.35, 0.07, Color(tint, 0.65))
+	if thing != null:
+		var span := 150.0 * unit * rise
+		draw_circle(height, span * 0.66, Color(tint, 0.2))
+		draw_texture_rect(thing, Rect2(height - Vector2(span, span) * 0.5, Vector2(span, span)), false)
+	_centered(font, title, Vector2(size.x * 0.5, size.y * 0.15), 50, Color(tint.lightened(0.15), minf(1.0, after * 3.5)))
 
 func _centered(font: Font, text: String, at: Vector2, font_size: int, color: Color) -> void:
 	var width := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
