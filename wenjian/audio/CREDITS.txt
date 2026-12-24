@@ -1,0 +1,6 @@
+battle.ogg  Dragon Dance, BiteMe Games, CC0 1.0
+calm.ogg    Eastern Thought, Kevin MacLeod (incompetech.com), CC BY 4.0
+wind.ogg    synthesised for this project
+clang*, hit*, thud, bell, shard, rock   Kenney Impact Sounds, CC0 1.0
+draw, cloth Kenney RPG Audio, CC0 1.0
+growl, howl, whoosh, qi, boom           synthesised for this project
