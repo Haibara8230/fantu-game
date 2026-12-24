@@ -157,6 +157,9 @@ func spawn(kind: String, at: Vector3) -> Foe:
 		"cinder": f = Cinder.new()
 		"lock", "wick": f = Still.new()
 		"xie": f = Master.new()
+		"archer": f = Archer.new()
+		"caller": f = Caller.new()
+		"paper": f = Paper.new()
 		_: f = Wolf.new()
 	f.setup(self, kind)
 	var fit: Array = plan.get("fit", {}).get(kind, [1.0, 1.0])
@@ -252,7 +255,7 @@ func _land(f: Foe, power: float, push: float, heavy: bool, from := Vector3.INF) 
 	tally.hits += 1
 	tally.crits += int(b.crit)
 	count += 1
-	hero.will = minf(100.0, hero.will + float(f.data.will) * (0.5 if power < 0.9 else 1.0) * (1.5 if Me.has("endless") else 1.0) * float(Me.s.will))
+	hero.will = minf(100.0, hero.will + float(f.data.will) * (0.5 if power < 0.9 else 1.0) * (1.5 if Me.has("endless") else 1.0) * float(Me.s.will) * (0.25 if hero.lull > 0.0 else 1.0))
 	if b.crit and Me.has("soul"):
 		hero.qi = minf(Me.s.qi, hero.qi + 6.0)
 	if Me.has("thunder") and count % 8 == 0:

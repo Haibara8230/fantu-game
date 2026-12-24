@@ -85,7 +85,7 @@ static func found(d: Dictionary, rng: RandomNumberGenerator) -> Dictionary:
 
 
 ## How likely a fallen foe leaves a book.
-const LEAVES := {"alpha": 0.30, "golem": 0.15, "elder": 1.0, "lu": 1.0, "umb": 1.0, "xie": 1.0}
+const LEAVES := {"alpha": 0.30, "golem": 0.15, "caller": 0.12, "elder": 1.0, "lu": 1.0, "umb": 1.0, "xie": 1.0}
 
 
 static func sound(raw: Variant) -> Dictionary:

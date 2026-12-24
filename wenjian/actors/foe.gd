@@ -26,6 +26,9 @@ var mat: ShaderMaterial
 var _flash := 0.0
 var _gone := 1.0
 var _seen := 0.0
+var _skel: Skeleton3D
+var _palm := -1
+var _held: Array[MeshInstance3D] = []
 
 
 func setup(f: Fight, k: String) -> void:
@@ -89,11 +92,30 @@ func _process(delta: float) -> void:
 		anim.speed_scale = pace
 		mat.set_shader_parameter("frost", minf(chill, 0.6))
 		_think(delta * pace)
+	for m in _held:
+		m.transparency = _gone
 	push = push.move_toward(Vector3.ZERO, delta * 14.0)
 	position += push * delta
 	if not dead and state != "enter":
 		position = fight.world.hold_in(position, data.radius)
 	body.rotation.y = lerp_angle(body.rotation.y, facing, 1.0 - exp(-delta * 14.0))
+
+
+## Something in the right hand. It fades with the rest of him.
+func hold_thing(path: String, size: float) -> Node3D:
+	_skel = body.find_children("*", "Skeleton3D", true, false)[0]
+	_palm = _skel.find_bone("RightHand")
+	var n := (load(path) as PackedScene).instantiate() as Node3D
+	n.scale = Vector3.ONE * size
+	add_child(n)
+	for m: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
+		_held.append(m)
+		m.layers = 3
+	return n
+
+
+func hand() -> Vector3:
+	return (_skel.global_transform * _skel.get_bone_global_pose(_palm)).origin
 
 
 func burn(seconds: float) -> void:

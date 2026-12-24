@@ -13,7 +13,8 @@ var skel: Skeleton3D
 var hp := 1860.0
 var ghost := 1.0
 var qi := 100.0
-var will := 0.0            # 剑意, fills by striking, spent on 万剑归宗
+var will := 0.0            # 剑意, fills by striking, spent on 神通
+var lull := 0.0            # just after a 神通 the will comes back slowly, or it would pay for the next one by itself
 var dead := false
 var safe := 0.0            # seconds during which nothing can touch him
 var cool := {}
@@ -135,7 +136,9 @@ func act(slot: String) -> bool:
 		return false
 	if not free:
 		qi -= float(m.get("cost", 0.0))
-	will -= float(m.get("will", 0.0))
+	if m.has("will"):
+		will -= float(m.will)
+		lull = 4.5
 	var deep := Arts.force(Me.d.arts, art)
 	cool[slot] = float(m.get("cool", 0.0)) * float(Me.s.haste) / (deep if slot == "dodge" else 1.0)
 	if slot == "slash":
@@ -581,6 +584,7 @@ func _process(delta: float) -> void:
 	hold = maxf(0.0, hold - delta)
 	safe = maxf(0.0, safe - delta)
 	ward = maxf(0.0, ward - delta)
+	lull = maxf(0.0, lull - delta)
 	_gift = maxf(0.0, _gift - delta)
 	if float(cool.get("dodge", 0.0)) <= 0.0:
 		_steps = 1

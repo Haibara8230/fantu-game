@@ -43,18 +43,24 @@ const NEAR := [
 	[["wraith"], ["wraith", "wolf"]],
 	[["wolf", "wolf"], ["wraith", "wolf", "wolf"]],
 	[["cinder", "cinder"], ["cinder", "wolf"]],
+	[["archer"], ["archer", "wolf", "wolf"]],
+	[["paper", "paper", "paper"], ["caller"]],
 ]
 const FAR := [
 	[["wraith", "wraith"], ["wraith", "wraith", "wolf"]],
 	[["cinder", "cinder"], ["cinder", "cinder", "cinder"]],
 	[["golem"], ["golem", "wraith"]],
 	[["wolf", "wolf", "wolf"], ["alpha", "wolf"]],
+	[["archer", "archer"], ["archer", "archer", "wraith"]],
+	[["caller"], ["caller", "archer"]],
 ]
 const HARD := [
 	[["wolf", "wolf", "wolf"], ["alpha", "wolf", "wolf"]],
 	[["golem", "golem"], ["golem", "wraith", "wraith"]],
 	[["cinder", "cinder", "cinder"], ["golem", "cinder", "cinder"]],
 	[["wraith", "wraith"], ["wraith", "wraith", "wraith"], ["alpha"]],
+	[["caller", "archer"], ["caller", "caller"]],
+	[["golem"], ["golem", "archer", "archer"]],
 ]
 
 
@@ -178,7 +184,8 @@ static func plan(n: Dictionary, done: int, level: int, s: Dictionary) -> Diction
 			names = HARD[n.roll % HARD.size()]
 			out.twists = _some(1 if done < 3 else 2, n.roll)
 		_:
-			names = (NEAR if r < 3 else FAR)[n.roll % 4]
+			var pool := NEAR if r < 3 else FAR
+			names = pool[n.roll % pool.size()]
 	const SAY := ["有东西跟上来了。", "它们叫来了同伴。", "最后一拨。"]
 	for i in names.size():
 		out.waves.append([SAY[2 if i == names.size() - 1 and i > 0 else i], names[i]])
