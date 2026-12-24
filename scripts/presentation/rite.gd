@@ -121,6 +121,12 @@ func play_forge(made: String, picture: Texture2D, color: Color) -> void:
 	tint = color
 	await _run(3.4)
 
+## Days going by where the player waits, rests or gathers: the light of the place turns, sun and moon cross it.
+func play_passing(from_day: int, to_day: int) -> void:
+	kind = "passing"
+	days = [from_day, to_day]
+	await _run(clampf(0.9 + (to_day - from_day) * 0.015, 1.0, 1.8))
+
 func _run(seconds: float) -> void:
 	length = seconds
 	elapsed = 0.0
@@ -143,6 +149,9 @@ func _draw() -> void:
 		draw_rect(Rect2(Vector2.ZERO, size), Color(0.02, 0.05, 0.06))
 		_draw_scene(1.0, 0.5)
 		_draw_breakthrough(t)
+		return
+	if kind == "passing":
+		_draw_passing(t)
 		return
 	if kind in ["brew", "forge"]:
 		draw_rect(Rect2(Vector2.ZERO, size), Color(0.02, 0.05, 0.06))
@@ -472,6 +481,49 @@ func _draw_forge(t: float) -> void:
 		draw_circle(height, span * 0.66, Color(tint, 0.2))
 		draw_texture_rect(thing, Rect2(height - Vector2(span, span) * 0.5, Vector2(span, span)), false)
 	_centered(font, title, Vector2(size.x * 0.5, size.y * 0.15), 50, Color(tint.lightened(0.15), minf(1.0, after * 3.5)))
+
+const NIGHT := Color(0.04, 0.08, 0.19, 0.72)
+const DUSK := Color(0.85, 0.42, 0.2, 0.2)
+
+func _draw_passing(t: float) -> void:
+	var alpha := minf(1.0, t * 9.0) * minf(1.0, (1.0 - t) * 7.0)
+	if scene != null:
+		var picture := Vector2(scene.get_size())
+		picture *= maxf(size.x / picture.x, size.y / picture.y)
+		draw_texture_rect(scene, Rect2((size - picture) * 0.5, picture), false, Color(1, 1, 1, alpha))
+	var unit := size.y / 720.0
+	# As many suns as days, up to three: more would only flicker.
+	var turns := clampi(int(days[1]) - int(days[0]), 1, 3)
+	var phase := fposmod(smoothstep(0.0, 1.0, t) * turns, 1.0)
+	var light := cos(phase * TAU) * 0.5 + 0.5
+	draw_rect(Rect2(Vector2.ZERO, size), Color(NIGHT, NIGHT.a * (1.0 - light) * alpha))
+	draw_rect(Rect2(Vector2.ZERO, size), Color(DUSK, DUSK.a * (1.0 - absf(light * 2.0 - 1.0)) * alpha))
+	var night := 1.0 - light
+	for star: int in 40:
+		var at := Vector2(fposmod(star * 0.618034, 1.0) * size.x, fposmod(star * 0.371, 1.0) * size.y * 0.42)
+		draw_circle(at, (1.0 + star % 3 * 0.6) * unit, Color(1, 1, 0.92, alpha * maxf(0.0, night - 0.45) * (1.2 + 0.4 * sin(elapsed * 7.0 + star))))
+	# The sun is highest at noon (phase 0), the moon at midnight.
+	for body: int in 2:
+		var way := fposmod(phase + (0.5 if body == 0 else 0.0), 1.0)
+		var up := sin(way * PI) if way > 0.0 else 0.0
+		var at := Vector2(size.x * (0.12 + 0.76 * way), size.y * (0.52 - 0.4 * up))
+		var shown := clampf((up - 0.35) * 3.0, 0.0, 1.0) * alpha
+		if body == 0:
+			draw_circle(at, 62.0 * unit, Color(1.0, 0.86, 0.5, 0.2 * shown))
+			draw_circle(at, 36.0 * unit, Color(0.45, 0.2, 0.1, shown))
+			draw_circle(at, 33.5 * unit, Color(1.0, 0.83, 0.45, shown))
+		else:
+			draw_circle(at, 54.0 * unit, Color(0.85, 0.92, 1.0, 0.16 * shown))
+			draw_circle(at, 30.0 * unit, Color(0.12, 0.16, 0.26, shown))
+			draw_circle(at, 27.5 * unit, Color(0.95, 0.95, 0.86, shown))
+			draw_circle(at + Vector2(-8, -6) * unit, 5.0 * unit, Color(0.84, 0.84, 0.76, shown))
+			draw_circle(at + Vector2(9, 5) * unit, 3.5 * unit, Color(0.84, 0.84, 0.76, shown))
+	var font := UiSkin.title_font()
+	var day := int(lerpf(float(days[0]), float(days[1]), t))
+	var under := Color(0.02, 0.05, 0.06, 0.7 * alpha)
+	draw_polygon(PackedVector2Array([Vector2(0, size.y * 0.72), Vector2(size.x, size.y * 0.72), size, Vector2(0, size.y)]), PackedColorArray([Color(under, 0.0), Color(under, 0.0), under, under]))
+	_centered(font, Calendar.date_text(day), Vector2(size.x * 0.5, size.y * 0.885), 38, Color(GOLD, alpha))
+	_centered(font, "过了 %s" % Calendar.duration_text(maxi(1, day - int(days[0]))), Vector2(size.x * 0.5, size.y * 0.94), 22, Color(INK, alpha))
 
 func _centered(font: Font, text: String, at: Vector2, font_size: int, color: Color) -> void:
 	var width := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x

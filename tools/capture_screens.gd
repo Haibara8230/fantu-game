@@ -624,7 +624,7 @@ func _run() -> void:
 	s.pending_event = {}
 	main.set_view("place")
 	# Frames from the middle of the staged moments.
-	for moment: Array in [["20_rite_retreat", "retreat", "", 1.6, 3.6], ["20b_rite_insight", "insight", "", 1.4, 3.0], ["21_rite_gather", "breakthrough", "success", 1.4, 4.6], ["21b_rite_sets", "breakthrough", "success", 2.75, 4.6], ["22_rite_success", "breakthrough", "success", 3.6, 4.6], ["23_rite_failure", "breakthrough", "failure", 2.3, 3.4], ["24_rite_brew", "brew", "fine", 1.3, 3.0], ["24b_rite_brewed", "brew", "fine", 2.5, 3.0], ["24c_rite_burst", "brew", "burst", 2.0, 3.0], ["24d_rite_smoke", "brew", "fail", 2.4, 3.0], ["24e_rite_forge", "forge", "", 1.02, 3.4], ["24f_rite_forged", "forge", "", 3.0, 3.4]]:
+	for moment: Array in [["20_rite_retreat", "retreat", "", 1.6, 3.6], ["20b_rite_insight", "insight", "", 1.4, 3.0], ["21_rite_gather", "breakthrough", "success", 1.4, 4.6], ["21b_rite_sets", "breakthrough", "success", 2.75, 4.6], ["22_rite_success", "breakthrough", "success", 3.6, 4.6], ["23_rite_failure", "breakthrough", "failure", 2.3, 3.4], ["19b_passing_noon", "passing", "", 0.72, 1.35], ["19c_passing_night", "passing", "", 0.98, 1.35], ["24_rite_brew", "brew", "fine", 1.3, 3.0], ["24b_rite_brewed", "brew", "fine", 2.5, 3.0], ["24c_rite_burst", "brew", "burst", 2.0, 3.0], ["24d_rite_smoke", "brew", "fail", 2.4, 3.0], ["24e_rite_forge", "forge", "", 1.02, 3.4], ["24f_rite_forged", "forge", "", 3.0, 3.4]]:
 		var rite = main.Rite.new()
 		rite.scene = main.backdrop.texture
 		rite.colors.assign([Color("#e8e2c4"), Color("#a4e9a6"), Color("#ffb579")])
@@ -652,6 +652,18 @@ func _run() -> void:
 		rite.length = moment[4]
 		await _shot(moment[0])
 		rite.queue_free()
+	# Days let by as a player lets them by: seen going, then the place again with its buttons back.
+	main.set_view("place")
+	main.run(func() -> String: return s.wait(10))
+	await create_timer(0.75).timeout
+	print("PASSING presenting=%s" % main.presenting)
+	await _shot("19d_passing_run")
+	await create_timer(1.4).timeout
+	print("PASSED presenting=%s locked=%d" % [main.presenting, main.locked_buttons.size()])
+	await _shot("19e_passing_after")
+	main.GainsCard.close(main)
+	main.story = {}
+	s.pending_event = {}
 	# The page after it: a foundation laid, and an attempt that failed.
 	main.ceremony = {"realm": 1, "grade": 2, "before": {"max_hp": 132, "max_qi": 42, "lifespan": 120}}
 	main.render()

@@ -1100,7 +1100,7 @@ func brew_now() -> void:
 	var plan := alchemy_plan.duplicate(true)
 	var pill_name := str(session.content.item(str(session.alchemy_odds(plan).pill)).get("name", ""))
 	var mark: int = session.chronicle.added
-	run(func() -> String: return session.brew(plan))
+	run(func() -> String: return session.brew(plan), true, false)
 	var count := mini(int(session.chronicle.added) - mark, session.chronicle.entries.size())
 	for entry: Dictionary in session.chronicle.entries.slice(-count) if count > 0 else []:
 		if str(entry.id) in ["alchemy_done", "alchemy_fine", "alchemy_fail", "alchemy_burst"]:
@@ -1124,7 +1124,7 @@ func brew_now() -> void:
 func forge_now() -> void:
 	var plan := forge_plan.duplicate(true)
 	var mark: int = session.chronicle.added
-	run(func() -> String: return session.forge_item(plan))
+	run(func() -> String: return session.forge_item(plan), true, false)
 	var count := mini(int(session.chronicle.added) - mark, session.chronicle.entries.size())
 	for entry: Dictionary in session.chronicle.entries.slice(-count) if count > 0 else []:
 		if str(entry.id) == "forged":
@@ -1331,7 +1331,7 @@ func start_breakthrough() -> void:
 	var plan: Dictionary = RetreatView.plan_of(self)
 	var mark: int = session.chronicle.added
 	var before := _breakthrough_before()
-	run(func() -> String: return session.breakthrough(plan))
+	run(func() -> String: return session.breakthrough(plan), true, false)
 	await _breakthrough_rite(mark)
 	_breakthrough_outcome(mark, before)
 
@@ -1576,7 +1576,7 @@ func refresh_key_labels() -> void:
 func choose(choice_id: String) -> void:
 	var mark: int = session.chronicle.added
 	var before := _breakthrough_before()
-	run(func() -> String: return session.choose_event(choice_id))
+	run(func() -> String: return session.choose_event(choice_id), true, str(session.pending_event.get("id", "")) != "heart_demon")
 	await _breakthrough_rite(mark)
 	_breakthrough_outcome(mark, before)
 
@@ -1829,9 +1829,12 @@ func _lock_buttons(node: Node) -> void:
 ## Runs a session action (ignored while a duel turn is playing) and shows its text.
 ## `announce` shows what the action brought in the 获得 card; trades and sales, chosen item by item,
 ## leave it out.
-func run(callback: Callable, announce: bool = true) -> void:
+## Days that go by with it are seen going by (`passing`), unless a moment of its own is staged for it.
+func run(callback: Callable, announce: bool = true, passing: bool = true) -> void:
 	if presenting:
 		return
+	var from_day := int(session.world.get("day", 0))
+	var stood := str(session.player.get("location", ""))
 	var before := _cue_state()
 	var held := GainsCard.snapshot(session)
 	var opened: Array[String] = session.Unlocks.opened(session)
@@ -1843,6 +1846,17 @@ func run(callback: Callable, announce: bool = true) -> void:
 	_tell_rise()
 	if announce:
 		GainsCard.show(self, GainsCard.gains(session, held), _news(opened))
+	var gone := int(session.world.get("day", 0)) - from_day
+	if announce and passing and gone >= PASSING_LEAST and gone <= 400 and current_screen() in ["place", "full"] and session.ended.is_empty() and session.stage() == null and stood == str(session.player.get("location", "")):
+		_pass_days(from_day, from_day + gone)
+
+const PASSING_LEAST := 3
+
+## Waiting, resting, gathering: the days are seen to go by over whatever came of them.
+func _pass_days(from_day: int, to_day: int) -> void:
+	await _rite(func(rite) -> void:
+		rite.scene = ArtLibrary.texture(ArtLibrary.fullscreen_location_path(str(session.player.location)))
+		await rite.play_passing(from_day, to_day))
 
 ## Picks out of an action's new chronicle entries what the centre panel should stage: an illustrated
 ## moment that needed no choice (the serpent breaking out), a storyline's words or a 传音 (told in a
