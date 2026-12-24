@@ -259,6 +259,20 @@ func _run() -> void:
 	await _shot("02_story")
 	main.close_story()
 	await _shot("03_sect_with_card")
+	# The cards that point at a button, one place after another.
+	if only.is_empty() or ",".join(only).contains("03g_"):
+		var pupil = main.session
+		var stood: String = pupil.player.location
+		var known: Array = pupil.player.get("taught", []).duplicate()
+		var every: Array = main.Guide.tips().map(func(tip: Dictionary) -> String: return str(tip.id))
+		for pair: Array in [["retreat", "sect"], ["retreat", "market"], ["retreat", "town"], ["map", "market"], ["map", "ridge"], ["gather", "ridge"], ["commissions", "market"], ["trade", "market"], ["people", "market"], ["letters", "town"], ["stories", "wild"]]:
+			pupil.player.location = pair[1]
+			pupil.player.taught = every.filter(func(id: String) -> bool: return id != pair[0])
+			main.set_view("place")
+			await _shot("03g_%s_%s" % pair)
+		pupil.player.location = stood
+		pupil.player.taught = known
+		main.set_view("place")
 	main.set_guide_enabled(false)
 	await _shot("04_sect")
 	main.select_spot("chamber")

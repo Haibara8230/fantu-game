@@ -103,9 +103,9 @@ static func current(ui, where: String) -> Dictionary:
 ## frame that breathes, until the card is dismissed. Looks through the window, the scene and the HUD.
 static func highlight(ui, where: String) -> void:
 	var tip := current(ui, where)
-	var mark := str(tip.get("highlight", ""))
-	if mark.is_empty():
+	if tip.is_empty():
 		return
+	var mark := str(tip.get("highlight", ""))
 	var found: Array = []
 	for root: Node in [ui.center, ui.foot, ui.scene_layer, ui.hud_left]:
 		if root != null:
@@ -113,21 +113,63 @@ static func highlight(ui, where: String) -> void:
 	for button: Button in found:
 		# A duel's own button goes by 确定 while an art is being paid for: the card keeps beside it.
 		var ends_turn: bool = where == "battle" and is_instance_valid(ui.battle_dock) and button == ui.battle_dock.confirm
-		if not (button.text.contains(mark) or ends_turn) or button.disabled and not ends_turn or not button.is_visible_in_tree():
+		if mark.is_empty() or not (button.text.contains(mark) or ends_turn) or button.disabled and not ends_turn or not button.is_visible_in_tree():
 			continue
 		var frame: StyleBoxFlat = ui.style(Color("#2c4a46"), ui.GOLD, 10)
 		frame.set_border_width_all(2)
 		button.add_theme_stylebox_override("normal", frame)
-		var breathe := button.create_tween().set_loops()
-		breathe.tween_property(button, "modulate", Color(1.2, 1.12, 0.9), 0.7)
-		breathe.tween_property(button, "modulate", Color.WHITE, 0.7)
-		_attach(ui, button)
+		_breathe(button)
+		_attach(ui, button, found)
 		return
+	# Nothing by that name in sight: in the place's own scene, the tag of the spot where the thing is done.
+	if where != "place" or ui.window.visible:
+		return
+	var spots: Array = ui.session.content.locations[str(ui.session.player.location)].spots
+	for button: Button in found:
+		var spot: Array = spots.filter(func(one: Dictionary) -> bool: return str(one.id) == str(button.get_meta("spot_tag", "")))
+		if not spot.is_empty() and str(tip.get("action", "")) in spot[0].actions and button.is_visible_in_tree():
+			_breathe(button)
+			_attach(ui, button, found)
+			return
+	_step_aside(ui, found)
+
+## A card that speaks of no button in particular, in the place's own scene: low in the middle, or wherever
+## along the foot and the right side it hides none of the tags.
+static func _step_aside(ui, others: Array) -> void:
+	var card: Control = ui.tip_card
+	if card == null or not is_instance_valid(card) or not card.is_inside_tree():
+		return
+	var place := func() -> void:
+		if not is_instance_valid(card) or not card.is_inside_tree() or card.top_level:
+			return
+		var home := card.get_global_rect()
+		var tags: Array = others.filter(func(other: Variant) -> bool: return is_instance_valid(other) and other.has_meta("spot_tag") and other.is_visible_in_tree()).map(func(other: Button) -> Rect2: return other.get_global_rect())
+		var room := card.get_viewport_rect().grow(-BUBBLE_MARGIN)
+		var best := home.position
+		var least := INF
+		for at: Vector2 in [home.position, Vector2(room.end.x - home.size.x, home.position.y), Vector2(room.end.x - home.size.x, room.get_center().y - home.size.y / 2.0), Vector2(home.position.x, room.position.y + 110.0)]:
+			var hidden := 0.0
+			for tag: Rect2 in tags:
+				hidden += Rect2(at, home.size).intersection(tag).get_area()
+			if hidden < least - 1.0:
+				least = hidden
+				best = at
+		if best != home.position:
+			card.top_level = true
+			card.size = home.size
+			card.global_position = best
+	# Where it stands is known once the containers have settled.
+	card.get_tree().process_frame.connect(place, CONNECT_ONE_SHOT)
+
+static func _breathe(button: Button) -> void:
+	var breathe := button.create_tween().set_loops()
+	breathe.tween_property(button, "modulate", Color(1.2, 1.12, 0.9), 0.7)
+	breathe.tween_property(button, "modulate", Color.WHITE, 0.7)
 
 ## Turns the card on screen into a bubble beside the button it speaks of: it leaves the flow of its
-## panel (top_level, so containers no longer place it) and sits below the button, or above it when
-## there is no room, with a small pointer. A card whose button is not on screen stays where it is.
-static func _attach(ui, button: Button) -> void:
+## panel (top_level, so containers no longer place it) and sits below the button, above it or to a side,
+## wherever it hides the least of the `others`, with a small pointer. A card whose button is not on screen stays where it is.
+static func _attach(ui, button: Button, others: Array = []) -> void:
 	var card: Control = ui.tip_card
 	if card == null or not is_instance_valid(card) or not card.is_inside_tree():
 		return
@@ -152,17 +194,41 @@ static func _attach(ui, button: Button) -> void:
 			return
 		var target := button.get_global_rect()
 		var view: Rect2 = card.get_viewport_rect()
-		var below := target.end.y + BUBBLE_GAP + card.size.y <= view.end.y - BUBBLE_MARGIN
-		var x := clampf(target.get_center().x - card.size.x / 2.0, view.position.x + BUBBLE_MARGIN, view.end.x - card.size.x - BUBBLE_MARGIN)
-		var y := target.end.y + BUBBLE_GAP if below else target.position.y - BUBBLE_GAP - card.size.y
-		card.global_position = Vector2(x, y)
-		var tip_x := clampf(target.get_center().x - x, 16.0, card.size.x - 16.0)
-		var edge := 0.0 if below else card.size.y
-		var reach := -BUBBLE_GAP + 2.0 if below else BUBBLE_GAP - 2.0
-		pointer.polygon = PackedVector2Array([Vector2(tip_x - 9.0, edge), Vector2(tip_x + 9.0, edge), Vector2(tip_x, edge + reach)])
+		var spot := beside(target, card.size, view.grow(-BUBBLE_MARGIN), others.filter(func(other: Variant) -> bool: return is_instance_valid(other) and other != button and other.is_visible_in_tree()).map(func(other: Button) -> Rect2: return other.get_global_rect()))
+		card.global_position = spot.at
+		var to: Vector2 = target.get_center() - spot.at
+		var reach := BUBBLE_GAP - 2.0
+		if spot.side in ["below", "above"]:
+			var tip_x := clampf(to.x, 16.0, card.size.x - 16.0)
+			var edge := 0.0 if spot.side == "below" else card.size.y
+			pointer.polygon = PackedVector2Array([Vector2(tip_x - 9.0, edge), Vector2(tip_x + 9.0, edge), Vector2(tip_x, edge + (-reach if spot.side == "below" else reach))])
+		else:
+			var tip_y := clampf(to.y, 16.0, card.size.y - 16.0)
+			var edge := 0.0 if spot.side == "right" else card.size.x
+			pointer.polygon = PackedVector2Array([Vector2(edge, tip_y - 9.0), Vector2(edge, tip_y + 9.0), Vector2(edge + (-reach if spot.side == "right" else reach), tip_y)])
 	# The card's height is known once its text has wrapped to the new width.
 	card.resized.connect(place)
 	place.call_deferred()
+
+## Where a card of `size` goes beside `target` within `room`: {"at", "side"}. Below, above, right or left, the
+## first of them that fits and hides the least of `others`; below or above where none fits.
+static func beside(target: Rect2, size: Vector2, room: Rect2, others: Array) -> Dictionary:
+	var middle := target.get_center() - size / 2.0
+	var places := {"below": Vector2(middle.x, target.end.y + BUBBLE_GAP), "above": Vector2(middle.x, target.position.y - BUBBLE_GAP - size.y), "right": Vector2(target.end.x + BUBBLE_GAP, middle.y), "left": Vector2(target.position.x - BUBBLE_GAP - size.x, middle.y)}
+	var best := {}
+	var least := INF
+	for side: String in places:
+		var at: Vector2 = places[side].clamp(room.position, (room.end - size).max(room.position))
+		var card := Rect2(at, size)
+		var hidden := 0.0
+		for other: Rect2 in others:
+			hidden += card.intersection(other).get_area()
+		# Over its own button is worst of all.
+		hidden += card.intersection(target).get_area() * 100.0
+		if hidden < least - 1.0:
+			least = hidden
+			best = {"at": at, "side": side}
+	return best
 
 ## The card with its pages and 知道了, when one is due; into the window, or into `parent` when the
 ## window is closed (a place's scene with no spot open).

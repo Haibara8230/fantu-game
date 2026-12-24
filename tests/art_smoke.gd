@@ -111,6 +111,7 @@ func _run() -> void:
 		main.render()
 		check(main.backdrop.texture.resource_path == ArtLibrary.fullscreen_location_path(location_id), location_id + " full-screen art reaches the place view")
 	_tags(main.session.content)
+	await _cards(main)
 	_scenery(main)
 	var frame: Dictionary = load("res://scripts/ui/ui_skin.gd").FRAME
 	check(main.window_style is StyleBoxTexture and main.window_style.get_minimum_size().y <= frame[SIDE_TOP] + frame[SIDE_BOTTOM] + 18.0 and main.window_style.get_minimum_size().y < main.window_style.texture.get_height() / 2.0, "painted frame does not impose image-sized minimums, only room for its border")
@@ -135,6 +136,33 @@ func _tags(content) -> void:
 				check(not hung.any(func(other: Rect2) -> bool: return other.intersects(at)), "at %s the tag %s hangs on another" % [id, spot.name])
 				hung.append(at)
 				check(at.end.y <= 720.0 and at.end.x <= 1280.0, "at %s the tag %s hangs inside the screen" % [id, spot.name])
+
+## A teaching card in a place's scene hides none of its tags, whether it points at one or at nothing.
+func _cards(main) -> void:
+	var game = main.session
+	var held := {"at": game.player.location, "taught": game.player.get("taught", []).duplicate(), "guide": main.guide_enabled}
+	var every: Array = main.Guide.tips().map(func(tip: Dictionary) -> String: return str(tip.id))
+	main.guide_enabled = true
+	var shown := 0
+	for id: String in ["market", "town", "ferry", "ridge", "wild", "sect", "ruin"]:
+		for tip: String in ["people", "map", "gather", "trade", "commissions", "sect", "letters"]:
+			game.player.location = id
+			game.player.taught = every.filter(func(other: String) -> bool: return other != tip)
+			main.set_view("place")
+			for frame: int in 3:
+				await process_frame
+			if main.tip_card == null or not is_instance_valid(main.tip_card):
+				continue
+			shown += 1
+			var card: Rect2 = main.tip_card.get_global_rect()
+			for button: Node in main.scene_layer.find_children("*", "Button", true, false):
+				if button.has_meta("spot_tag"):
+					check(card.intersection(button.get_global_rect()).get_area() < 60.0, "at %s the card on %s covers the tag %s" % [id, tip, button.tooltip_text])
+	check(shown >= 10, "cards were shown in the places (%d)" % shown)
+	main.guide_enabled = held.guide
+	game.player.location = held.at
+	game.player.taught = held.taught
+	main.set_view("place")
 
 func _icons() -> void:
 	var game := Session.new()
