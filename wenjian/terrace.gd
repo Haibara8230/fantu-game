@@ -14,7 +14,6 @@ var focus := Vector3.ZERO
 var solids: Array[Vector3] = []   # x, z, radius in world space
 var embers: Array[OmniLight3D] = []
 var ring_light: OmniLight3D
-var near_pillar: GeometryInstance3D
 var shot := ""
 var _t := 0.0
 
@@ -56,10 +55,6 @@ func _process(delta: float) -> void:
 		var l := embers[i]
 		l.light_energy = float(l.get_meta("e")) * (0.86 + 0.09 * sin(_t * 9.0 + i * 2.1) + 0.07 * sin(_t * 17.0 + i))
 	ring_light.light_energy = 1.15 + 0.25 * sin(_t * 1.3)
-	var a := cam.unproject_position(near_pillar.global_position + Vector3(0, 2.0, 0))
-	var b := cam.unproject_position(hero.position + Vector3(0, 0.9, 0))
-	var near := absf(a.x - b.x) < 0.07 * get_viewport().get_visible_rect().size.y * 1.6 and b.y < a.y + 0.30 * get_viewport().get_visible_rect().size.y and b.y > a.y - 0.28 * get_viewport().get_visible_rect().size.y
-	near_pillar.transparency = move_toward(near_pillar.transparency, 0.72 if near else 0.0, delta * 3.0)
 	_move_camera(1.0 - exp(-delta * 4.0))
 
 
@@ -127,8 +122,8 @@ func _sky_and_lights() -> void:
 	moon.light_angular_distance = 0.7
 	moon.shadow_enabled = true
 	moon.shadow_blur = 1.1
-	moon.shadow_bias = 0.03
-	moon.shadow_normal_bias = 0.8
+	moon.shadow_bias = 0.045
+	moon.shadow_normal_bias = 1.7
 	moon.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 	moon.directional_shadow_max_distance = 40.0
 	moon.light_volumetric_fog_energy = 0.7
@@ -141,6 +136,15 @@ func _sky_and_lights() -> void:
 	fill.light_specular = 0.2
 	add_child(fill)
 	fill.look_at_from_position(Vector3(5, 7, 9), Vector3.ZERO, Vector3.UP)
+	# a soft light only the people feel, so that they stand out from the stone
+	var lead := DirectionalLight3D.new()
+	lead.light_color = Color(0.95, 0.96, 1.0)
+	lead.light_energy = 0.75
+	lead.light_specular = 0.15
+	lead.light_cull_mask = 2
+	lead.light_volumetric_fog_energy = 0.0
+	add_child(lead)
+	lead.look_at_from_position(Vector3(-5, 6, 8), Vector3.ZERO, Vector3.UP)
 	ring_light = OmniLight3D.new()
 	ring_light.light_color = Color(0.22, 0.80, 1.0)
 	ring_light.omni_range = 5.2
@@ -255,7 +259,7 @@ func _floor() -> void:
 	m.roughness_texture = _tex("floor_orm.jpg")
 	m.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_GREEN
 	m.metallic_specular = 0.45
-	m.albedo_color = Color(0.50, 0.51, 0.52)
+	m.albedo_color = Color(0.40, 0.395, 0.385)
 	var f := MeshInstance3D.new()
 	f.mesh = pm
 	f.material_override = m
@@ -352,7 +356,9 @@ func prop(n: String, at: Vector3, tall: float, turn := 0.0, tint := Color(1, 1, 
 		mat.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY
 		mat.emission_texture = _tex(n + "_e.png")
 		mat.emission_energy_multiplier = 4.5
-	m.material_override = mat
+	m.set_surface_override_material(0, mat)
+	if mesh.get_surface_count() > 1:
+		m.set_surface_override_material(1, stone(Color(0.62, 0.62, 0.62), 0.8))
 	hold.add_child(m)
 	if radius > 0.0:
 		var w := hold.global_position
@@ -367,9 +373,15 @@ func _props() -> void:
 		var p := Vector3(c[0] * 4.95, 0, c[1] * 4.95)
 		block(Vector3(1.12, 0.16, 1.12), p + Vector3(0, 0.08, 0), st, null, 0.04)
 		block(Vector3(0.94, 0.12, 0.94), p + Vector3(0, 0.21, 0), st, null, 0.03)
-		var pl := prop("pillar", p + Vector3(0, 0.26, 0), 3.9, c[2], grey, 0.62)
 		if c[0] == -1 and c[1] == 1:
-			near_pillar = pl.get_child(0)
+			# this one was cut through; its upper half lies where it fell
+			prop("stump", p + Vector3(0, 0.26, 0), 1.52, c[2], grey, 0.62)
+			prop("fallen", Vector3(-3.75, 0.33, 3.95), 2.42, -24.0, grey, 0.0, null, Vector3(0, 0, -87))
+			for k: float in [0.3, 1.0, 1.7]:
+				var w := terrace.to_global(Vector3(-3.75, 0, 3.95) + Vector3(cos(deg_to_rad(24.0)), 0, sin(deg_to_rad(24.0))) * k)
+				solids.append(Vector3(w.x, w.z, 0.36))
+		else:
+			prop("pillar", p + Vector3(0, 0.26, 0), 3.9, c[2], grey, 0.62)
 	# the stele stands against the north-east side and looks at the formation
 	block(Vector3(1.3, 0.18, 2.2), Vector3(4.55, 0.09, 0), st, null, 0.05)
 	prop("stele", Vector3(4.6, 0.18, 0), 3.7, -90, grey, 1.05, null, Vector3.ZERO, 0.52)
@@ -406,7 +418,7 @@ func _props() -> void:
 	# blades left behind by those who lost
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 5
-	for s: Array in [[-3.9, -3.2], [-3.3, -3.7], [-2.6, -3.5], [-3.7, -2.4], [3.6, -3.9], [2.9, -3.6], [3.9, 2.6], [3.4, 3.7], [2.7, 3.9], [-3.6, 3.7], [-4.0, 2.9], [-3.0, 4.0], [1.6, -4.4], [-1.7, -4.3]]:
+	for s: Array in [[-3.9, -3.2], [-3.3, -3.7], [-2.6, -3.5], [-3.7, -2.4], [3.6, -3.9], [2.9, -3.6], [3.9, 2.6], [3.4, 3.7], [2.7, 3.9], [-4.4, 3.3], [-4.0, 2.7], [-1.2, 4.5], [1.6, -4.4], [-1.7, -4.3]]:
 		var two := rng.randf() > 0.6
 		prop("sword2" if two else "sword1", Vector3(s[0], -0.28, s[1]), rng.randf_range(1.25, 1.6), rng.randf_range(0, 360), Color(0.8, 0.8, 0.85), 0.0, null, Vector3(rng.randf_range(-13, 13), 0, rng.randf_range(-13, 13)))
 	if ResourceLoader.exists("res://art/props/rubble.glb"):

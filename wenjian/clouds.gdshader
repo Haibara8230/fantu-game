@@ -5,8 +5,8 @@ uniform sampler2D noise : repeat_enable, filter_linear_mipmap;
 uniform sampler2D depth_tex : hint_depth_texture, filter_nearest;
 uniform float thick = 4.6;
 uniform vec2 drift = vec2(0.0034, 0.0012);
-uniform vec3 lit : source_color = vec3(0.66, 0.71, 0.78);
-uniform vec3 mid : source_color = vec3(0.19, 0.23, 0.29);
+uniform vec3 lit : source_color = vec3(0.50, 0.555, 0.63);
+uniform vec3 mid : source_color = vec3(0.115, 0.145, 0.195);
 uniform vec3 shade : source_color = vec3(0.045, 0.058, 0.080);
 uniform vec3 to_moon = vec3(-0.70, 0.68, -0.20);
 varying vec3 wp;
@@ -14,8 +14,8 @@ varying vec3 wp;
 float puff(vec2 p, float lod) {
 	vec2 q = p * 0.0165 + TIME * drift;
 	float w = textureLod(noise, q * 0.5 + 0.3, lod).r;
-	float n = textureLod(noise, q + w * 0.10, lod).r * 0.66 + textureLod(noise, q * 2.9 - TIME * drift * 0.8 + w * 0.12, lod).r * 0.25 + textureLod(noise, q * 8.1 + TIME * drift, lod).r * 0.09;
-	n = smoothstep(0.26, 0.74, n);
+	float n = textureLod(noise, q + w * 0.05, lod).r * 0.76 + textureLod(noise, q * 2.9 - TIME * drift * 0.8 + w * 0.06, lod).r * 0.18 + textureLod(noise, q * 8.1 + TIME * drift, lod).r * 0.06;
+	n = smoothstep(0.16, 0.80, n);
 	float d = max(abs(p.x + p.y), abs(p.x - p.y)) * 0.7071;
 	return n * mix(0.42, 1.0, smoothstep(5.6, 9.5, d));
 }
@@ -52,7 +52,7 @@ void fragment() {
 	vec3 m = normalize(to_moon);
 	float sun = clamp(dot(n, m) * 0.75 + 0.25, 0.0, 1.0);
 	float occ = clamp(1.0 - (puff(p.xz + m.xz * 1.6, 2.0) - h) * 2.6, 0.25, 1.0);
-	float deep = smoothstep(0.05, 0.75, h);
+	float deep = smoothstep(0.20, 0.95, h);
 	vec3 c = mix(shade, mid, deep);
 	c = mix(c, lit, sun * sun * occ * deep * 0.85);
 	float far = smoothstep(16.0, 60.0, length(p.xz));

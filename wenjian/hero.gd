@@ -2,6 +2,7 @@ class_name Hero
 extends Node3D
 ## 沈砚. WASD / arrows to run, J or left mouse to strike, space to slip away.
 
+const LIFE := 0.24
 const SPEED := 3.63      # the pace the run was captured at, so the feet hold the ground
 
 var world: Node3D
@@ -17,6 +18,8 @@ var _trail: ImmediateMesh
 var _hist: Array = []
 var _glow: OmniLight3D
 var _vel := 0.0
+var _was := false
+var _wave_in := 0.0
 
 
 func _ready() -> void:
@@ -36,13 +39,21 @@ func _ready() -> void:
 	m.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_GREEN
 	m.metallic_texture = load("res://art/hero_mr.png")
 	m.metallic_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_BLUE
-	m.metallic = 0.6
+	m.metallic = 1.0
+	m.metallic_specular = 0.35
+	m.diffuse_mode = BaseMaterial3D.DIFFUSE_LAMBERT_WRAP
 	m.cull_mode = BaseMaterial3D.CULL_DISABLED
-	m.rim_enabled = true
-	m.rim = 0.35
-	m.rim_tint = 0.5
 	mi.set_surface_override_material(0, m)
+	var steel := StandardMaterial3D.new()
+	steel.albedo_color = Color(0.72, 0.80, 0.86)
+	steel.metallic = 0.35
+	steel.roughness = 0.28
+	steel.emission_enabled = true
+	steel.emission = Color(0.20, 0.55, 0.68)
+	steel.emission_energy_multiplier = 0.35
+	mi.set_surface_override_material(1, steel)
 	mi.extra_cull_margin = 2.0
+	mi.layers = 3
 	_trail = ImmediateMesh.new()
 	var t := MeshInstance3D.new()
 	t.mesh = _trail
@@ -50,6 +61,7 @@ func _ready() -> void:
 	t.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var sm := ShaderMaterial.new()
 	sm.shader = load("res://trail.gdshader")
+	sm.set_shader_parameter("streak", load("res://art/streak.png"))
 	t.material_override = sm
 	t.extra_cull_margin = 100.0
 	add_child(t)
@@ -127,15 +139,25 @@ func _sweep(delta: float) -> void:
 	var y := g.basis.y.normalized()
 	var now := Time.get_ticks_msec()
 	var live := (anim.current_animation == "slash1" and anim.current_animation_position > 0.20 and anim.current_animation_position < 0.56) or (anim.current_animation == "slash2" and anim.current_animation_position > 0.17 and anim.current_animation_position < 0.58)
-	_hist.push_front([g.origin + y * 0.35, g.origin + y * 1.02, live, 0.0])
+	_hist.push_front([g.origin + y * 0.30, g.origin + y * 1.55, live, 0.0])
 	for h: Array in _hist:
 		h[3] += delta
-	while _hist.size() > 0 and _hist[-1][3] > 0.20:
+	while _hist.size() > 0 and _hist[-1][3] > LIFE:
 		_hist.pop_back()
 	_trail.clear_surfaces()
 	var pts := _hist.filter(func(h: Array) -> bool: return h[2])
 	_glow.light_energy = move_toward(_glow.light_energy, 2.2 if live else 0.0, delta * (40.0 if live else 14.0))
 	_glow.global_position = g.origin + y * 0.8
+	if live and not _was and anim.current_animation == "slash2":
+		_wave_in = 0.16
+	_was = live
+	if _wave_in > 0.0:
+		_wave_in -= delta
+		if _wave_in <= 0.0:
+			var q := SwordQi.new()
+			q.heading = facing
+			get_parent().add_child(q)
+			q.global_position = global_position + Vector3(sin(facing), 0, cos(facing)) * 0.7 + Vector3(0, 0.75, 0)
 	if pts.size() < 3:
 		return
 	_trail.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
@@ -152,7 +174,7 @@ func _sweep(delta: float) -> void:
 		var p0 := (b[0] as Vector3).cubic_interpolate(c[0], a[0], e[0], f)
 		var p1 := (b[1] as Vector3).cubic_interpolate(c[1], a[1], e[1], f)
 		var age: float = lerpf(b[3], c[3], f)
-		var w := clampf(1.0 - age / 0.20, 0.0, 1.0)
+		var w := clampf(1.0 - age / LIFE, 0.0, 1.0)
 		_trail.surface_set_color(Color(1, 1, 1, w))
 		_trail.surface_set_uv(Vector2(w, 0))
 		_trail.surface_add_vertex(p0)
