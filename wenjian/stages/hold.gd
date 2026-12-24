@@ -31,7 +31,7 @@ func _build() -> void:
 	gleam = 0.6
 	daylight = 1.0
 	faded.append("rubble")
-	_dusk = int(Me.d.trip.done) % 2 == 1
+	_dusk = _late()
 	ground.rotation_degrees.y = -6
 	_light()
 	var m := lay(60, 46, Vector2(0, -5.0), "pave", 0.4)
@@ -48,6 +48,11 @@ func _build() -> void:
 	_yard()
 	_green()
 	hero.position = at(-1.0, 3.6)
+
+
+## Every second visit is towards evening.
+func _late() -> bool:
+	return int(Me.d.trip.done) % 2 == 1
 
 
 func at(x: float, z: float, y := 0.0) -> Vector3:
@@ -301,6 +306,8 @@ func _opened(_layer: CanvasLayer) -> void:
 	spot("p_yard", at(6.4, 2.2), 1.25, "练功坪")
 	spot("plum", at(TREE.x + 0.2, N + 0.4), 0.95, "山樱")
 	spot("road", at(0.0, S - 0.1), 1.0, "出门")
+	if f.has("ch5_done"):
+		spot("mouth", at(5.9, N + 0.5), 0.9, "炉膛")
 	if f.has("spared"):
 		person("elder", at(-2.0, 4.2), 1.62, 160.0)
 	if _part("hall") >= 1:

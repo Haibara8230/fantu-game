@@ -603,6 +603,8 @@ func _process(delta: float) -> void:
 		body.rotation.x = lerpf(body.rotation.x, -1.45, 1.0 - exp(-delta * 4.0))
 		_sweep(delta)
 		return
+	if Me.has("bowl") and _seen > 5.0:                     # 两副碗
+		hp = minf(Me.s.hp, hp + float(Me.s.hp) * 0.02 * delta)
 	qi = minf(Me.s.qi, qi + float(Me.s.qi_regen) * (0.5 if fight.twist("dry") else 1.0) * delta)
 	if script_dir == Vector3.INF:
 		if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and busy <= 0.0:

@@ -10,8 +10,9 @@ const SCORE := {
 	"pass": ["snow", "fight2"], "yard": ["snow", "battle"], "pool": ["snow", "fight2"],
 	"cliff": ["ash", "fight2"], "lamps": ["ash", "battle"], "peak": ["ash", "fight2"],
 	"home": ["ghost", "fight2"], "ferry": ["ghost", "battle"], "hold": ["home", "battle"],
-	"tea": ["wood", "battle"], "salt": ["salt", "fight2"], "heaven": ["salt", "fight2"]}
-const LORDS := {"zu": "founder", "xie": "founder", "seam": "founder"}        # the rest share one piece
+	"tea": ["wood", "battle"], "salt": ["salt", "fight2"], "heaven": ["salt", "fight2"],
+	"old": ["home", "fight2"], "grave": ["ash", "fight2"], "core": ["ghost", "founder"]}
+const LORDS := {"zu": "founder", "xie": "founder", "seam": "founder", "dust": "founder"}        # the rest share one piece
 
 var place := ""
 var _lib := {}

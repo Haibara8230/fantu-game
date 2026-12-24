@@ -13,7 +13,7 @@ var _walk := 0.0
 var _pace := 0.0
 var _skin: ShaderMaterial
 
-const LIKE := {"sweeper": "taoist", "oldtao": "taoist", "mom": "liu", "knock": "man", "servant": "granny", "queue": "xiaoman", "redpaper": "elder", "guest": "zu", "walker": "man", "w2": "liu", "w3": "granny"}        # the same face under another name
+const LIKE := {"sweeper": "taoist", "oldtao": "taoist", "mom": "liu", "knock": "man", "servant": "granny", "queue": "xiaoman", "redpaper": "elder", "guest": "zu", "dust": "hero", "walker": "man", "w2": "liu", "w3": "granny"}        # the same face under another name
 const PAPER := ["mom", "knock", "servant", "redpaper"]      # they came back, and are made of paper
 
 

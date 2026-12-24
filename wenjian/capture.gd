@@ -445,7 +445,7 @@ func _menus() -> void:
 
 ## Views of a place:  look DIR stage=town   (x, z along the place, distance)
 func _look() -> void:
-	var at: Array = {"town": [[-13.0, 0.0, 19.0], [-5.0, 0.0, 19.0], [2.0, 0.0, 19.0], [9.0, 0.0, 19.0], [14.0, 0.0, 19.0], [1.0, 1.0, 9.0], [0.0, 0.0, 34.0]], "terrace": [[4.4, -4.2, 17.5], [3.9, 2.6, 17.5], [-3.9, -3.9, 17.5], [3.4, -1.9, 17.5]], "wood": [[-21.0, 0.0, 18.5], [12.0, 0.0, 18.5], [-9.0, 0.0, 18.5], [5.0, 0.0, 18.5], [18.0, -1.0, 18.5], [23.5, -2.0, 14.0]]}.merged({"tea": [[-6.0, 2.0, 19.5], [0.0, 0.0, 19.5], [6.0, 1.0, 19.5], [-1.0, -2.6, 11.0], [0.0, 0.0, 32.0]], "salt": [[-1.0, 4.0, 20.0], [-4.6, -1.0, 20.0], [4.8, -1.0, 20.0], [0.0, 1.0, 12.0], [0.0, 0.0, 36.0]], "heaven": [[-1.6, 3.6, 20.5], [0.0, -1.0, 20.5], [6.0, 0.0, 20.5], [0.0, -1.6, 12.0], [0.0, 0.0, 34.0]]}).merged({"pass": [[0.0, 6.0, 19.0], [0.0, 1.0, 19.0], [0.0, -4.0, 19.0], [5.0, 2.0, 13.0], [0.0, 0.0, 30.0]], "yard": [[-7.0, 2.4, 19.5], [-1.0, -2.0, 19.5], [6.0, -2.0, 19.5], [9.0, 3.0, 19.5], [-7.5, -3.0, 12.0], [0.0, 0.0, 32.0]], "pool": [[0.0, 4.5, 18.5], [0.4, -2.2, 18.5], [-5.0, 0.0, 18.5], [5.0, 0.0, 18.5], [0.4, -2.2, 10.0]], "cliff": [[-16.0, 0.5, 19.0], [-7.2, 0.0, 19.0], [0.5, 0.5, 19.0], [7.0, 0.0, 19.0], [15.0, 0.5, 19.0], [0.0, 0.0, 34.0]], "lamps": [[0.0, 3.6, 18.5], [-5.0, 0.0, 18.5], [5.0, 0.0, 18.5], [0.0, -1.0, 11.0], [0.0, 0.0, 26.0]], "home": [[-1.0, 3.6, 19.0], [-5.0, -1.0, 19.0], [4.6, -1.6, 19.0], [3.0, -2.6, 10.0], [0.0, 0.0, 30.0]], "hold": [[0.0, 2.0, 20.5], [-6.0, -1.0, 20.5], [6.0, -1.0, 20.5], [5.4, 2.4, 20.5], [0.0, -1.0, 34.0]], "ferry": [[-4.6, 3.0, 19.5], [0.4, 0.0, 19.5], [6.6, 0.4, 19.5], [0.4, -2.0, 11.0], [0.0, 0.0, 32.0]], "peak": [[0.0, 5.0, 20.0], [0.0, -1.5, 20.0], [-5.0, 0.0, 20.0], [5.0, 0.0, 20.0], [0.0, 0.0, 36.0]]}).get(world_name(), [[0.0, 0.0, 18.0]])
+	var at: Array = {"old": [[0.0, 1.0, 20.0], [-7.0, 0.6, 14.0], [-4.4, -2.4, 13.0], [6.4, -2.0, 14.0], [5.0, 1.2, 16.0], [-7.0, 3.0, 14.0]], "grave": [[-6.0, 2.6, 20.5], [0.4, 0.6, 20.5], [6.4, 2.4, 18.0], [0.4, -3.4, 15.0], [0.0, 2.0, 27.0]], "core": [[0.0, 5.0, 21.0], [0.0, 1.6, 14.0], [5.0, -3.0, 17.0], [-5.0, -2.0, 17.0], [0.0, 1.0, 27.0]], "town": [[-13.0, 0.0, 19.0], [-5.0, 0.0, 19.0], [2.0, 0.0, 19.0], [9.0, 0.0, 19.0], [14.0, 0.0, 19.0], [1.0, 1.0, 9.0], [0.0, 0.0, 34.0]], "terrace": [[4.4, -4.2, 17.5], [3.9, 2.6, 17.5], [-3.9, -3.9, 17.5], [3.4, -1.9, 17.5]], "wood": [[-21.0, 0.0, 18.5], [12.0, 0.0, 18.5], [-9.0, 0.0, 18.5], [5.0, 0.0, 18.5], [18.0, -1.0, 18.5], [23.5, -2.0, 14.0]]}.merged({"tea": [[-6.0, 2.0, 19.5], [0.0, 0.0, 19.5], [6.0, 1.0, 19.5], [-1.0, -2.6, 11.0], [0.0, 0.0, 32.0]], "salt": [[-1.0, 4.0, 20.0], [-4.6, -1.0, 20.0], [4.8, -1.0, 20.0], [0.0, 1.0, 12.0], [0.0, 0.0, 36.0]], "heaven": [[-1.6, 3.6, 20.5], [0.0, -1.0, 20.5], [6.0, 0.0, 20.5], [0.0, -1.6, 12.0], [0.0, 0.0, 34.0]]}).merged({"pass": [[0.0, 6.0, 19.0], [0.0, 1.0, 19.0], [0.0, -4.0, 19.0], [5.0, 2.0, 13.0], [0.0, 0.0, 30.0]], "yard": [[-7.0, 2.4, 19.5], [-1.0, -2.0, 19.5], [6.0, -2.0, 19.5], [9.0, 3.0, 19.5], [-7.5, -3.0, 12.0], [0.0, 0.0, 32.0]], "pool": [[0.0, 4.5, 18.5], [0.4, -2.2, 18.5], [-5.0, 0.0, 18.5], [5.0, 0.0, 18.5], [0.4, -2.2, 10.0]], "cliff": [[-16.0, 0.5, 19.0], [-7.2, 0.0, 19.0], [0.5, 0.5, 19.0], [7.0, 0.0, 19.0], [15.0, 0.5, 19.0], [0.0, 0.0, 34.0]], "lamps": [[0.0, 3.6, 18.5], [-5.0, 0.0, 18.5], [5.0, 0.0, 18.5], [0.0, -1.0, 11.0], [0.0, 0.0, 26.0]], "home": [[-1.0, 3.6, 19.0], [-5.0, -1.0, 19.0], [4.6, -1.6, 19.0], [3.0, -2.6, 10.0], [0.0, 0.0, 30.0]], "hold": [[0.0, 2.0, 20.5], [-6.0, -1.0, 20.5], [6.0, -1.0, 20.5], [5.4, 2.4, 20.5], [0.0, -1.0, 34.0]], "ferry": [[-4.6, 3.0, 19.5], [0.4, 0.0, 19.5], [6.6, 0.4, 19.5], [0.4, -2.0, 11.0], [0.0, 0.0, 32.0]], "peak": [[0.0, 5.0, 20.0], [0.0, -1.5, 20.0], [-5.0, 0.0, 20.0], [5.0, 0.0, 20.0], [0.0, 0.0, 36.0]]}).get(world_name(), [[0.0, 0.0, 18.0]])
 	if f == 1:
 		world.fight.state = "roam"
 		world.fight.snd.process_mode = Node.PROCESS_MODE_DISABLED
@@ -509,6 +509,8 @@ func _tale() -> void:
 			_as_if_first_is_done()
 		elif args[2].begins_with("c3"):
 			_as_if_second_is_done()
+		elif args[2].begins_with("c6"):
+			_as_if_fifth_is_done()
 		elif args[2].begins_with("c5"):
 			_as_if_fourth_is_done()
 		elif args[2].begins_with("c4"):
@@ -557,7 +559,12 @@ func _tale() -> void:
 		did.idle = 0.0
 		if w.talk.asking:
 			var n: String = w.talk.node
-			w.talk.at = int(args[4]) if n in ["kneel_2", "umb_live", "close_1", "after_2", "zu_after"] else (0 if n.begins_with("gate") or n in ["back", "door_ask", "door_in", "path_go", "down", "puppet_ask", "lu_ask", "up_go", "rack_ask", "stair_go", "gate_home", "boat_go", "out_go", "path_1", "guest_go"] else (w.talk._asks.size() - 1 if n in ["shop", "pei_shop"] and randf() < 0.4 else randi() % w.talk._asks.size()))
+			w.talk.at = int(args[4]) if n in ["kneel_2", "umb_live", "close_1", "after_2", "zu_after", "bs_2"] else (0 if n.begins_with("gate") or n in ["back", "door_ask", "door_in", "path_go", "down", "puppet_ask", "lu_ask", "up_go", "rack_ask", "stair_go", "gate_home", "boat_go", "out_go", "path_1", "guest_go", "bo_go", "hatch", "deep_1", "deep_go"] else (w.talk._asks.size() - 1 if n in ["shop", "pei_shop"] and randf() < 0.4 else randi() % w.talk._asks.size()))
+		if ("slow=" + String(w.talk.node)) in args:
+			did["hush"] = float(did.get("hush", 0.0)) + get_process_delta_time()        # let this one be read
+			if did.hush < 1.6:
+				return
+			did.hush = 0.0
 		w.talk._shown = 999.0
 		w.talk._next()
 		return
@@ -575,7 +582,7 @@ func _tale() -> void:
 	if did.idle < 0.6 or not w.fight.foes.is_empty() or w.fight.state == "fight" or did.place == "terrace":
 		return
 	# walk the list of errands for this place
-	var todo: Array = ({"town": ["smith", "liu", "liu", "taoist", "xiaoman", "xiaoman", "man", "granny", "boat", "well", "gate"] if not Me.d.flags.has("wood_c") else ["smith", "liu", "liu", "xiaoman", "man", "gate"], "wood": ["bones", "temple", "back"], "pass": ["sweeper", "pei", "puppet", "puppet", "door"] if not Me.d.flags.has("cut_name") else ["sweeper", "pei", "door"], "yard": ["han", "heng", "heng", "lu", "lu", "tower", "han", "down"] if not Me.d.flags.has("pool_known") else ["path"], "pool": ["umbrella"], "cliff": ["pei", "stele", "cloud", "lu", "up"], "lamps": ["han", "mine", "rack", "stair", "stair"], "peak": ["xie"], "home": ["elder", "umb", "redpaper", "white", "tablets", "smalldoor", "father", "umb", "out", "out"], "ferry": ["oldtao", "queue", "line", "seam", "seam"], "tea": ["cha", "walker", "w2", "cart", "mile", "wayside", "pei", "guest", "cha", "cha", "pei", "guest", "guest", "guest", "guest", "guest"], "salt": ["rows", "xing", "xing", "cook", "shoe", "path", "path", "path", "path", "path", "path"], "heaven": ["zu"]} as Dictionary).merged({"town": _feast_errands()} if int(Me.d.chapter) >= 4 else {}, true)[did.place]
+	var todo: Array = ({"town": ["smith", "liu", "liu", "taoist", "xiaoman", "xiaoman", "man", "granny", "boat", "well", "gate"] if not Me.d.flags.has("wood_c") else ["smith", "liu", "liu", "xiaoman", "man", "gate"], "wood": ["bones", "temple", "back"], "pass": ["sweeper", "pei", "puppet", "puppet", "door"] if not Me.d.flags.has("cut_name") else ["sweeper", "pei", "door"], "yard": ["han", "heng", "heng", "lu", "lu", "tower", "han", "down"] if not Me.d.flags.has("pool_known") else ["path"], "pool": ["umbrella"], "cliff": ["pei", "stele", "cloud", "lu", "up"], "lamps": ["han", "mine", "rack", "stair", "stair"], "peak": ["xie"], "home": ["elder", "umb", "redpaper", "white", "tablets", "smalldoor", "father", "umb", "out", "out"], "ferry": ["oldtao", "queue", "line", "seam", "seam"], "tea": ["cha", "walker", "w2", "cart", "mile", "wayside", "pei", "guest", "cha", "cha", "pei", "guest", "guest", "guest", "guest", "guest"], "salt": ["rows", "xing", "xing", "cook", "shoe", "path", "path", "path", "path", "path", "path"], "heaven": ["zu"], "old": ["mother", "father2", "umb_y", "boy", ["maid", "pupil", "horse", "plaque_o"][int(args[3]) % 4], "boy", "hatch", "hatch"], "grave": ["y1", "y2", "y3", "deep", "deep"], "core": ["marks", "dust"]} as Dictionary).merged({"town": _feast_errands()} if int(Me.d.chapter) >= 4 else {}, true)[did.place]
 	if did.step >= todo.size():
 		return
 	var who: String = todo[did.step]
@@ -589,6 +596,8 @@ func _tale() -> void:
 	if goal == Vector3.INF and who in ["elder", "redpaper", "umb", "white"] and did.place == "home":
 		did.step += 1         # which two of these four are here depends on chapter three
 		return
+	if goal == Vector3.INF and did.place == "old":
+		return                # the small door is a door only after that night
 	var d: Vector3 = goal - w.hero.position
 	d.y = 0.0
 	if w.near.get("who", "") == who:
@@ -789,6 +798,21 @@ func _as_if_fourth_is_done() -> void:
 	_open_place(Tale.turn_page())
 
 
+func _as_if_fifth_is_done() -> void:
+	Me.d.chapter = 5
+	Me.d.level = 15
+	Me.d.boons = ["gold", "edge", "clear", "blood", "frost", "endless", "split", "triple", "defy", "cold", "grand", "thread", "borrow", "name", "still"].filter(func(b: String) -> bool: return Boons.ALL.has(b))
+	Me.d.bag = {"token": 1, "pill": 3, "half": 1, "knot": 1, "charm": 1, "white": 1, "stone": 300}
+	Me.d.flags = {"ch1_done": true, "ch2_done": true, "ch3_done": true, "ch4_done": true, "ch5_done": true, "blade_a": true, "c4_read": true, "swords": true, "mended": true, "gu_home": true}
+	Me.d.flags.merge({"spared": true, "believed": true, "let_go": true, "c5_truth": true} if int(args[4]) == 1 else {"killed": true, "refused": true, "sealed": true, "c5_lie": true})
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 9
+	for s: String in Gear.SLOTS:
+		Me.receive(Gear.make(s, 4, rng), null)
+	Me.refresh()
+	_open_place(Tale.turn_page())
+
+
 ## Straight on; where something stands in the way, round it.
 func _round(w: Node3D, goal: Vector3) -> Vector3:
 	var here: Vector3 = w.hero.position
@@ -838,7 +862,7 @@ func _open_place(n: String) -> void:
 	w.hero.script_dir = Vector3.ZERO
 	var b := Bot.new()
 	b.fight = w.fight
-	b.skill = float(args[2].trim_prefix("c2").trim_prefix("c3").trim_prefix("c4").trim_prefix("c5"))
+	b.skill = float(args[2].trim_prefix("c2").trim_prefix("c3").trim_prefix("c4").trim_prefix("c5").trim_prefix("c6"))
 	w.add_child(b)
 
 

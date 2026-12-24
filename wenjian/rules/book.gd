@@ -39,6 +39,8 @@ const FOES := {
 	"fold": {"name": "纸影", "model": "seam", "hp": 300.0, "atk": 200.0, "guard": 0.0, "poise": 99, "radius": 0.34, "tall": 1.74, "will": 1.0, "xp": 0},
 	"gloom": {"name": "无主的影子", "model": "hero", "hp": 15000.0, "atk": 820.0, "guard": 60.0, "poise": 4, "radius": 0.36, "tall": 1.8, "run": 3.2, "will": 6.0, "xp": 60},
 	"zu": {"name": "祖师", "model": "zu", "stage": "无境", "hp": 290000.0, "atk": 1080.0, "guard": 90.0, "poise": 14, "radius": 0.36, "tall": 1.84, "run": 3.0, "will": 2.2, "boss": true, "xp": 680},
+	"dust": {"name": "尘", "model": "hero", "stage": "你自己", "hp": 470000.0, "atk": 1320.0, "guard": 100.0, "poise": 14, "radius": 0.36, "tall": 1.8, "run": 3.4, "will": 2.0, "boss": true, "xp": 820},
+	"raider": {"name": "血衣人", "model": "raider", "hp": 19000.0, "atk": 900.0, "guard": 70.0, "poise": 5, "radius": 0.36, "tall": 1.8, "run": 3.0, "will": 5.0, "xp": 70},
 	"lock": {"name": "灯柱", "model": "props/lamps", "hp": 15000.0, "atk": 1.0, "guard": 40.0, "poise": 999, "radius": 0.60, "tall": 2.3, "will": 2.0, "xp": 20},
 	"wick": {"name": "命灯", "model": "props/lamps", "hp": 8000.0, "atk": 1.0, "guard": 40.0, "poise": 999, "radius": 0.45, "tall": 1.5, "will": 4.0, "xp": 0},
 	"xie": {"name": "谢掌门", "model": "xie", "stage": "金丹后期", "hp": 115000.0, "atk": 560.0, "guard": 70.0, "poise": 14, "radius": 0.38, "tall": 1.86, "run": 2.2, "will": 2.4, "boss": true, "xp": 460},

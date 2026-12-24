@@ -29,6 +29,8 @@ const ALL := {
 	"thread": {"name": "红线", "grade": 4, "move": "", "text": "砍中一个敌人，三成伤害顺着红线传给最近的另一个。"},
 	"river": {"name": "河灯", "grade": 4, "move": "", "text": "倒下的敌人留下一盏河灯，走过去回气血与剑意。"},
 	"name": {"name": "问名", "grade": 4, "move": "", "text": "第一次砍中每个敌人，必定会心，伤害加八成。"},
+	"thousand": {"name": "数到一千", "grade": 4, "move": "左键", "text": "每第十剑必定会心，伤害再加一倍。"},
+	"bowl": {"name": "两副碗", "grade": 4, "move": "", "text": "五息没有挨打，每息回复二分气血。"},
 	"still": {"name": "无影", "grade": 4, "move": "空格", "text": "用过身法，下一次命中伤害加五成。"},
 }
 

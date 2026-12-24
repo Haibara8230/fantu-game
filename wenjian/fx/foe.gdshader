@@ -15,6 +15,7 @@ uniform float gone = 0.0;
 uniform float frost = 0.0;
 uniform float heat = 0.0;                       // on fire
 uniform float grain = 0.3;
+uniform float split = 0.0;                      // charred, with fire showing through the cracks
 uniform float pelt = 0.0;                       // 1: a coat of fur over the plain colours
 uniform vec3 saddle : source_color = vec3(0.10, 0.10, 0.12);
 uniform vec3 belly : source_color = vec3(0.46, 0.43, 0.40);
@@ -43,6 +44,13 @@ void fragment() {
 		vec3 k = texture(cloth, UV).rgb;
 		lit = k * smoothstep(0.42, 0.62, k.b - k.r) * smoothstep(0.55, 0.8, k.b) * rune;
 		lit += k * smoothstep(0.22, 0.48, k.r - k.b) * smoothstep(0.42, 0.75, k.r) * coal * (0.75 + 0.25 * sin(TIME * 5.0 + op.y * 9.0));
+	}
+	if (split > 0.0) {
+		vec2 q = vec2(op.x + op.z * 0.8, op.y) + (texture(noise, op.xy * 0.7).r - 0.5) * 0.35;
+		float v = texture(noise, q * 0.34).r;
+		float r = abs(v - 0.5) / max(length(vec2(texture(noise, q * 0.34 + vec2(0.006, 0.0)).r - v, texture(noise, q * 0.34 + vec2(0.0, 0.006)).r - v)) / 0.006 * 0.34, 0.12);
+		float some = smoothstep(0.38, 0.56, texture(noise, op.yz * 0.27 + 0.3).r);
+		lit += vec3(3.0, 0.62, 0.09) * split * some * (smoothstep(0.016, 0.004, r) + 0.12 * smoothstep(0.07, 0.0, r)) * (0.75 + 0.25 * sin(TIME * 2.2 + op.y * 5.0));
 	}
 	ROUGHNESS = 0.82;
 	SPECULAR = 0.25;

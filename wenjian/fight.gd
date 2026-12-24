@@ -164,6 +164,8 @@ func spawn(kind: String, at: Vector3) -> Foe:
 		"fold": f = Fold.new()
 		"gloom": f = Gloom.new()
 		"zu": f = Founder.new()
+		"dust": f = Dust.new()
+		"raider": f = Raider.new()
 		_: f = Wolf.new()
 	f.setup(self, kind)
 	var fit: Array = plan.get("fit", {}).get(kind, [1.0, 1.0])
@@ -259,6 +261,9 @@ func _land(f: Foe, power: float, push: float, heavy: bool, from := Vector3.INF) 
 	var asked := Me.has("name") and not f.has_meta("named")
 	if asked:                                   # 问名
 		b.amount = roundf(float(b.amount) * 1.8 * (1.0 if b.crit else float(Me.s.crit_mul)))
+		b.crit = true
+	if Me.has("thousand") and count % 10 == 9:       # 数到一千
+		b.amount = roundf(float(b.amount) * 2.0 * (1.0 if b.crit else float(Me.s.crit_mul)))
 		b.crit = true
 	if not f.take(b, hero.position if from == Vector3.INF else from, push, heavy):
 		return false

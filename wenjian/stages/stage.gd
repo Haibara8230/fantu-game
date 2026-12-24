@@ -27,7 +27,7 @@ var peace := false          # a place where swords stay sheathed
 var gleam := 1.0            # how strongly the ground answers sudden lights; snow answers too well
 var tread := "step"         # the sound of a foot here
 var place := ""             # name shown on arrival
-const GROWN := ["snowfir", "snowrock", "bamboo", "sgate", "slamp", "hall", "tower", "dummy", "fir", "fir2", "dead", "maple", "maple2", "hillgod", "fern", "boulder", "log", "bones", "willow", "wood", "hbloom", "hbeds", "hhall", "hbooks", "hdry", "hjar", "htable", "hpile"]      # never metal, never polished
+const GROWN := ["snowfir", "snowrock", "bamboo", "sgate", "slamp", "hall", "tower", "dummy", "fir", "fir2", "dead", "maple", "maple2", "hillgod", "fern", "boulder", "log", "bones", "willow", "wood", "hbloom", "hbeds", "hhall", "hbooks", "hdry", "hjar", "htable", "hpile", "osman", "laundry", "stove", "horse"]      # never metal, never polished
 
 var _veil: ColorRect
 var _screens: Array = []    # tall things that may hide the hero: mesh, place, half width, height
@@ -278,7 +278,7 @@ func felled(_f: Foe) -> void:
 
 ## The end of a conversation; "@wood" and the like lead somewhere.
 func _told(to: String) -> void:
-	if to in ["@town", "@wood", "@terrace", "@pass", "@yard", "@pool", "@cliff", "@lamps", "@peak", "@home", "@ferry", "@tea", "@salt", "@heaven"]:
+	if to in ["@town", "@wood", "@terrace", "@pass", "@yard", "@pool", "@cliff", "@lamps", "@peak", "@home", "@ferry", "@tea", "@salt", "@heaven", "@old", "@grave", "@core"]:
 		go(to.trim_prefix("@"), {"tale": true})
 	elif to == "@road":
 		_road_on()

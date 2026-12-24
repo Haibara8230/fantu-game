@@ -113,6 +113,21 @@ func clear() -> void:
 	boss = null
 
 
+## The way a child counts, up to a thousand: 503 -> 五百零三, 310 -> 三百一十
+static func count(n: int) -> String:
+	if n < 100:
+		return han(n)
+	if n >= 1000:
+		return "一千"
+	const D := "零一二三四五六七八九"
+	var out := D[n / 100] + "百"
+	var ten := n / 10 % 10
+	if n % 100 == 0:
+		return out
+	out += D[ten] + ("十" if ten > 0 else "")
+	return out + (D[n % 10] if n % 10 > 0 else "")
+
+
 ## 1 -> 一, 12 -> 十二, 25 -> 二十五
 static func han(n: int) -> String:
 	const D := "零一二三四五六七八九"

@@ -144,6 +144,12 @@ func _people() -> void:
 	Me.d.flags.erase("c5_truth")
 	Me.d.flags["c5_lie"] = true
 	n += _ask_all(heard)
+	Me.d.flags["ch6_done"] = true
+	Me.d.flags["c6_count"] = true
+	n += _ask_all(heard)
+	Me.d.flags.erase("c6_count")
+	Me.d.flags["c6_meal"] = true
+	n += _ask_all(heard)
 	for p: String in Hold.PARTS:
 		Me.d.hold[p] = 0
 	n += _ask_all(heard)
