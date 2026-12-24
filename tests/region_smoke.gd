@@ -643,6 +643,16 @@ func _audio() -> void:
 		check(director.library.sfx.has(cue), "cue mapped: " + cue)
 	for cue: String in director.library.sfx:
 		check(director.has_file("sfx", cue), "the cue has its sound files: " + cue)
+	# And every cue the scripts call by name is on the list: one that is not plays as nothing.
+	var called := RegEx.create_from_string("cue\\(\"([a-z_]+)\"(?:, \"([a-z_]+)\")?")
+	for folder: String in ["res://scripts/ui", "res://scripts/presentation"]:
+		for file: String in DirAccess.get_files_at(folder):
+			if file.get_extension() != "gd":
+				continue
+			for found: RegExMatch in called.search_all(FileAccess.get_file_as_string(folder.path_join(file))):
+				for group: int in [1, 2]:
+					var named := found.get_string(group)
+					check(named.is_empty() or named.ends_with("_") or director.library.sfx.has(named), "%s calls a sound on the list: %s" % [file, named])
 	check(director.cue_streams("impact_sword").size() >= 4 and director.library.sfx.has("release_fire") and director.library.sfx.has("impact_heavy"), "the duel's sounds vary by element and weight")
 	var content := Content.new()
 	content.load_data()

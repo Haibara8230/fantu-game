@@ -109,6 +109,10 @@
     "wanjian": "res://assets/audio/ambience/mountain_wind_bells.ogg"
   },
   "sfx": {
+    "chain": {"files": ["res://assets/audio/sfx/synth/link_a.ogg", "res://assets/audio/sfx/synth/link_b.ogg"], "volume": -8},
+    "learn": {"files": ["res://assets/audio/sfx/synth/three_strings.ogg"], "pitch": [0.98, 1.02], "volume": -6},
+    "stones": {"files": ["res://assets/audio/sfx/synth/stones_a.ogg", "res://assets/audio/sfx/synth/stones_b.ogg", "res://assets/audio/sfx/synth/stones_c.ogg"], "volume": -12},
+    "gather": {"files": ["res://assets/audio/sfx/synth/herbs_a.ogg", "res://assets/audio/sfx/synth/herbs_b.ogg"], "volume": -6},
     "click": {
       "files": [
         "res://assets/audio/sfx/kenney_ui/click_001.ogg",

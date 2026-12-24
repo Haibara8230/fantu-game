@@ -535,6 +535,70 @@ def breakthrough(seed=606):
     out[-int(0.3 * SR):] *= np.linspace(1, 0, int(0.3 * SR))
     return out
 
+def stones(count, seed):
+    """灵石 changing hands: a few small hard clicks, glassy and quite dry."""
+    rng = np.random.default_rng(seed)
+    out = np.zeros(int(0.7 * SR))
+    at = 0.0
+    for i in range(count):
+        s = modal([(1.0, 1.0, 0.05), (1.63, 0.6, 0.035), (2.71, 0.45, 0.02), (4.3, 0.2, 0.01)], 0.3, rng.uniform(2100, 2900), rng) + 0.25 * strike(rng, 0.3, 3000, 9000, 0.0015)
+        i0 = int(at * SR)
+        out[i0:i0 + s.size] += s[:out.size - i0] * rng.uniform(0.55, 1.0)
+        at += rng.uniform(0.045, 0.11)
+    return out
+
+def herbs(seed):
+    """A handful of herbs pulled and dropped in the basket: leaves, the root giving, leaves."""
+    rng = np.random.default_rng(seed)
+    n = int(0.62 * SR)
+    t = np.arange(n) / SR
+    leaves = band_noise(rng, n, 1800, 7000, tilt=-0.4) * np.abs(band_noise(rng, n, 5, 45)) * (np.exp(-((t - 0.12) / 0.07) ** 2) + 0.6 * np.exp(-((t - 0.42) / 0.08) ** 2))
+    snap = np.zeros(n)
+    s = modal([(1.0, 1.0, 0.012), (2.4, 0.4, 0.006)], 0.08, 520, rng) + 0.5 * strike(rng, 0.08, 500, 2500, 0.004)
+    i = int(0.2 * SR)
+    snap[i:i + s.size] = s
+    return leaves * 0.5 + snap * 0.55
+
+def pluck(f0, seconds, rng, bright=0.5):
+    """A silk string plucked (Karplus-Strong)."""
+    n = int(seconds * SR)
+    period = SR / f0
+    size = int(period)
+    line = band_noise(rng, max(size, 64), 60, 5200)[:size]
+    line = line - line.mean()
+    out = np.zeros(n)
+    out[:size] = line
+    # Averaged with its neighbour each time round, it darkens as it dies.
+    frac = period - size
+    for i in range(size + 1, n):
+        a = out[i - size] * (1 - frac) + out[i - size - 1] * frac
+        b = out[i - size - 1]
+        out[i] += 0.9965 * (a * (1 - bright * 0.5) + b * bright * 0.5)
+    return out * np.minimum(1, np.arange(n) / (0.002 * SR))
+
+def three_strings(seed=701):
+    """What one worked at is understood: three notes of a 琴, rising."""
+    rng = np.random.default_rng(seed)
+    out = np.zeros(int(2.6 * SR))
+    for at, f0, gain in ((0.0, 196.0, 0.8), (0.17, 261.6, 0.85), (0.36, 392.0, 1.0)):
+        s = pluck(f0, 2.2, rng)
+        i = int(at * SR)
+        out[i:i + s.size] += s[:out.size - i] * gain / (np.max(np.abs(s)) + 1e-9)
+    # Silk, not steel.
+    out = lowpass(out[:, None], 1100, 1)[:, 0]
+    out[-int(0.4 * SR):] *= np.linspace(1, 0, int(0.4 * SR))
+    return out
+
+def link(f0, seed):
+    """连击: two bright notes hard upon each other."""
+    rng = np.random.default_rng(seed)
+    out = np.zeros(int(0.7 * SR))
+    for at, k in ((0.0, 1.0), (0.075, 1.5)):
+        s = modal([(1.0, 1.0, 0.16), (2.76, 0.3, 0.06), (5.4, 0.12, 0.03)], 0.55, f0 * k, rng) + 0.12 * strike(rng, 0.55, 2500, 8000, 0.002)
+        i = int(at * SR)
+        out[i:i + s.size] += s[:out.size - i]
+    return out
+
 # --- Write -----------------------------------------------------------------------------------------
 AMBIENT = {
     'pine_wind.ogg': (pine_wind, '松涛：分层风声，阵风越强越亮，松针高频沙沙'),
@@ -558,6 +622,14 @@ SOUNDS = {
     'stone_chime.ogg': (stone_chime(), '磬一声'),
     'wooden_fish_1.ogg': (wooden_fish(760.0, 607), '木鱼'),
     'wooden_fish_2.ogg': (wooden_fish(690.0, 608), '木鱼（低）'),
+    'stones_a.ogg': (stones(3, 711), '灵石相碰，三枚'),
+    'stones_b.ogg': (stones(4, 712), '灵石相碰，四枚'),
+    'stones_c.ogg': (stones(2, 713), '灵石相碰，两枚'),
+    'herbs_a.ogg': (herbs(721), '拔一把草药放进篓里'),
+    'herbs_b.ogg': (herbs(722), '拔一把草药放进篓里'),
+    'three_strings.ogg': (three_strings(), '琴弦三声，渐高'),
+    'link_a.ogg': (link(740.0, 731), '连击，两记脆响'),
+    'link_b.ogg': (link(830.0, 732), '连击，两记脆响'),
     'breakthrough.ogg': (breakthrough(), '突破：灵气聚拢渐强，钟声、低鸣与星屑释放'),
 }
 for name, (x, note) in SOUNDS.items():

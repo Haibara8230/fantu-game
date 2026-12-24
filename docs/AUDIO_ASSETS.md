@@ -58,6 +58,8 @@ BiteMe 使用作者提供的循环版本；Tozan 与 Kevin MacLeod 的作品作�
 
 **现状（2026-10-13）**：音效已换成 CC0 素材（见下方第三方素材记录），按 `data/audio.json` 的 `sfx` 表挂接。每个挂点列出几个文件，播放时随机取一个（不连着重复同一个），音高在 0.92–1.08 之间随机（可按挂点另设 `pitch`、`volume`）。斗法的出招与命中按元素区分：`release_sword / fire / water / ice / wood / earth / beast`、`impact_` 同上，重击另叠 `impact_heavy`；剑类蓄势用 `prepare_sword`（拔剑声）。下表是原先的规格，作为将来换成定制音效时的方向，文件名不再使用。
 
+**日常小动作（2026-12-24）**：买卖与花销 `stones_a/b/c.ogg`（灵石相碰）、得了东西 `herbs_a/b.ogg`、功法进了一层 `three_strings.ogg`（琴弦三声）、斗法连击 `link_a/b.ogg`，都由同一脚本合成，未经人耳试听。由 `main.gd _cue_changes` 按“这一步之后什么变了”触发，排在终局、突破、故事、入斗、抵达、抉择之后，一次只响一个。连击原先叫的 `chain` 不在清单里，一直是哑的；测试现在会核对脚本里叫到的每个名字。
+
 **合成的钟磬（2026-10-17）**：下表中按原规格的六个挂点改用 `tools/audio/make_synth_audio.py` 合成的声音（模态合成：钟的分音与拍频、磬的非谐分音、木鱼的短促共鸣），放在 `assets/audio/sfx/synth/`，峰值 -3 dBFS，同样未经人耳试听：抵达 `small_bell.ogg`（-9 dB）、事件出现 `stone_chime.ogg`（-8 dB）、作出抉择 `wooden_fish_1/2.ogg`（-5 dB）、约定提醒 `two_bells.ogg`（-5 dB）、突破 `breakthrough.ogg`（灵气聚拢 1.3 秒后钟声、低鸣与星屑释放）、此生终结 `temple_bell.ogg`（7 秒寺钟）。原来的 Kenney 文件仍在，改回只需改 `data/audio.json`。
 
 

@@ -1967,7 +1967,21 @@ func _stage_story(mark: int) -> void:
 
 ## A small snapshot of what the player would hear change.
 func _cue_state() -> Dictionary:
-	return {"location": session.player.get("location", ""), "pending": session.pending_event.duplicate(), "realm": int(session.player.get("realm", 0)), "ended": not session.ended.is_empty(), "battle": not session.battle.is_empty()}
+	return {"location": session.player.get("location", ""), "pending": session.pending_event.duplicate(), "realm": int(session.player.get("realm", 0)), "ended": not session.ended.is_empty(), "battle": not session.battle.is_empty(),
+		"stones": int(session.player.get("stones", 0)), "held": _held(), "layers": _layers_known()}
+
+## How much there is in the bag, and how many layers of how many arts are known: what a small sound goes with.
+func _held() -> int:
+	var count := 0
+	for item_id: String in session.player.get("items", {}):
+		count += int(session.player.items[item_id])
+	return count
+
+func _layers_known() -> int:
+	var count := 0
+	for technique_id: String in session.player.get("layers", {}):
+		count += int(session.player.layers[technique_id].get("layer", 0))
+	return count
 
 func _cue_changes(before: Dictionary) -> void:
 	var after := _cue_state()
@@ -1985,6 +1999,13 @@ func _cue_changes(before: Dictionary) -> void:
 		audio.cue("arrive")
 	elif not before.pending.is_empty() and after.pending.is_empty():
 		audio.cue("choice")
+	# The small things of a day, under everything above.
+	elif after.layers > before.layers:
+		audio.cue("learn")
+	elif after.stones != before.stones:
+		audio.cue("stones")
+	elif after.held > before.held:
+		audio.cue("gather")
 
 ## The opening of a duel the opponent led, played on the stage with input locked.
 func _play_opening() -> void:

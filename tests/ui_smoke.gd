@@ -732,6 +732,16 @@ func _run() -> void:
 		spent.append(Time.get_ticks_msec() - from)
 	check(spent[1] < spent[0] * 0.6 and main.world_map.traveller == null, "a key hurries the road (%s ms)" % [spent])
 	check(main.audio.last_cue == "arrive" and main.audio.music_key == "ridge", "arrival cue and local music")
+	# The small things of a day are heard too: stones paid, a herb gathered, an art understood.
+	for told: Array in [["stones", func() -> void: main.session.player.stones = int(main.session.player.stones) + 1], ["gather", func() -> void: main.session.add_item("ninglu_grass", 1)], ["learn", func() -> void: main.session.player.layers["sword"] = {"layer": 9, "practice": 0}]]:
+		var heard_before: Dictionary = main._cue_state()
+		var kept_layers: Dictionary = main.session.player.get("layers", {}).duplicate(true)
+		(told[1] as Callable).call()
+		main._cue_changes(heard_before)
+		check(main.audio.last_cue == str(told[0]), "%s is heard" % told[0])
+		main.session.player.layers = kept_layers
+	main.session.player.stones = int(main.session.player.stones) - 1
+	main.session.set_item_count("ninglu_grass", main.session.item_count("ninglu_grass") - 1)
 	# A journey cut short (by an encounter or an event) is continued from the HUD, walked on the map.
 	main.session.player.journey = {"to": "ferry"}
 	main.render()
