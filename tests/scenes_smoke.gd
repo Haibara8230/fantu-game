@@ -364,6 +364,15 @@ func _eve() -> void:
 		game.player.location = "town"
 		game.Storylines.update(game)
 		check(game.pending_event.get("id", "") == "eve_night", "at the inn where it began")
+		# Who has a story with one has a place at the table: 许清和 of the sect, the peddler of the road; who has
+		# gone north sends his wine.
+		var seated := func() -> Array: return game.Events.scene(game).map(func(beat: Dictionary) -> String: return str(beat.get("who", "")))
+		var alone: int = game.Events.scene(game).size()
+		for flag: String in ["qian_s1", "xu_s1", "liu_s1"]:
+			game.Events.apply(game, [{"flag": flag}])
+		check("peddler" in seated.call() and "wounded" in seated.call() and ("xu_qinghe" in seated.call()) == (game.affiliation() == "qingyun"), "those one has met are there")
+		game.Events.apply(game, [{"flag": "liu_s4"}])
+		check(not "wounded" in seated.call() and game.Events.scene(game).size() > alone, "and the wine of the one who is not")
 		game.choose_event({"sword": "promise", "people": "sleep", "open": "bridge"}[answer])
 		game.Storylines.update(game)
 		check(game.story_state("eve") == "done", "and that is the end of it")
@@ -376,6 +385,12 @@ func _eve() -> void:
 		check(game.pending_event.get("id", "") == "pei_fourth", "once 筑基, he asks what it is like")
 		game.choose_event("guard" if answer == "people" else "rest")
 		check(game.has_flag("pei_done") == (answer == "people"), "and the fourth pill is taken or left")
+		game.pending_event = {}
+		game.player.location = "town"
+		game.Events.check_location(game)
+		check(game.pending_event.get("id", "") == "eve_after", "and at the inn the same table waits")
+		check(game.Events.scene(game).any(func(beat: Dictionary) -> bool: return str(beat.get("who", "")) == "peddler"), "with the same people round it")
+		game.choose_event("sit")
 	var past := _game()
 	past.player.realm = 1
 	past.refresh_realm_stats()
