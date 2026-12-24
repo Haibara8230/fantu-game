@@ -318,6 +318,8 @@ func _release() -> void:
 ## The left key.
 func _stroke() -> void:
 	var fire := float(move.get("fire", 0.0))
+	if fire > 0.0 or Me.art("slash") == "blaze":
+		fight.snd.play("fire", -13.0, 1.25)
 	if move.has("spin"):
 		fight.shake(0.05)
 		Fx.dust(world, position, 10, 1.2, 2.2)
@@ -413,7 +415,7 @@ func _leap(left: int, power: float, from: Vector3, was: Foe, seen: Dictionary) -
 	seen[best] = int(seen.get(best, 0)) + 1
 	Bolt.link(world, from if was != best else from + Vector3(randf_range(-0.6, 0.6), 2.0, 0), best.chest())
 	Fx.light(world, best.chest(), Color(0.6, 0.6, 1.0), 4.0, 4.0, 0.2)
-	fight.snd.play("shard", -7.0, 1.7)
+	fight.snd.play("zap", -8.0)
 	fight.strike(best, power, 1.0)
 	if left > 1:
 		var at := best.chest()
@@ -431,7 +433,7 @@ func _great(ahead: Vector3) -> void:
 			Fx.dust(world, position + ahead * 0.8, 12, 0.8, 2.6)
 		"moon":
 			fight.snd.play("boom", -7.0, 1.3)
-			fight.snd.play("shard", -8.0, 0.7)
+			fight.snd.play("ice", -3.0, 0.9)
 			fight.shake(0.10)
 			var n := Nova.at(fight, position, move.radius, move.power, move.push)
 			n.seconds = 0.38

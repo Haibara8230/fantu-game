@@ -178,7 +178,7 @@ func _process(delta: float) -> void:
 	_flash -= delta
 	if _flash < 0.0:
 		_flash = randf_range(9.0, 20.0)
-		stage.fight.later(randf_range(0.5, 1.4), func() -> void: stage.fight.snd.play("boom", -20.0, 0.45))
+		stage.fight.later(randf_range(0.5, 1.4), func() -> void: stage.fight.snd.play("far", -11.0))
 		var t := create_tween()
 		for v: float in [3.2, 0.6, 2.4, 1.0]:
 			t.tween_property(_key, "light_energy", _power * v, 0.05)

@@ -51,7 +51,7 @@ func _ready() -> void:
 	fight.hud.title(Ordeal.NAMES[level])
 	fight.hud.say(Ordeal.OPENS[level])
 	fight.snd.music("battle")
-	fight.snd.play("boom", -6.0, 0.45)
+	fight.snd.play("far", 0.0)
 	var p := PlaneMesh.new()
 	p.size = Vector2.ONE * 30.0
 	_skin = ShaderMaterial.new()
@@ -137,7 +137,7 @@ func _process(delta: float) -> void:
 			_gather = 0.0
 			fight.hud.title("迎雷")
 			fight.hud.say("最后一道躲不开。出剑，把它削薄。")
-			fight.snd.play("boom", -2.0, 0.4)
+			fight.snd.play("far", 2.0, 1.2)
 			_pillar()
 
 
@@ -156,7 +156,7 @@ func _hit(q: Array) -> void:
 			var p := at + Vector3(sin(a), 0, cos(a)) * randf_range(1.5, 7.5)
 			if p.distance_to(haven) > 1.8:
 				Bolt.fall(stage, p, 0.9, _tint)
-		fight.snd.play("boom", 0.0, 0.7)
+		fight.snd.play("thunder", 0.0, 0.85)
 		fight.shake(0.20)
 		if Vector2(hero.position.x - haven.x, hero.position.z - haven.z).length() > 1.5 and here < float(q[2]):
 			_struck("eye", at)
@@ -164,7 +164,7 @@ func _hit(q: Array) -> void:
 	Bolt.fall(stage, at, 1.0, _tint)
 	Fx.dust(stage, at, 6, 0.8, 2.4)
 	_scorch(at, q[2])
-	fight.snd.play("boom", -7.0, randf_range(0.95, 1.35))
+	fight.snd.play("thunder", -6.0, randf_range(0.95, 1.3))
 	fight.shake(0.07)
 	for f in fight.foes.duplicate():
 		if is_instance_valid(f) and not f.dead and Vector2(f.position.x - at.x, f.position.z - at.z).length() < float(q[2]):
@@ -191,7 +191,7 @@ func _far_off() -> void:
 	var t := create_tween()
 	for k: float in [0.55, 0.1, 0.35, 0.0]:
 		t.tween_property(e, "background_color", was.lerp(Color(0.55, 0.60, 1.0) if _tint == BLUE else Color(1.0, 0.62, 0.42), k), 0.05)
-	fight.later(randf_range(0.2, 0.7), func() -> void: fight.snd.play("boom", -15.0, randf_range(0.45, 0.6)))
+	fight.later(randf_range(0.2, 0.7), func() -> void: fight.snd.play("far", -9.0, randf_range(0.85, 1.1)))
 
 
 ## 心魔: himself, about as strong as he is.
@@ -245,6 +245,7 @@ func _last(delta: float) -> void:
 		var a := randf() * TAU
 		var o := hero.position + Vector3(sin(a), 0, cos(a)) * randf_range(1.4, 4.0)
 		Bolt.link(stage, _core.position - Vector3(0, 7.4, 0), o, _tint)
+		fight.snd.play("zap", -15.0 + 6.0 * k)
 	fight.shake(0.02 + 0.05 * k)
 	if _gather >= LAST:
 		_land()
@@ -274,7 +275,7 @@ func _land() -> void:
 	var rest := left / Ordeal.thick(level)
 	left = 0.0
 	_core.queue_free()
-	fight.snd.play("boom", 2.0, 0.55)
+	fight.snd.play("thunder", 3.0, 0.7)
 	fight.shake(0.30)
 	var gold := Color(1.0, 0.78, 0.34)
 	for i in 5:
@@ -302,7 +303,7 @@ func _stand(gold: Color) -> void:
 	var g := Ordeal.stood(Me.d, hits)
 	fight.hud.title("渡劫")
 	fight.hud.say("云散了。%s，气血与攻击从此多 %d%%。" % [Ordeal.GRACE[g], roundi(100.0 * float(Ordeal.GIFT[g]))])
-	fight.snd.play("bell", 0.0, 0.6)
+	fight.snd.play("ascend", -2.0)
 	Fx.warn(stage, hero.position, Vector2.ONE * 9.0, 1.4, false, 0.0, Color(0.85, 0.62, 0.20))
 	Fx.burst(stage, hero.position + Vector3(0, 0.3, 0), Color(2.6, 1.9, 0.7), 160, 7.0, 1.8, 0.06, Vector3.UP, 60, 1.5)
 	Fx.light(stage, hero.position + Vector3(0, 1.5, 0), gold, 8.0, 12.0, 2.2)

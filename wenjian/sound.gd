@@ -2,7 +2,7 @@ class_name Snd
 extends Node
 ## All sounds go through here. Names with several takes are picked from at random.
 
-const TAKES := {"whoosh": ["whoosh0", "whoosh1", "whoosh2"], "clang": ["clang0", "clang1", "clang2"], "hit": ["hit0", "hit1", "hit2"], "step": ["step0", "step1", "step2", "step3"], "snow": ["snow0", "snow1", "snow2", "snow3"], "leaf": ["leaf0", "leaf1", "leaf2", "leaf3"]}
+const TAKES := {"thunder": ["thunder0", "thunder1", "thunder2"], "far": ["far0", "far1"], "zap": ["zap0", "zap1"], "fire": ["fire0", "fire1"], "ice": ["ice0", "ice1"], "string": ["string0", "string1"], "whoosh": ["whoosh0", "whoosh1", "whoosh2"], "clang": ["clang0", "clang1", "clang2"], "hit": ["hit0", "hit1", "hit2"], "step": ["step0", "step1", "step2", "step3"], "snow": ["snow0", "snow1", "snow2", "snow3"], "leaf": ["leaf0", "leaf1", "leaf2", "leaf3"]}
 
 ## What is played in each place: while it is quiet, and when blades are out. A piece that is not there yet gives way to the old one.
 const SCORE := {

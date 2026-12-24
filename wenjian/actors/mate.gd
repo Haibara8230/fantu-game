@@ -345,7 +345,7 @@ func _run_through(a: Vector3, b: Vector3) -> void:
 
 ## 沈怀璧: the snow stands still around him.
 func _frost() -> void:
-	fight.snd.play("qi", -7.0, 1.4)
+	fight.snd.play("ice", -5.0)
 	Fx.warn(fight.world, position, Vector2.ONE * 6.0, 0.25, false, 0.0, Color(0.50, 0.80, 1.0))
 	Fx.burst(fight.world, position + Vector3(0, 0.3, 0), Color(1.1, 1.4, 1.8), 60, 6.0, 0.9, 0.06, Vector3.UP, 80, -3.0)
 	for f in _near(position, 3.1):
@@ -378,7 +378,7 @@ func _open_over() -> void:
 func _needles() -> void:
 	var all := _near(position, 8.0)
 	all.sort_custom(func(a: Foe, b: Foe) -> bool: return a.position.distance_to(position) < b.position.distance_to(position))
-	fight.snd.play("shard", -14.0, 1.8)
+	fight.snd.play("string", -13.0, 1.5)
 	for i in 3:
 		var f: Foe = _mark if i == 0 or all.is_empty() else all[i % all.size()]
 		if not is_instance_valid(f) or f.dead:
@@ -388,7 +388,7 @@ func _needles() -> void:
 
 
 func _bind() -> void:
-	fight.snd.play("leaf", -4.0, 1.5)
+	fight.snd.play("string", -6.0, 0.8)
 	var all := _near(position, 7.5).slice(0, 5 if Bond.tier(Me.d, id) >= 2 else 4)
 	for i in all.size():
 		var f: Foe = all[i]

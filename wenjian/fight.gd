@@ -389,6 +389,7 @@ func _pass_on(f: Foe, amount: float) -> void:
 	tally.dealt += roundf(amount)
 	other.take({"amount": maxf(1.0, roundf(amount)), "crit": false}, f.position, 0.0)
 	thread(f.chest(), other.chest())
+	snd.play("string", -16.0, 1.2)
 
 
 ## A red line between two places, there for a moment.
@@ -574,7 +575,7 @@ func _count_kill() -> void:
 func _thunder(f: Foe) -> void:
 	var at := f.global_position
 	Bolt.fall(world, at)
-	snd.play("boom", -6.0, 1.5)
+	snd.play("thunder", -8.0, 1.25)
 	shake(0.10)
 	for q in foes.duplicate():
 		if is_instance_valid(q) and not q.dead and q.position.distance_to(at) < 1.6:

@@ -99,7 +99,7 @@ func _cast() -> void:
 	anim.stop()
 	anim.play("cast", 0.10, 1.05)
 	go("cast")
-	fight.snd.play("qi", -5.0, 0.9)
+	fight.snd.play("ice", -4.0, 0.8)
 
 
 func _step() -> void:
