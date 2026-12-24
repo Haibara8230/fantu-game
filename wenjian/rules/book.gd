@@ -5,6 +5,7 @@ class_name Book
 const MOVES := {
 	"slash1": {"name": "流云", "clip": "slash1", "rate": 1.25, "power": 1.0, "reach": 2.35, "arc": 150.0, "at": 0.27, "next": 0.44, "gain": 5.0, "push": 2.2, "step": 1.7},
 	"slash2": {"name": "回风", "clip": "slash2", "rate": 1.30, "power": 1.2, "reach": 2.5, "arc": 170.0, "at": 0.24, "next": 0.50, "gain": 6.0, "push": 3.4, "step": 2.2, "wave": 0.7},
+	"slash3": {"name": "旋雪", "clip": "slash1", "rate": 1.15, "power": 1.55, "reach": 2.7, "arc": 360.0, "at": 0.30, "next": 0.62, "gain": 8.0, "push": 5.0, "step": 1.2, "spin": 0.42},
 	"rain": {"name": "飞剑诀", "clip": "cast", "rate": 1.9, "power": 0.62, "at": 0.24, "next": 0.52, "cost": 22.0, "cool": 3.0, "count": 6, "push": 1.2, "step": 0.0},
 	"cleave": {"name": "断岳", "clip": "slash2", "rate": 0.95, "power": 2.9, "at": 0.28, "next": 0.78, "cost": 34.0, "cool": 5.0, "push": 6.5, "step": 3.0},
 	"array": {"name": "万剑归宗", "clip": "cast", "rate": 0.95, "power": 0.95, "at": 0.55, "next": 1.45, "will": 100.0, "cool": 1.0, "count": 26, "radius": 4.4, "push": 0.6, "step": 0.0},

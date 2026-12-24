@@ -72,7 +72,7 @@ func _process(delta: float) -> void:
 	mat.set_shader_parameter("flash", _flash)
 	ghost = move_toward(ghost, hp / full, delta * 0.45) if _seen > 0.0 else ghost
 	if dead:
-		if t > 1.0:
+		if t > 1.0 and state != "kneel":
 			_gone = minf(1.0, _gone + delta * 0.9)
 			mat.set_shader_parameter("gone", _gone)
 			if _gone >= 1.0:

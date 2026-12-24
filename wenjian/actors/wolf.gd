@@ -32,11 +32,20 @@ func _think(delta: float) -> void:
 	var far := d.length()
 	match state:
 		"enter":
+			if fight.state == "roam" or fight.world.place != "":
+				# out of the trees and onto the way
+				var in_: Vector3 = fight.world.inside(position)
+				var to := (fight.hero.position if in_.distance_to(position) < 0.05 else in_) - position
+				facing = atan2(to.x, to.z)
+				_run(delta, 1.0)
+				if in_.distance_to(position) < 0.05 and t > 0.5:
+					go("circle")
+				return
 			# comes up the stairs at a run
 			var goal := Vector3.ZERO - position
 			facing = atan2(goal.x, goal.z)
 			_run(delta, 1.0)
-			var l: Vector3 = fight.world.terrace.to_local(global_position)
+			var l: Vector3 = fight.world.ground.to_local(global_position)
 			position.y = -maxf(0.0, maxf(absf(l.x), absf(l.z)) - 5.55) * 0.515
 			if absf(l.x) < 4.6 and absf(l.z) < 4.6:
 				position.y = 0.0

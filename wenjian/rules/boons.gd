@@ -23,6 +23,8 @@ const ALL := {
 	"edge": {"name": "问尘", "grade": 1, "move": "", "text": "攻击加一成二。"},
 	"defy": {"name": "逆命", "grade": 4, "move": "", "text": "每场一次，致命一击打不死你，留三成气血。"},
 	"burn": {"name": "焚血", "grade": 5, "move": "", "text": "气血低于四成时，攻击加五成。"},
+	"ash": {"name": "灰伞", "grade": 4, "move": "", "text": "每场一次，气血跌破一半时，伞影护身三息，什么都落不到你身上。"},
+	"cold": {"name": "收账", "grade": 4, "move": "", "text": "敌人气血低于三成时，对它的伤害加六成。"},
 	"thunder": {"name": "引雷", "grade": 4, "move": "", "text": "每命中八次，天雷劈下一道。"},
 }
 

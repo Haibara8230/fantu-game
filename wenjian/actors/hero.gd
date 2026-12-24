@@ -32,7 +32,10 @@ var _rewarded := false
 var _gift := 0.0           # 借势: seconds during which 断岳 is free
 var _steps := 1            # 踏雪无痕: spare dodges
 var _strokes := 0
+var _foot := 0
+var _yaw := 0.6
 var _defied := false
+var _shaded := false        # 灰伞 has opened in this fight
 var _seen := 0.0
 var _drift := Vector3.ZERO
 var _mat: StandardMaterial3D
@@ -102,11 +105,12 @@ func _ready() -> void:
 
 ## Ask for a move. Returns true if it started; a press that comes a little early is kept.
 func act(n: String) -> bool:
-	if dead:
+	if dead or world.quiet() or (world.peace and n != "dodge") or not Me.knows(n):
 		return false
 	var k := n
 	if n == "slash":
-		k = "slash2" if move.get("clip", "") == "slash1" and busy > -0.30 else "slash1"
+		var last: String = move.get("name", "") if busy > -0.30 else ""
+		k = {"流云": "slash2", "回风": "slash3"}.get(last, "slash1")
 	var m: Dictionary = Book.MOVES[k]
 	if busy > 0.0 and not (n == "dodge" and _done):
 		_next = n
@@ -157,7 +161,7 @@ func act(n: String) -> bool:
 			if v.length() < 3.6 and absf(angle_difference(facing, atan2(v.x, v.z))) < 0.7:
 				facing = atan2(v.x, v.z)
 		slip = Vector3(sin(facing), 0, cos(facing)) * float(m.step)
-		fight.snd.play("whoosh", -5.0, 1.1 if k == "slash1" else 0.95)
+		fight.snd.play("whoosh", -5.0, {"slash1": 1.1, "slash2": 0.95, "slash3": 0.78}[k])
 	elif k == "cleave":
 		slip = Vector3(sin(facing), 0, cos(facing)) * float(m.step)
 		fight.snd.play("draw", -4.0)
@@ -167,7 +171,10 @@ func act(n: String) -> bool:
 func _release() -> void:
 	var ahead := Vector3(sin(facing), 0, cos(facing))
 	match move.name:
-		"流云", "回风":
+		"流云", "回风", "旋雪":
+			if move.has("spin"):
+				fight.shake(0.05)
+				Fx.dust(world, position, 10, 1.2, 2.2)
 			if fight.sweep(move, facing) > 0:
 				qi = minf(Me.s.qi, qi + float(move.gain))
 			_strokes += 1
@@ -235,6 +242,17 @@ func _send(power: float, big: float, push: float, heavy := false, turn := 0.0) -
 	q.global_position = position + Vector3(sin(facing), 0, cos(facing)) * 0.7 + Vector3(0, 0.75, 0)
 
 
+## 回春丹.
+func pill() -> bool:
+	var n := int(Me.d.bag.get("pill", 0))
+	if n <= 0 or dead or hp >= float(Me.s.hp):
+		return false
+	Me.d.bag.pill = n - 1
+	heal(0.40)
+	fight.snd.play("bell", -10.0, 1.7)
+	return true
+
+
 func heal(part: float) -> void:
 	hp = minf(Me.s.hp, hp + float(Me.s.hp) * part)
 	Fx.burst(world, position + Vector3(0, 0.9, 0), Color(0.5, 1.8, 0.9), 14, 1.6, 0.7, 0.05, Vector3.UP, 60, 1.0)
@@ -254,6 +272,11 @@ func take(b: Dictionary, from: Vector3) -> void:
 	away.y = 0.0
 	slip = away.normalized() * 3.2
 	safe = maxf(safe, 0.45)
+	if hp > 0.0 and hp < float(Me.s.hp) * 0.5 and Me.has("ash") and not _shaded:
+		_shaded = true
+		safe = maxf(safe, 3.0)
+		fight.hud.title("灰伞")
+		Fx.burst(world, position + Vector3(0, 2.2, 0), Color(1.5, 1.6, 1.7), 70, 2.4, 2.6, 0.05, Vector3.DOWN, 80, -0.6)
 	if hp <= 0.0:
 		dead = true
 		anim.play("dodge", 0.1, 0.35)
@@ -275,6 +298,8 @@ func drift() -> Vector3:
 
 
 func _wish() -> Vector3:
+	if world.quiet():
+		return Vector3.ZERO
 	if script_dir != Vector3.INF:
 		return script_dir
 	var d := Vector3.ZERO
@@ -298,6 +323,7 @@ func _unhandled_input(e: InputEvent) -> void:
 			KEY_Q: act("rain")
 			KEY_R: act("array")
 			KEY_SPACE: act("dodge")
+			KEY_F: pill()
 
 
 func _process(delta: float) -> void:
@@ -342,13 +368,21 @@ func _process(delta: float) -> void:
 	var was := position
 	position = world.hold_in(position + step)
 	_drift = _drift.lerp((position - was) / maxf(delta, 0.0001), 1.0 - exp(-delta * 8.0))
-	body.rotation.y = lerp_angle(body.rotation.y, facing, 1.0 - exp(-delta * 28.0))
+	_yaw = lerp_angle(_yaw, facing, 1.0 - exp(-delta * 28.0))
+	# 旋雪: one whole turn on the heel while the blade is out
+	var u := clampf((_t - 0.10) / float(move.spin), 0.0, 1.0) if move.has("spin") and busy > 0.0 else 0.0
+	body.rotation.y = _yaw - TAU * smoothstep(0.0, 1.0, u)
 	if hold <= 0.0:
 		var free := anim.current_animation in ["run", "idle", ""] or _vel > 0.25
 		if _vel > 0.25:
 			if anim.current_animation != "run":
 				anim.play("run", 0.14)
 			anim.speed_scale = maxf(0.6, _vel)
+			# a foot comes down twice in every round of the run
+			var foot := int((anim.current_animation_position / anim.current_animation_length + 0.12) * 2.0) % 2
+			if foot != _foot:
+				_foot = foot
+				fight.snd.play(world.tread, -15.0)
 		elif free and anim.current_animation != "idle":
 			anim.play("idle", 0.22)
 			anim.speed_scale = 1.0
@@ -361,7 +395,7 @@ func _process(delta: float) -> void:
 func _sweep(delta: float) -> void:
 	var g := skel.global_transform * skel.get_bone_global_pose(skel.find_bone("Sword"))
 	var y := g.basis.y.normalized()
-	var live := (anim.current_animation == "slash1" and anim.current_animation_position > 0.20 and anim.current_animation_position < 0.56) or (anim.current_animation == "slash2" and anim.current_animation_position > 0.17 and anim.current_animation_position < 0.58)
+	var live := (move.has("spin") and busy > 0.0 and _t > 0.10 and _t < 0.56) or (anim.current_animation == "slash1" and anim.current_animation_position > 0.20 and anim.current_animation_position < 0.56) or (anim.current_animation == "slash2" and anim.current_animation_position > 0.17 and anim.current_animation_position < 0.58)
 	_hist.push_front([g.origin + y * 0.30, g.origin + y * 1.55, live, 0.0])
 	for h: Array in _hist:
 		h[3] += delta

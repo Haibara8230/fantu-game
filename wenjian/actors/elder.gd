@@ -127,6 +127,30 @@ func _vanish() -> void:
 	go("mist")
 
 
+## In the story he is beaten, not dead: what follows is a conversation.
+func _die(away: Vector3) -> void:
+	if not fight.plan.get("story", false):
+		super(away)
+		return
+	dead = true
+	hp = 1.0
+	go("kneel")
+	anim.play("die", 0.1, 0.8)
+	fight.later(0.75, func() -> void: anim.pause())
+	fell.emit(self)
+
+
+func finish() -> void:
+	anim.play()
+	go("dead")
+	Fx.burst(fight.world, chest(), Color(2.4, 0.15, 0.08), 50, 5.0, 0.9, 0.07)
+
+
+func fade_out() -> void:
+	go("dead")
+	t = 0.9
+
+
 func _stagger() -> void:
 	if state in ["mist", "summon"]:
 		return
