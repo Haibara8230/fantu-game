@@ -837,9 +837,7 @@ func _attack(event: Dictionary) -> void:
 	SpriteFx.play(world, attacking.chest() + aim * attacking.visual_height * 0.2, SpriteFx.recipe("release", visual_id), color, aim)
 	if melee or visual_id.begins_with("sword"):
 		for ghost: int in range(3):
-			get_tree().create_timer(0.03 * ghost).timeout.connect(func() -> void:
-				if is_instance_valid(attacking):
-					attacking.afterimage(world, color))
+			create_tween().tween_callback(func() -> void: attacking.afterimage(world, color)).set_delay(0.03 * ghost)
 	if melee:
 		SpriteFx.play(world, attacking.position, SpriteFx.recipes().get("dust", []), Color.WHITE, Vector2.RIGHT * push_direction)
 	var release := create_tween().set_parallel(true)

@@ -69,7 +69,7 @@ static func render_scene(ui, layer: Control) -> void:
 			ui.select_spot(spot_id))
 		layer.add_child(tag)
 	PeopleView.render_drawer(ui, layer)
-	_clear_tags.call_deferred(layer, ui.journal_text)
+	_clear_tags.call_deferred(layer.get_instance_id(), ui.journal_text.get_instance_id() if is_instance_valid(ui.journal_text) else 0)
 	# City guards turning the ill-famed away (standing.gd): what still serves, and paying them off.
 	if session.Standing.barred(session):
 		var guards := PanelContainer.new()
@@ -101,12 +101,14 @@ static func render_scene(ui, layer: Control) -> void:
 ## Tags that hang under the open people drawer step out to its right edge, and those under the latest
 ## records up above them, one beside the other when two would land on the same spot; folding the drawer
 ## hangs them back on their buildings.
-static func _clear_tags(layer: Control, records: Control) -> void:
-	if not is_instance_valid(layer) or not layer.is_inside_tree():
+static func _clear_tags(layer_id: int, records_id: int) -> void:
+	var layer := instance_from_id(layer_id) as Control
+	var records := instance_from_id(records_id) as Control
+	if layer == null or not layer.is_inside_tree():
 		return
 	var drawer: Control = layer.find_child("PeopleDrawer", false, false)
 	var taken := drawer.get_rect() if drawer != null else Rect2()
-	var written := records.get_rect() if is_instance_valid(records) else Rect2()
+	var written := records.get_rect() if records != null else Rect2()
 	var tags := layer.get_children().filter(func(node: Node) -> bool: return node.has_meta("spot_tag") and node.visible)
 	var placed: Array[Rect2] = []
 	for tag: Control in tags:

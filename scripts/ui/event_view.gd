@@ -1,6 +1,7 @@
 extends RefCounted
 ## A pending event with its choices, a story moment, a realm reached and the end of a life with its
 ## major milestones. An event's or story's illustration fills the screen behind them (main.gd).
+const Later = preload("res://scripts/ui/later.gd")
 const Calendar = preload("res://scripts/core/calendar.gd")
 const ConditionText = preload("res://scripts/ui/condition_text.gd")
 const PeopleView = preload("res://scripts/ui/people_view.gd")
@@ -167,7 +168,7 @@ static func _prop(ui, prop: Dictionary) -> void:
 		ground.size = Vector2(deep * ui.size.x / ui.size.y, deep)
 		ground.position = Vector2((ui.size.x - ground.size.x) * 0.5, foot - deep * horizon)
 		shadow.queue_redraw()
-	stand.call_deferred()
+	Later.run(picture, stand)
 	# The scroll grows with its words; the thing keeps to its upper edge.
 	ui.window.resized.connect(stand)
 	picture.tree_exiting.connect(func() -> void: ui.window.resized.disconnect(stand))

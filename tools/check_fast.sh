@@ -16,10 +16,10 @@ fi
 one() {
 	L=.tmp/fast/$1.log; S=$(date +%s)
 	timeout 240 $G --headless --log-file .tmp/fast/godot_$1.log --path . --script "res://tests/$1.gd" > "$L" 2>&1; C=$?
-	E=$(grep -c "SCRIPT ERROR" "$L"); R=ok
+	E=$(grep -cE "SCRIPT ERROR|Lambda capture" "$L"); R=ok
 	if [ $C -ne 0 ] || [ "$E" -ne 0 ]; then R=FAIL; fi
 	echo "$R $1 exit=$C scripterr=$E $(( $(date +%s) - S ))s"
-	if [ $R = FAIL ]; then grep -iE "FAIL|SCRIPT ERROR|Parse Error|at: " "$L" | head -${FAILS:-12} | cut -c1-260 | sed 's/^/    /'; fi
+	if [ $R = FAIL ]; then grep -iE "FAIL|SCRIPT ERROR|Lambda capture|Parse Error|at: " "$L" | head -${FAILS:-12} | cut -c1-260 | sed 's/^/    /'; fi
 }
 export -f one
 # Longest first, by the last known times, so no slow suite is left running alone at the end.

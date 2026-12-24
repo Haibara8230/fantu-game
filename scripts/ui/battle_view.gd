@@ -1,5 +1,6 @@
 extends RefCounted
 ## Approved V6 layout: full stage, two rows of arts, central payment wheel and five-element pool.
+const Later = preload("res://scripts/ui/later.gd")
 const BattleStage = preload("res://scripts/presentation/battle_stage.gd")
 const PlaceView = preload("res://scripts/ui/place_view.gd")
 const ArtLibrary = preload("res://scripts/ui/art_library.gd")
@@ -232,7 +233,7 @@ static func _pack_plates(ui, stage: Control) -> void:
 			var feet: Vector2 = stage.foe_feet(index)
 			plates[index].position = Vector2(minf(feet.x - plates[index].size.x * factor * 0.5, stage.size.x - (plates[index].size.x + 4.0) * factor), stage.size.y * 0.67 + 6.0 * factor)
 	stage.resized.connect(place)
-	place.call_deferred()
+	Later.run(layer, place)
 
 ## Over the stage: the player's shield and lingering effects at the top left, the opponent's intent,
 ## shield, effects and orbs at the top right.

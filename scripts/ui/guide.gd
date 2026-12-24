@@ -6,6 +6,7 @@ extends RefCounted
 ## applies is decided here. Which cards were dismissed is kept in the journey (player.taught), so every
 ## new journey teaches again what it unlocks; the player's guide file keeps only whether cards are shown
 ## at all and whether this player has finished the introduction once (which lets a new journey skip it).
+const Later = preload("res://scripts/ui/later.gd")
 const TIPS_PATH := "res://data/guide.json"
 const DEFAULT_PATH := "user://guide.cfg"
 const Settings = preload("res://scripts/ui/settings.gd")
@@ -139,27 +140,33 @@ static func _step_aside(ui, others: Array) -> void:
 	var card: Control = ui.tip_card
 	if card == null or not is_instance_valid(card) or not card.is_inside_tree():
 		return
-	var place := func() -> void:
-		if not is_instance_valid(card) or not card.is_inside_tree() or card.top_level:
-			return
-		var home := card.get_global_rect()
-		var tags: Array = others.filter(func(other: Variant) -> bool: return is_instance_valid(other) and other.has_meta("spot_tag") and other.is_visible_in_tree()).map(func(other: Button) -> Rect2: return other.get_global_rect())
-		var room := card.get_viewport_rect().grow(-BUBBLE_MARGIN)
-		var best := home.position
-		var least := INF
-		for at: Vector2 in [home.position, Vector2(room.end.x - home.size.x, home.position.y), Vector2(room.end.x - home.size.x, room.get_center().y - home.size.y / 2.0), Vector2(home.position.x, room.position.y + 110.0)]:
-			var hidden := 0.0
-			for tag: Rect2 in tags:
-				hidden += Rect2(at, home.size).intersection(tag).get_area()
-			if hidden < least - 1.0:
-				least = hidden
-				best = at
-		if best != home.position:
-			card.top_level = true
-			card.size = home.size
-			card.global_position = best
-	# Where it stands is known once the containers have settled.
-	card.get_tree().process_frame.connect(place, CONNECT_ONE_SHOT)
+	# Where it stands is known once the containers have settled; by then it may be gone (drawn anew).
+	card.get_tree().create_timer(0.0).timeout.connect(_aside.bind(card.get_instance_id(), others.filter(func(other: Button) -> bool: return other.has_meta("spot_tag")).map(func(other: Button) -> int: return other.get_instance_id())))
+
+static func _aside(card_id: int, tag_ids: Array) -> void:
+	var card := instance_from_id(card_id) as Control
+	if card == null or not card.is_inside_tree() or card.top_level:
+		return
+	var home := card.get_global_rect()
+	var tags: Array[Rect2] = []
+	for tag_id: int in tag_ids:
+		var tag := instance_from_id(tag_id) as Button
+		if tag != null and tag.is_visible_in_tree():
+			tags.append(tag.get_global_rect())
+	var room := card.get_viewport_rect().grow(-BUBBLE_MARGIN)
+	var best := home.position
+	var least := INF
+	for at: Vector2 in [home.position, Vector2(room.end.x - home.size.x, home.position.y), Vector2(room.end.x - home.size.x, room.get_center().y - home.size.y / 2.0), Vector2(home.position.x, room.position.y + 110.0)]:
+		var hidden := 0.0
+		for tag: Rect2 in tags:
+			hidden += Rect2(at, home.size).intersection(tag).get_area()
+		if hidden < least - 1.0:
+			least = hidden
+			best = at
+	if best != home.position:
+		card.top_level = true
+		card.size = home.size
+		card.global_position = best
 
 static func _breathe(button: Button) -> void:
 	var breathe := button.create_tween().set_loops()
@@ -208,7 +215,7 @@ static func _attach(ui, button: Button, others: Array = []) -> void:
 			pointer.polygon = PackedVector2Array([Vector2(edge, tip_y - 9.0), Vector2(edge, tip_y + 9.0), Vector2(edge + (-reach if spot.side == "right" else reach), tip_y)])
 	# The card's height is known once its text has wrapped to the new width.
 	card.resized.connect(place)
-	place.call_deferred()
+	Later.run(card, place)
 
 ## Where a card of `size` goes beside `target` within `room`: {"at", "side"}. Below, above, right or left, the
 ## first of them that fits and hides the least of `others`; below or above where none fits.

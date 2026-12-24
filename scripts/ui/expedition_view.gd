@@ -3,6 +3,7 @@ extends RefCounted
 ## seals joined by brushed paths, mist over what is not, the foes standing where they stand, the player's
 ## figure walking from seal to seal; at the right a scroll with the place turned to, what can be done
 ## there and the pack. Everything lies in the scene layer; the window stays away.
+const Later = preload("res://scripts/ui/later.gd")
 const ArtLibrary = preload("res://scripts/ui/art_library.gd")
 const UiSkin = preload("res://scripts/ui/ui_skin.gd")
 const PAPER := Color("#e9dfc4")
@@ -201,7 +202,7 @@ static func render(ui, layer: Control) -> void:
 	var place_all := func() -> void:
 		if is_instance_valid(route) and session.Expedition.active(session):
 			route.arrive(from)
-	place_all.call_deferred()
+	Later.run(route, place_all)
 	# A clear button over every seal one step on, and over the player's own to turn back to it.
 	for node_id: String in links + [str(walk.at)]:
 		var spot: Dictionary = rules.spec(session, route.id, node_id)
