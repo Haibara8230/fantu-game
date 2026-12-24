@@ -194,6 +194,15 @@ func _draw_lesson(full: Vector2) -> void:
 	_text(q[1], Vector2(x + 16, y), size, Color(PALE, a), false)
 
 
+## 迎雷: how much of the last stroke is still there, and how long until it falls.
+func _last_stroke(full: Vector2, w: Tempest) -> void:
+	var x := full.x * 0.5 - 330.0
+	_text("天雷", Vector2(full.x * 0.5 - 40, 40), 32, PALE)
+	_text("%.1f" % maxf(0.0, Tempest.LAST - w._gather), Vector2(full.x * 0.5 + 34, 43), 22, GOLD)
+	var k := w.left / Ordeal.thick(w.level)
+	_bar(Vector2(x, 66), Vector2(660, 15), k, k, Color(0.42, 0.50, 1.0) if w.level != 7 else Color(1.0, 0.46, 0.12))
+
+
 ## How many are still coming, and how many fell in one breath.
 func _flood(full: Vector2) -> void:
 	var left := fight.flood_left()
@@ -340,6 +349,8 @@ func _draw() -> void:
 		_text(boss.data.stage, Vector2(full.x * 0.5 + (l - r + 16.0) * 0.5, 44), 20, GOLD, false)
 		_bar(Vector2(x, 66), Vector2(660, 15), boss.hp / boss.full, boss.ghost, Color(0.74, 0.11, 0.08))
 	_flood(full)
+	if fight.world.ordeal and fight.world.ordeal.left > 0.0:
+		_last_stroke(full, fight.world.ordeal)
 	if _say_t < 4.2 and _end == 0:
 		var a := smoothstep(0.0, 0.35, _say_t) * (1.0 - smoothstep(3.5, 4.2, _say_t))
 		var y := full.y * 0.80 - 64.0

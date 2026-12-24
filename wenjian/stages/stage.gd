@@ -34,6 +34,7 @@ var _veil: ColorRect
 var _screens: Array = []    # tall things that may hide the hero: mesh, place, half width, height
 var faded: Array[String] = []     # models that show here almost without colour
 var snowy := false         # snow lies on the leaves
+var ordeal: Tempest          # the thunder that is over him now, or null
 var mossy := 0.0            # how much of a rock is green
 var trip := false           # on a walk: the place is only scenery, its own story keeps silent
 var sky := ""               # another hour or weather than the place was made in (see Weather)
@@ -357,7 +358,7 @@ func _speak_up(delta: float) -> void:
 
 func _reach() -> void:
 	near = {}
-	if _due != "" or quiet() or not fight.foes.is_empty() or fight.state in ["still", "fight"]:
+	if _due != "" or ordeal or quiet() or not fight.foes.is_empty() or fight.state in ["still", "fight"]:
 		return
 	var best := 99.0
 	for p in people:
@@ -376,7 +377,7 @@ func _reach() -> void:
 
 ## 打坐突破, whenever the 修为 is there and nobody is hunting him.
 func may_sit() -> bool:
-	return Me.course == "tale" and Me.ready_to_rise() and fight.foes.is_empty() and _due == "" and not quiet() and not hero.dead
+	return Me.course == "tale" and Me.ready_to_rise() and fight.foes.is_empty() and _due == "" and ordeal == null and not quiet() and not hero.dead
 
 
 func _unhandled_input(e: InputEvent) -> void:
@@ -392,6 +393,24 @@ func _unhandled_input(e: InputEvent) -> void:
 
 
 func sit() -> void:
+	if Ordeal.due(Me.d, Me.course == "tale"):
+		if ordeal == null:
+			fight.hud.did("rise")
+			ordeal = Tempest.begin(self)
+		return
+	_ascend()
+
+
+## The sky has finished with him, one way or the other.
+func after_ordeal(won: bool) -> void:
+	hero.hp = Me.s.hp if won else float(Me.s.hp) * 0.6
+	if won:
+		_ascend()
+	elif trip and Me.d.trip.on and int(Me.d.trip.next) < 0:
+		menu.open("trip")
+
+
+func _ascend() -> void:
 	fight.hud.did("rise")
 	surge = 2.0
 	fight.snd.play("bell", -2.0, 0.8)

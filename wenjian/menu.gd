@@ -385,6 +385,12 @@ func _self(full: Vector2, a: float) -> void:
 		var p := Vector2(x + i * 172.0, 292)
 		_text(stats[i][0], p, 20, Color(PALE, 0.6 * a), null, false)
 		_text(stats[i][1], p + Vector2(0, 38), 34, Color(PALE, a), null, false)
+	var past := PackedStringArray()
+	for l: int in Ordeal.NAMES:
+		if Me.d.ordeal.marks.has(str(l)):
+			past.append("%s %s" % [(Ordeal.NAMES[l] as String).substr(0, 2), Ordeal.GRACE[int(Me.d.ordeal.marks[str(l)])]])
+	if not past.is_empty():
+		_text("渡劫　" + "　".join(past), Vector2(x + 545, 206), 18, Color(GOLD, 0.85 * a), null, false)
 	_rule(x, 386, full.x - 90.0, "改命", a)
 	if (Me.d.boons as Array).is_empty():
 		_text("命数未改。", Vector2(x, 436), 22, Color(PALE, 0.55 * a), null, false)

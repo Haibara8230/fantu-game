@@ -42,6 +42,8 @@ func _process(delta: float) -> void:
 		_all_arts(delta)
 	elif args[0] == "trip":
 		_trip()
+	elif args[0] == "ordeal":
+		_ordeal()
 	elif args[0] == "stroll":
 		_stroll()
 	elif args[0] == "talk":
@@ -613,6 +615,8 @@ func _tale() -> void:
 	if did.here > (LONG_STAY if did.place != "salt" else 130.0) or t > 1300.0:
 		_tale_over("stuck in %s, step %d, near %s, leaving %s, flags %s, page '%s', node '%s', foes %s" % [did.place, did.step, str(w.near), str(w._leaving), str(Me.d.flags.keys().slice(-5)), w.menu.page, w.talk.node, " ".join(w.fight.foes.map(func(q: Foe) -> String: return "%s:%s:%d%%:%.1fm" % [q.kind, q.state, 100.0 * q.hp / q.full, q.to_hero().length()]))])
 		return
+	if w.ordeal:
+		return
 	if w.menu.page == "choose":
 		var pick: String = w.menu.cards[randi() % w.menu.cards.size()]
 		w.menu.page = ""
@@ -688,6 +692,58 @@ func _feast_errands() -> Array:
 
 ## Walks (云游) one after another, from the end of chapter one: every meeting is answered, every fight fought by the bot.
 ##   trip DIR SKILL SEED WALKS
+## ordeal OUT SKILL SEED LEVEL [stage=NAME]: one tribulation from beginning to end; pictures every fourth frame unless headless
+func _ordeal() -> void:
+	if get_parent() != get_tree().root:
+		reparent.call_deferred(get_tree().root)
+		return
+	if not did.has("on"):
+		did["on"] = true
+		seed(int(args[3]))
+		did["log"] = []
+		Me.course = "tale"
+		Me.begin_again()
+		Me.d.level = int(args[4])
+		Me.d.xp = 5000
+		Me.d.boons = ["edge", "gold", "clear", "blood", "triple"]
+		Me.d.flags = {"ch1_done": true, "swords": true, "mended": true, "ch4_done": true}
+		Me.d.trip = {"on": true, "seed": 5, "trail": [0], "next": -1, "hp": 1.0, "done": 1, "got": 0}
+		Me.refresh()
+		var n := "terrace"
+		for c in args:
+			if c.begins_with("stage="):
+				n = c.trim_prefix("stage=")
+		Me.next = {"tale": true}
+		_open_place(n)
+		return
+	var w: Node3D = did.w
+	did["here"] = float(did.get("here", 0.0)) + get_process_delta_time()
+	if did.here < 1.0:
+		return
+	if not did.has("sat"):
+		did["sat"] = true
+		w.talk.at = 0
+		w._due = ""
+		w.sit()
+		did["lvl"] = int(Me.d.level)
+	did["low"] = minf(did.get("low", 1.0), w.hero.hp / float(Me.s.hp))
+	if "why" in args and f % 20 == 0:
+		print("SHOTS why %.1f %s dir %s quiet %s spots %d busy %.2f" % [did.here, w.hero.position, w.hero.script_dir, w.quiet(), w.ordeal.spots.size() if w.ordeal else -1, w.hero.busy])
+	if DisplayServer.get_name() != "headless" and f % 4 == 0:
+		get_viewport().get_texture().get_image().save_jpg(args[1] + "/o_%04d.jpg" % i, 0.92)
+		i += 1
+	if w.ordeal:
+		did["hits"] = w.ordeal.hits
+		did["what"] = w.ordeal._what
+	elif not did.has("end"):
+		did["end"] = did.here
+	if did.has("end") and did.here > float(did.end) + 1.0 or did.here > 120.0:
+		print("SHOTS ordeal %d %s in %d s, hits %d, low %d%%, last %s, page '%s', %s xp %d" % [did.lvl, "stood" if int(Me.d.level) > int(did.lvl) else "thrown", did.here, did.hits, 100.0 * float(did.low), did.what, w.menu.page, JSON.stringify(Me.d.ordeal), int(Me.d.xp)])
+		if JSON.stringify(Me.sound(JSON.parse_string(JSON.stringify(Me.d))).ordeal) != JSON.stringify(Me.d.ordeal):
+			print("SHOTS ERROR the ordeal does not survive the file")
+		get_tree().quit()
+
+
 func _trip() -> void:
 	if get_parent() != get_tree().root:
 		reparent.call_deferred(get_tree().root)
@@ -742,6 +798,8 @@ func _trip() -> void:
 	if did.here > 200.0:
 		did.bad.append("stuck")
 		_trip_over("stuck in %s, page '%s', node '%s', state %s, foes %d, near %s" % [did.place, w.menu.page, w.talk.node, w.fight.state, w.fight.foes.size(), str(w.near)])
+		return
+	if w.ordeal:
 		return
 	if w.menu.page == "choose":
 		var pick: String = w.menu.cards[randi() % w.menu.cards.size()]

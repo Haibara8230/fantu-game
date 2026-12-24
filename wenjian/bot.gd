@@ -12,6 +12,8 @@ var _read := {}
 func _process(delta: float) -> void:
 	var h := fight.hero
 	_t += delta
+	if fight.world.ordeal and not fight.world.ordeal.over and _weather(h, fight.world.ordeal):
+		return
 	if fight.state == "roam" and fight.foes.is_empty() and not h.dead:
 		return
 	if h.dead or not fight.state in ["fight", "roam"]:
@@ -52,6 +54,38 @@ func _process(delta: float) -> void:
 	var n := d.normalized()
 	if away == Vector3.ZERO:
 		h.script_dir = n if d.length() > 1.9 else Vector3(n.z, 0, -n.x) * _side * 0.8
+
+
+## Under the thunder: out of the circles, into the one quiet spot, and every blow against the last stroke.
+func _weather(h: Hero, w: Tempest) -> bool:
+	if w.left > 0.0:
+		h.script_dir = Vector3.ZERO
+		h.aim = h.position + Vector3(0, 0, 1)
+		if skill > 0.25 or fmod(_t, 1.4) < 0.7:
+			for s: String in ["array", "cleave", "rain", "slash"]:
+				if h.act(s):
+					break
+		return true
+	if w.haven != Vector3.INF and _sees(hash(w.haven)):
+		var go := w.haven - h.position
+		go.y = 0.0
+		h.script_dir = go.normalized() if go.length() > 0.4 else Vector3.ZERO
+		return true
+	var push := Vector3.ZERO
+	for q: Array in w.spots:
+		var d: Vector3 = h.position - q[1]
+		d.y = 0.0
+		if q[3] != "eye" and d.length() < float(q[2]) + 0.45 and _sees(int(q[4])):
+			push += (d.normalized() if d.length() > 0.05 else Vector3.RIGHT) / maxf(0.2, q[0])
+			if q[0] < 0.25 and d.length() < float(q[2]):
+				h.script_dir = d.normalized()
+				h.act("dodge")
+	if push != Vector3.ZERO:
+		h.script_dir = push.normalized()
+		return true
+	if fight.foes.is_empty():
+		h.script_dir = Vector3.ZERO
+	return fight.foes.is_empty()
 
 
 ## Wears whatever counts for more, and tries every new book as soon as it is read. Players choose for themselves.

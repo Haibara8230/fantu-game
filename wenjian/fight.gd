@@ -444,6 +444,27 @@ func hurt_hero(who: Foe, power: float, from: Vector3) -> bool:
 	return true
 
 
+## A stroke from the sky takes a part of his whole health. True when it really landed.
+func smite(share: float, from: Vector3) -> bool:
+	if hero.dead or world.quiet():
+		return false
+	if hero.ward > 0.0:
+		hero.parry(from)
+		return false
+	if hero.safe > 0.0:
+		if hero.dodge_reward():
+			hud.word(hero.position + Vector3(0, 2.0, 0), "避")
+			hero.will = minf(100.0, hero.will + 6.0)
+		return false
+	var amount := roundf(float(Me.s.hp) * share * Me.ease_() * float(Me.s.tough))
+	hero.take({"amount": amount, "crit": false}, from)
+	hud.number(hero.position + Vector3(0, 2.0, 0), amount, false, true)
+	snd.play("hit", 0.0, 0.8)
+	shake(0.14)
+	stop(0.05)
+	return true
+
+
 ## One bite of fire: a fifth of a plain stroke, and nothing that counts as a hit.
 func sear(f: Foe) -> void:
 	var b := Book.blow(Me.s.atk, 0.20, 0.0, 0.0, 1.0, 1.0, randf())
@@ -510,6 +531,8 @@ func _fell(f: Foe) -> void:
 		Keepsake.leave(self, f.position)
 	if twist("blast"):
 		eruption(f, f.position, 1.5, 1.0, 1.2)
+	if f.data.get("hollow", false):              # nothing is left of him, and no story waits for his end
+		return
 	var left := Gear.from_foe(f.kind, luck(), _rng)
 	if not left.is_empty():
 		Loot.drop(self, left, f.position)

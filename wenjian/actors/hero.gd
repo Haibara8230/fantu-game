@@ -255,6 +255,8 @@ func parry(_from: Vector3) -> void:
 
 
 func _release() -> void:
+	if world.ordeal:
+		world.ordeal.cut(move.slot)
 	var ahead := Vector3(sin(facing), 0, cos(facing))
 	var wide := 1.3 if move.slot == "array" and Me.has("grand") else 1.0
 	match move.slot:
@@ -527,6 +529,8 @@ func take(b: Dictionary, from: Vector3) -> void:
 	if hp <= 0.0 and fight.mate and fight.mate.stands_in():
 		hp = float(Me.s.hp) * 0.3
 		safe = 1.6
+	if world.ordeal:
+		hp = maxf(1.0, hp)               # the thunder throws him back, it does not kill
 	_seen = -0.4
 	_mat.emission = Color(1.0, 0.25, 0.15)
 	var away := position - from
