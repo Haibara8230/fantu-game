@@ -37,6 +37,8 @@ func _process(delta: float) -> void:
 		_all_arts(delta)
 	elif args[0] == "trip":
 		_trip()
+	elif args[0] == "stroll":
+		_stroll()
 	elif args[0] == "talk":
 		_talk()
 	elif args[0] == "models":
@@ -464,6 +466,28 @@ func _look() -> void:
 			get_tree().quit()
 
 
+## A quiet walk through a place, filmed.   stroll DIR FROM_X TO_X Z CAMERA SECONDS
+func _stroll() -> void:
+	var a := Vector2(float(args[2]), float(args[4]))
+	var b := Vector2(float(args[3]), float(args[4]))
+	if f == 1:
+		Me.course = "tale"
+		world.fight.state = "roam"
+		world.fight.snd.process_mode = Node.PROCESS_MODE_DISABLED
+		world.hero.position = world.inside(world.ground.to_global(Vector3(a.x, 0, a.y)))
+		world.cam_dist = float(args[5])
+		world._due_in = 9999.0
+		return
+	var to: Vector3 = world.ground.to_global(Vector3(b.x, 0, b.y)) - world.hero.position
+	to.y = 0.0
+	world.hero.script_dir = to.normalized() * 0.45 if to.length() > 0.3 else Vector3.ZERO
+	if f > 60 and f % 2 == 0:
+		get_viewport().get_texture().get_image().save_jpg(args[1] + "/%s_%04d.jpg" % [world_name(), f], 0.93)
+	if t > float(args[6]) + 2.0:
+		print("SHOTS stroll done")
+		get_tree().quit()
+
+
 func world_name() -> String:
 	return (world.get_script() as Script).resource_path.get_file().get_basename()
 
@@ -576,7 +600,7 @@ func _tale() -> void:
 		w.hero.script_dir = _lane(w, goal) if did.place == "town" else (_along(w, goal) if did.place == "wood" else _round(w, goal))
 		did["walk"] = float(did.get("walk", 0.0)) + get_process_delta_time()
 		if did.walk > 60.0:
-			did.bad.append("cannot reach %s in %s (stands %.1f m off)" % [who, did.place, d.length()])
+			did.bad.append("cannot reach %s in %s (stands %.1f m off, at %s, state %s, way %s)" % [who, did.place, d.length(), str(w.ground.to_local(w.hero.position).snapped(Vector3.ONE * 0.1)), w.fight.state, str(w.hero.script_dir)])
 			did.walk = 0.0
 			did.step += 1
 
@@ -772,8 +796,11 @@ func _round(w: Node3D, goal: Vector3) -> Vector3:
 	did["aside"] = float(did.get("aside", 0.0)) - get_process_delta_time()
 	if f % 20 == 0:
 		if here.distance_to(did.get("was", Vector3.INF)) < 0.25 and did.aside < 0.0:
-			did.aside = 0.8
+			did["tries"] = float(did.get("tries", 0.0)) + 1.0
+			did.aside = minf(0.6 + 0.3 * did.tries, 2.4)
 			did["turn"] = -float(did.get("turn", 1.0))
+		elif did.aside < -2.0:
+			did["tries"] = 0.0
 		did["was"] = here
 	return d.rotated(Vector3.UP, 1.45 * float(did.turn)) if did.aside > 0.0 else d
 

@@ -6,7 +6,11 @@ var who := ""
 var world: Node3D
 var body: Node3D
 var home := 0.0            # where the face points when nobody is near
+var tall := 1.7
 var _mat: ShaderMaterial
+var _was := Vector3.INF     # where he stood a moment ago: whoever is moved by the story also moves his legs
+var _walk := 0.0
+var _pace := 0.0
 var _skin: ShaderMaterial
 
 const LIKE := {"sweeper": "taoist", "oldtao": "taoist", "mom": "liu", "knock": "man", "servant": "granny", "queue": "xiaoman", "redpaper": "elder", "guest": "zu", "walker": "man", "w2": "liu", "w3": "granny"}        # the same face under another name
@@ -83,7 +87,8 @@ func scorch(heat: float, gone: float) -> void:
 	_skin.set_shader_parameter("gone", gone)
 
 
-func _dress(tall: float) -> void:
+func _dress(tall_: float) -> void:
+	tall = tall_
 	var src := (load("res://art/people/%s.glb" % LIKE.get(who, who)) as PackedScene).instantiate()
 	var from := src.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
 	var box := from.mesh.get_aabb()
@@ -93,7 +98,7 @@ func _dress(tall: float) -> void:
 	var m := MeshInstance3D.new()
 	m.mesh = from.mesh
 	m.scale = Vector3.ONE * k
-	m.position = -Vector3(box.get_center().x, box.position.y, box.get_center().z) * k
+	m.position = -Vector3(0, box.position.y, 0) * k
 	m.rotation.y = 0.0
 	var was := from.get_active_material(0) as StandardMaterial3D
 	_mat = ShaderMaterial.new()
@@ -103,6 +108,7 @@ func _dress(tall: float) -> void:
 	_mat.set_shader_parameter("low", box.position.y)
 	_mat.set_shader_parameter("tall", box.size.y)
 	_mat.set_shader_parameter("beat", randf() * TAU)
+	_mat.set_shader_parameter("mid", Vector2(box.get_center().x, box.get_center().z))
 	m.material_override = _mat
 	m.layers = 3
 	body.add_child(m)
@@ -110,7 +116,24 @@ func _dress(tall: float) -> void:
 	body.rotation.y = home
 
 
+## Legs follow the way that was covered.
+func _tread(delta: float) -> void:
+	if _mat == null or delta <= 0.0:
+		return
+	var way := 0.0 if _was == Vector3.INF else Vector2(global_position.x - _was.x, global_position.z - _was.z).length()
+	_was = global_position
+	if way > 0.5:
+		way = 0.0                # put somewhere else, not walked
+	if way < 0.0001 and _walk < 0.001:
+		return
+	_walk = move_toward(_walk, clampf(way / delta / 0.6, 0.0, 1.0), delta * 4.0)
+	_pace = fposmod(_pace + way / (0.78 * tall) * TAU, TAU)
+	_mat.set_shader_parameter("walk", _walk)
+	_mat.set_shader_parameter("pace", _pace)
+
+
 func _process(delta: float) -> void:
+	_tread(delta)
 	var d: Vector3 = world.hero.global_position - global_position
 	var want := atan2(d.x, d.z) if d.length() < 2.8 else home
 	body.rotation.y = lerp_angle(body.rotation.y, want, 1.0 - exp(-delta * 4.0))

@@ -314,6 +314,7 @@ func _folk() -> void:
 	if _feast:
 		_come_back()
 		return
+	_life()
 	person("smith", at(-12.2, -2.2), 1.86, 16.0)
 	person("liu", at(1.2, -2.9), 1.68, 16.0)
 	person("taoist", at(8.3, 2.0), 1.70, -60.0)
@@ -325,6 +326,30 @@ func _folk() -> void:
 	spot("boat", at(-1.0, 2.4), 1.0)
 	spot("well", at(10.6, 1.0), 1.7)
 	spot("gate", at(EAST - 1.0, 0.0), 1.5, "出镇")
+
+
+## Those who have nothing to do with the story: they carry, stroll, run after the dog. The street is theirs too.
+func _life() -> void:
+	var r := func(q: Array) -> Array:
+		return q.map(func(a: Array) -> Array: return [at(a[0], a[1]), a[2]] + ([ground.rotation.y + deg_to_rad(a[3])] if a.size() > 3 else []))
+	_pass("porter", 1.76, r.call([[-15.4, 0.9, 5.0, 180.0], [-6.0, 0.3, 0.0], [3.0, 0.2, 0.0], [12.0, -0.4, 0.0], [16.4, -0.2, 7.0, 90.0], [9.0, -0.6, 0.0], [0.0, 1.0, 0.0], [-8.0, 1.3, 0.0]]), 1.05, 0.30)
+	_pass("scholar", 1.74, r.call([[6.6, 2.1, 9.0, 0.0], [1.6, 1.7, 0.0], [-2.0, 1.5, 6.0, 0.0], [-9.2, 1.6, 8.0, 0.0], [-2.2, 1.0, 0.0], [3.0, 1.2, 0.0]]), 0.70, 0.0)
+	_pass("basket", 1.62, r.call([[-3.6, -0.7, 7.0, 180.0], [0.6, -0.8, 0.0], [4.6, -0.5, 8.0, 180.0], [8.4, -1.6, 0.0], [13.4, -1.4, 9.0, 180.0], [6.0, -0.2, 0.0], [-1.0, 0.0, 0.0]]), 0.88, 0.55)
+	var loop: Array = r.call([[-13.6, 0.4, 1.0], [-7.4, -0.4, 0.0], [-0.4, 0.9, 0.0], [6.4, 0.9, 2.0], [2.0, 0.0, 0.0], [-6.6, 1.0, 0.0]])
+	var dog := Critter.put(self, "dog", loop[0][0])
+	dog.round_ = loop
+	_pass("kid", 1.12, [[at(-14.6, 0.2), 0.0]], 1.55, 0.0).after = dog
+	for q: Array in [[-9.6, -2.0], [-8.9, -1.5], [-9.3, -1.0]]:
+		Critter.put(self, "hen", at(q[0], q[1]), 0.9)
+	Critter.put(self, "cat", at(3.6, -3.3))
+	for q: Array in [[-4.0, 2.4], [-4.7, 2.9], [5.4, 3.0]]:
+		Critter.put(self, "duck", at(q[0], QUAY + q[1], WATER - 0.05), 1.5)
+
+
+func _pass(who: String, tall: float, round_: Array, speed: float, share: float) -> Passer:
+	var p := Passer.set_out(self, who, tall, round_, speed).ahead(share)
+	p.lines = Street.says(who)
+	return p
 
 
 ## Chapter four: half of those in the street are made of paper. On the second night most have gone down to the river.

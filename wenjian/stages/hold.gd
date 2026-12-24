@@ -14,6 +14,7 @@ const TREE := Vector2(4.6, -5.6)
 var _dusk := false
 var _walk: Array = []        # [person, from, to, seconds, offset]
 var _petals: MultiMeshInstance3D
+var _beasts: Array[Critter] = []
 var _duel := ""
 
 
@@ -320,6 +321,16 @@ func _opened(_layer: CanvasLayer) -> void:
 		person("lu", at(8.4, 0.6), 1.84, -70.0)
 	if _part("yard") >= 2:
 		person("umb", at(W - 0.5, -0.9), 1.80, -80.0)
+	# a house that is lived in again draws animals
+	if _part("herbs") >= 1:
+		for q: Array in [[-7.6, 3.4], [-8.2, 2.7], [-7.0, 2.9]]:
+			_beasts.append(Critter.put(self, "hen", at(q[0], q[1]), 1.0))
+	if _part("hall") >= 1:
+		_beasts.append(Critter.put(self, "cat", at(1.7, N + 0.9)))
+	if _part("hall") >= 2:
+		var dog := Critter.put(self, "dog", at(1.6, 3.0))
+		dog.friend = hero
+		_beasts.append(dog)
 	fight.cleared.connect(_beaten)
 
 
@@ -362,6 +373,8 @@ func think_of(id: String) -> void:
 	peace = false
 	for p in people:
 		p.visible = false
+	for b in _beasts:
+		b.visible = false
 	hero.position = at(YARD.x - 2.6, YARD.y + 0.6)
 	surge = 1.5
 	fight.snd.play("bell", -4.0, 0.7)
@@ -389,6 +402,8 @@ func _beaten() -> void:
 			f.t = 1.0
 	for p in people:
 		p.visible = true
+	for b in _beasts:
+		b.visible = true
 	hero.heal(1.0)
 
 

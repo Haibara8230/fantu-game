@@ -12,6 +12,7 @@ var clean := false          # pictures of the scene without the interface
 var _font: Font
 var _brush: Font
 var _tex := {}
+var _mutters: Array = []    # [who, text, height, age]
 var _nums: Array = []       # [world place, text, colour, size, age, sideways, row]
 var _say := ""
 var _say_t := 99.0
@@ -52,6 +53,15 @@ func _row(at: Vector3) -> int:
 
 func word(at: Vector3, s: String) -> void:
 	_nums.append([at, s, Color(0.55, 0.95, 1.0), 38.0, 0.0, 0.0, _row(at)])
+
+
+## Said in passing by somebody in the street, over his head. `tall`: how high that is.
+func mutter(who: Node3D, s: String, tall: float) -> void:
+	_mutters = [[who, s, tall, 0.0]]
+
+
+func muttering() -> bool:
+	return not _mutters.is_empty()
 
 
 ## Something new to wear, shown for a while at the right edge.
@@ -125,6 +135,9 @@ func _process(delta: float) -> void:
 		q[2] += real
 	_got = _got.filter(func(q: Array) -> bool: return q[2] < 4.5)
 	_nums = _nums.filter(func(n: Array) -> bool: return n[4] < 0.95)
+	for n: Array in _mutters:
+		n[3] += delta
+	_mutters = _mutters.filter(func(n: Array) -> bool: return is_instance_valid(n[0]) and n[3] < 3.4)
 	queue_redraw()
 
 
@@ -184,6 +197,14 @@ func _draw() -> void:
 		_text(n[1], p, n[3] * grow, Color(n[2], 1.0 - smoothstep(0.62, 1.0, u)))
 	if fight.world.talk.busy():
 		return
+	for n: Array in _mutters:
+		if not is_instance_valid(n[0]):
+			continue
+		var a := smoothstep(0.0, 0.3, n[3]) * (1.0 - smoothstep(2.8, 3.4, n[3]))
+		var p := cam.unproject_position((n[0] as Node3D).global_position + Vector3(0, n[2], 0)) - Vector2(0, 18)
+		var w := get_theme_default_font().get_string_size(n[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x + 30.0
+		draw_rect(Rect2(p.x - w * 0.5, p.y - 19, w, 38), Color(0.02, 0.03, 0.04, 0.50 * a))
+		_text(n[1], p, 24, Color(PALE, a))
 	_found(full)
 	if fight.state == "fight":
 		_twists(full)
