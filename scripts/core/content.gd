@@ -2721,8 +2721,9 @@ func _validate_event(event_id: String, definition: Variant) -> String:
 		return "插画不存在"
 	# A scene told line by line before the choice (event_view.gd): people, named strangers, or the player.
 	if definition.has("scene"):
-		if not definition.scene is Array or definition.scene.is_empty() or not definition.has("choices"):
-			return "对话场面需要台词与选项"
+		# Without a choice it is only shown, once written down (main.gd _stage_story), and needs its last words.
+		if not definition.scene is Array or definition.scene.is_empty() or not (definition.has("choices") or (definition.get("text") is String and definition.has("chronicle") and not definition.has("again"))):
+			return "对话场面需要台词与选项，或末一屏的话"
 		var beats: Array = definition.scene.duplicate()
 		# How it goes when the player comes back to it, by the choice made before (events.gd again).
 		if not definition.get("again", {}) is Dictionary:

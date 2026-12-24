@@ -1437,7 +1437,7 @@
         16
       ]
     },
-    "conditions": [{"story_state": ["rushi", "active"]}],
+    "conditions": [{"story_state": ["rushi", "active"]}, {"not": {"flag": "rushi_qianlong"}}],
     "effects": [
       {
         "flag": "rushi_qianlong"

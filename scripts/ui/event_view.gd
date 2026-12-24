@@ -18,7 +18,7 @@ static func render_event(ui) -> void:
 	if not beats.is_empty():
 		_stand(ui, beats)
 		if ui.scene_step < beats.size():
-			_render_beat(ui, beats)
+			_render_beat(ui, beats, str(definition.title), session.pending_event.hash())
 			return
 	var title_row := HBoxContainer.new()
 	title_row.add_theme_constant_override("separation", 20)
@@ -57,7 +57,7 @@ static func render_event(ui) -> void:
 
 ## One line of a scene: who says it, the words, and on. A click on 继续, Space or Enter goes on; Esc goes
 ## straight to the choice.
-static func _render_beat(ui, beats: Array) -> void:
+static func _render_beat(ui, beats: Array, title: String, telling: int) -> void:
 	var beat: Dictionary = beats[ui.scene_step]
 	var who := str(beat.get("who", ""))
 	var speaker_name := str(beat.get("name", ""))
@@ -65,20 +65,20 @@ static func _render_beat(ui, beats: Array) -> void:
 		speaker_name = str(ui.session.player.name)
 	elif not who.is_empty():
 		speaker_name = str(ui.session.person(who).name)
-	var heading: Label = ui.label(speaker_name if not speaker_name.is_empty() else str(ui.session.pending_definition().title), 24 if not speaker_name.is_empty() else 20, ui.GOLD if not speaker_name.is_empty() else ui.MUTED)
+	var heading: Label = ui.label(speaker_name if not speaker_name.is_empty() else title, 24 if not speaker_name.is_empty() else 20, ui.GOLD if not speaker_name.is_empty() else ui.MUTED)
 	ui.center.add_child(heading)
 	var words: Label = ui.paragraph(str(beat.text), ui.INK)
 	words.add_theme_font_size_override("font_size", 21)
 	words.custom_minimum_size.y = 62
 	ui.center.add_child(words)
-	ui.type_out(words, "scene|%d|%d" % [ui.session.pending_event.hash(), ui.scene_step])
+	ui.type_out(words, "scene|%d|%d" % [telling, ui.scene_step])
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 12)
 	ui.center.add_child(row)
 	var on: Button = ui.button("继续", ui.scene_on, "空格或回车")
 	on.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(on)
-	row.add_child(ui.button("直接看抉择", ui.scene_skip, "Esc"))
+	row.add_child(ui.button("直接看抉择" if ui.story.is_empty() else "略过", ui.scene_skip, "Esc"))
 
 ## Those of the scene who have spoken so far stand in it, the one speaking in full light; the last two at
 ## most, the first to come on the right.
@@ -117,7 +117,7 @@ static func _feel(ui, picture: Control, person_id: String, side: int, kind: Stri
 	mood.kind = kind
 	mood.head = ArtLibrary.standing_head(person_id)
 	mood.facing = -1 if side == 0 else 1
-	var line := "%d|%d" % [ui.session.pending_event.hash(), ui.scene_step]
+	var line := "%d|%d" % [ui.scene_event.hash(), ui.scene_step]
 	if ui.get_meta("felt", "") == line:
 		mood.time = 5.0
 	ui.set_meta("felt", line)
@@ -214,6 +214,12 @@ static func _figure(ui, person_id: String, side: int, lit: bool) -> void:
 static func render_story(ui) -> void:
 	var center: VBoxContainer = ui.center
 	var story: Dictionary = ui.story
+	var beats: Array = ui.scene_lines()
+	if not beats.is_empty():
+		_stand(ui, beats)
+		if ui.scene_step < beats.size():
+			_render_beat(ui, beats, str(story.title), ui.scene_event.hash())
+			return
 	center.add_child(ui.label(str(story.title), 30, ui.GOLD))
 	var text: Label = ui.paragraph(str(story.text), ui.INK)
 	var person_id := speaker(ui)

@@ -645,7 +645,7 @@ func _arrange(screen: String) -> void:
 					_sketch_backdrop(backdrop.texture == null)
 					shade.color.a = 0.25
 					# Those who speak in a scene stand behind the scroll: as wide as they reach (event_view.gd).
-					var margin := 0.06 if story.is_empty() and not session.Events.scene(session).is_empty() else 0.1
+					var margin := 0.06 if not scene_lines().is_empty() else 0.1
 					_place_window(margin, 1.0 - margin, 0.0, -20.0)
 					window.anchor_top = 1.0
 					window.offset_top = -20.0 - height
@@ -704,7 +704,10 @@ func _telling_art() -> String:
 	if not ceremony.is_empty():
 		return ""
 	if not story.is_empty():
-		return str(story.get("art", ArtLibrary.event_art(str(story.event))))
+		var pictured := str(story.get("art", ArtLibrary.event_art(str(story.event))))
+		for beat: Dictionary in scene_lines().slice(0, scene_step + 1):
+			pictured = str(beat.get("art", pictured))
+		return pictured
 	if not session.pending_event.is_empty():
 		var art := str(session.pending_definition().get("art", ArtLibrary.event_art(str(session.pending_event.id))))
 		# A line of its scene may move it elsewhere (`art`): there it stays.
@@ -760,6 +763,8 @@ func render() -> void:
 	if view in ["place", "map"]:
 		world_view = view
 	var telling := "%s|%d" % [str(session.pending_event.get("id", "")), int(session.pending_event.get("day", 0))]
+	if not story.is_empty():
+		telling = "story|%s|%d" % [str(story.get("event", "")), int(story.get("mark", 0))]
 	if telling != scene_event:
 		scene_event = telling
 		scene_step = 0
@@ -1465,14 +1470,24 @@ func scene_on() -> void:
 		create_tween().tween_property(backdrop, "modulate", Color.WHITE, 0.7)
 
 func scene_skip() -> void:
-	scene_step = session.Events.scene(session).size()
+	scene_step = scene_lines().size()
 	render()
 
+## The lines played out before what is on the scroll is told to its end: those of a moment that needed no choice
+## (_stage_story), else the pending event's.
+func scene_lines() -> Array:
+	return story.get("beats", []) if not story.is_empty() else session.Events.scene(session)
+
 func _telling_scene() -> bool:
-	return story.is_empty() and ceremony.is_empty() and session.ended.is_empty() and scene_step < session.Events.scene(session).size()
+	return ceremony.is_empty() and session.ended.is_empty() and scene_step < scene_lines().size()
 
 func close_story() -> void:
+	# Several moments of one long absence are told one after another.
+	var waiting: Array = story.get("next", [])
 	story = {}
+	if not waiting.is_empty():
+		story = waiting[0]
+		story.next = waiting.slice(1)
 	audio.cue("page")
 	if not dream.is_empty():
 		_dream_on()
@@ -1874,11 +1889,15 @@ func _stage_story(mark: int) -> void:
 	var told_title := ""
 	var told_speaker := ""
 	var staged := false
+	var moments: Array[Dictionary] = []
 	for entry: Dictionary in session.chronicle.entries.slice(-count):
 		var args: Dictionary = entry.args
-		if entry.id == "event" and args.get("part", "") == "chronicle" and not staged:
+		if entry.id == "event" and args.get("part", "") == "chronicle":
 			var definition: Dictionary = session.content.events.get(str(args.event), {})
-			if not ArtLibrary.event_art(str(args.event)).is_empty() and not definition.has("choices"):
+			if definition.has("scene"):
+				var beats: Array = definition.scene.filter(func(beat: Dictionary) -> bool: return session.Events.all_met(session, beat.get("conditions", [])))
+				moments.append({"event": str(args.event), "title": str(definition.get("title", "")), "text": str(definition.text), "said": session.chronicle.format(entry, session.content), "beats": beats, "mark": mark + moments.size()})
+			elif not staged and not ArtLibrary.event_art(str(args.event)).is_empty() and not definition.has("choices"):
 				story = {"event": str(args.event), "title": str(definition.get("title", "")), "text": session.chronicle.format(entry, session.content), "mark": mark}
 				staged = true
 		elif entry.id == "event" and args.get("part", "") == "word":
@@ -1906,6 +1925,13 @@ func _stage_story(mark: int) -> void:
 		else:
 			story = {"event": "", "title": told_title, "text": "\n\n".join(told), "mark": mark, "speaker": told_speaker}
 			staged = true
+	# Played out line by line first, and then the rest.
+	if not moments.is_empty():
+		if staged:
+			moments.append(story)
+		story = moments[0]
+		story.next = moments.slice(1)
+		staged = true
 	if staged or not lines.is_empty():
 		render()
 
@@ -1960,7 +1986,7 @@ func _play_opening() -> void:
 
 func notice(message: String) -> void:
 	# What the scroll below is telling is not told up here as well.
-	for told: String in str(story.get("text", "")).split("\n\n", false):
+	for told: String in (str(story.get("text", "")) + "\n\n" + "\n\n".join(([story] + story.get("next", [])).map(func(moment: Dictionary) -> String: return str(moment.get("said", ""))))).split("\n\n", false):
 		if told.length() > 12:
 			message = message.replace(told, "")
 	while message.contains("  "):

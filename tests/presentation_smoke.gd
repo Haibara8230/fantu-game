@@ -182,6 +182,8 @@ func _run() -> void:
 	while not main.story.is_empty():
 		main.close_story()
 	main.run(func() -> String: return main.session.travel("wild"))
+	while not main.story.is_empty():
+		main.close_story()
 	main.run(func() -> String: return main.session.start_battle("serpent"))
 	_step("serpent duel started")
 	await _capture("art_boss_idle")

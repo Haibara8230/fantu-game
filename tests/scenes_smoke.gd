@@ -427,5 +427,20 @@ func _screen() -> void:
 	check(_standing().size() == 2, "two who argue stand face to face")
 	_press(KEY_ESCAPE)
 	check(not main._telling_scene() and _texts().contains("你来说"), "Esc goes to the choice")
+	# Moments without a choice are played out once written down, one after another, and then what waits is met.
+	main.session.log_event("event", {"event": "meet_shen", "part": "chronicle"})
+	main.session.log_event("event", {"event": "ferry_boatman", "part": "chronicle"})
+	main._stage_story(int(main.session.chronicle.added) - 2)
+	check(main._telling_scene() and main.scene_step == 0 and _texts().contains("柜台") and main._telling_art().contains("market_pharmacy"), "meeting 沈墨 is played out from its first line")
+	for line: int in 4:
+		_press(KEY_SPACE)
+	check(_standing().size() == 1 and _texts().contains("沈墨"), "he leans over the counter")
+	_press(KEY_SPACE)
+	check(not main._telling_scene() and _texts().contains("看心情") and main.center.find_children("*", "Button", true, false).size() == 1, "and it closes on its last words")
+	main.close_story()
+	check(main._telling_scene() and main.scene_step == 0 and _texts().contains("跟水说话") and main._telling_art().contains("ferry_dock"), "then the boatman")
+	_press(KEY_ESCAPE)
+	main.close_story()
+	check(main.story.is_empty() and main._telling_scene() and main.session.pending_event.id == "ye_dry", "and after that what was waiting")
 	main.queue_free()
 	await process_frame

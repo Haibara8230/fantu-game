@@ -600,7 +600,9 @@ func _run() -> void:
 	# The first stop at 云溪 after the opening is 萧凌云's (萧家麒麟子, rival.gd): his scene, then the street.
 	check(str(main.session.pending_event.get("id", "")) == "xiao_street", "萧凌云 stops the player in 云溪's street")
 	main.session.choose_event("dust")
-	main.close_story()
+	# Meeting 沈墨 is played out, then whatever else came with the days.
+	while not main.story.is_empty():
+		main.close_story()
 	main.render()
 	check(main.session.pending_event.is_empty() and _button("沈墨 · 云溪药铺掌柜") != null, "people here listed without forcing anything")
 	main.set_view("people")

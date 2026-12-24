@@ -217,6 +217,17 @@ func _run() -> void:
 		await create_timer(1.2).timeout
 		await _shot("02h_scene_%s" % told[0])
 		main.session.pending_event = {}
+	# Moments that need no choice, played out all the same.
+	for told: Array in [["ferry_boatman", 3, "ferry"], ["meet_shen", 4, "market"], ["shen_mo_recipe", 5, "market"], ["spirit_eye", 2, "wild"], ["valley_trail", 2, "wild"], ["azhi_sealed", 4, "ridge"], ["azhi_spring", 1, "ridge"], ["rushi_auction_over", 9, "town"], ["qianlong_y1_over", 1, "market"], ["serpent_averted", 9, "wild"], ["spring_warning_heeded", 3, "town"]]:
+		main.session.player.location = told[2]
+		main.session.log_event("event", {"event": told[0], "part": "chronicle"})
+		main._stage_story(int(main.session.chronicle.added) - 1)
+		for step: int in int(told[1]):
+			if main._telling_scene():
+				main.scene_on()
+		await create_timer(1.2).timeout
+		await _shot("02n_moment_%s" % told[0])
+		main.story = {}
 	# Who is met with a blade in hand: beaten and waiting, come for a brother, come for the reward.
 	main.session.player.location = "ridge"
 	for met: Array in [["victory_terms", "rogue"], ["victory_terms", "shui_fei"], ["victory_terms", "mo_tan"], ["victory_terms", "zhui_bing"], ["grudge_ambush", "rogue"], ["bounty_hunter", "zhui_bing"]]:
