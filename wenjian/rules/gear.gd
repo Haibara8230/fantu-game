@@ -56,6 +56,29 @@ static func _value(k: String, grade: int, rng: RandomNumberGenerator) -> float:
 	return (float(STATS[k][1]) + float(STATS[k][2]) * grade) * rng.randf_range(0.82, 1.22)
 
 
+## The same thing melted and cast again: its grade stays, what its slot is for never gets worse, the rest is new.
+static func recast(it: Dictionary, rng: RandomNumberGenerator) -> Dictionary:
+	var out := make(it.slot, it.grade, rng)
+	var main: String = MAIN[it.slot]
+	out.mods[main] = maxf(out.mods[main], it.mods[main])
+	return out
+
+
+## One grade better: everything on it grows, and up to 绝 something is added.
+static func lift(it: Dictionary, rng: RandomNumberGenerator) -> Dictionary:
+	var g := mini(5, int(it.grade) + 1)
+	var out := {"slot": it.slot, "grade": g, "mods": {}, "boon": it.boon}
+	for k: String in it.mods:
+		out.mods[k] = snappedf(float(it.mods[k]) * (float(STATS[k][1]) + float(STATS[k][2]) * g) / (float(STATS[k][1]) + float(STATS[k][2]) * int(it.grade)), 0.1)
+	var fresh := make(it.slot, g, rng)
+	for k: String in fresh.mods:
+		if out.mods.size() < 1 + mini(g, 3) and not out.mods.has(k):
+			out.mods[k] = fresh.mods[k]
+	if out.boon == "":
+		out.boon = fresh.boon
+	return out
+
+
 ## A grade by chance. `luck` 0 and up makes the good ones likelier; `least` is what a great foe owes.
 static func grade_for(luck: float, least: int, rng: RandomNumberGenerator) -> int:
 	var sum := 0.0

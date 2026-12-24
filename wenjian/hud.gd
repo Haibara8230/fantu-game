@@ -79,7 +79,7 @@ func _unhandled_input(e: InputEvent) -> void:
 		if e.physical_keycode in [KEY_ENTER, KEY_SPACE, KEY_KP_ENTER]:
 			get_viewport().set_input_as_handled()
 			if _end == 3:
-				Me.next = {}
+				Me.next = {} if _close[2] == "" else {"stage": _close[2], "tale": true}
 				get_tree().reload_current_scene()
 				return
 			fight.world.after(_end == 1)
@@ -92,8 +92,8 @@ func _unhandled_input(e: InputEvent) -> void:
 
 
 ## The last page of a chapter; any key goes back to the title.
-func close_chapter(name_: String, line_: String) -> void:
-	_close = [name_, line_]
+func close_chapter(name_: String, line_: String, then_ := "") -> void:
+	_close = [name_, line_, then_]
 	_end = 3
 	_end_t = 0.0
 
@@ -333,7 +333,7 @@ func _over(full: Vector2) -> void:
 		draw_rect(Rect2(Vector2.ZERO, full), Color(0.008, 0.011, 0.016, 0.94 * b))
 		_glyph(_close[0], full * 0.5 - Vector2(0, 60), 96, Color(0.92, 0.80, 0.48, b))
 		_text(_close[1], full * 0.5 + Vector2(0, 50), 28, Color(PALE, smoothstep(1.6, 2.8, _end_t)))
-		_text("回车 回标题", Vector2(full.x * 0.5, full.y - 90), 22, Color(PALE, 0.7 * smoothstep(2.6, 3.4, _end_t)))
+		_text("回车 回标题" if _close[2] == "" else "回车 回剑阁", Vector2(full.x * 0.5, full.y - 90), 22, Color(PALE, 0.7 * smoothstep(2.6, 3.4, _end_t)))
 		return
 	var a := smoothstep(0.5, 1.6, _end_t)
 	draw_rect(Rect2(Vector2.ZERO, full), Color(0.01, 0.015, 0.02, 0.55 * a))

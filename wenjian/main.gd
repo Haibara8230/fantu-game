@@ -12,4 +12,10 @@ func _ready() -> void:
 			Me.d.chapter = int(q[0])
 			for f in (q[1].split(",") if q.size() > 1 else PackedStringArray()):
 				Me.d.flags[f] = true
+		elif a.begins_with("walks="):
+			Me.d.trip.done = int(a.trim_prefix("walks="))
+		elif a.begins_with("house="):            # and house=2 for every part of the house at that level, house=2,1,0,3,1 for each
+			var q := a.trim_prefix("house=").split(",")
+			for i in 5:
+				Me.d.hold[Hold.PARTS.keys()[i]] = int(q[mini(i, q.size() - 1)])
 	add_child(load("res://stages/%s.gd" % n).new())

@@ -353,7 +353,7 @@ func _close() -> void:
 	Me.write()
 	await get_tree().create_timer(9.0 if _dawn else 5.0).timeout
 	var tail := "阿蛮家的门，半个月后有人敲。敲得很响，还跺了跺脚。" if Me.d.flags.has("c4_read") else "她收了剪刀，第二天一早，往山上去了。"
-	fight.hud.close_chapter("第四章　纸衣　完", tail)
+	fight.hud.close_chapter("第四章　纸衣　完", tail, "hold")
 
 
 func _retry() -> void:

@@ -20,6 +20,7 @@ var _pics := {}
 var _worn: GearPage
 var _road: TripPage
 var _arts: ArtsPage
+var _hold: HoldPage
 var _leaf := 0              # of the page "self": 0 the man, 1 his arts, 2 what he wears, 3 what he carries
 var _spots: Array[Rect2] = []
 
@@ -30,6 +31,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_worn = GearPage.new(self)
 	_road = TripPage.new(self)
+	_hold = HoldPage.new(self)
 	_arts = ArtsPage.new(self)
 	_font = load("res://ui/LXGWWenKaiLite-Medium.ttf")
 	_brush = load("res://ui/MaShanZheng.ttf")
@@ -50,6 +52,8 @@ func open(p: String) -> void:
 				_items.append(["tale_on", Tale.TITLES[int(tale.chapter)]])
 			elif tale.place != "" and not tale.flags.has("ch%d_done" % int(tale.chapter)):
 				_items.append(["tale", "续前缘"])
+			if tale.flags.has("ch4_done"):
+				_items.append(["hold", "沈家剑阁"])
 			if tale.flags.has("ch1_done"):
 				_items.append(["trip", "云游　第%s程%s" % [Hud.han(int(tale.trip.done) + 1), "　续" if tale.trip.on else ""]])
 			_items.append(["tale_new", "第一章　旧账"])
@@ -75,6 +79,12 @@ func open(p: String) -> void:
 			get_tree().paused = false
 
 
+## What can be done at one part of the house.
+func house(part: String) -> void:
+	_hold.ready(part)
+	open("hold")
+
+
 func offer(three: Array) -> void:
 	cards = three
 	open("choose")
@@ -96,6 +106,13 @@ func _input(e: InputEvent) -> void:
 				get_viewport().set_input_as_handled()
 		return
 	if page in ["choose"] and _t < 0.7:
+		return
+	if page == "hold":
+		get_viewport().set_input_as_handled()
+		if e is InputEventKey and e.pressed and not e.echo and e.physical_keycode in [KEY_ESCAPE, KEY_E]:
+			open("")
+		else:
+			_hold.input(e)
 		return
 	if page == "trip":
 		get_viewport().set_input_as_handled()
@@ -187,6 +204,10 @@ func _press(way: int) -> void:
 			Me.use("tale")
 			world.go(Tale.turn_page(), {"tale": true})
 			page = ""
+		"hold":
+			Me.use("tale")
+			world.go("hold", {"tale": true})
+			page = ""
 		"trip":
 			Me.use("tale")
 			if not Me.d.trip.on:
@@ -259,6 +280,8 @@ func _draw() -> void:
 				_text("　".join(got) if not got.is_empty() else "尚未改命", Vector2(full.x * 0.5, full.y * 0.86), 21, Color(GOLD, a))
 		"trip":
 			_road.draw(full, a)
+		"hold":
+			_hold.draw(full, a)
 		"self":
 			_self(full, a)
 		"choose":

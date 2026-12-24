@@ -9,10 +9,13 @@ const TITLES := ["第一章　旧账", "第二章　白伞", "第三章　封山
 const BLADES := [["blade_a", "归尘", "攻击加一成二"], ["blade_b", "听步", "会心加一成"], ["blade_c", "不问", "气血加一成五"]]
 
 static var road := false            # on a walk (云游) the book is another one
+static var home := false            # and so it is in the house that he builds up again
 
 
 ## The chapter being played: a script with START, NODES, GOALS and SIDE.
 static func book() -> GDScript:
+	if home:
+		return Hearth
 	return Road if road else books()[clampi(int(Me.d.chapter), 1, Lore.CHAPTERS) - 1]
 
 
@@ -49,7 +52,23 @@ static func toss(id: String) -> String:
 	return q[1] if randf() < float(q[0]) else q[2]
 
 
+## What a line may ask for: flag, no (flags); bag, less (how much of a thing); part (how far a part of the house is built);
+## walks (how many are behind him); told, new (what has been said in the house); beaten (in thought).
 static func holds(c: Dictionary) -> bool:
+	for p: String in c.get("part", {}):
+		if int(Me.d.hold[p]) < int(c.part[p]):
+			return false
+	if int(Me.d.trip.done) < int(c.get("walks", 0)):
+		return false
+	for f: String in c.get("told", []):
+		if not f in Me.d.hold.tale:
+			return false
+	for f: String in c.get("new", []):
+		if f in Me.d.hold.tale:
+			return false
+	for f: String in c.get("beaten", []):
+		if not f in Me.d.hold.beaten:
+			return false
 	for f: String in c.get("flag", []):
 		if not Me.d.flags.has(f):
 			return false
@@ -80,6 +99,8 @@ static func start(who: String) -> String:
 static func settle(id: String) -> Array[String]:
 	var n: Dictionary = book().NODES[id]
 	var out: Array[String] = []
+	if home and not id in Me.d.hold.tale:
+		Me.d.hold.tale.append(id)
 	for k: String in n.get("take", {}):
 		Me.d.bag[k] = maxi(0, int(Me.d.bag.get(k, 0)) - int(n.take[k]))
 	for k: String in n.get("give", {}):
@@ -146,17 +167,23 @@ static func faults() -> Array[String]:
 	var bad: Array[String] = []
 	if books().size() != Lore.CHAPTERS or TITLES.size() != Lore.CHAPTERS:
 		bad.append("chapters do not add up")
-	for b: GDScript in books() + [Road]:
+	for b: GDScript in books() + [Road, Hearth]:
 		bad.append_array(_faults(b))
 	return bad
+
+
+## Where a way may lead: both ends of a throw of the dice.
+static func _ends(to: String) -> Array:
+	return Array(to.trim_prefix("~").split(" ").slice(1)) if to.begins_with("~") else [to]
 
 
 static func _faults(from: GDScript) -> Array[String]:
 	var bad: Array[String] = []
 	for who: String in from.START:
 		for q: Array in from.START[who]:
-			if not from.NODES.has(q[1]):
-				bad.append("start %s -> %s" % [who, q[1]])
+			for id: String in _ends(q[1]):
+				if not from.NODES.has(id):
+					bad.append("start %s -> %s" % [who, id])
 		if not (from.START[who][-1][0] as Dictionary).is_empty():
 			bad.append("%s may have nothing to say" % who)
 	var seen := {}
@@ -167,7 +194,7 @@ static func _faults(from: GDScript) -> Array[String]:
 				bad.append("%s speaker %s" % [id, s[0]])
 		var on := [n.get("to", "")]
 		for a: Array in n.get("ask", []):
-			on.append_array((a[1] as String).trim_prefix("~").split(" ").slice(1) if (a[1] as String).begins_with("~") else [a[1]])
+			on.append_array(_ends(a[1]))
 		if n.has("ask") and n.ask.all(func(a: Array) -> bool: return a.size() > 2 and not (a[2] as Dictionary).is_empty()):
 			bad.append("%s may have no answer" % id)
 		for t: String in on:
@@ -182,7 +209,8 @@ static func _faults(from: GDScript) -> Array[String]:
 			bad.append("%s boon %s" % [id, b])
 	for who: String in from.START:
 		for q: Array in from.START[who]:
-			seen[q[1]] = true
+			for id: String in _ends(q[1]):
+				seen[id] = true
 	for id: String in from.NODES:
 		if not seen.has(id):
 			bad.append("never reached: %s" % id)

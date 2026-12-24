@@ -22,11 +22,12 @@ var talk: Talk
 var people: Array[Person] = []
 var spots: Array = []       # things to look at or walk through: {who, at, r, word}
 var near := {}              # the one within reach now
+var daylight := 0.0         # grass by day is another green
 var peace := false          # a place where swords stay sheathed
 var gleam := 1.0            # how strongly the ground answers sudden lights; snow answers too well
 var tread := "step"         # the sound of a foot here
 var place := ""             # name shown on arrival
-const GROWN := ["snowfir", "snowrock", "bamboo", "sgate", "slamp", "hall", "tower", "dummy", "fir", "fir2", "dead", "fern", "boulder", "log", "bones", "willow", "wood"]      # never metal, never polished
+const GROWN := ["snowfir", "snowrock", "bamboo", "sgate", "slamp", "hall", "tower", "dummy", "fir", "fir2", "dead", "fern", "boulder", "log", "bones", "willow", "wood", "hbloom", "hbeds", "hhall", "hbooks", "hdry", "hjar", "htable", "hpile"]      # never metal, never polished
 
 var _veil: ColorRect
 var _screens: Array = []    # tall things that may hide the hero: mesh, place, half width, height
@@ -41,6 +42,7 @@ var _t := 0.0
 func _ready() -> void:
 	trip = Me.next.get("trip", false)
 	Tale.road = trip
+	Tale.home = false
 	ground = Node3D.new()
 	add_child(ground)
 	fight = Fight.new()
@@ -165,9 +167,17 @@ func _road_on() -> void:
 	if n.is_empty():
 		return
 	Trip.passed(Me.d.trip, hero.hp / float(Me.s.hp))
-	Me.write()
 	if Me.d.trip.on:
+		Me.write()
 		menu.open("trip")
+		return
+	var rng := RandomNumberGenerator.new()
+	rng.randomize()
+	var news := Hold.walked(Me.d, true, rng)
+	Me.refresh()
+	Me.write()
+	if Me.d.flags.has("ch4_done"):
+		fight.hud.close_chapter("第%s程　走完了" % Hud.han(int(Me.d.trip.done)), "　".join(news) if not news.is_empty() else "该回家了。", "hold")
 		return
 	fight.hud.close_chapter("第%s程　走完了" % Hud.han(int(Me.d.trip.done)), "拦路的人让开了。前面还有山，山后面还有。")
 
@@ -631,8 +641,13 @@ func after(won: bool) -> void:
 		return
 	if not won and trip:
 		Trip.failed(Me.d.trip)
+		Hold.walked(Me.d, false, fight._rng)
+		Me.refresh()
 		Me.write()
-		go("terrace")
+		if Me.d.flags.has("ch4_done"):
+			go("hold", {"tale": true})
+		else:
+			go("terrace")
 		return
 	if not won:
 		if Me.course == "tale":
@@ -758,6 +773,7 @@ func grass(xs: Array[Transform3D]) -> void:
 	mi.multimesh = mm
 	var sm := ShaderMaterial.new()
 	sm.shader = load("res://grass.gdshader")
+	sm.set_shader_parameter("day", daylight)
 	mi.material_override = sm
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	ground.add_child(mi)

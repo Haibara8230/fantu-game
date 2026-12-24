@@ -2,7 +2,7 @@ extends Node
 ## The player's own record: stage, 修为, what was chosen, what was done. Autoloaded as `Me`.
 
 const FILES := {"trial": "user://save.json", "tale": "user://tale.json"}      # 试剑 and the story are kept apart
-const FRESH := {"version": 1, "level": 0, "xp": 0, "boons": [], "trial": 0, "best": 0, "salt": 0, "chapter": 1, "flags": {}, "bag": {}, "gear": {"on": {}, "bag": []}, "place": "", "arts": {"known": {}, "on": {}}, "trip": {"on": false, "seed": 0, "trail": [], "next": -1, "hp": 1.0, "done": 0, "got": 0}, "volume": 0.8, "music": 0.7, "full": false}
+const FRESH := {"version": 1, "level": 0, "xp": 0, "boons": [], "trial": 0, "best": 0, "salt": 0, "chapter": 1, "flags": {}, "bag": {}, "gear": {"on": {}, "bag": []}, "place": "", "arts": {"known": {}, "on": {}}, "trip": {"on": false, "seed": 0, "trail": [], "next": -1, "hp": 1.0, "done": 0, "got": 0}, "hold": {"hall": 0, "forge": 0, "books": 0, "herbs": 0, "yard": 0, "crop": 0, "bless": "", "fought": [], "beaten": [], "tale": []}, "volume": 0.8, "music": 0.7, "full": false}
 const SHARED := ["volume", "music", "full"]
 
 var d: Dictionary = FRESH.duplicate(true)
@@ -92,6 +92,9 @@ func refresh() -> void:
 		s.hp = roundf(s.hp * 1.15)
 	if int(d.bag.get("knot", 0)) > 0:
 		s.hp = roundf(s.hp * 1.10)
+	var home := Hold.gifts(d.hold)
+	s.hp = roundf(s.hp * float(home.hp))
+	s.atk = roundf(s.atk * float(home.atk))
 	var g := Gear.sum(d.gear.on)
 	s.hp = roundf(s.hp * (1.0 + g.hp / 100.0))
 	s.atk = roundf(s.atk * (1.0 + g.atk / 100.0))
@@ -100,7 +103,7 @@ func refresh() -> void:
 	s.crit_mul += g.crit_mul / 100.0
 	s.qi_regen *= 1.0 + g.regen / 100.0
 	s["speed"] = 1.0 + g.speed / 100.0
-	s["haste"] = 1.0 - g.haste / 100.0       # what is left of every wait
+	s["haste"] = (1.0 - g.haste / 100.0) * float(home.haste)       # what is left of every wait
 	s["will"] = 1.0 + g.will / 100.0
 	s["leech"] = g.leech / 100.0
 	s["tough"] = 1.0 - g.tough / 100.0
@@ -236,6 +239,7 @@ static func sound(raw: Variant) -> Dictionary:
 	out.gear = Gear.sound(out.gear)
 	out.trip = Trip.sound(out.trip)
 	out.arts = Arts.sound(out.arts)
+	out.hold = Hold.sound(out.hold)
 	out.chapter = clampi(out.chapter, 1, Lore.CHAPTERS)
 	out.version = 1
 	return out

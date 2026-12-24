@@ -37,7 +37,7 @@ const CALM := ["wood", "pass", "yard", "pool", "terrace", "ferry"]
 const LORDS := [["elder", "terrace"], ["lu", "yard"], ["umb", "pool"], ["xie", "peak"], ["seam", "ferry"]]
 
 ## Foes were made for different chapters. What each must be multiplied by to stand beside a wolf of 炼气七层: [health, attack]
-const FIT := {"golem": [0.42, 0.52], "cinder": [0.30, 0.36], "elder": [1.0, 1.0], "lu": [0.50, 0.60], "umb": [0.34, 0.56], "xie": [0.13, 0.34], "wick": [0.20, 1.0], "seam": [0.11, 0.32]}
+const FIT := {"golem": [0.42, 0.52], "cinder": [0.30, 0.36], "elder": [1.0, 1.0], "lu": [0.50, 0.60], "umb": [0.34, 0.56], "xie": [0.13, 0.34], "wick": [0.20, 1.0], "seam": [0.11, 0.27]}
 
 ## Who comes, by how far along: lists of waves.
 const NEAR := [

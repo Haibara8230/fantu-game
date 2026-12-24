@@ -18,6 +18,7 @@ var _dad: Person
 
 
 func _build() -> void:
+	faded.append("rubble")
 	peace = true
 	place = "沈家剑阁"
 	cam_dist = 19.0
