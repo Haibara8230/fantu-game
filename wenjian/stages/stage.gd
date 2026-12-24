@@ -635,6 +635,32 @@ func _dress(m: MeshInstance3D, n: String, tint: Color) -> void:
 	m.add_child(l)
 
 
+## Many of one thing, laid out in squares so that those far away can be drawn with fewer corners and those out of sight not at all.
+func scatter(mesh: Mesh, mat: Material, where: Array[Transform3D], side := 9.0) -> void:
+	var heap := {}
+	for t in where:
+		var c := Vector2i(floori(t.origin.x / side), floori(t.origin.z / side))
+		if not heap.has(c):
+			heap[c] = [] as Array[Transform3D]
+		(heap[c] as Array[Transform3D]).append(t)
+	for c: Vector2i in heap:
+		var mine: Array[Transform3D] = heap[c]
+		var mid := Vector3((c.x + 0.5) * side, 0, (c.y + 0.5) * side)
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.mesh = mesh
+		mm.instance_count = mine.size()
+		for i in mine.size():
+			mm.set_instance_transform(i, Transform3D(mine[i].basis, mine[i].origin - mid))
+		var mi := MultiMeshInstance3D.new()
+		mi.multimesh = mm
+		mi.material_override = mat
+		mi.position = mid
+		if mid.length() > 24.0:
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		ground.add_child(mi)
+
+
 ## Iron links hanging between two points.
 func _chain(a: Vector3, b: Vector3) -> void:
 	var tor := TorusMesh.new()

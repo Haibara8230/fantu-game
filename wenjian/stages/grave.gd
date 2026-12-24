@@ -115,16 +115,7 @@ func _swords() -> void:
 			var s := tall / box.size.y
 			var b := Basis.from_euler(Vector3(rng.randfn(0, 0.22), rng.randf() * TAU, rng.randfn(0, 0.22))).scaled(Vector3.ONE * s)
 			at_.append(Transform3D(b, Vector3(x, rise(x, z) - tall * rng.randf_range(0.05, 0.24), z)) * Transform3D(Basis(), -Vector3(box.get_center().x, box.position.y, box.get_center().z)))
-		var mm := MultiMesh.new()
-		mm.transform_format = MultiMesh.TRANSFORM_3D
-		mm.mesh = from.mesh
-		mm.instance_count = at_.size()
-		for i in at_.size():
-			mm.set_instance_transform(i, at_[i])
-		var mi := MultiMeshInstance3D.new()
-		mi.multimesh = mm
-		mi.material_override = mat
-		ground.add_child(mi)
+		scatter(from.mesh, mat, at_)
 		root.free()
 
 
@@ -157,8 +148,8 @@ func _things() -> void:
 	bowl.material = glaze
 	var bi := MeshInstance3D.new()
 	bi.mesh = bowl
-	bi.position = Vector3(6.4, 0.0, 1.4)
-	bi.rotation_degrees.z = 9
+	bi.position = Vector3(6.4, 0.15, 1.4)
+	bi.rotation_degrees.z = 171
 	ground.add_child(bi)
 	block(Vector3(0.22, 0.62, 0.05), Vector3(1.6, 0.26, 2.3), old, null, 0.015).rotation_degrees = Vector3(-10, 18, 7)
 	for q: Array in [[-5.9, 1.3], [6.4, 1.4], [1.6, 2.3]]:
@@ -168,15 +159,11 @@ func _things() -> void:
 ## The ring of bricks in which he sits, seen from outside: round, broken along the top, with a hole for a child.
 func _ring() -> void:
 	const FAR := 4.6
-	var brick := StandardMaterial3D.new()
-	brick.albedo_texture = _tex("pave_c.jpg")
-	brick.albedo_color = Color(0.62, 0.53, 0.50)
-	brick.normal_enabled = true
-	brick.normal_texture = _tex("pave_n.jpg")
-	brick.normal_scale = 1.4
-	brick.roughness = 0.88
-	brick.uv1_scale = Vector3(1, 1, 1)
-	brick.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var brick := ShaderMaterial.new()
+	brick.shader = load("res://fx/kiln.gdshader")
+	brick.set_shader_parameter("noise", _tex("cloud.png"))
+	brick.set_shader_parameter("grit", _tex("stone_c.jpg"))
+	brick.set_shader_parameter("grit_n", _tex("stone_n.jpg"))
 	var mid := Vector3(HOLE.x, 0, HOLE.y - FAR + 0.3)
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -201,7 +188,8 @@ func _ring() -> void:
 				var v: Vector3 = p[c]
 				var on := a if c in [0, 3] else b
 				st.set_normal(Vector3.UP if flat else Vector3(sin(on), 0, cos(on)) * float(face[4]))
-				st.set_uv(Vector2(on * FAR / 2.6, -(v.y + (Vector2(v.x, v.z).length() if flat else 0.0)) / 2.6))
+				st.set_color(Color.WHITE if float(face[4]) > 0.0 else Color.BLACK)
+				st.set_uv(Vector2((on if i < sides / 2 else on - TAU) * FAR, v.y + (FAR - Vector2(v.x, v.z).length() if flat else 0.0)))
 				st.add_vertex(v)
 	st.generate_tangents()
 	var mi := MeshInstance3D.new()
@@ -213,14 +201,33 @@ func _ring() -> void:
 	block(Vector3(1.15, 0.20, 0.5), Vector3(HOLE.x, 1.0, HOLE.y + 0.12), stone(Color(0.50, 0.42, 0.40), 0.7), null, 0.05)
 	for s: float in [-1.0, 1.0]:
 		block(Vector3(0.18, 1.0, 0.44), Vector3(HOLE.x + s * 0.48, 0.45, HOLE.y + 0.12), stone(Color(0.46, 0.39, 0.37), 0.7), null, 0.05)
-	var in_ := StandardMaterial3D.new()
-	in_.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	in_.albedo_color = Color(1.0, 0.42, 0.12)
-	block(Vector3(0.80, 0.92, 0.04), Vector3(HOLE.x, 0.42, HOLE.y - 0.35), in_, null, 0.0)
+	var in_ := ShaderMaterial.new()
+	in_.shader = load("res://fx/hearth.gdshader")
+	in_.set_shader_parameter("noise", _tex("cloud.png"))
+	var fire := MeshInstance3D.new()
+	var pane := QuadMesh.new()
+	pane.size = Vector2(0.86, 1.0)
+	fire.mesh = pane
+	fire.material_override = in_
+	fire.position = Vector3(HOLE.x, 0.44, HOLE.y - 0.35)
+	ground.add_child(fire)
+	# the light it throws on the ash, sparks over the broken rim, and blades that were driven into the bricks
+	var spill := _lamp(at(HOLE.x, HOLE.y + 2.2, 0.5), Color(1.0, 0.45, 0.14), 2.6, 4.4, false)
+	spill.name = "spill"
+	motes(mid + Vector3(0, 3.0, 0), Color(1.0, 0.46, 0.10), 110, 3.4, 0.05, Vector2(0.9, 2.6), 0.0, 0.0, Vector3(3.6, 0.4, 3.6))
+	for q: Array in [[0.62, 1.9, 1.7, -0.5], [-0.55, 1.2, 1.5, 0.3], [-1.05, 2.3, 1.9, -0.35], [1.12, 1.3, 1.6, 0.5], [0.33, 2.7, 1.4, 0.15], [-0.30, 2.35, 1.3, 0.6]]:
+		var n := Vector3(sin(q[0]), 0, cos(q[0]))
+		var s := prop("sword1", mid + n * (FAR + float(q[2]) * 0.72) + Vector3(0, float(q[1]) + float(q[3]) * 0.8, 0), q[2], 0.0, Color(0.95, 0.88, 0.85))
+		if s:
+			# the hilt stands away from the wall
+			var y := (n + Vector3(0, q[3], 0)).normalized()
+			var x := y.cross(Vector3.UP).normalized()
+			s.basis = Basis(x, y, x.cross(y))
+			s.position = mid + n * (FAR - 0.22) + Vector3(0, q[1], 0)
 	_lamp(at(HOLE.x, HOLE.y + 0.9, 0.6), Color(1.0, 0.56, 0.22), 2.2, 3.4, false)
-	for i in 9:
-		var a := rng.randf_range(-1.4, 1.4)
-		var r := FAR + rng.randf_range(0.2, 1.1)
+	for i in 46:
+		var a := rng.randf_range(-1.5, 1.5)
+		var r := FAR + 0.15 + absf(rng.randfn(0.0, 0.75))
 		if absf(a) > 0.2:
 			block(Vector3(0.42, 0.20, 0.26) * rng.randf_range(0.7, 1.3), mid + Vector3(sin(a) * r, 0.06, cos(a) * r), stone(Color(0.46, 0.39, 0.37), 0.7), null, 0.04).rotation_degrees = Vector3(rng.randf_range(-20, 20), rng.randf() * 360.0, rng.randf_range(-20, 20))
 

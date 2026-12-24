@@ -99,6 +99,12 @@ func crowd(where: Array[Transform3D]) -> void:
 	var mine: Array = [[], [], [], []]
 	for i in where.size():
 		(mine[[0, 3, 1, 3, 2, 3, 0, 3][(i * 5 + i / 7) % 8]] as Array).append(where[i])
+	for band in 5:
+		_band(mine, band)
+
+
+## Three rows at a time: the far ones get by with fewer corners.
+func _band(all: Array, band: int) -> void:
 	for k in CROWD:
 		var path := "res://art/people/crowd%d.glb" % (k + 1)
 		if not ResourceLoader.exists(path):
@@ -112,11 +118,15 @@ func crowd(where: Array[Transform3D]) -> void:
 		mm.transform_format = MultiMesh.TRANSFORM_3D
 		mm.use_custom_data = true
 		mm.mesh = from.mesh
-		mm.instance_count = (mine[k] as Array).size()
+		var mine: Array = (all[k] as Array).filter(func(o: Transform3D) -> bool: return clampi(int((-o.origin.z - 5.0) / 5.25), 0, 4) == band)
+		if mine.is_empty():
+			src.free()
+			continue
+		mm.instance_count = mine.size()
 		var fit := Transform3D(Basis().scaled(Vector3.ONE * z), -Vector3(box.get_center().x, box.position.y, box.get_center().z) * z)
 		var at_: Array = []
 		for i in mm.instance_count:
-			var o: Transform3D = mine[k][i]
+			var o: Transform3D = mine[i]
 			var size := 0.95 + 0.10 * fposmod(sin(i * 12.9 + k) * 43758.5, 1.0)
 			at_.append(o * Transform3D(Basis().scaled(Vector3.ONE * size), Vector3.ZERO) * fit)
 			mm.set_instance_transform(i, at_[i])
@@ -131,7 +141,7 @@ func crowd(where: Array[Transform3D]) -> void:
 		n.multimesh = mm
 		n.material_override = s
 		n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		n.custom_aabb = AABB(Vector3(-60, -2, -60), Vector3(120, 12, 120))
+		n.extra_cull_margin = 1.5
 		ground.add_child(n)
 		_rows.append(mm)
 		_stand.append(at_)
