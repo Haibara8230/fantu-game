@@ -18,13 +18,18 @@ func _dress(mi: MeshInstance3D) -> void:
 	wait = randf_range(0.2, 1.4)
 	mat.set_shader_parameter("tint", Vector3(0.92, 0.95, 1.05) * randf_range(0.75, 1.0))
 	mat.set_shader_parameter("grain", 0.42)
+	mat.set_shader_parameter("pelt", 1.0)
+	mat.set_shader_parameter("edge", Vector3(0.05, 0.075, 0.11))
 	var eye := StandardMaterial3D.new()
 	eye.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	eye.albedo_color = Color(5.0, 0.5, 0.2)
+	eye.albedo_color = Color(5.0, 0.5, 0.2) if kind == "alpha" else Color(0.9, 4.6, 1.2)
 	mi.set_surface_override_material(1, eye)
 	body.scale = Vector3.ONE * float(data.get("size", randf_range(0.95, 1.08)))
 	if kind == "alpha":
-		mat.set_shader_parameter("tint", Vector3(0.42, 0.44, 0.52))
+		mat.set_shader_parameter("tint", Vector3(0.62, 0.60, 0.66))
+		mat.set_shader_parameter("saddle", Color(0.055, 0.05, 0.06))
+		mat.set_shader_parameter("belly", Color(0.30, 0.17, 0.13))
+		mat.set_shader_parameter("edge", Vector3(0.22, 0.05, 0.03))
 
 
 func _think(delta: float) -> void:

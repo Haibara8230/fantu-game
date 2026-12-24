@@ -15,10 +15,14 @@ uniform float gone = 0.0;
 uniform float frost = 0.0;
 uniform float heat = 0.0;                       // on fire
 uniform float grain = 0.3;
+uniform float pelt = 0.0;                       // 1: a coat of fur over the plain colours
+uniform vec3 saddle : source_color = vec3(0.10, 0.10, 0.12);
+uniform vec3 belly : source_color = vec3(0.46, 0.43, 0.40);
 uniform vec3 edge = vec3(0.0);                  // a thin light along the outline
 varying vec3 op;
 varying vec3 vc;
-void vertex() { op = VERTEX; vc = COLOR.rgb; }
+varying vec3 on;
+void vertex() { op = VERTEX; vc = COLOR.rgb; on = NORMAL; }
 void fragment() {
 	float n = texture(noise, op.xy * 0.9 + op.z * 0.7).r * 0.65 + texture(noise, op.zy * 2.7).r * 0.35;
 	float cut = gone * 1.3 - 0.15;
@@ -26,6 +30,14 @@ void fragment() {
 	float hair = texture(noise, vec2(op.x * 5.0 + op.y * 2.0, op.z * 1.4) * 1.5).r;
 	vec3 lit = vec3(0.0);
 	ALBEDO = mix(vc, texture(cloth, UV).rgb, painted) * tint * (1.0 - grain + 2.0 * grain * hair);
+	if (pelt > 0.5) {
+		// dark along the back, pale below, tufts that run from head to tail, a little of the old markings
+		float lum = dot(vc, vec3(0.33));
+		float tuft = texture(noise, vec2(op.x * 2.6 + op.y * 1.3, op.z * 0.8)).r;
+		float fine = texture(noise, vec2(op.x * 9.0 + op.y * 7.0, op.z * 1.9)).r;
+		float up = smoothstep(-0.55, 0.75, on.y + (tuft - 0.5) * 1.5 - (sqrt(lum) - 0.5) * 0.45);
+		ALBEDO = mix(belly, saddle, up) * (0.62 + 0.76 * fine) * mix(0.85, 1.15, smoothstep(0.35, 0.65, tuft)) * tint;
+	}
 	if (painted > 0.5) {
 		NORMAL_MAP = texture(bumps, UV).rgb;
 		vec3 k = texture(cloth, UV).rgb;
