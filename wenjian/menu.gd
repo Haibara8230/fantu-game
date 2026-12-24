@@ -17,6 +17,8 @@ var _t := 0.0
 var _font: Font
 var _brush: Font
 var _pics := {}
+var _worn: GearPage
+var _leaf := 0              # of the page "self": 0 the man, 1 what he wears
 var _spots: Array[Rect2] = []
 
 
@@ -24,6 +26,7 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	_worn = GearPage.new(self)
 	_font = load("res://ui/LXGWWenKaiLite-Medium.ttf")
 	_brush = load("res://ui/MaShanZheng.ttf")
 	for q: Array in [["左键", "slash"], ["Q", "rain"], ["右键", "cleave"], ["空格", "dodge"], ["R", "array"]]:
@@ -33,6 +36,8 @@ func _ready() -> void:
 func open(p: String) -> void:
 	page = p
 	at = 0
+	if world.fight and world.fight.hud:
+		world.fight.hud.queue_redraw()
 	_t = 0.0
 	match p:
 		"title":
@@ -85,9 +90,15 @@ func _input(e: InputEvent) -> void:
 	if page in ["choose"] and _t < 0.7:
 		return
 	if page == "self":
-		if e is InputEventKey and e.pressed and not e.echo and e.physical_keycode in [KEY_C, KEY_TAB, KEY_ESCAPE, KEY_ENTER] or e is InputEventMouseButton and e.pressed:
+		get_viewport().set_input_as_handled()
+		if e is InputEventKey and e.pressed and not e.echo and e.physical_keycode in [KEY_C, KEY_TAB, KEY_ESCAPE]:
 			open("")
-			get_viewport().set_input_as_handled()
+		elif e is InputEventKey and e.pressed and not e.echo and e.physical_keycode in [KEY_Q, KEY_E]:
+			_turn_leaf(1 - _leaf)
+		elif e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT and _spots.any(func(r: Rect2) -> bool: return r.has_point(e.position)):
+			_turn_leaf(0 if _spots[0].has_point(e.position) else 1)
+		elif _leaf == 1:
+			_worn.input(e)
 		return
 	if e is InputEventMouseMotion:
 		for i in _spots.size():
@@ -122,6 +133,12 @@ func _input(e: InputEvent) -> void:
 				if page == "pause": open("")
 				elif page == "settings": open(_back)
 		get_viewport().set_input_as_handled()
+
+
+func _turn_leaf(n: int) -> void:
+	if n != _leaf:
+		_leaf = n
+		world.fight.snd.play("cloth", -12.0, 1.3)
 
 
 func _press(way: int) -> void:
@@ -227,6 +244,16 @@ func _draw() -> void:
 ## Who he is now: picture, stage, numbers, what fate gave him, what he carries.
 func _self(full: Vector2, a: float) -> void:
 	draw_rect(Rect2(Vector2.ZERO, full), Color(0.012, 0.018, 0.026, 0.88 * a))
+	for i in 2:
+		var r := Rect2(full.x * 0.5 - 170 + i * 180, 62, 160, 52)
+		_spots.append(r)
+		_text(["人物", "行装"][i], r.get_center(), 34, Color(GOLD if i == _leaf else PALE, a if i == _leaf else 0.5 * a), _brush, true, 0.05)
+		if i == _leaf:
+			draw_line(Vector2(r.position.x + 20, r.end.y + 4), Vector2(r.end.x - 20, r.end.y + 4), Color(GOLD, 0.8 * a), 2.0)
+	_text("Q / E 翻页　C 合上", Vector2(full.x - 150, 88), 20, Color(PALE, 0.6 * a))
+	if _leaf == 1:
+		_worn.draw(full, a)
+		return
 	if _pics.get("shen") == null:
 		_pics["shen"] = load("res://ui/faces/shen.png") if ResourceLoader.exists("res://ui/faces/shen.png") else load("res://ui/face.png")
 	var pic: Texture2D = _pics["shen"]
@@ -271,7 +298,6 @@ func _self(full: Vector2, a: float) -> void:
 				_text(Lore.ITEMS[k][0] + (" ×%d" % n if n > 1 else ""), Vector2(x, y), 26, Color(GOLD, a), null, false)
 				_text(Lore.ITEMS[k][1], Vector2(x + 190, y + 2), 18, Color(PALE, 0.7 * a), null, false)
 				y += 42.0
-	_text("C 合上", Vector2(full.x - 130, full.y - 50), 20, Color(PALE, 0.6 * a))
 
 
 func _rule(x: float, y: float, to: float, word: String, a: float) -> void:

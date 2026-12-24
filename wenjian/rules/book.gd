@@ -36,10 +36,34 @@ const TRIALS := [
 
 
 ## The waves of trial n (from 1) and how much stronger everything in it is.
+## 变数: from the fourth trial on, something is different each time. id: [name, what it does]
+const TWISTS := {
+	"swift": ["疾风", "妖物快两成"],
+	"blast": ["血爆", "倒下的敌人片刻后炸开"],
+	"tide": ["狼潮", "每一波多两头狼"],
+	"stone": ["石肤", "敌人护体加五十"],
+	"dry": ["灵涸", "真气恢复减半"],
+	"storm": ["天怒", "天雷隔几息就落在你脚下"],
+	"thirst": ["饮血", "敌人打中你会回复气血"],
+}
+
+
+## Which ones the n-th trial has: one from the fourth, two from the ninth, three from the sixteenth. The same trial of one run always asks the same.
+static func twists(n: int, salt: int) -> Array:
+	var many := 0 if n < 4 else (1 if n < 9 else (2 if n < 16 else 3))
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([n, salt])
+	var ids := TWISTS.keys()
+	var out := []
+	while out.size() < many:
+		out.append(ids.pop_at(rng.randi() % ids.size()))
+	return out
+
+
 static func trial(n: int) -> Dictionary:
 	var i := (n - 1) % TRIALS.size()
 	var lap := (n - 1) / TRIALS.size()
-	return {"waves": TRIALS[i], "hp": pow(1.17, n - 1), "atk": pow(1.10, n - 1), "extra": lap}
+	return {"waves": TRIALS[i], "hp": pow(1.22, n - 1), "atk": pow(1.14, n - 1), "extra": lap, "twists": []}
 
 
 ## One blow. `luck` and `edge` are rolls between 0 and 1, handed in so that the result can be tested.

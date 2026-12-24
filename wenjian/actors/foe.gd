@@ -82,7 +82,7 @@ func _process(delta: float) -> void:
 			_gone = maxf(0.0, _gone - delta * 1.6)
 			mat.set_shader_parameter("gone", _gone)
 		chill = maxf(0.0, chill - delta)
-		var pace := 0.68 if chill > 0.0 else 1.0
+		var pace := (0.68 if chill > 0.0 else 1.0) * (1.2 if fight.twist("swift") else 1.0)
 		anim.speed_scale = pace
 		mat.set_shader_parameter("frost", minf(chill, 0.6))
 		_think(delta * pace)

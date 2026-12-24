@@ -28,6 +28,7 @@ func _process(delta: float) -> void:
 		h.pill()
 	if fmod(_t, 2.3) < delta:
 		_side = -_side
+		dress_up()
 	var away := _danger(h)
 	if away != Vector3.ZERO:
 		h.script_dir = away
@@ -51,6 +52,14 @@ func _process(delta: float) -> void:
 	var n := d.normalized()
 	if away == Vector3.ZERO:
 		h.script_dir = n if d.length() > 1.9 else Vector3(n.z, 0, -n.x) * _side * 0.8
+
+
+## Wears whatever counts for more. Players choose for themselves.
+static func dress_up() -> void:
+	for i in range(Me.d.gear.bag.size() - 1, -1, -1):
+		var it: Dictionary = Me.d.gear.bag[i]
+		if Gear.score(it) > Gear.score(Me.d.gear.on.get(it.slot, {})):
+			Me.wear(i)
 
 
 ## Which way to jump, or zero when nothing threatens. Each threat is read once: seen or missed.

@@ -19,6 +19,8 @@ var gained := 0
 var count := 0              # hits landed, for 引雷
 var tally := {"dealt": 0.0, "taken": 0.0, "hits": 0, "crits": 0, "dodged": 0}
 var _gap := 0.0
+var _storm := 5.0
+var _rng := RandomNumberGenerator.new()
 var _ambush := false
 var _stop := 0.0
 var _queue: Array = []      # delayed ground bursts: [time, foe, place, radius, power]
@@ -27,9 +29,11 @@ var _queue: Array = []      # delayed ground bursts: [time, foe, place, radius, 
 func begin(n := 1) -> void:
 	trial = n
 	plan = Book.trial(n)
+	plan.twists = Book.twists(n, int(Me.d.salt))
 	state = "fight"
 	_gap = 1.4
 	hud.title("第%s问" % Hud.han(n))
+	_storm = 5.0
 	snd.music("battle")
 
 
@@ -62,6 +66,10 @@ func ambush(names: Array, places: Array, hp := 1.0, atk := 1.0) -> void:
 	_ambush = true
 
 
+func twist(id: String) -> bool:
+	return id in plan.get("twists", [])
+
+
 func again(n: int) -> void:
 	wave = -1
 	clock = 0.0
@@ -87,6 +95,11 @@ func _process(delta: float) -> void:
 	clock += delta
 	foes = foes.filter(func(f: Foe) -> bool: return is_instance_valid(f) and not f.dead)
 	_keep_apart(delta)
+	if twist("storm") and not foes.is_empty():
+		_storm -= delta
+		if _storm <= 0.0:
+			_storm = randf_range(3.6, 5.2)
+			eruption(foes[0], hero.position + hero.drift() * 0.4, 1.15, 0.95, 1.1, true)
 	if state == "roam":
 		if _ambush and foes.is_empty():
 			_ambush = false
@@ -105,6 +118,8 @@ func _process(delta: float) -> void:
 				return
 			if wave >= plan.waves.size():
 				state = "won"
+				# what the trial itself owes him
+				Loot.drop(self, Gear.found(luck(), 1 if trial % 5 == 0 else 0, _rng), hero.position + Vector3(0.6, 0, 0.4))
 				Me.d.trial = trial
 				Me.d.best = maxi(Me.d.best, trial)
 				Me.write()
@@ -115,11 +130,18 @@ func _process(delta: float) -> void:
 			var names: Array = plan.waves[wave][1].duplicate()
 			for i in int(plan.extra):
 				names.append("wolf" if i % 2 == 0 else "wraith")
+			if twist("tide"):
+				names.append_array(["wolf", "wolf"])
 			for i in names.size():
 				var at: Array = Book.STAIRS[i % 6] if names[i] in ["wolf", "alpha"] else Book.SPOTS[i % 4]
 				spawn(names[i], world.ground.to_global(Vector3(at[0], 0, at[1])))
 			if "wolf" in names:
 				snd.play("howl", -10.0)
+
+
+## How kind chance is to him: later trials, higher stages.
+func luck() -> float:
+	return 0.35 * trial + 1.0 * plan.get("twists", []).size() if trial > 0 else 0.4 * float(Me.d.level)
 
 
 func spawn(kind: String, at: Vector3) -> Foe:
@@ -215,14 +237,14 @@ func _land(f: Foe, power: float, push: float, heavy: bool, from := Vector3.INF) 
 		return false
 	if Me.has("cold") and f.hp < f.full * 0.3:
 		power *= 1.6
-	var b := _roll(power, f.data.guard)
+	var b := _roll(power, float(f.data.guard) + (50.0 if twist("stone") else 0.0))
 	if not f.take(b, hero.position if from == Vector3.INF else from, push, heavy):
 		return false
 	tally.dealt += b.amount
 	tally.hits += 1
 	tally.crits += int(b.crit)
 	count += 1
-	hero.will = minf(100.0, hero.will + float(f.data.will) * (0.5 if power < 0.9 else 1.0) * (1.5 if Me.has("endless") else 1.0))
+	hero.will = minf(100.0, hero.will + float(f.data.will) * (0.5 if power < 0.9 else 1.0) * (1.5 if Me.has("endless") else 1.0) * float(Me.s.will))
 	if b.crit and Me.has("soul"):
 		hero.qi = minf(Me.s.qi, hero.qi + 6.0)
 	if Me.has("thunder") and count % 8 == 0:
@@ -250,9 +272,12 @@ func hurt_hero(who: Foe, power: float, from: Vector3) -> bool:
 		return false
 	var atk: float = Book.FOES["elder"].atk if not is_instance_valid(who) else who.atk
 	var b := Book.blow(atk, power, Me.s.guard, 0.05, 1.5, randf(), randf())
-	b.amount = roundf(float(b.amount) * Me.mercy())
+	b.amount = roundf(float(b.amount) * Me.mercy() * float(Me.s.tough))
 	tally.taken += b.amount
 	hero.take(b, from)
+	if twist("thirst") and is_instance_valid(who) and not who.dead:
+		who.hp = minf(who.full, who.hp + who.full * 0.06)
+		Fx.burst(world, who.chest(), Color(1.6, 0.2, 0.2), 14, 2.0, 0.6, 0.06)
 	hud.number(hero.position + Vector3(0, 2.0, 0), b.amount, false, true)
 	snd.play("hit", 0.0, 0.8)
 	shake(0.14)
@@ -314,6 +339,13 @@ func _fell(f: Foe) -> void:
 	Me.gain(xp)
 	if Me.has("blood"):
 		hero.heal(0.10)
+	if float(Me.s.leech) > 0.0:
+		hero.hp = minf(Me.s.hp, hero.hp + float(Me.s.hp) * float(Me.s.leech))
+	if twist("blast"):
+		eruption(f, f.position, 1.5, 1.0, 1.2)
+	var left := Gear.from_foe(f.kind, luck(), _rng)
+	if not left.is_empty():
+		Loot.drop(self, left, f.position)
 	stop(0.09)
 	if Me.course == "tale":
 		var n := int(3 + f.data.xp * 0.12)

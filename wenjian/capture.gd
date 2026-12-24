@@ -181,7 +181,7 @@ func _run() -> void:
 		did["log"] = []
 		world.enter(1)
 	if world.menu.page == "choose":
-		if world.menu.cards.size() != 3 or world.menu.cards.any(func(c: String) -> bool: return Me.has(c)):
+		if world.menu.cards.size() != 3 or world.menu.cards.any(func(c: String) -> bool: return c in Me.d.boons):
 			print("SHOTS ERROR bad offer ", world.menu.cards)
 		var pick: String = world.menu.cards[randi() % world.menu.cards.size()]
 		world.menu.page = ""
@@ -232,6 +232,7 @@ func _save() -> void:
 	if Me.d.level != 0 or not Me.d.boons.is_empty() or not is_equal_approx(Me.d.music, 0.3):
 		bad.append("begin again")
 	bad.append_array(_trade())
+	bad.append_array(_wardrobe())
 	print("SHOTS save ", "ok" if bad.is_empty() else "ERROR " + str(bad))
 	get_tree().quit()
 
@@ -267,7 +268,7 @@ func _keys() -> void:
 
 
 func _menus() -> void:
-	const PAGES := ["title", "settings", "pause", "choose", "self", "won"]
+	const PAGES := ["title", "settings", "pause", "choose", "self", "worn", "won"]
 	if f % 260 == 1 and i < PAGES.size():
 		get_tree().paused = false
 		Me.d.best = 6
@@ -283,6 +284,15 @@ func _menus() -> void:
 				Me.d.boons = ["frost", "gold", "nine", "burn", "defy"]
 				Me.refresh()
 				world.menu.open("self")
+			"worn":
+				var rng := RandomNumberGenerator.new()
+				rng.seed = 8
+				Me.d.gear = Gear.empty()
+				for n in 19:
+					Me.receive(Gear.make(Gear.SLOTS[n % 4], [2, 4, 1, 3, 5, 0, 3, 2][n % 8], rng), null)
+				world.menu.open("self")
+				world.menu._leaf = 1
+				world.menu._worn.at = 4
 			"choose": world.menu.offer(["split", "burn", "thunder"])
 			"won":
 				world.menu.open("")
@@ -385,7 +395,7 @@ func _tale() -> void:
 		did.idle = 0.0
 		if w.talk.asking:
 			var n: String = w.talk.node
-			w.talk.at = int(args[4]) if n in ["kneel_2", "umb_live"] else (0 if n.begins_with("gate") or n in ["back", "door_ask", "door_in", "path_go", "down", "puppet_ask", "lu_ask"] else (w.talk._asks.size() - 1 if n == "shop" and randf() < 0.4 else randi() % w.talk._asks.size()))
+			w.talk.at = int(args[4]) if n in ["kneel_2", "umb_live"] else (0 if n.begins_with("gate") or n in ["back", "door_ask", "door_in", "path_go", "down", "puppet_ask", "lu_ask"] else (w.talk._asks.size() - 1 if n in ["shop", "pei_shop"] and randf() < 0.4 else randi() % w.talk._asks.size()))
 		w.talk._shown = 999.0
 		w.talk._next()
 		return
@@ -532,11 +542,11 @@ func _trade() -> Array:
 	if open.call("shop") != [] or open.call("smith_done") != []:
 		bad.append("offered to an empty purse")
 	Me.d.bag["stone"] = 200
-	if open.call("shop") != ["buy_pill", "buy_coin"]:
+	if open.call("shop") != ["buy_pill", "buy_coin", "buy_gear"]:
 		bad.append("shop offers %s" % str(open.call("shop")))
 	Tale.settle("buy_pill")
 	Tale.settle("buy_coin")
-	if Me.d.bag.stone != 158 or Me.d.bag.pill != 1 or float(Me.s.guard) != base[1] + 15.0 or open.call("shop") != ["buy_pill"]:
+	if Me.d.bag.stone != 158 or Me.d.bag.pill != 1 or float(Me.s.guard) != base[1] + 15.0 or open.call("shop") != ["buy_pill", "buy_gear"]:
 		bad.append("bought %s" % str(Me.d.bag))
 	for want: String in ["smith_temper", "smith_temper_2", "smith_temper_3"]:
 		if open.call("smith_done") != [want]:
@@ -544,6 +554,58 @@ func _trade() -> Array:
 		Tale.settle(want)
 	if Me.d.bag.stone != 53 or Me.d.bag.temper != 3 or not open.call("smith_done").is_empty() or absf(float(Me.s.atk) - base[0] * 1.18) > 1.0:
 		bad.append("tempered %s atk %s from %s" % [str(Me.d.bag), str(Me.s.atk), str(base[0])])
+	return bad
+
+
+## Things worn: made within bounds, counted once, kept through writing, and never believed blindly.
+func _wardrobe() -> Array:
+	var bad := []
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 5
+	Me.d = Me.FRESH.duplicate(true)
+	Me.refresh()
+	var bare: Dictionary = Me.s.duplicate()
+	var seen := {}
+	for i in 600:
+		var it := Gear.found(i * 0.02, 0, rng)
+		seen[it.grade] = true
+		if Gear.title(it).length() < 2 or it.mods.is_empty() or (it.boon != "") != (int(it.grade) >= 4) or Gear.sound({"on": {it.slot: it}}).on.get(it.slot, {}).hash() != it.hash():
+			bad.append("odd item %s" % str(it))
+			break
+	if seen.size() < 6:
+		bad.append("only grades %s in six hundred" % str(seen.keys()))
+	var a := {"slot": "tassel", "grade": 4, "mods": {"atk": 10.0, "slash": 20.0}, "boon": "nine"}
+	var b := {"slot": "tassel", "grade": 1, "mods": {"atk": 5.0}, "boon": ""}
+	Me.receive(a, null)
+	Me.receive(b, null)
+	if absf(float(Me.s.atk) - float(bare.atk) * 1.1) > 1.0 or not Me.has("nine") or float(Me.s.slash) != 1.2 or Me.d.gear.bag.size() != 1:
+		bad.append("wearing: %s" % str(Me.s))
+	Me.write()
+	Me.read()
+	Me.wear(0)
+	if absf(float(Me.s.atk) - float(bare.atk) * 1.05) > 1.0 or Me.has("nine") or Me.d.gear.bag.size() != 1 or int(Me.d.gear.bag[0].grade) != 4:
+		bad.append("changing: %s" % str(Me.d.gear))
+	Me.take_off("tassel")
+	if float(Me.s.atk) != float(bare.atk) or Me.d.gear.bag.size() != 2:
+		bad.append("taking off")
+	for i in 40:
+		Me.receive(Gear.make("tassel", 0, rng), null)
+	if Me.d.gear.bag.size() != Gear.FULL or not Me.d.gear.bag.any(func(q: Dictionary) -> bool: return int(q.grade) == 4):
+		bad.append("full bag kept %d and lost the best" % Me.d.gear.bag.size())
+	var x := int(Me.d.xp)
+	Me.melt(0)
+	if int(Me.d.xp) <= x or Me.d.gear.bag.size() != Gear.FULL - 1:
+		bad.append("melting")
+	for n in range(1, 30):
+		var w := Book.twists(n, 77)
+		if w.size() != (0 if n < 4 else (1 if n < 9 else (2 if n < 16 else 3))) or w != Book.twists(n, 77) or w.any(func(k: String) -> bool: return w.count(k) > 1):
+			bad.append("twists of %d: %s" % [n, str(w)])
+	for raw: Variant in [null, 3, {"on": 4, "bag": "x"}, {"on": {"tassel": {"slot": "robe"}}, "bag": [1, {}, {"slot": "jade", "grade": 2, "mods": {"nope": 3}}]}]:
+		if Gear.sound(raw) != Gear.empty():
+			bad.append("believed %s" % str(raw))
+	var wild := Gear.sound({"bag": [{"slot": "jade", "grade": 99, "mods": {"crit": 1e9}, "boon": "nope"}]})
+	if float(wild.bag[0].mods.crit) > 20.0 or int(wild.bag[0].grade) != 5 or wild.bag[0].boon != "":
+		bad.append("believed %s" % str(wild))
 	return bad
 
 

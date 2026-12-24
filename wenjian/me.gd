@@ -2,11 +2,12 @@ extends Node
 ## The player's own record: stage, 修为, what was chosen, what was done. Autoloaded as `Me`.
 
 const FILES := {"trial": "user://save.json", "tale": "user://tale.json"}      # 试剑 and the story are kept apart
-const FRESH := {"version": 1, "level": 0, "xp": 0, "boons": [], "trial": 0, "best": 0, "chapter": 1, "flags": {}, "bag": {}, "place": "", "volume": 0.8, "music": 0.7, "full": false}
+const FRESH := {"version": 1, "level": 0, "xp": 0, "boons": [], "trial": 0, "best": 0, "salt": 0, "chapter": 1, "flags": {}, "bag": {}, "gear": {"on": {}, "bag": []}, "place": "", "volume": 0.8, "music": 0.7, "full": false}
 const SHARED := ["volume", "music", "full"]
 
 var d: Dictionary = FRESH.duplicate(true)
 var s := {}                 # stats as they stand now
+var lent: Array = []        # boons that come with what he wears
 var next := {}              # what the next scene should open with
 var keep := true            # tests switch saving off
 var course := "trial"
@@ -57,11 +58,12 @@ func knows(move: String) -> bool:
 
 
 func has(boon: String) -> bool:
-	return boon in d.boons
+	return boon in d.boons or boon in lent
 
 
 func refresh() -> void:
 	s = Realm.stats(d.level)
+	lent = Gear.lent(d.gear.on)
 	if has("gold"):
 		s.hp = roundf(s.hp * 1.25)
 	if has("edge"):
@@ -79,6 +81,68 @@ func refresh() -> void:
 		s.hp = roundf(s.hp * 1.15)
 	if int(d.bag.get("knot", 0)) > 0:
 		s.hp = roundf(s.hp * 1.10)
+	var g := Gear.sum(d.gear.on)
+	s.hp = roundf(s.hp * (1.0 + g.hp / 100.0))
+	s.atk = roundf(s.atk * (1.0 + g.atk / 100.0))
+	s.guard += roundf(g.guard)
+	s.crit += g.crit / 100.0
+	s.crit_mul += g.crit_mul / 100.0
+	s.qi_regen *= 1.0 + g.regen / 100.0
+	s["speed"] = 1.0 + g.speed / 100.0
+	s["haste"] = 1.0 - g.haste / 100.0       # what is left of every wait
+	s["will"] = 1.0 + g.will / 100.0
+	s["leech"] = g.leech / 100.0
+	s["tough"] = 1.0 - g.tough / 100.0
+	for k: String in ["slash", "rain", "cleave", "array"]:
+		s[k] = 1.0 + g[k] / 100.0
+
+
+## Takes something up. An empty place is filled at once; a full bag melts the poorest thing in it.
+func receive(it: Dictionary, hud: Hud) -> void:
+	var word := ""
+	if not d.gear.on.has(it.slot):
+		d.gear.on[it.slot] = it
+		word = "已佩上"
+	else:
+		if d.gear.bag.size() >= Gear.FULL:
+			var worst := 0
+			for i in d.gear.bag.size():
+				if Gear.score(d.gear.bag[i]) < Gear.score(d.gear.bag[worst]):
+					worst = i
+			gain(Gear.MELT[d.gear.bag[worst].grade])
+			d.gear.bag.remove_at(worst)
+		d.gear.bag.append(it)
+		word = "C 行装"
+	refresh()
+	write()
+	if hud:
+		hud.got(it, word)
+
+
+## Puts on the carried thing at `i`; what was worn goes where it lay.
+func wear(i: int) -> void:
+	var it: Dictionary = d.gear.bag[i]
+	if d.gear.on.has(it.slot):
+		d.gear.bag[i] = d.gear.on[it.slot]
+	else:
+		d.gear.bag.remove_at(i)
+	d.gear.on[it.slot] = it
+	refresh()
+	write()
+
+
+func take_off(slot: String) -> void:
+	if d.gear.on.has(slot) and d.gear.bag.size() < Gear.FULL:
+		d.gear.bag.append(d.gear.on[slot])
+		d.gear.on.erase(slot)
+		refresh()
+		write()
+
+
+func melt(i: int) -> void:
+	gain(Gear.MELT[d.gear.bag[i].grade])
+	d.gear.bag.remove_at(i)
+	write()
 
 
 func gain(xp: int) -> void:
@@ -111,6 +175,7 @@ func begin_again() -> void:
 	var held := {"best": d.best, "volume": d.volume, "music": d.music, "full": d.full}
 	d = FRESH.duplicate(true)
 	d.merge(held, true)
+	d.salt = randi() % 1000000
 	refresh()
 	write()
 
@@ -151,6 +216,7 @@ static func sound(raw: Variant) -> Dictionary:
 			out[k] = v
 	out.level = clampi(out.level, 0, Realm.STAGES.size() - 1)
 	out.boons = out.boons.filter(func(b: Variant) -> bool: return b is String and Boons.ALL.has(b))
+	out.gear = Gear.sound(out.gear)
 	out.chapter = clampi(out.chapter, 1, Lore.CHAPTERS)
 	out.version = 1
 	return out

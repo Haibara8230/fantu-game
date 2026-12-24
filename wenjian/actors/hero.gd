@@ -127,7 +127,7 @@ func act(n: String) -> bool:
 	if not free:
 		qi -= float(m.get("cost", 0.0))
 	will -= float(m.get("will", 0.0))
-	cool[k] = float(m.get("cool", 0.0))
+	cool[k] = float(m.get("cool", 0.0)) * float(Me.s.haste)
 	move = m
 	_t = 0.0
 	_done = k == "dodge"
@@ -175,15 +175,17 @@ func _release() -> void:
 			if move.has("spin"):
 				fight.shake(0.05)
 				Fx.dust(world, position, 10, 1.2, 2.2)
-			if fight.sweep(move, facing) > 0:
+			var stroke := move.duplicate()
+			stroke.power = float(move.power) * float(Me.s.slash)
+			if fight.sweep(stroke, facing) > 0:
 				qi = minf(Me.s.qi, qi + float(move.gain))
 			_strokes += 1
 			if move.has("wave"):
 				var far := Me.has("wave")
-				_send(float(move.wave) * (1.5 if far else 1.0), 1.3 if far else 1.0, 1.6)
+				_send(float(move.wave) * (1.5 if far else 1.0) * float(Me.s.slash), 1.3 if far else 1.0, 1.6)
 			if Me.has("triple") and _strokes % 3 == 0:
 				for a: float in [-0.45, 0.0, 0.45]:
-					_send(0.6, 0.8, 1.0, false, a)
+					_send(0.6 * float(Me.s.slash), 0.8, 1.0, false, a)
 		"飞剑诀":
 			fight.snd.play("qi", -5.0)
 			var used: Array = []
@@ -192,7 +194,7 @@ func _release() -> void:
 				var s := FlySword.new()
 				s.fight = fight
 				s.heading = facing
-				s.power = move.power
+				s.power = float(move.power) * float(Me.s.rain)
 				s.push = move.push
 				s.again = 1 if Me.has("return") else 0
 				s.wait = 0.24 + i * 0.055
@@ -211,7 +213,7 @@ func _release() -> void:
 		"断岳":
 			fight.snd.play("boom", -4.0)
 			fight.shake(0.12)
-			_send(move.power, 1.75, move.push, true)
+			_send(float(move.power) * float(Me.s.cleave), 1.75, move.push, true)
 			if Me.has("split"):
 				for i in 3:
 					fight.crack(position + ahead * (1.6 + 1.5 * i), 0.18 + 0.16 * i)
@@ -222,6 +224,7 @@ func _release() -> void:
 			var s := SwordStorm.new()
 			s.fight = fight
 			s.move = move.duplicate()
+			s.move.power = float(move.power) * float(Me.s.array)
 			if Me.has("grand"):
 				s.move.radius = float(move.radius) * 1.3
 				s.move.count = int(move.count) + 12
@@ -347,7 +350,7 @@ func _process(delta: float) -> void:
 		body.rotation.x = lerpf(body.rotation.x, -1.45, 1.0 - exp(-delta * 4.0))
 		_sweep(delta)
 		return
-	qi = minf(Me.s.qi, qi + float(Me.s.qi_regen) * delta)
+	qi = minf(Me.s.qi, qi + float(Me.s.qi_regen) * (0.5 if fight.twist("dry") else 1.0) * delta)
 	if script_dir == Vector3.INF:
 		if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and busy <= 0.0:
 			act("slash")
@@ -362,7 +365,7 @@ func _process(delta: float) -> void:
 	_vel = move_toward(_vel, 1.0 if go else 0.0, delta * (7.0 if go else 9.0))
 	if go:
 		facing = lerp_angle(facing, atan2(d.x, d.z), 1.0 - exp(-delta * 13.0))
-	var step := Vector3(sin(facing), 0, cos(facing)) * SPEED * _vel * delta if hold <= 0.0 else Vector3.ZERO
+	var step := Vector3(sin(facing), 0, cos(facing)) * SPEED * float(Me.s.speed) * _vel * delta if hold <= 0.0 else Vector3.ZERO
 	step += slip * delta
 	slip = slip.move_toward(Vector3.ZERO, delta * (30.0 if move.get("clip", "") == "dodge" else 9.0))
 	var was := position
@@ -377,7 +380,7 @@ func _process(delta: float) -> void:
 		if _vel > 0.25:
 			if anim.current_animation != "run":
 				anim.play("run", 0.14)
-			anim.speed_scale = maxf(0.6, _vel)
+			anim.speed_scale = maxf(0.6, _vel) * float(Me.s.speed)
 			# a foot comes down twice in every round of the run
 			var foot := int((anim.current_animation_position / anim.current_animation_length + 0.12) * 2.0) % 2
 			if foot != _foot:

@@ -75,6 +75,12 @@ static func settle(id: String) -> Array[String]:
 		Me.d.flags[f] = true
 	if "mended" in n.get("set", []):
 		out.append("问尘　攻击加一成五")
+	if n.has("gear"):
+		var rng := RandomNumberGenerator.new()
+		rng.randomize()
+		var it := Gear.found(float(n.gear[0]), int(n.gear[1]), rng)
+		Me.receive(it, null)
+		out.append("得到　%s（%s）" % [Gear.title(it), Boons.GRADE[it.grade]])
 	var b: String = n.get("boon", "")
 	if b == "heart":
 		b = heart()

@@ -20,6 +20,7 @@ var _title_t := 99.0
 var _end := 0               # 0 none, 1 won, 2 lost
 var _end_t := 0.0
 var _close: Array = []
+var _got: Array = []        # [item, word, age]
 var _hurt := 0.0
 
 
@@ -50,6 +51,11 @@ func _row(at: Vector3) -> int:
 
 func word(at: Vector3, s: String) -> void:
 	_nums.append([at, s, Color(0.55, 0.95, 1.0), 38.0, 0.0, 0.0, _row(at)])
+
+
+## Something new to wear, shown for a while at the right edge.
+func got(it: Dictionary, how: String) -> void:
+	_got.append([it, how, 0.0])
 
 
 func say(s: String) -> void:
@@ -114,6 +120,9 @@ func _process(delta: float) -> void:
 	_hurt = move_toward(_hurt, 0.0, real * 2.2)
 	for n: Array in _nums:
 		n[4] += real
+	for q: Array in _got:
+		q[2] += real
+	_got = _got.filter(func(q: Array) -> bool: return q[2] < 4.5)
 	_nums = _nums.filter(func(n: Array) -> bool: return n[4] < 0.95)
 	queue_redraw()
 
@@ -149,7 +158,7 @@ func _bar(at: Vector2, size: Vector2, v: float, late: float, c: Color) -> void:
 
 
 func _draw() -> void:
-	if clean or fight.state == "still":
+	if clean or fight.state == "still" or fight.world.menu.page == "self":
 		return
 	var h := fight.hero
 	var cam := get_viewport().get_camera_3d()
@@ -174,6 +183,8 @@ func _draw() -> void:
 		_text(n[1], p, n[3] * grow, Color(n[2], 1.0 - smoothstep(0.62, 1.0, u)))
 	if fight.world.talk.busy():
 		return
+	_found(full)
+	_twists(full)
 	_self(h)
 	if not fight.world.peace and not fight.world.talk.busy():
 		_skills(h, full)
@@ -195,6 +206,36 @@ func _draw() -> void:
 			_glyph(_title[i], Vector2(full.x * 0.5 + (i - (_title.length() - 1) / 2.0) * (124.0 + _title_t * 14.0), full.y * 0.24), 128, Color(0.86, 0.98, 1.0, a))
 	if _end > 0:
 		_over(full)
+
+
+## What is different about this trial, under the top edge.
+func _twists(full: Vector2) -> void:
+	var ids: Array = fight.plan.get("twists", [])
+	for i in ids.size():
+		var q: Array = Book.TWISTS[ids[i]]
+		var fresh := 1.0 - smoothstep(2.0, 5.0, fight.clock)
+		var p := Vector2(full.x - 60.0, 60.0 + i * 44.0)
+		var l := _font.get_string_size(q[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x
+		draw_polygon(PackedVector2Array([Vector2(p.x - l - 190, p.y - 20), Vector2(full.x, p.y - 20), Vector2(full.x, p.y + 20), Vector2(p.x - l - 190, p.y + 20)]), PackedColorArray([Color(0, 0, 0, 0), Color(0.02, 0.03, 0.04, 0.62), Color(0.02, 0.03, 0.04, 0.62), Color(0, 0, 0, 0)]))
+		_text(q[1], Vector2(p.x - l, p.y), 20, PALE, false)
+		_text(q[0], Vector2(p.x - l - 68, p.y), 24, Color(0.95, 0.45, 0.35).lerp(Color.WHITE, 0.5 * fresh), false)
+
+
+func _found(full: Vector2) -> void:
+	for i in _got.size():
+		var it: Dictionary = _got[i][0]
+		var u: float = _got[i][2]
+		var a := smoothstep(0.0, 0.25, u) * (1.0 - smoothstep(3.9, 4.5, u))
+		var p := Vector2(full.x - 400.0 + 60.0 * (1.0 - smoothstep(0.0, 0.3, u)), full.y * 0.46 + i * 96.0)
+		var c: Color = Boons.TINT[it.grade]
+		draw_polygon(PackedVector2Array([p, p + Vector2(420, 0), p + Vector2(420, 84), p + Vector2(0, 84)]), PackedColorArray([Color(0.02, 0.03, 0.04, 0.85 * a), Color(0.02, 0.03, 0.04, 0.55 * a), Color(0.02, 0.03, 0.04, 0.55 * a), Color(0.02, 0.03, 0.04, 0.85 * a)]))
+		var n := "%s%d" % [it.slot, Gear.tier(it)]
+		if not _tex.has(n):
+			_tex[n] = load("res://ui/gear/%s.jpg" % n)
+		draw_texture_rect(_tex[n], Rect2(p + Vector2(6, 6), Vector2(72, 72)), false, Color(1, 1, 1, a))
+		draw_rect(Rect2(p + Vector2(6, 6), Vector2(72, 72)), Color(c, a), false, 2.0)
+		_text(Gear.title(it), p + Vector2(94, 28), 25, Color(c.lerp(Color.WHITE, 0.2), a), false)
+		_text("%s　%s" % [Boons.GRADE[it.grade], _got[i][1]], p + Vector2(94, 60), 18, Color(PALE, 0.75 * a), false)
 
 
 func _self(h: Hero) -> void:
