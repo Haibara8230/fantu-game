@@ -51,6 +51,9 @@ var breakthrough_failures := 0
 # Everyday options of anyone (people.gd, bonds.gd): not what a storyline asks.
 const EVERYDAY := ["talk", "gift", "help", "companion", "consult", "disciple", "instruct", "invite_help", "invite_spar", "sworn", "teach", "inspect", "trade", "threaten", "rob", "debate"]
 var stuck := 0
+# The check of the saves on the way (_do).
+var done := 0
+var reader: Session = null
 var last_result := ""
 # Appointments already kept ("event:day" of the window's opening).
 var kept := {}
@@ -238,6 +241,14 @@ func _do(kind: String, label: String, result: String) -> String:
 	last_label = label
 	_charge(kind)
 	_say(label, result)
+	# Every so often: could this be saved and read back?
+	done += 1
+	if done % 12 == 0:
+		if reader == null:
+			reader = Session.new()
+		if not reader.restore(JSON.parse_string(JSON.stringify(s.snapshot()))):
+			print("SCRIPT ERROR: a save made after %s cannot be read back" % label)
+			FileAccess.open("res://.tmp/unsaved_%s.json" % label, FileAccess.WRITE).store_string(JSON.stringify(s.snapshot()))
 	stuck = stuck + 1 if result == last_result else 0
 	last_result = result
 	return result

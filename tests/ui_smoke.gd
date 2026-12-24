@@ -773,8 +773,7 @@ func _run() -> void:
 	main.scene_step = 0
 	main.render()
 	main.scene_skip()
-	for frame: int in 4:
-		await process_frame
+	await create_timer(0.4).timeout
 	check(main.center.size.y <= main.center.get_parent().size.y + 1.0 and main.window.offset_top < main._telling_top, "a scene's box grows until every choice shows")
 	main.session.pending_event = {}
 	main.render()
@@ -1272,6 +1271,16 @@ func _run() -> void:
 	main.render()
 	main.scene_step = main.session.Events.scene(main.session).size()
 	main.render()
+	main.scene_step = 0
+	main.motion_enabled = true
+	main.render()
+	var spoken: float = main.window.offset_top
+	main.scene_skip()
+	check(is_equal_approx(main.window.offset_top, spoken), "the choices unroll from where the scene was told")
+	await create_timer(0.5).timeout
+	var unrolled: float = main.window.offset_top
+	main.render()
+	check(unrolled < spoken - 40.0 and is_equal_approx(main.window.offset_top, unrolled), "and come to rest at their full height")
 	check(_texts(main.center, "Label").contains("「独眼」韩青把那碗满的往你这边推了推") and _button("交出 %d 灵石" % main.session.Feuds.pay(main.session)) != null, "the ambush names the avenger and the price of peace")
 	main.choose("slip")
 	check(main.session.pending_event.is_empty() and main.session.journal_lines().any(func(line: String) -> bool: return line.contains("「独眼」韩青追到坡边")), "the choice is told in their name")

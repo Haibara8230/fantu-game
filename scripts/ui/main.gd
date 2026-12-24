@@ -638,6 +638,9 @@ func _arrange(screen: String) -> void:
 				if ceremony.is_empty() and session.ended.is_empty():
 					var choices: int = session.pending_definition().get("choices", []).size() if not session.pending_event.is_empty() else 1
 					var height := clampf(170.0 + ceilf(float(text.length()) / 48.0) * 28.0 + choices * 64.0, 330.0, size.y - 120.0)
+					# Line by line it needs no more than a scene with its own picture does; what it is about stands taller.
+					if _telling_scene():
+						height = 280.0
 					# No illustration of its own: it is told over the place it happens in, never over black.
 					var prop: Dictionary = EventView.thing(session) if story.is_empty() else {}
 					backdrop.texture = ArtLibrary.texture(ArtLibrary.fullscreen_location_path(str(session.player.location)) if prop.is_empty() else ArtLibrary.prop_ground(prop))
@@ -736,7 +739,24 @@ func _fit_telling() -> void:
 	if _telling_top == 0.0:
 		return
 	var room: float = center.get_parent().size.y - (_telling_top - window.offset_top)
-	window.offset_top = clampf(_telling_top - ceilf(maxf(0.0, center.get_combined_minimum_size().y - room)), 120.0 - size.y, _telling_top)
+	var top := clampf(_telling_top - ceilf(maxf(0.0, center.get_combined_minimum_size().y - room)), 120.0 - size.y, _telling_top)
+	window.offset_top = lerpf(maxf(top, _unrolled_from), top, _unrolled)
+
+# How far the scroll has unrolled (0 to 1) from where its upper edge was while the scene was played.
+var _unrolled := 1.0
+var _unrolled_from := 0.0
+
+## The scene played, its choices need more of the scroll: it unrolls, rather than jump.
+func _unroll(from: float) -> void:
+	if not motion_enabled or _telling_top == 0.0 or not is_inside_tree():
+		return
+	_unrolled_from = from
+	_unroll_to(0.0)
+	create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT).tween_method(_unroll_to, 0.0, 1.0, 0.24)
+
+func _unroll_to(part: float) -> void:
+	_unrolled = part
+	_fit_telling()
 
 func _place_window(left: float, right: float, top: float, bottom: float, side: float = 0.0) -> void:
 	window.anchor_left = left
@@ -1461,17 +1481,22 @@ func close_person() -> void:
 ## On to the scene's next line, or past them all to its choice.
 func scene_on() -> void:
 	var was := _telling_art()
+	var top := window.offset_top
 	scene_step += 1
 	audio.cue("page")
 	render()
+	if not _telling_scene():
+		_unroll(top)
 	# Moved elsewhere by a line of the scene: the new picture comes up out of the dark.
 	if motion_enabled and _telling_art() != was:
 		backdrop.modulate = Color(0.06, 0.08, 0.12)
 		create_tween().tween_property(backdrop, "modulate", Color.WHITE, 0.7)
 
 func scene_skip() -> void:
+	var top := window.offset_top
 	scene_step = scene_lines().size()
 	render()
+	_unroll(top)
 
 ## The lines played out before what is on the scroll is told to its end: those of a moment that needed no choice
 ## (_stage_story), else the pending event's.
