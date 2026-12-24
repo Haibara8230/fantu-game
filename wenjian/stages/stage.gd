@@ -27,7 +27,7 @@ var peace := false          # a place where swords stay sheathed
 var gleam := 1.0            # how strongly the ground answers sudden lights; snow answers too well
 var tread := "step"         # the sound of a foot here
 var place := ""             # name shown on arrival
-const GROWN := ["snowfir", "snowrock", "bamboo", "sgate", "slamp", "hall", "tower", "dummy", "fir", "fir2", "dead", "fern", "boulder", "log", "bones", "willow", "wood", "hbloom", "hbeds", "hhall", "hbooks", "hdry", "hjar", "htable", "hpile"]      # never metal, never polished
+const GROWN := ["snowfir", "snowrock", "bamboo", "sgate", "slamp", "hall", "tower", "dummy", "fir", "fir2", "dead", "maple", "maple2", "hillgod", "fern", "boulder", "log", "bones", "willow", "wood", "hbloom", "hbeds", "hhall", "hbooks", "hdry", "hjar", "htable", "hpile"]      # never metal, never polished
 
 var _veil: ColorRect
 var _screens: Array = []    # tall things that may hide the hero: mesh, place, half width, height
@@ -52,6 +52,7 @@ func _ready() -> void:
 	fight = Fight.new()
 	fight.world = self
 	fight.snd = Snd.new()
+	fight.snd.place = (get_script() as Script).resource_path.get_file().get_basename()
 	fight.hud = Hud.new()
 	fight.hud.fight = fight
 	hero = Hero.new()

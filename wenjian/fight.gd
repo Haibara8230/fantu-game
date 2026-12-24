@@ -174,6 +174,7 @@ func spawn(kind: String, at: Vector3) -> Foe:
 	foes.append(f)
 	if f.data.get("boss", false):
 		hud.boss = f
+		snd.lord(kind)
 	if kind == "elder":
 		Fx.burst(world, f.chest(), Color(1.8, 0.10, 0.06), 60, 4.0, 0.9, 0.10, Vector3.UP, 180, 1.0)
 	return f

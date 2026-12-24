@@ -55,7 +55,7 @@ func _dress() -> void:
 			["mid", Vector2(box.get_center().x, box.get_center().z)], ["turn", KINDS[kind][1]], ["four", 1.0 if KINDS[kind][4] else 0.0], ["hip", KINDS[kind][5]], ["arm", 9.0]]:
 		_mat.set_shader_parameter(q[0], q[1])
 	if kind == "dog":
-		_mat.set_shader_parameter("tint", Color(0.72, 0.60, 0.50))
+		_mat.set_shader_parameter("tint", Color(0.80, 0.78, 0.74))
 	var k: float = KINDS[kind][0] / box.size.y
 	_mesh = MeshInstance3D.new()
 	_mesh.mesh = from.mesh

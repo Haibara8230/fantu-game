@@ -10,6 +10,7 @@ uniform vec3 wet = vec3(0.42, 0.45, 0.48);
 uniform vec3 crag : source_color = vec3(0.62, 0.64, 0.68);     // colour of that bare rock
 uniform float meadow = 0.0;                     // 1: short grass instead of snow
 uniform float mud = 0.0;                        // 1: where people walk there is wet earth, not stone
+uniform float track = 0.0;                      // 1: paving down the middle of that wet earth, where COLOR.b says so
 uniform float combed = 0.0;                     // 1: ridges left by the wind
 uniform float rocky = 0.0;                      // 1: steep ground is bare rock, painted from the side
 varying vec3 wp;
@@ -51,7 +52,7 @@ void fragment() {
 	// long low ridges where the wind has combed the snow
 	float w0 = texture(noise, p * vec2(0.10, 0.42) + 0.3).r, w1 = texture(noise, (p + vec2(0.0, 0.10)) * vec2(0.10, 0.42) + 0.3).r;
 	sn = normalize(sn + vec3(0.0, (w0 - w1) * 3.2 * combed, 0.0));
-	vec3 nn = normalize(mix(sn, pn, bare));
+	vec3 nn = normalize(mix(sn, pn, max(bare, track * smoothstep(0.40, 0.58, COLOR.b + (n - 0.5) * 0.75 - joint * 0.25))));
 	NORMAL_MAP = vec3(nn.x * 0.5 + 0.5, nn.y * 0.5 + 0.5, nn.z * 0.5 + 0.5);
 	vec3 s = snow * (0.93 + 0.14 * c) * mix(1.0, 0.80 + 0.40 * w0, combed * 0.6) * mix(vec3(1.0), vec3(0.76, 0.80, 0.86), slush);
 	if (meadow > 0.5) {
@@ -64,7 +65,8 @@ void fragment() {
 		s = mix(g, vec3(0.17, 0.125, 0.08), smoothstep(0.18, 0.46, COLOR.r + (n - 0.5) * 0.3) * 0.75 * (1.0 - mud));     // trodden to earth beside the path
 	}
 	float soak = mud * smoothstep(0.10, 0.24, COLOR.r + (n - 0.5) * 0.22);
-	bare *= 1.0 - mud;
+	float laid = track * smoothstep(0.40, 0.58, COLOR.b + (n - 0.5) * 0.75 - joint * 0.25);
+	bare = mix(bare * (1.0 - mud), 1.0, laid);
 	slush = mix(slush, soak, mud);
 	s = mix(s, vec3(0.112, 0.078, 0.050) * (0.45 + 0.75 * texture(noise, p * vec2(0.23, 0.9)).r + 0.45 * texture(noise, p * vec2(1.7, 3.1) + 0.4).r) * mix(1.0, 0.66, smoothstep(0.26, 0.36, COLOR.r)), soak);
 	ALBEDO = mix(s, st * wet * 1.7, bare) * mix(1.0, 0.72, COLOR.g);

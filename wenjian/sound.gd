@@ -4,6 +4,16 @@ extends Node
 
 const TAKES := {"whoosh": ["whoosh0", "whoosh1", "whoosh2"], "clang": ["clang0", "clang1", "clang2"], "hit": ["hit0", "hit1", "hit2"], "step": ["step0", "step1", "step2", "step3"], "snow": ["snow0", "snow1", "snow2", "snow3"], "leaf": ["leaf0", "leaf1", "leaf2", "leaf3"]}
 
+## What is played in each place: while it is quiet, and when blades are out. A piece that is not there yet gives way to the old one.
+const SCORE := {
+	"town": ["town", "battle"], "wood": ["wood", "fight2"], "terrace": ["calm", "battle"],
+	"pass": ["snow", "fight2"], "yard": ["snow", "battle"], "pool": ["snow", "fight2"],
+	"cliff": ["ash", "fight2"], "lamps": ["ash", "battle"], "peak": ["ash", "fight2"],
+	"home": ["ghost", "fight2"], "ferry": ["ghost", "battle"], "hold": ["home", "battle"],
+	"tea": ["wood", "battle"], "salt": ["salt", "fight2"], "heaven": ["salt", "fight2"]}
+const LORDS := {"zu": "founder", "xie": "founder", "seam": "founder"}        # the rest share one piece
+
+var place := ""
 var _lib := {}
 var _pool: Array[AudioStreamPlayer] = []
 var _music: AudioStreamPlayer
@@ -56,7 +66,9 @@ func play(n: String, db := 0.0, pitch := 1.0) -> void:
 			return
 
 
+## `n`: "calm", "battle", "boss" or the name of a piece.
 func music(n: String, db := -11.0) -> void:
+	n = _piece(n)
 	if _music.get_meta("n", "") == n:
 		return
 	_music.set_meta("n", n)
@@ -64,6 +76,19 @@ func music(n: String, db := -11.0) -> void:
 	if _music.playing:
 		t.tween_property(_music, "volume_db", -50.0, 0.8)
 	t.tween_callback(func() -> void: _loop(_music, n, db) if n != "" else _music.stop())
+
+
+func _piece(n: String) -> String:
+	var k := ["calm", "battle"].find(n)
+	var want: String = SCORE[place][k] if k >= 0 and SCORE.has(place) else n
+	if want == "" or _find(want) != null:
+		return want
+	return "calm" if n == "calm" else "battle"
+
+
+## The music for a lord.
+func lord(kind: String) -> void:
+	music(LORDS.get(kind, "boss"))
 
 
 ## A second layer under the wind: river, insects.

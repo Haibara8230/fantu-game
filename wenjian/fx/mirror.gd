@@ -8,6 +8,8 @@ const WATER := 1 << 19
 var _eye: Camera3D
 var _world: Node3D
 var _level := 0.0
+var only_near := Vector3.INF     # the water is small: look only while the camera's middle is close to it
+var reach := 15.0
 
 
 ## `level`: how high the water lies.
@@ -41,6 +43,12 @@ func _process(_delta: float) -> void:
 	var c := _world.get_viewport().get_camera_3d()
 	if c == null:
 		return
+	if only_near != Vector3.INF:
+		var f: Vector3 = _world.focus
+		var on := Vector2(f.x - only_near.x, f.z - only_near.z).length() < reach
+		render_target_update_mode = SubViewport.UPDATE_ALWAYS if on else SubViewport.UPDATE_DISABLED
+		if not on:
+			return
 	var full := Vector2(_world.get_viewport().get_visible_rect().size)
 	var s := Vector2i(full * float(get_meta("share")))
 	if size != s:

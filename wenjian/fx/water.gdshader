@@ -7,6 +7,7 @@ uniform vec3 sky : source_color = vec3(0.24, 0.28, 0.40);
 uniform vec3 glow : source_color = vec3(0.85, 0.42, 0.22);
 uniform vec2 flow = vec2(0.020, 0.004);
 uniform float chop = 1.0;
+uniform float rill = 0.0;                                                      // 1: a brook running down a slope; COLOR.r = how white
 uniform sampler2D glass : source_color, filter_linear, repeat_disable;         // what a camera under the water sees (see Mirror)
 uniform float clear = 0.0;                                                     // 1 where there is such a camera
 varying vec3 wp;
@@ -32,5 +33,12 @@ void fragment() {
 	EMISSION = mix(EMISSION, m.rgb * (0.42 + 0.58 * f), clamp(m.a, 0.0, 1.0) * 0.9);
 	ROUGHNESS = 0.07;
 	SPECULAR = 0.65;
+	if (rill > 0.5) {
+		float s = texture(noise, vec2(p.x * 1.3 + c * 0.9, p.y * 0.34 - TIME * 0.30)).r * 0.45 + texture(noise, vec2(p.x * 3.1 + c, p.y * 0.90 - TIME * 0.62)).r * 0.55;
+		float w = smoothstep(0.62 - 0.40 * COLOR.r, 0.95 - 0.38 * COLOR.r, s) * (0.10 + 0.72 * COLOR.r);
+		ALBEDO = mix(ALBEDO, vec3(0.36, 0.47, 0.56), w);
+		EMISSION = mix(EMISSION, vec3(0.05, 0.085, 0.115), w);
+		ROUGHNESS = mix(0.07, 0.7, w);
+	}
 	METALLIC = 0.0;
 }

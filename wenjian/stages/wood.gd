@@ -9,7 +9,11 @@ const PACKS := [
 	{"flag": "wood_c", "hp": 1.35, "atk": 1.3, "x": 15.8, "say": "狼王。它一直在这儿等。", "foes": ["alpha", "wolf", "wolf"], "at": [Vector2(22.5, -2.6), Vector2(20.0, -5.6), Vector2(21.0, 2.4)]},
 ]
 
+## Red maples by the way: x, z, height, turn, model.
+const MAPLES := [[-20.4, -3.2, 5.6, 40.0, "maple"], [-9.6, -6.6, 6.2, 200.0, "maple"], [-1.0, -2.6, 5.0, 100.0, "maple2"], [7.9, -6.4, 6.4, 310.0, "maple"], [14.4, -3.6, 5.4, 20.0, "maple2"], [21.0, -7.6, 6.4, 150.0, "maple"]]
+
 var _on := {}
+var _lanterns: Array = []
 
 
 func _build() -> void:
@@ -18,10 +22,11 @@ func _build() -> void:
 	cam_dist = 18.5
 	_light()
 	_earth()
-	_road()
 	_trees()
 	_temple()
 	_low()
+	_brook()
+	_leaves()
 	hero.position = ground.to_global(Vector3(-23.0, 0, 0.8))
 
 
@@ -120,14 +125,27 @@ func inside(p: Vector3) -> Vector3:
 	return ground.to_global(l)
 
 
+## Where the brook runs at this z, and how high its bed lies: a fall up on the hill, then level across the way, then down.
+func _bed(z: float) -> Vector2:
+	var y := 0.0
+	if z < -1.2:
+		y = (-1.2 - z) * 0.07
+		y += smoothstep(-5.0, -5.5, z) * 1.25 + smoothstep(-8.6, -9.2, z) * 1.1
+	elif z > 3.4:
+		y = -(z - 3.4) * 0.40
+	return Vector2(11.5 + 0.75 * sin(z * 0.46 + 0.4), y)
+
+
 func _rise(x: float, z: float) -> float:
 	var q := _near_way(x, z)
 	var d := Vector2(x - q.x, z - q.y).length() - q.z
-	if d <= 0.0:
-		return 0.0
-	var up := smoothstep(-0.5, 0.5, (q.y - z) / maxf(q.z, 1.0))
-	var k := smoothstep(0.0, 1.6, d) * d
-	return lerpf(-0.62 * k, 0.42 * k, up) + 0.16 * smoothstep(0.0, 1.2, d) * (sin(x * 1.3 + z * 0.7) + sin(z * 1.9 - x * 0.6))
+	var h := 0.0
+	if d > 0.0:
+		var up := smoothstep(-0.5, 0.5, (q.y - z) / maxf(q.z, 1.0))
+		var k := smoothstep(0.0, 1.6, d) * d
+		h = lerpf(-0.62 * k, 0.42 * k, up) + 0.16 * smoothstep(0.0, 1.2, d) * (sin(x * 1.3 + z * 0.7) + sin(z * 1.9 - x * 0.6))
+	var b := _bed(z)
+	return lerpf(h, b.y - 0.50, smoothstep(1.75, 0.85, absf(x - b.x)))
 
 
 func _look() -> Vector3:
@@ -137,33 +155,39 @@ func _look() -> Vector3:
 
 func _light() -> void:
 	_sky()
-	env.background_color = Color(0.030, 0.045, 0.062)
-	env.ambient_light_color = Color(0.40, 0.52, 0.66)
-	env.ambient_light_energy = 0.42
-	env.fog_light_color = Color(0.050, 0.080, 0.105)
-	env.fog_density = 0.0025
-	env.fog_height = -1.2
-	env.fog_height_density = 0.16
-	env.volumetric_fog_density = 0.008
-	env.volumetric_fog_anisotropy = 0.5
+	env.background_color = Color(0.022, 0.036, 0.056)
+	env.ambient_light_color = Color(0.34, 0.50, 0.72)
+	env.ambient_light_energy = 0.40
+	env.fog_light_color = Color(0.040, 0.075, 0.110)
+	env.fog_density = 0.0030
+	env.fog_height = -0.9
+	env.fog_height_density = 0.22
+	env.volumetric_fog_density = 0.020
+	env.volumetric_fog_anisotropy = 0.62
+	env.adjustment_contrast = 1.10
+	env.adjustment_saturation = 1.16
 	# the moon stands on the camera's side: the trees show their faces and throw their shadows uphill
-	sun(Vector3(-8.0, 9.0, 4.2), Color(0.82, 0.91, 1.0), 2.5, true)
-	sun(Vector3(5, 7, 9), Color(0.50, 0.68, 0.95), 0.50)
-	sun(Vector3(-5, 6, 8), Color(0.92, 0.96, 1.0), 0.85, false, 2)
+	sun(Vector3(-8.0, 9.0, 4.2), Color(0.74, 0.88, 1.0), 2.3, true)
+	sun(Vector3(5, 7, 9), Color(0.42, 0.62, 0.95), 0.40)
+	sun(Vector3(-5, 6, 8), Color(0.92, 0.96, 1.0), 0.80, false, 2)
 
 
+## Moss and grass on the slopes, wet needles where people walk, and what is left of an old paved road down the middle.
 func _earth() -> void:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var nx := 150
-	var nz := 84
-	var s := 0.5
+	var nx := 190
+	var nz := 105
+	var s := 0.4
 	for i in nx + 1:
 		for k in nz + 1:
 			var x := (i - nx / 2) * s
-			var z := (k - 52) * s
+			var z := (k - 65) * s
 			var d := _off(x, z)
-			st.set_color(Color(1.0 - smoothstep(-1.3, 0.5, d), smoothstep(1.0, 6.0, d) * 0.7, 0))
+			var b := absf(x - _bed(z).x)
+			var trod := (1.0 - smoothstep(-1.6, 0.4, d)) * 0.40
+			var laid := smoothstep(1.9, 0.5, _aside(x, z)) * (0.72 + 0.28 * sin(x * 0.7) * sin(x * 0.31 + 1.0)) * smoothstep(1.1, 1.6, b)
+			st.set_color(Color(maxf(trod, 0.30 * smoothstep(1.7, 1.0, b)), clampf(smoothstep(1.5, 7.0, d) * 0.9, 0.0, 0.9), laid))
 			st.add_vertex(Vector3(x, _rise(x, z), z))
 	for i in nx:
 		for k in nz:
@@ -172,39 +196,136 @@ func _earth() -> void:
 				st.add_index(q)
 	st.generate_normals()
 	var m := ShaderMaterial.new()
-	m.shader = load("res://fx/earth.gdshader")
-	m.set_shader_parameter("col", _tex("litter_c.jpg"))
-	m.set_shader_parameter("bumps", _tex("litter_n.jpg"))
-	m.set_shader_parameter("noise", _tex("cloud.png"))
+	m.shader = load("res://fx/snow.gdshader")
+	for q: Array in [["noise", _tex("cloud.png")], ["pave", _tex("pave_c.jpg")], ["pave_n", _tex("pave_n.jpg")], ["snow", Color(0.105, 0.165, 0.085)],
+			["wet", Vector3(0.40, 0.41, 0.40)], ["meadow", 1.0], ["mud", 1.0], ["track", 1.0]]:
+		m.set_shader_parameter(q[0], q[1])
 	var mi := MeshInstance3D.new()
 	mi.mesh = st.commit()
 	mi.material_override = m
 	ground.add_child(mi)
 
 
-## An old road: slabs half sunk, some gone, moss where nobody steps any more.
-func _road() -> void:
+## Metres from the middle line of the way.
+func _aside(x: float, z: float) -> float:
+	var q := _near_way(x, z)
+	return Vector2(x - q.x, z - q.y).length()
+
+
+func _brook() -> void:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var n := 110
+	for i in n + 1:
+		var z := -15.0 + i * 0.22
+		var b := _bed(z)
+		var fall := clampf((_bed(z - 0.2).y - _bed(z + 0.2).y) * 1.1, 0.0, 1.0)
+		for k in 5:
+			st.set_color(Color(maxf(fall, 0.34 * maxf(0.0, absf(k - 2.0) - 1.0)), 0, 0))
+			st.set_normal(Vector3.UP)
+			st.add_vertex(Vector3(b.x + (k - 2) * 0.75, b.y - 0.17, z))
+	for i in n:
+		for k in 4:
+			var a := i * 5 + k
+			for q: int in [a, a + 1, a + 5, a + 1, a + 6, a + 5]:
+				st.add_index(q)
+	var m := MeshInstance3D.new()
+	m.mesh = st.commit()
+	var s := ShaderMaterial.new()
+	s.shader = load("res://fx/water.gdshader")
+	for q: Array in [["noise", _tex("cloud.png")], ["deep", Color(0.018, 0.045, 0.055)], ["sky", Color(0.10, 0.17, 0.27)], ["glow", Color(0.60, 0.72, 0.90)], ["flow", Vector2(0.0, -0.10)], ["chop", 1.4], ["rill", 1.0]]:
+		s.set_shader_parameter(q[0], q[1])
+	m.material_override = s
+	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	m.layers = Mirror.WATER
+	ground.add_child(m)
+	Mirror.under(self, s, -0.17, 0.4).only_near = ground.to_global(Vector3(11.4, 0, 0))
+	# three flat stones to cross by
+	var a := stone(Color(0.66, 0.67, 0.66), 0.5)
+	for q: Array in [[-0.95, 0.10, 0.62], [-0.05, -0.12, 0.74], [0.86, 0.08, 0.60]]:
+		var o := _near_way(11.4 + q[0], 1.0)
+		var b := block(Vector3(0.74, 0.44, 1.5 * q[2] + 0.3), Vector3(11.4 + q[0], -0.21, o.y + q[1]), a, null, 0.08)
+		b.rotation.y = q[1] * 1.2
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 5
+	for i in 26:
+		var z := rng.randf_range(-9.6, 6.0)
+		if absf(z - 0.9) < 2.3:
+			continue
+		var side := -1.0 if i % 2 else 1.0
+		var b := _bed(z)
+		var x := b.x + side * rng.randf_range(1.05, 1.5)
+		prop("boulder", Vector3(x, b.y - 0.35, z), rng.randf_range(0.5, 1.15), rng.randf_range(0, 360), Color(0.62, 0.68, 0.70))
+	motes(Vector3(_bed(-5.0).x, 0.6, -4.9), Color(0.10, 0.14, 0.18), 26, 2.2, 0.9, Vector2(0.1, 0.5), 0.5)
+
+
+## Leaves on the ground under the maples, and some on their way down.
+func _leaves() -> void:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var tips := [Vector2(0, 0.062), Vector2(0.016, 0.018), Vector2(0.056, 0.026), Vector2(0.024, -0.008), Vector2(0.034, -0.040), Vector2(0.0, -0.022), Vector2(-0.034, -0.040), Vector2(-0.024, -0.008), Vector2(-0.056, 0.026), Vector2(-0.016, 0.018)]
+	for i in tips.size():
+		for v: Vector2 in [Vector2.ZERO, tips[(i + 1) % tips.size()], tips[i]]:
+			st.set_normal(Vector3.UP)
+			st.add_vertex(Vector3(v.x, 0, v.y))
+	var q := st.commit()
+	var m := StandardMaterial3D.new()
+	m.vertex_color_use_as_albedo = true
+	m.roughness = 0.85
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	q.surface_set_material(0, m)
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_colors = true
+	mm.mesh = q
+	var per := 230
+	mm.instance_count = per * MAPLES.size()
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 12
-	var mats := [stone(Color(0.86, 0.80, 0.68), 0.5), stone(Color(0.70, 0.66, 0.56), 0.5), stone(Color(0.58, 0.62, 0.44), 0.5)]
-	for i in WAY.size() - 1:
-		var a := Vector2(WAY[i].x, WAY[i].y)
-		var b := Vector2(WAY[i + 1].x, WAY[i + 1].y)
-		var dir := (b - a).normalized()
-		var side := Vector2(-dir.y, dir.x)
-		var s := 0.0
-		while s < a.distance_to(b):
-			var deep := rng.randf_range(0.52, 0.80)
-			var x := -1.15 + rng.randf_range(-0.2, 0.2)
-			while x < 1.05:
-				var wide := rng.randf_range(0.55, 1.05)
-				var o := a + dir * (s + deep * 0.5) + side * (x + wide * 0.5)
-				if rng.randf() < 0.80 - 0.25 * absf(x + wide * 0.5):
-					var q := block(Vector3(deep - 0.05, 0.16, wide - 0.05), Vector3(o.x, -0.066 + rng.randf_range(-0.022, 0.012), o.y), mats[rng.randi() % 3], null, 0.035)
-					q.rotation = Vector3(rng.randfn(0, 0.018), -dir.angle() + rng.randfn(0, 0.035), rng.randfn(0, 0.018))
-					q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-				x += wide
-			s += deep
+	for i in mm.instance_count:
+		var t: Array = MAPLES[i / per]
+		var x: float = t[0] + rng.randfn(0.6, 2.2)
+		var z: float = t[1] + rng.randfn(1.4, 1.9)
+		mm.set_instance_transform(i, Transform3D(Basis.from_euler(Vector3(rng.randf_range(-0.3, 0.3), rng.randf() * TAU, 0)), Vector3(x, _rise(x, z) + 0.03, z)))
+		mm.set_instance_color(i, Color(0.20, 0.022, 0.014).lerp(Color(0.34, 0.085, 0.020), rng.randf() * rng.randf()))
+	var mi := MultiMeshInstance3D.new()
+	mi.multimesh = mm
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	ground.add_child(mi)
+	var p := GPUParticles3D.new()
+	var pm := ParticleProcessMaterial.new()
+	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+	pm.emission_box_extents = Vector3(25, 0.8, 4.0)
+	pm.direction = Vector3(0.4, -1, 0.15)
+	pm.spread = 14.0
+	pm.initial_velocity_min = 0.45
+	pm.initial_velocity_max = 0.85
+	pm.gravity = Vector3.ZERO
+	pm.angle_max = 360.0
+	pm.angular_velocity_min = -130.0
+	pm.angular_velocity_max = 130.0
+	pm.turbulence_enabled = true
+	pm.turbulence_noise_strength = 0.8
+	pm.turbulence_noise_scale = 2.4
+	pm.turbulence_influence_min = 0.04
+	pm.turbulence_influence_max = 0.12
+	p.process_material = pm
+	p.amount = 90
+	p.lifetime = 9.0
+	p.preprocess = 9.0
+	var pq := QuadMesh.new()
+	pq.size = Vector2(0.12, 0.075)
+	var pmat := StandardMaterial3D.new()
+	pmat.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	pmat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+	pmat.albedo_texture = _tex("dot.png")
+	pmat.albedo_color = Color(0.42, 0.06, 0.03)
+	pmat.roughness = 1.0
+	pq.material = pmat
+	p.draw_pass_1 = pq
+	p.position = Vector3(0, 4.6, -1.0)
+	p.visibility_aabb = AABB(Vector3(-28, -8, -8), Vector3(56, 12, 16))
+	ground.add_child(p)
 
 
 func _trees() -> void:
@@ -212,6 +333,9 @@ func _trees() -> void:
 	rng.seed = 31
 	var stood: Array[Vector2] = []
 	var tries := 0
+	for q: Array in MAPLES:
+		stood.append(Vector2(q[0], q[1]))
+		prop(q[4], Vector3(q[0], _rise(q[0], q[1]) - 0.1, q[1]), q[2], q[3], Color(0.60, 0.46, 0.42), 0.0)
 	while stood.size() < 92 and tries < 4000:
 		tries += 1
 		var x := rng.randf_range(-33.0, 33.0)
@@ -220,7 +344,7 @@ func _trees() -> void:
 		var d := _off(x, z)
 		var south := z > q.y
 		# nothing tall may stand between the camera and the way
-		if d < 0.9 or (south and d < 6.8) or (absf(x - 25.0) < 3.6 and z < -2.0 and z > -10.0):
+		if d < 0.9 or absf(x - _bed(z).x) < 2.0 or (south and d < 6.8) or (absf(x - 25.0) < 3.6 and z < -2.0 and z > -10.0):
 			continue
 		if stood.any(func(o: Vector2) -> bool: return o.distance_to(Vector2(x, z)) < (1.7 if d < 6.0 else 2.3)):
 			continue
@@ -242,6 +366,16 @@ func _temple() -> void:
 
 
 func _low() -> void:
+	# lanterns somebody still fills with oil, a god of the hill, and what grows on rotten wood
+	for x: float in [-22.4, -13.2, -5.4, 2.6, 9.2, 16.6]:
+		var w := _near_way(x, -9.0)
+		var z := w.y - w.z - 0.35
+		prop("slamp", Vector3(x, _rise(x, z), z), 1.25, 0.0, Color(0.80, 0.84, 0.88), 0.35)
+		_lamp(ground.to_global(Vector3(x, _rise(x, z) + 0.95, z + 0.25)), Color(1.0, 0.60, 0.26), 1.7, 4.4, false)
+	prop("hillgod", Vector3(-16.0, _rise(-16.0, -1.4), -1.4), 1.1, 10.0, Color(0.80, 0.84, 0.82), 0.4)
+	for q: Array in [[-18.6, -2.4], [-7.4, -6.0], [4.4, -6.4], [13.6, -3.0], [19.4, -7.2], [-0.4, -2.0]]:
+		prop("fungus", Vector3(q[0], _rise(q[0], q[1]) - 0.03, q[1]), 0.62, q[0] * 60.0, Color(1.0, 1.0, 1.0))
+		_lamp(ground.to_global(Vector3(q[0], _rise(q[0], q[1]) + 0.45, q[1] + 0.35)), Color(0.25, 0.85, 1.0), 0.9, 2.8, false)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 8
 	var xs: Array[Transform3D] = []
@@ -249,7 +383,7 @@ func _low() -> void:
 		var x := rng.randf_range(-29.0, 30.0)
 		var z := rng.randf_range(-9.0, 8.0)
 		var d := _off(x, z)
-		if d < -0.3 and rng.randf() < 0.955 or d > 4.0 and rng.randf() < 0.6 or d > 7.0:
+		if d < -0.3 and rng.randf() < 0.955 or d > 4.0 and rng.randf() < 0.6 or d > 7.0 or absf(x - _bed(z).x) < 1.3:
 			continue
 		tuft(xs, Vector3(x, _rise(x, z), z), rng, 0.10, 1.25)
 	grass(xs)
@@ -257,13 +391,13 @@ func _low() -> void:
 		var x := rng.randf_range(-29.0, 30.0)
 		var z := rng.randf_range(-8.0, 8.0)
 		var d := _off(x, z)
-		if d < 0.25 or d > 4.5 or (absf(x - 25.0) < 3.0 and z < -2.0):
+		if d < 0.25 or d > 4.5 or absf(x - _bed(z).x) < 1.9 or (absf(x - 25.0) < 3.0 and z < -2.0):
 			continue
 		var r := rng.randf()
 		if r < 0.55:
-			prop("fern", Vector3(x, _rise(x, z) - 0.04, z), rng.randf_range(0.5, 0.95), rng.randf_range(0, 360), Color(0.66, 0.62, 0.52))
+			prop("fern", Vector3(x, _rise(x, z) - 0.04, z), rng.randf_range(0.5, 0.95), rng.randf_range(0, 360), Color(0.60, 0.66, 0.50))
 		elif r < 0.82:
-			prop("boulder", Vector3(x, _rise(x, z) - 0.15, z), rng.randf_range(0.6, 1.3), rng.randf_range(0, 360), Color(0.92, 0.88, 0.78))
+			prop("boulder", Vector3(x, _rise(x, z) - 0.15, z), rng.randf_range(0.6, 1.3), rng.randf_range(0, 360), Color(0.66, 0.70, 0.70))
 		else:
 			prop("log", Vector3(x, _rise(x, z) - 0.05, z), rng.randf_range(0.45, 0.7), rng.randf_range(0, 360), Color(0.70, 0.66, 0.60))
 	motes(Vector3(0, 1.1, 0), Color(1.1, 2.1, 0.5), 110, 7.0, 0.034, Vector2(0.05, 0.22), 0.0, 0.0, Vector3(27, 0.9, 5.5))
