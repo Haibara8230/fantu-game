@@ -97,6 +97,30 @@
    "lufs": -18.0,
    "peak_dbfs": -3.0,
    "sha256": "a71cfdf88086033f7a48526e27730210b856d4639625c19e956bc3b42d84f114"
+  },
+  "assets/audio/ambience/town_street.ogg": {
+   "note": "镇街：微风、檐上麻雀、远处打铁与拨浪鼓、一辆车、听不清的几句人声",
+   "seconds": 56.0,
+   "channels": 2,
+   "lufs": -24.0,
+   "peak_dbfs": -10.4,
+   "sha256": "637d1862c4aedbfcf0a1bb9d4732b4ea28a060fa91cc3da0b5a522e4e278d67f"
+  },
+  "assets/audio/ambience/market_crowd.ogg": {
+   "note": "坊市：三十四个人声叠成的低语（没有一个可辨的字）、算盘、梆子、车轮、一声小锣",
+   "seconds": 60.0,
+   "channels": 2,
+   "lufs": -24.0,
+   "peak_dbfs": -10.4,
+   "sha256": "030738778e89de04bcd848eac8be682600a95aca117310ac121ad1ee16b66575"
+  },
+  "assets/audio/ambience/furnace_fire.ogg": {
+   "note": "炉火：炉底的风、火舌、一阵一阵的柴爆",
+   "seconds": 40.0,
+   "channels": 2,
+   "lufs": -24.0,
+   "peak_dbfs": -5.8,
+   "sha256": "13ae9f23dae2a2efcccc1b26f0986337bdfe6a2f06f5699e1b0caf4d92722396"
   }
  }
 }

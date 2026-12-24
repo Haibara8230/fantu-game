@@ -1,5 +1,6 @@
 """Synthesizes the ambience loops and the bell-type cues that need no recording (docs/AUDIO_ASSETS.md):
-pine wind, mountain wind with eaves bells, river, valley insects, cave drips; a temple bell, a small
+pine wind, mountain wind with eaves bells, river, valley insects, cave drips, a town street, a market crowd, a
+furnace; a temple bell, a small
 bell, a stone chime (磬), a wooden fish (木鱼) and the breakthrough swell.
 
 Every ambience is built periodic — noise shaped in the frequency domain over exactly one loop, slow
@@ -16,6 +17,7 @@ import soundfile as sf
 from scipy import signal
 
 ROOT = sys.argv[1]
+ONLY = sys.argv[2:]   # names of the files to make; all of them when none is given
 SR = 44100
 AMBIENCE = os.path.join(ROOT, 'assets', 'audio', 'ambience')
 CUES = os.path.join(ROOT, 'assets', 'audio', 'sfx', 'synth')
@@ -133,7 +135,8 @@ def lufs(x):
     kept = powers[(loud > -70) & (loud > relative)]
     return -0.691 + 10 * np.log10(np.mean(kept))
 
-MANIFEST = {}
+LISTED = os.path.join(ROOT, 'assets', 'audio', 'synth_manifest.json')
+MANIFEST = json.load(open(LISTED, encoding='utf-8'))['files'] if ONLY else {}
 
 def save(path, x, note, target_lufs=None, peak_db=-3.0):
     if target_lufs is not None:
@@ -296,6 +299,169 @@ def cave_drips(seconds=45):
     drops = circular_reverb(drops, room(rng, 3.5, 3.2, 4500, 0.035), 0.65)
     return tone + drops * 0.6
 
+# The vowels a crowd is made of: the first three formants, for a grown man.
+VOWELS = [(730, 1090, 2440), (570, 840, 2410), (300, 870, 2240), (270, 2290, 3010), (530, 1840, 2480), (440, 1020, 2240), (490, 1350, 1690)]
+
+def syllable(rng, base, size):
+    """One syllable nobody can make out: harmonics of a voice under the formants of a vowel gliding to the next,
+    on one of the four tones."""
+    d = rng.uniform(0.11, 0.24)
+    t = np.arange(int(d * SR)) / SR
+    p = t / d
+    tone = (1.12 + 0 * p, 0.88 + 0.28 * p, 0.94 - 0.5 * p * (1 - p), 1.2 - 0.38 * p)[int(rng.integers(4))]
+    f0 = base * tone * rng.uniform(0.96, 1.04)
+    a, b = (np.array(VOWELS[int(rng.integers(len(VOWELS)))]) * size for _ in range(2))
+    phase = 2 * np.pi * np.cumsum(f0) / SR
+    out = np.zeros_like(t)
+    mix = np.clip(p * 1.6 - 0.3, 0, 1)
+    for k in range(1, int(3200 / base) + 1):
+        gain = 0
+        for formant, (weight, width) in enumerate(((1.0, 90), (0.55, 120), (0.2, 180))):
+            centre = a[formant] * (1 - mix) + b[formant] * mix
+            gain = gain + weight / (1 + ((k * f0 - centre) / width) ** 2)
+        out += gain * np.sin(k * phase) / k ** 0.6
+    out *= np.minimum(1, t / 0.018) * np.minimum(1, (d - t) / 0.05)
+    # The breath of a consonant ahead of it.
+    puff = int(rng.uniform(0.015, 0.05) * SR)
+    burst = band_noise(rng, max(puff, 64), 1500, 5000) * np.hanning(max(puff, 64)) * rng.uniform(0, 0.12)
+    return np.concatenate([burst, out])
+
+def murmur(rng, n, voices, talk=(1.2, 4.0), rest=(0.6, 5.0)):
+    """Many people talking at once, some way off. Each has a voice, a place and pauses of their own."""
+    out = np.zeros((n, 2))
+    seconds = n / SR
+    for _ in range(voices):
+        woman = rng.random() < 0.45
+        base, size = (rng.uniform(175, 235), 1.16) if woman else (rng.uniform(92, 140), 1.0)
+        pan, gain = rng.uniform(-0.9, 0.9), rng.uniform(0.45, 0.85)
+        t = rng.uniform(0, 4)
+        while t < seconds:
+            stop = min(seconds, t + rng.uniform(*talk))
+            lively = rng.uniform(0.9, 1.15)
+            while t < stop:
+                s = syllable(rng, base * lively, size)
+                place(out, int(t * SR), s, pan, gain * rng.uniform(0.6, 1.0))
+                t += s.size / SR * rng.uniform(0.85, 1.15)
+            t += rng.uniform(*rest)
+    return out
+
+def sparrow(rng):
+    """A few short falling cheeps."""
+    out = []
+    for _ in range(int(rng.integers(2, 6))):
+        d = rng.uniform(0.035, 0.07)
+        t = np.arange(int(d * SR)) / SR
+        f = rng.uniform(3600, 4800) * (1.15 - 0.4 * t / d)
+        out += [np.sin(2 * np.pi * np.cumsum(f) / SR) * np.sin(np.pi * t / d) ** 1.5, np.zeros(int(rng.uniform(0.07, 0.2) * SR))]
+    return np.concatenate(out)
+
+def knocks(rng, count, gap, f0, tau):
+    """Wood on wood: count knocks, gap seconds apart."""
+    out = np.zeros(int((count * gap + 0.4) * SR))
+    for i in range(count):
+        s = modal([(1.0, 1.0, tau), (1.9, 0.4, tau * 0.5), (3.2, 0.15, tau * 0.3)], 0.35, f0 * rng.uniform(0.98, 1.02), rng) + 0.3 * strike(rng, 0.35, 1200, 5000, 0.003)
+        at = int((i * gap + rng.uniform(-0.012, 0.012) + 0.02) * SR)
+        out[at:at + s.size] += s[:out.size - at] * rng.uniform(0.75, 1.0)
+    return out
+
+def anvil(rng):
+    """A smith two streets away: one heavy blow and two light ones, a few times over."""
+    out = np.zeros(int(6.0 * SR))
+    at = 0.0
+    for _ in range(int(rng.integers(2, 5))):
+        for wait, gain in ((0.0, 1.0), (0.42, 0.45), (0.21, 0.4)):
+            at += wait
+            s = (modal([(1.0, 1.0, 0.16), (2.71, 0.6, 0.1), (5.1, 0.3, 0.05)], 0.6, 1480 * rng.uniform(0.995, 1.005), rng) + 0.4 * strike(rng, 0.6, 700, 4000, 0.006)) * gain
+            i = int(at * SR)
+            out[i:i + s.size] += s[:out.size - i]
+        at += 0.62
+    return out
+
+def abacus(rng):
+    out = np.zeros(int(1.6 * SR))
+    at = 0.0
+    while at < 1.3:
+        s = modal([(1.0, 1.0, 0.012), (2.3, 0.5, 0.006)], 0.08, rng.uniform(1900, 2600), rng)
+        i = int(at * SR)
+        out[i:i + s.size] += s * rng.uniform(0.4, 1.0)
+        at += rng.choice([0.06, 0.07, 0.09, 0.16, 0.24])
+    return out
+
+def cart(rng, seconds=9.0):
+    """A cart going by: a rumble that comes and goes, and the wheel knocking on every joint of the paving."""
+    n = int(seconds * SR)
+    t = np.arange(n) / SR
+    near = np.sin(np.pi * t / seconds) ** 2
+    out = band_noise(rng, n, 40, 220) * near * 0.8 + band_noise(rng, n, 300, 1500) * near ** 2 * 0.12
+    at = 0.3
+    while at < seconds - 0.5:
+        s = modal([(1.0, 1.0, 0.03), (2.2, 0.3, 0.015)], 0.2, rng.uniform(150, 210), rng)
+        i = int(at * SR)
+        out[i:i + s.size] += s * near[i] * rng.uniform(0.6, 1.2)
+        at += rng.uniform(0.3, 0.36)
+    return out
+
+def town_street(seconds=56):
+    """青石镇: a quiet street under a light wind. Sparrows on the tiles, a smith far off, a peddler's rattle, a few people."""
+    rng = np.random.default_rng(707)
+    n = seconds * SR
+    bed, _gust = wind_bed(rng, n, 120, 1000, 0.08, 0.35, 0.4)
+    far = np.zeros((n, 2))
+    for start, pan in ((6.0, -0.55), (37.0, -0.5)):
+        place(far, int(start * SR), anvil(rng), pan, 0.55)
+    for start, pan in ((19.0, 0.6), (21.2, 0.52), (47.5, 0.1)):
+        place(far, int(start * SR), knocks(rng, 6, 0.115, 540, 0.03), pan, 0.5)
+    place(far, int(26.0 * SR), cart(rng), 0.1, 0.35)
+    # Never one voice by itself: a single made-up voice is the first thing an ear catches.
+    people = lowpass(murmur(rng, n, 18, rest=(1.0, 5.0)), 1100)
+    people /= np.sqrt(np.mean(people ** 2)) + 1e-12
+    birds = np.zeros((n, 2))
+    t = 1.0
+    while t < seconds - 1:
+        place(birds, int(t * SR), sparrow(rng), rng.uniform(-0.8, 0.8), rng.uniform(0.15, 0.6))
+        t += rng.exponential(2.2)
+    ir = room(rng, 1.6, 1.3, 4200, 0.03)
+    return bed * 0.5 + circular_reverb(lowpass(far, 3800), ir, 0.55) * 1.3 + circular_reverb(people, ir, 0.7) * 0.15 + circular_reverb(lowpass(birds, 7500), ir, 0.3) * 0.7
+
+def market_crowd(seconds=60):
+    """云溪坊市: a crowd nobody can make a word of, abacuses, a watchman's clapper, carts and one small gong."""
+    rng = np.random.default_rng(808)
+    n = seconds * SR
+    ir = room(rng, 1.5, 1.2, 3500, 0.02)
+    crowd = lowpass(murmur(rng, n, 34), 1900)
+    crowd = circular_reverb(crowd / (np.sqrt(np.mean(crowd ** 2)) + 1e-12), ir, 0.55)
+    air = wide(rng, n, 90, 900, 0.5, tilt=-0.5) * envelope(rng, n, 0.08, 0.6, 1.0)[:, None]
+    near = np.zeros((n, 2))
+    for start, pan in ((3.5, 0.65), (14.0, 0.6), (15.9, 0.62), (33.0, -0.7), (44.5, 0.6), (52.0, -0.65)):
+        place(near, int(start * SR), abacus(rng), pan, 0.5)
+    for start, pan in ((10.0, -0.3), (39.5, 0.35)):
+        place(near, int(start * SR), knocks(rng, 3, 0.34, 620, 0.04), pan, 0.7)
+    for start, pan in ((20.0, -0.2), (48.0, 0.3)):
+        place(near, int(start * SR), cart(rng, 8.0), pan, 0.4)
+    gong = modal([(1.0, 1.0, 0.9), (1.42, 0.6, 0.6), (2.1, 0.5, 0.4), (2.9, 0.3, 0.25), (4.2, 0.15, 0.12)], 3.0, 420, rng, beat=1.2)
+    place(near, int(29.0 * SR), gong, 0.45, 0.4)
+    t = 2.0
+    while t < seconds - 1:
+        place(near, int(t * SR), sparrow(rng), rng.uniform(-0.8, 0.8), rng.uniform(0.08, 0.25))
+        t += rng.exponential(5.0)
+    return crowd * 0.8 + air * 0.35 + circular_reverb(lowpass(near, 5000), ir, 0.4) * 1.1
+
+def furnace_fire(seconds=40):
+    """A furnace burning: the draught under it, the flames, and wood that cracks now and then."""
+    rng = np.random.default_rng(909)
+    n = seconds * SR
+    draught = wide(rng, n, 45, 260, 0.7, tilt=-0.4) * envelope(rng, n, 0.5, 0.6, 1.0)[:, None]
+    flame = wide(rng, n, 250, 1600, 0.4, tilt=-0.5) * envelope(rng, n, 3.5, 0.3, 1.0, 1.6)[:, None]
+    cracks = np.zeros((n, 2))
+    t = 0.0
+    while t < seconds:
+        gain = 0.2 + rng.pareto(1.9) * 0.6
+        place(cracks, int(t * SR), strike(rng, 0.06, rng.uniform(700, 1800), rng.uniform(3500, 8000), rng.uniform(0.001, 0.006)), rng.uniform(-0.45, 0.45), min(gain, 5.0))
+        # They come in flurries.
+        t += rng.exponential(0.035) if rng.random() < 0.6 else rng.exponential(0.5)
+    ir = room(rng, 0.7, 0.5, 5000, 0.008)
+    return draught * 0.9 + flame * 0.4 + circular_reverb(lowpass(cracks, 7000), ir, 0.25) * 1.4
+
 # --- Cues ------------------------------------------------------------------------------------------
 TEMPLE = [(0.5, 0.55, 5.0), (1.0, 1.0, 4.0), (1.19, 0.55, 3.2), (1.5, 0.45, 2.6), (2.0, 0.7, 2.0), (2.5, 0.28, 1.5),
           (2.97, 0.32, 1.1), (4.0, 0.18, 0.75), (5.2, 0.1, 0.45), (6.4, 0.06, 0.3)]
@@ -376,8 +542,13 @@ AMBIENT = {
     'river_egrets.ogg': (river_egrets, '流水、细碎水泡与拍岸，三次远处鸟鸣'),
     'valley_insects.ogg': (valley_insects, '六只蟋蟀各自的鸣唱与一层远处虫声，夜气'),
     'cave_drips.ogg': (cave_drips, '洞中五处滴水各有音高与节奏，长混响，低沉的空洞底噪'),
+    'town_street.ogg': (town_street, '镇街：微风、檐上麻雀、远处打铁与拨浪鼓、一辆车、听不清的几句人声'),
+    'market_crowd.ogg': (market_crowd, '坊市：三十四个人声叠成的低语（没有一个可辨的字）、算盘、梆子、车轮、一声小锣'),
+    'furnace_fire.ogg': (furnace_fire, '炉火：炉底的风、火舌、一阵一阵的柴爆'),
 }
 for name, (make, note) in AMBIENT.items():
+    if ONLY and name not in ONLY:
+        continue
     save(os.path.join(AMBIENCE, name), make(), note, target_lufs=-24.0)
 
 SOUNDS = {
@@ -390,7 +561,9 @@ SOUNDS = {
     'breakthrough.ogg': (breakthrough(), '突破：灵气聚拢渐强，钟声、低鸣与星屑释放'),
 }
 for name, (x, note) in SOUNDS.items():
+    if ONLY and name not in ONLY:
+        continue
     save(os.path.join(CUES, name), x, note)
 
 json.dump({'generator': 'tools/audio/make_synth_audio.py', 'sample_rate': SR, 'files': MANIFEST},
-          open(os.path.join(ROOT, 'assets', 'audio', 'synth_manifest.json'), 'w', encoding='utf-8', newline='\n'), ensure_ascii=False, indent=1)
+          open(LISTED, 'w', encoding='utf-8', newline='\n'), ensure_ascii=False, indent=1)

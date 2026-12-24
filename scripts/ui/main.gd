@@ -1600,7 +1600,12 @@ func _update_audio() -> void:
 		audio.play_music("map")
 	else:
 		audio.play_music(session.player.location)
-	audio.play_ambience(session.player.location)
+	# At a furnace one hears the furnace; behind the door of a retreat the place is a long way off.
+	var screen := current_screen()
+	if screen in ["alchemy", "forge"]:
+		audio.play_ambience("furnace")
+	else:
+		audio.play_ambience(session.player.location, -12.0 if screen == "retreat" else 0.0)
 
 func _open_settings() -> void:
 	Settings.open(self)

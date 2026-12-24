@@ -81,6 +81,7 @@
     }
   ],
   "ambience": {
+    "furnace": "res://assets/audio/ambience/furnace_fire.ogg",
     "sect": "res://assets/audio/ambience/mountain_wind_bells.ogg",
     "town": "res://assets/audio/ambience/town_street.ogg",
     "ferry": "res://assets/audio/ambience/river_egrets.ogg",

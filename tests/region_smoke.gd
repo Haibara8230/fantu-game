@@ -648,6 +648,10 @@ func _audio() -> void:
 	content.load_data()
 	for location_id: String in content.locations:
 		check(director.library.music.has(location_id) and director.library.ambience.has(location_id), "music and ambience listed for " + location_id)
+	# Listed is not enough: a file that is not there plays as silence, and nobody is told.
+	for kind: String in ["music", "ambience"]:
+		for key: String in director.library[kind]:
+			check(director.has_file(kind, key), "%s of %s has its file" % [kind, key])
 	director.set_volume("Music", 1.7)
 	check(is_equal_approx(director.volumes.Music, 1.0), "volume clamped")
 	director.set_volume("SFX", 0.0)
@@ -660,6 +664,19 @@ func _audio() -> void:
 	director.cue("impact")
 	director.play_music("sect")
 	check(director.last_cue == "impact" and director.music_key == "sect", "cues and music requests tracked")
+	# Two places with one tune share its playing; a door closed only sets the sound back.
+	director.play_music("town")
+	var tune: AudioStreamPlayer = director._music[director._active_music]
+	director.play_music("market")
+	check(director.music_key == "market" and director._music[director._active_music] == tune, "from town to market the tune goes on")
+	director.play_music("battle")
+	check(director._music[director._active_music] != tune, "a duel has its own")
+	director.play_ambience("market")
+	var crowd: AudioStreamPlayer = director._ambience[director._active_ambience]
+	director.play_ambience("market", -12.0)
+	check(director._ambience[director._active_ambience] == crowd and is_equal_approx(director._ambience_level, -12.0), "and a retreat hears the same street from further off")
+	director.play_ambience("furnace")
+	check(director._ambience[director._active_ambience] != crowd and director._ambience[director._active_ambience].stream != null, "a furnace has its fire")
 	director.queue_free()
 	reloaded.queue_free()
 	await create_timer(0.2).timeout

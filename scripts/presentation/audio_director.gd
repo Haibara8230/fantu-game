@@ -8,6 +8,8 @@ const BUSES := ["Music", "SFX", "Ambience"]
 const DEFAULT_VOLUMES := {"Master": 0.8, "Music": 0.7, "SFX": 0.8, "Ambience": 0.6}
 const FADE_SECONDS := 1.2
 const SFX_VOICES := 10
+# What always begins at its beginning: a duel is a new thing each time, and so is an end.
+const FROM_THE_TOP := ["battle", "ending"]
 # A cue's pitch varies within this range unless data/audio.json gives its own.
 const PITCH_RANGE := [0.92, 1.08]
 const MIX_RATE := 22050
@@ -19,7 +21,15 @@ var ambience_key := ""
 var last_cue := ""
 var _music: Array[AudioStreamPlayer] = []
 var _active_music := 0
-var _ambience: AudioStreamPlayer
+var _ambience: Array[AudioStreamPlayer] = []
+var _active_ambience := 0
+# The file each pair is playing now, and how far into it each piece of music had got when it was left:
+# coming back to a place after a duel goes on with its tune, not from its first bars again.
+var _music_file := ""
+var _ambience_file := ""
+var _ambience_level := 0.0
+var _left_at: Dictionary = {}
+var _fades: Dictionary = {}
 var _voices: Array[AudioStreamPlayer] = []
 var _placeholders: Dictionary = {}
 # Streams loaded per cue, and the last file each cue played (to avoid repeating it at once).
@@ -39,9 +49,12 @@ func _ready() -> void:
 		player.volume_db = -80.0
 		add_child(player)
 		_music.append(player)
-	_ambience = AudioStreamPlayer.new()
-	_ambience.bus = "Ambience"
-	add_child(_ambience)
+	for index: int in range(2):
+		var player := AudioStreamPlayer.new()
+		player.bus = "Ambience"
+		player.volume_db = -80.0
+		add_child(player)
+		_ambience.append(player)
 	for index: int in range(SFX_VOICES):
 		var voice := AudioStreamPlayer.new()
 		voice.bus = "SFX"
@@ -51,7 +64,7 @@ func _ready() -> void:
 
 ## Release playbacks so nothing is still mixing when the scene (or the game) goes away.
 func _exit_tree() -> void:
-	for player: AudioStreamPlayer in _voices + _music + [_ambience]:
+	for player: AudioStreamPlayer in _voices + _music + _ambience:
 		player.stop()
 		player.stream = null
 
@@ -95,34 +108,59 @@ func save_settings() -> void:
 		config.set_value("audio", bus_name, volumes[bus_name])
 	config.save(settings_path)
 
-## Crossfades to the track for `key`; missing tracks fade to silence.
+## Crossfades to the track for `key`; missing tracks fade to silence. Two places that share a track share
+## its playing too, and a track left takes up again where it was.
 func play_music(key: String) -> void:
 	if key == music_key:
 		return
 	music_key = key
-	var stream := _looping(_file_stream(library.music.get(key, "")))
-	var outgoing := _music[_active_music]
-	_active_music = 1 - _active_music
-	var incoming := _music[_active_music]
-	var tween := create_tween().set_parallel(true)
-	tween.tween_property(outgoing, "volume_db", -80.0, FADE_SECONDS)
-	if stream != null:
-		incoming.stream = stream
-		incoming.volume_db = -80.0
-		if not silent:
-			incoming.play()
-		tween.tween_property(incoming, "volume_db", 0.0, FADE_SECONDS)
+	var file := str(library.music.get(key, ""))
+	if file == _music_file:
+		return
+	if _music[_active_music].playing:
+		_left_at[_music_file] = _music[_active_music].get_playback_position()
+	_music_file = file
+	_active_music = _crossfade("music", _music, _active_music, file, 0.0, 0.0 if key in FROM_THE_TOP else float(_left_at.get(file, 0.0)))
 
-func play_ambience(key: String) -> void:
-	if key == ambience_key:
+## The sound of a place, crossfaded; `level` in decibels sets it back (a closed door).
+func play_ambience(key: String, level: float = 0.0) -> void:
+	if key == ambience_key and is_equal_approx(level, _ambience_level):
 		return
 	ambience_key = key
-	var stream := _looping(_file_stream(library.ambience.get(key, "")))
-	_ambience.stop()
+	_ambience_level = level
+	var file := str(library.ambience.get(key, ""))
+	if file == _ambience_file:
+		if _ambience[_active_ambience].stream != null:
+			_fade("ambience").tween_property(_ambience[_active_ambience], "volume_db", level, FADE_SECONDS)
+		return
+	_ambience_file = file
+	_active_ambience = _crossfade("ambience", _ambience, _active_ambience, file, level, 0.0)
+
+## Fades one of a pair of players out and the other in with a file, from `at` seconds; returns which plays now.
+func _crossfade(kind: String, pair: Array[AudioStreamPlayer], active: int, file: String, level: float, at: float) -> int:
+	var outgoing := pair[active]
+	var incoming := pair[1 - active]
+	var stream := _looping(_file_stream(file))
+	var tween := _fade(kind)
+	tween.tween_property(outgoing, "volume_db", -80.0, FADE_SECONDS)
+	tween.tween_callback(outgoing.stop).set_delay(FADE_SECONDS)
+	incoming.stop()
+	incoming.stream = stream
+	incoming.volume_db = -80.0
 	if stream != null:
-		_ambience.stream = stream
 		if not silent:
-			_ambience.play()
+			incoming.play(at if at < stream.get_length() else 0.0)
+		# Up from a level one can hear, or the first half of the fade is silence.
+		tween.tween_property(incoming, "volume_db", level, FADE_SECONDS).from(minf(level, -30.0))
+	return 1 - active
+
+## A fresh tween for a pair, ending the one still running.
+func _fade(kind: String) -> Tween:
+	var running: Tween = _fades.get(kind)
+	if running != null:
+		running.kill()
+	_fades[kind] = create_tween().set_parallel(true)
+	return _fades[kind]
 
 ## Plays a one-shot cue on a free voice (or the oldest one): one of its files, not the one it played
 ## last, at a slightly varied pitch.

@@ -43,15 +43,16 @@ BiteMe 使用作者提供的循环版本；Tozan 与 Kevin MacLeod 的作品作�
 | 文件 | 地点 | 内容 | 状态 |
 |---|---|---|---|
 | `mountain_wind_bells.ogg` | 青云山 | 山风、远处檐铃 | 已合成，60 秒：阵风时三只檐铃更常响，带回响 |
-| `town_street.ogg` | 青石镇 | 远处人声、犬吠、炊事 | 缺，合成不出可信的人声，宜找 CC0 录音 |
+| `town_street.ogg` | 青石镇 | 远处人声、打铁、麻雀 | 已合成（2026-12-24），56 秒：微风、檐上麻雀、远处打铁与拨浪鼓、一辆车、十八人叠成的极低的人声。单独一个合成人声最易露馅，所以从不让它单独出现；有合适的 CC0 录音仍宜换掉 |
 | `river_egrets.ogg` | 白鹭渡 | 流水、偶尔的鸟鸣 | 已合成，50 秒：流水、水泡、拍岸与三次远处鸟鸣 |
-| `market_crowd.ogg` | 云溪坊市 | 人群嘈杂、吆喝（不要可辨识的台词） | 缺，同上 |
+| `market_crowd.ogg` | 云溪坊市 | 人群嘈杂（不要可辨识的台词） | 已合成（2026-12-24），60 秒：三十四个人声叠成的低语（按元音共振峰与四声合成，没有一个可辨的字）、算盘、梆子、车轮、一声小锣；同样未经人耳试听 |
+| `furnace_fire.ogg` | 炼丹、炼器 | 炉火 | 已合成（2026-12-24），40 秒：炉底的风、火舌、一阵一阵的柴爆 |
 | `pine_wind.ogg` | 松风岭 | 松涛 | 已合成，48 秒：阵风越强越亮，松针沙沙 |
 | `valley_insects.ogg` | 落霞谷 | 虫鸣、远处兽吼 | 已合成，45 秒：六只蟋蟀与远处虫声；没有兽吼 |
 | `cave_drips.ogg` | 古修洞府 | 滴水、空洞回声 | 已合成，45 秒：五处滴水各有音高与节奏，长混响 |
 
 重新生成要 numpy、scipy 与 soundfile（带 Vorbis 的 libsndfile）。装在项目的 `.tmp/` 里，不要装到系统盘：
-`python -m pip install --target .tmp/pylib numpy scipy soundfile`，再以 `PYTHONPATH=.tmp/pylib python tools/audio/make_synth_audio.py .` 运行，之后跑 `check.cmd` 导入。
+`python -m pip install --target .tmp/pylib numpy scipy soundfile`，再以 `PYTHONPATH=.tmp/pylib python tools/audio/make_synth_audio.py .` 运行（后面加文件名则只重做那几个），之后跑 `check.cmd` 导入。
 
 ## 音效 `assets/audio/sfx/`
 
