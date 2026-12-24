@@ -218,7 +218,7 @@ static func _item_row(ui, parent: VBoxContainer, item_id: String) -> void:
 		icon_holder.add_child(ArtLibrary.icon_rect("grades/grade_%d" % session.content.rarity_of(item), 18))
 	var name_label: Label = ui.label(item.name if item.has("instance") else "%s ×%d" % [item.name, session.item_count(item_id)], 18, ui.grade_color(item))
 	name_label.custom_minimum_size.x = 200
-	name_label.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	name_label.clip_text = true
 	name_label.tooltip_text = name_label.text
 	words.add_child(name_label)
@@ -226,10 +226,14 @@ static func _item_row(ui, parent: VBoxContainer, item_id: String) -> void:
 	var elixir: String = session.Elixirs.status_text(session, item_id) if item.has("elixir") else ""
 	if item.get("category", "") == "herb":
 		elixir = session.Alchemy.herb_text(session, item_id)
-	var details := "\n".join([item.description, elixir, session.Gear.refine_text(item), mastery, comparison_text(session, item_id)].filter(func(line: String) -> bool: return not line.is_empty()))
-	var text: Label = ui.paragraph(details)
+	var details := "\n".join([item.description, elixir, session.Gear.refine_text(item), mastery].filter(func(line: String) -> bool: return not line.is_empty()))
+	var text: Label = ui.paragraph(details, ui.INK)
 	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	words.add_child(text)
+	# What wearing it would change, apart from what it is.
+	var change := comparison_text(session, item_id)
+	if not change.is_empty():
+		words.add_child(ui.paragraph(change, ui.GOLD))
 	if item.has("use"):
 		var reason: String = session.use_block(item_id)
 		var use_button: Button = ui.button("研读" if item.get("category", "") == "recipe" else "服用", func() -> void: ui.run(func() -> String: return session.use_item(item_id)), reason)

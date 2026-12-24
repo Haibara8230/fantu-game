@@ -28,6 +28,7 @@ func _initialize() -> void:
 	_eve()
 	_outlaws()
 	_omens()
+	_ledger()
 	_order()
 	_moods()
 	_words()
@@ -240,6 +241,44 @@ func _omens() -> void:
 	check(open.call("spring_drawer") and hot.call(), "taken along, it is shown at the pharmacy and remembered at the hot spring")
 	game.world.flags["serpent_slain"] = true
 	check(not open.call("spring_drawer") and not open.call("spring_fish"), "once it is slain there are no more signs")
+
+## 许清和's ledger: four scenes of the outer sect, each years after the last, for its disciples only.
+func _ledger() -> void:
+	var game := _game()
+	var open := func(event_id: String) -> bool:
+		var definition: Dictionary = game.content.events[event_id]
+		return game.Events.all_met(game, definition.conditions) and not game.Events._too_soon(game, definition.get("apart", {}), int(game.world.day)) and str(game.world.events.get(event_id, {}).get("state", "")) != "applied"
+	var enter := func(event_id: String, choice: String) -> void:
+		check(open.call(event_id), event_id + " may be told")
+		game.pending_event = {}
+		game.Events.start(game, event_id)
+		check(game.Events.scene(game).size() >= 5 and str(game.pending_event.id) == event_id, event_id + " is a scene of its own")
+		game.choose_event(choice)
+		game.pending_event = {}
+	game.world.storylines["rushi"] = {"state": "done", "step": 0, "since": 0}
+	game.world.day = 400
+	var was := int(game.world.people.xu_qinghe.relation) if game.world.people.has("xu_qinghe") else 0
+	check(open.call("xu_dew") == (game.affiliation() == "qingyun") and not open.call("xu_list"), "it is told in the sect, from the beginning")
+	if game.affiliation() != "qingyun":
+		game.player.affiliation = "qingyun"
+	game.player.items["ninglu_grass"] = 2
+	game.pending_event = {"id": "xu_dew", "day": 400}
+	game.choose_event("pay")
+	check(str(game.pending_event.get("id", "")) == "xu_dew" and int(game.player.items.ninglu_grass) == 2, "three stalks are three")
+	game.player.items["ninglu_grass"] = 3
+	enter.call("xu_dew", "pay")
+	check(int(game.player.items.get("ninglu_grass", 0)) == 0 and int(game.world.people.xu_qinghe.relation) == was + 10, "a dead man's debt is paid")
+	game.world.day = 800
+	enter.call("xu_list", "watch")
+	check(not open.call("xu_night"), "the missing pill is a matter of later years")
+	game.world.day = 1500
+	enter.call("xu_night", "stand")
+	game.world.day = 2200
+	game.Events.start(game, "xu_page")
+	var offered: Array = game.content.events.xu_page.choices.filter(func(choice: Dictionary) -> bool: return game.Events.all_met(game, choice.get("conditions", [])))
+	check(offered.size() == 3 and str(offered[0].id) == "kept", "who promised to mind the window is held to it")
+	game.choose_event("kept")
+	check(game.has_flag("xu_s4") and game.pending_event.get("id", "") != "xu_page", "and so it ends")
 
 ## 筑基之前 (storylines.json eve): at 炼气圆满 the ferry, the ridge and the inn, each answer open, each
 ## remembered; the old man on the ridge is fought or heard out, and once 筑基 he has something to ask.

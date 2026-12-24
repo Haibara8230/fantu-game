@@ -139,7 +139,7 @@ static func _page(ui, slot_kind: String, title: String, in_use: Array, limit: in
 		var selected: Dictionary = session.held_technique(selected_id)
 		about.add_child(ui.label(str(selected.name), 20, ui.grade_color(selected)))
 		about.add_child(ui.paragraph(session.Layers.progress_text(session, selected_id), ui.GOLD))
-		about.add_child(ui.paragraph(str(selected.description)))
+		about.add_child(ui.paragraph(str(selected.description), ui.INK))
 		# 主修 and 辅修 (loadout.gd): what the first 心法 slot gives that the others do not.
 		if slot_kind == "method":
 			if selected_slot == 0:

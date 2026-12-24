@@ -895,6 +895,10 @@ func _run() -> void:
 	main.Settings.set_text_speed(main, "fast")
 	# The sect's page: standing, promotion, stipend, exchange and donations, handled at the 执事堂.
 	main.run(func() -> String: return main.session.travel("sect"))
+	# 许清和's first scene may be waiting at the window; it is answered before the page is opened.
+	if str(main.session.pending_event.get("id", "")) == "xu_dew":
+		main.run(func() -> String: return main.session.choose_event("name"))
+	check(main.session.pending_event.is_empty(), "nothing else waits at the gate")
 	main.set_view("sect")
 	var sect_text := _texts(main.center, "Label")
 	check(sect_text.contains("青云剑宗 · 外门弟子") and sect_text.contains("晋升外门精英") and sect_text.contains("宗门兑换") and _button("申请晋升") != null and _button("申请晋升").disabled and _button("回气丹\n8 贡献") != null, "the 宗门 page shows the standing, the next rank and the exchange")
@@ -1343,8 +1347,15 @@ func _run() -> void:
 	main.set_view("place")
 	# The end of a life.
 	main.session.player.birth_day = int(main.session.world.day) + 30 - main.session.lifespan() * 360
-	main.run(func() -> String: return main.session.cultivate(360))
-	main.run(func() -> String: return main.session.cultivate(360))
+	# The sect may have something to say between two retreats, and waits for the answer.
+	for _sitting in 6:
+		if main.session.at_brink():
+			break
+		if not main.session.pending_event.is_empty():
+			var open_choices: Array = main.session.pending_definition().choices.filter(func(choice: Dictionary) -> bool: return main.session.Events.all_met(main.session, choice.get("conditions", [])))
+			main.run(func() -> String: return main.session.choose_event(str(open_choices[0].id)))
+		else:
+			main.run(func() -> String: return main.session.cultivate(360))
 	await _capture("ending")
 	check(main.session.at_brink() and _texts(main.center, "Label").contains("大 限 将 至") and _button("逆天续命") != null, "the end first offers to defy fate")
 	_button("就此坐化").pressed.emit()
