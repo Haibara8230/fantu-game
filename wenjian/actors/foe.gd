@@ -11,6 +11,8 @@ var hp := 1.0
 var full := 1.0
 var atk := 1.0
 var chill := 0.0            # seconds of frost left
+var fire := 0.0             # seconds it goes on burning
+var _sear := 0.0
 var ghost := 1.0            # the pale part of the health bar, which follows late
 var facing := 0.0
 var state := "enter"
@@ -82,6 +84,7 @@ func _process(delta: float) -> void:
 			_gone = maxf(0.0, _gone - delta * 1.6)
 			mat.set_shader_parameter("gone", _gone)
 		chill = maxf(0.0, chill - delta)
+		_smoulder(delta)
 		var pace := (0.68 if chill > 0.0 else 1.0) * (1.2 if fight.twist("swift") else 1.0)
 		anim.speed_scale = pace
 		mat.set_shader_parameter("frost", minf(chill, 0.6))
@@ -91,6 +94,22 @@ func _process(delta: float) -> void:
 	if not dead and state != "enter":
 		position = fight.world.hold_in(position, data.radius)
 	body.rotation.y = lerp_angle(body.rotation.y, facing, 1.0 - exp(-delta * 14.0))
+
+
+func burn(seconds: float) -> void:
+	fire = maxf(fire, seconds)
+
+
+## Fire bites twice a second.
+func _smoulder(delta: float) -> void:
+	mat.set_shader_parameter("heat", minf(1.0, fire * 1.5))
+	if fire <= 0.0:
+		return
+	fire -= delta
+	_sear -= delta
+	if _sear <= 0.0:
+		_sear = 0.5
+		fight.sear(self)
 
 
 func _think(_delta: float) -> void:
@@ -165,6 +184,8 @@ func take(b: Dictionary, from: Vector3, force: float, heavy := false) -> bool:
 	if hp <= 0.0:
 		_die(away)
 		return true
+	if force == 0.0 and not heavy:
+		return true
 	poise -= 2 if heavy else 1
 	if poise <= 0:
 		poise = data.poise
@@ -179,6 +200,7 @@ func _stagger() -> void:
 
 
 func _die(away: Vector3) -> void:
+	fire = 0.0
 	dead = true
 	hp = 0.0
 	push += away.normalized() * 2.5

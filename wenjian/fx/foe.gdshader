@@ -13,6 +13,7 @@ uniform vec3 ember : source_color = vec3(1.0, 0.16, 0.05);
 uniform float flash = 0.0;
 uniform float gone = 0.0;
 uniform float frost = 0.0;
+uniform float heat = 0.0;                       // on fire
 uniform float grain = 0.3;
 varying vec3 op;
 varying vec3 vc;
@@ -34,5 +35,5 @@ void fragment() {
 	SPECULAR = 0.25;
 	float rim = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0);
 	ALBEDO = mix(ALBEDO, vec3(0.45, 0.70, 0.85), frost * (0.22 + 0.6 * rim));
-	EMISSION = lit + vec3(0.10, 0.35, 0.50) * frost * rim + flash_colour * flash * (0.10 + 0.9 * rim) + ember * (gone > 0.001 ? smoothstep(0.09, 0.0, n - cut) * 5.0 : 0.0);
+	EMISSION = lit + vec3(0.10, 0.35, 0.50) * frost * rim + vec3(1.0, 0.30, 0.05) * heat * (0.10 + 1.1 * rim) * (0.6 + 0.8 * texture(noise, op.xy * 1.3 - vec2(0.0, TIME * 0.9)).r) + flash_colour * flash * (0.10 + 0.9 * rim) + ember * (gone > 0.001 ? smoothstep(0.09, 0.0, n - cut) * 5.0 : 0.0);
 }

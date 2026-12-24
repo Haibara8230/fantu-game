@@ -9,6 +9,17 @@ const MOVES := {
 	"rain": {"name": "飞剑诀", "clip": "cast", "rate": 1.9, "power": 0.62, "at": 0.24, "next": 0.52, "cost": 22.0, "cool": 3.0, "count": 6, "push": 1.2, "step": 0.0},
 	"cleave": {"name": "断岳", "clip": "slash2", "rate": 0.95, "power": 2.9, "at": 0.28, "next": 0.78, "cost": 34.0, "cool": 5.0, "push": 6.5, "step": 3.0},
 	"array": {"name": "万剑归宗", "clip": "cast", "rate": 0.95, "power": 0.95, "at": 0.55, "next": 1.45, "will": 100.0, "cool": 1.0, "count": 26, "radius": 4.4, "push": 0.6, "step": 0.0},
+	"orbit": {"name": "护身剑轮", "clip": "cast", "rate": 1.9, "power": 0.62, "at": 0.20, "next": 0.46, "cost": 26.0, "cool": 8.0, "count": 6, "push": 0.9, "step": 0.0},
+	"lotus": {"name": "火莲诀", "clip": "cast", "rate": 1.8, "power": 2.3, "at": 0.24, "next": 0.52, "cost": 26.0, "cool": 4.6, "radius": 2.3, "push": 3.0, "step": 0.0},
+	"chain": {"name": "掌心雷", "clip": "cast", "rate": 2.0, "power": 1.4, "at": 0.22, "next": 0.48, "cost": 24.0, "cool": 3.2, "count": 5, "push": 1.0, "step": 0.0},
+	"moon": {"name": "寒月斩", "clip": "slash1", "rate": 1.05, "power": 2.4, "at": 0.30, "next": 0.66, "cost": 32.0, "cool": 5.5, "radius": 4.2, "push": 4.0, "step": 0.6, "spin": 0.42},
+	"pierce": {"name": "一线天", "clip": "slash2", "rate": 1.25, "power": 1.7, "at": 0.16, "next": 0.52, "cost": 30.0, "cool": 4.6, "reach": 5.6, "push": 0.6, "step": 0.0},
+	"waves": {"name": "叠浪", "clip": "slash2", "rate": 1.0, "power": 1.15, "at": 0.26, "next": 0.80, "cost": 34.0, "cool": 5.0, "count": 3, "push": 2.6, "step": 1.0},
+	"giant": {"name": "天外一剑", "clip": "cast", "rate": 1.0, "power": 6.2, "at": 0.50, "next": 1.20, "will": 100.0, "cool": 1.0, "radius": 2.7, "push": 5.0, "step": 0.0},
+	"dragon": {"name": "青龙出海", "clip": "cast", "rate": 1.0, "power": 1.5, "at": 0.50, "next": 1.10, "will": 100.0, "cool": 1.0, "reach": 6.4, "push": 0.0, "step": 0.0},
+	"hush": {"name": "雪落无声", "clip": "cast", "rate": 1.2, "power": 0.75, "at": 0.42, "next": 0.95, "will": 100.0, "cool": 1.0, "radius": 5.4, "push": 0.3, "step": 0.0},
+	"blink": {"name": "缩地", "clip": "dodge", "rate": 1.6, "cool": 1.5, "safe": 0.38, "next": 0.26, "reach": 4.6},
+	"guard": {"name": "不动如山", "clip": "cast", "rate": 1.5, "cool": 1.6, "safe": 0.0, "next": 0.56, "ward": 0.56, "power": 2.2},
 	"dodge": {"name": "踏雪", "clip": "dodge", "rate": 1.0, "cool": 0.75, "safe": 0.34, "next": 0.34},
 }
 

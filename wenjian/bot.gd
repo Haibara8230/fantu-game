@@ -54,8 +54,13 @@ func _process(delta: float) -> void:
 		h.script_dir = n if d.length() > 1.9 else Vector3(n.z, 0, -n.x) * _side * 0.8
 
 
-## Wears whatever counts for more. Players choose for themselves.
+## Wears whatever counts for more, and tries every new book as soon as it is read. Players choose for themselves.
 static func dress_up() -> void:
+	if Me.d.arts.known.size() != int(Me.get_meta("read", 0)):
+		Me.set_meta("read", Me.d.arts.known.size())
+		for slot: String in Arts.SLOTS:
+			var ids := Arts.of(slot).filter(func(id: String) -> bool: return Arts.layer(Me.d.arts, id) > 0)
+			Arts.choose(Me.d.arts, ids[randi() % ids.size()])
 	for i in range(Me.d.gear.bag.size() - 1, -1, -1):
 		var it: Dictionary = Me.d.gear.bag[i]
 		if Gear.score(it) > Gear.score(Me.d.gear.on.get(it.slot, {})):

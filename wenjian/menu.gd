@@ -19,7 +19,8 @@ var _brush: Font
 var _pics := {}
 var _worn: GearPage
 var _road: TripPage
-var _leaf := 0              # of the page "self": 0 the man, 1 what he wears
+var _arts: ArtsPage
+var _leaf := 0              # of the page "self": 0 the man, 1 his arts, 2 what he wears, 3 what he carries
 var _spots: Array[Rect2] = []
 
 
@@ -29,10 +30,9 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_worn = GearPage.new(self)
 	_road = TripPage.new(self)
+	_arts = ArtsPage.new(self)
 	_font = load("res://ui/LXGWWenKaiLite-Medium.ttf")
 	_brush = load("res://ui/MaShanZheng.ttf")
-	for q: Array in [["左键", "slash"], ["Q", "rain"], ["右键", "cleave"], ["空格", "dodge"], ["R", "array"]]:
-		_pics[q[0]] = load("res://ui/%s.png" % q[1])
 
 
 func open(p: String) -> void:
@@ -67,6 +67,7 @@ func open(p: String) -> void:
 			_road.ready()
 		"self":
 			_items = []
+			_arts.ready()
 			get_tree().paused = true
 		"choose":
 			_items = cards.map(func(c: String) -> Array: return [c, ""])
@@ -105,10 +106,12 @@ func _input(e: InputEvent) -> void:
 		if e is InputEventKey and e.pressed and not e.echo and e.physical_keycode in [KEY_C, KEY_TAB, KEY_ESCAPE]:
 			open("")
 		elif e is InputEventKey and e.pressed and not e.echo and e.physical_keycode in [KEY_Q, KEY_E]:
-			_turn_leaf(posmod(_leaf + (1 if e.physical_keycode == KEY_E else -1), 3))
+			_turn_leaf(posmod(_leaf + (1 if e.physical_keycode == KEY_E else -1), 4))
 		elif e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT and _spots.any(func(r: Rect2) -> bool: return r.has_point(e.position)):
 			_turn_leaf(_spots.find_custom(func(r: Rect2) -> bool: return r.has_point(e.position)))
 		elif _leaf == 1:
+			_arts.input(e)
+		elif _leaf == 2:
 			_worn.input(e)
 		return
 	if e is InputEventMouseMotion:
@@ -149,6 +152,7 @@ func _input(e: InputEvent) -> void:
 func _turn_leaf(n: int) -> void:
 	if n != _leaf:
 		_leaf = n
+		_arts.ready()
 		world.fight.snd.play("cloth", -12.0, 1.3)
 
 
@@ -268,14 +272,17 @@ func _draw() -> void:
 ## Who he is now: picture, stage, numbers, what fate gave him, what he carries.
 func _self(full: Vector2, a: float) -> void:
 	draw_rect(Rect2(Vector2.ZERO, full), Color(0.012, 0.018, 0.026, 0.88 * a))
-	for i in 3:
-		var r := Rect2(full.x * 0.5 - 260 + i * 180, 42, 160, 52)
+	for i in 4:
+		var r := Rect2(full.x * 0.5 - 350 + i * 180, 42, 160, 52)
 		_spots.append(r)
-		_text(["人物", "行装", "行囊"][i], r.get_center(), 34, Color(GOLD if i == _leaf else PALE, a if i == _leaf else 0.5 * a), _brush, true, 0.05)
+		_text(["人物", "功法", "行装", "行囊"][i], r.get_center(), 34, Color(GOLD if i == _leaf else PALE, a if i == _leaf else 0.5 * a), _brush, true, 0.05)
 		if i == _leaf:
 			draw_line(Vector2(r.position.x + 20, r.end.y + 4), Vector2(r.end.x - 20, r.end.y + 4), Color(GOLD, 0.8 * a), 2.0)
 	_text("Q / E 翻页　C 合上", Vector2(full.x - 150, 68), 20, Color(PALE, 0.6 * a))
 	if _leaf == 1:
+		_arts.draw(full, a)
+		return
+	if _leaf == 2:
 		_worn.draw(full, a)
 		return
 	if _pics.get("shen") == null:
@@ -285,7 +292,7 @@ func _self(full: Vector2, a: float) -> void:
 	var w := h * pic.get_width() / pic.get_height()
 	draw_texture_rect(pic, Rect2(40.0 - 30.0 * (1.0 - a), full.y - h, w, h), false, Color(1, 1, 1, a))
 	var x := full.x * 0.42
-	if _leaf == 2:
+	if _leaf == 3:
 		_bag(x, full, a)
 		return
 	_text("沈砚", Vector2(x, 176), 84, Color(PALE, a), _brush, false, 0.05)
@@ -383,7 +390,7 @@ func _card(i: int, c: Vector2, a: float) -> void:
 		draw_arc(c + Vector2(0, 136), 51, 0, TAU, 64, Color(GOLD, a * 0.35), 1.0, true)
 		_text("命", c + Vector2(0, 134), 72, Color(tint.lerp(Color.WHITE, 0.35), a * (0.95 if on else 0.6)), _brush, true, 0.03)
 	else:
-		draw_texture_rect(_pics[b.move], Rect2(c + Vector2(-62, 74), Vector2(124, 124)), false, Color(tint.lerp(Color.WHITE, 0.35), a * (0.95 if on else 0.6)))
+		draw_texture_rect(_arts.picture(Me.art({"左键": "slash", "Q": "rain", "右键": "cleave", "空格": "dodge", "R": "array"}[b.move])), Rect2(c + Vector2(-62, 74), Vector2(124, 124)), false, Color(tint.lerp(Color.WHITE, 0.35), a * (0.95 if on else 0.6)))
 	_text(b.move if b.move != "" else "通用", c + Vector2(0, -34), 20, Color(GOLD, a * 0.9))
 	var s: String = b.text
 	var wide := ceili(s.length() / float(ceili(s.length() / 11.0)))      # lines of about equal length

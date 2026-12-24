@@ -4,7 +4,7 @@ extends Control
 
 const GOLD := Color(0.86, 0.72, 0.44)
 const PALE := Color(0.90, 0.93, 0.93)
-const SKILLS := [["slash", "slash1", "左键", 52.0], ["rain", "rain", "Q", 52.0], ["cleave", "cleave", "右键", 52.0], ["dodge", "dodge", "空格", 52.0], ["array", "array", "R", 66.0]]
+const SKILLS := [["slash", "左键", 52.0], ["rain", "Q", 52.0], ["cleave", "右键", 52.0], ["dodge", "空格", 52.0], ["array", "R", 66.0]]
 
 var fight: Fight
 var boss: Foe
@@ -29,8 +29,9 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_font = load("res://ui/LXGWWenKaiLite-Medium.ttf")
 	_brush = load("res://ui/MaShanZheng.ttf")
-	for n in ["slash", "rain", "cleave", "dodge", "array", "face"]:
-		_tex[n] = load("res://ui/%s.png" % n)
+	_tex["face"] = load("res://ui/face.png")
+	for id: String in Arts.ALL:
+		_tex[id] = load("res://ui/%s.png" % Arts.ALL[id].icon)
 
 
 func number(at: Vector3, amount: float, crit: bool, mine := false) -> void:
@@ -230,12 +231,12 @@ func _found(full: Vector2) -> void:
 		var p := Vector2(full.x - 400.0 + 60.0 * (1.0 - smoothstep(0.0, 0.3, u)), full.y * 0.46 + i * 96.0)
 		var c: Color = Boons.TINT[it.grade]
 		draw_polygon(PackedVector2Array([p, p + Vector2(420, 0), p + Vector2(420, 84), p + Vector2(0, 84)]), PackedColorArray([Color(0.02, 0.03, 0.04, 0.85 * a), Color(0.02, 0.03, 0.04, 0.55 * a), Color(0.02, 0.03, 0.04, 0.55 * a), Color(0.02, 0.03, 0.04, 0.85 * a)]))
-		var n := "%s%d" % [it.slot, Gear.tier(it)]
+		var n: String = it.art if it.has("art") else "%s%d" % [it.slot, Gear.tier(it)]
 		if not _tex.has(n):
 			_tex[n] = load("res://ui/gear/%s.jpg" % n)
 		draw_texture_rect(_tex[n], Rect2(p + Vector2(6, 6), Vector2(72, 72)), false, Color(1, 1, 1, a))
 		draw_rect(Rect2(p + Vector2(6, 6), Vector2(72, 72)), Color(c, a), false, 2.0)
-		_text(Gear.title(it), p + Vector2(94, 28), 25, Color(c.lerp(Color.WHITE, 0.2), a), false)
+		_text("秘籍 · " + Arts.ALL[it.art].name if it.has("art") else Gear.title(it), p + Vector2(94, 28), 25, Color(c.lerp(Color.WHITE, 0.2), a), false)
 		_text("%s　%s" % [Boons.GRADE[it.grade], _got[i][1]], p + Vector2(94, 60), 18, Color(PALE, 0.75 * a), false)
 
 
@@ -257,16 +258,17 @@ func _self(h: Hero) -> void:
 func _skills(h: Hero, full: Vector2) -> void:
 	var x := full.x * 0.5 - 250.0
 	for s: Array in SKILLS:
-		if not Me.knows(s[1]):
+		if not Me.knows(s[0]):
 			continue
-		var r: float = s[3]
+		var art := Me.art(s[0])
+		var r: float = s[2]
 		x += r
 		var c := Vector2(x, full.y - 92.0)
-		var m: Dictionary = Book.MOVES[s[1]]
-		var wait: float = h.cool.get(s[1], 0.0)
+		var m: Dictionary = Book.MOVES["slash1" if s[0] == "slash" else art]
+		var wait: float = h.cool.get(s[0], 0.0)
 		var poor: bool = h.qi < float(m.get("cost", 0.0)) or h.will < float(m.get("will", 0.0))
 		draw_circle(c, r + 3, Color(0.02, 0.03, 0.035, 0.85))
-		draw_texture_rect(_tex[s[0]], Rect2(c - Vector2.ONE * r, Vector2.ONE * r * 2), false, Color(0.38, 0.42, 0.44) if poor or wait > 0.0 else Color(0.92, 0.95, 0.95))
+		draw_texture_rect(_tex[art], Rect2(c - Vector2.ONE * r, Vector2.ONE * r * 2), false, Color(0.38, 0.42, 0.44) if poor or wait > 0.0 else Color(0.92, 0.95, 0.95))
 		if wait > 0.0 and float(m.get("cool", 0.0)) > 0.0:
 			var u := minf(wait / float(m.cool), 0.99)
 			var pts := PackedVector2Array([c])
@@ -283,7 +285,7 @@ func _skills(h: Hero, full: Vector2) -> void:
 				draw_arc(c, r + 6, -PI * 0.5, -PI * 0.5 + TAU * h.will / 100.0, 80, Color(0.35, 0.90, 1.0) if h.will < 100.0 else Color(0.85, 1.0, 1.0), 5.0, true)
 			if h.will >= 100.0:
 				draw_arc(c, r + 13 + 3.0 * sin(Time.get_ticks_msec() * 0.006), 0, TAU, 80, Color(0.45, 0.95, 1.0, 0.45), 2.0, true)
-		_text(s[2], c + Vector2(0, r + 18), 18, Color(PALE, 0.85))
+		_text(s[1], c + Vector2(0, r + 18), 18, Color(PALE, 0.85))
 		x += r + 18.0
 
 

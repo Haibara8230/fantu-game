@@ -34,12 +34,17 @@ var _steps := 1            # 踏雪无痕: spare dodges
 var _strokes := 0
 var _foot := 0
 var _yaw := 0.6
+var ward := 0.0            # 不动如山: seconds during which blows are answered
+var _answered := false
+var _rings: Orbit
 var _defied := false
 var _shaded := false        # 灰伞 has opened in this fight
 var _seen := 0.0
 var _drift := Vector3.ZERO
 var _mat: StandardMaterial3D
 var _trail: ImmediateMesh
+var _ribbon: ShaderMaterial
+var _hue := "?"
 var _hist: Array = []
 var _glow: OmniLight3D
 var _vel := 0.0
@@ -90,6 +95,7 @@ func _ready() -> void:
 	sm.shader = load("res://trail.gdshader")
 	sm.set_shader_parameter("streak", load("res://art/streak.png"))
 	t.material_override = sm
+	_ribbon = sm
 	t.extra_cull_margin = 100.0
 	add_child(t)
 	_glow = OmniLight3D.new()
@@ -103,99 +109,239 @@ func _ready() -> void:
 	anim.play("idle")
 
 
-## Ask for a move. Returns true if it started; a press that comes a little early is kept.
-func act(n: String) -> bool:
-	if dead or world.quiet() or (world.peace and n != "dodge") or not Me.knows(n):
+## Ask for a move by its key. Returns true if it started; a press that comes a little early is kept.
+func act(slot: String) -> bool:
+	if dead or world.quiet() or (world.peace and slot != "dodge") or not Me.knows(slot):
 		return false
-	var k := n
-	if n == "slash":
-		var last: String = move.get("name", "") if busy > -0.30 else ""
-		k = {"流云": "slash2", "回风": "slash3"}.get(last, "slash1")
-	var m: Dictionary = Book.MOVES[k]
-	if busy > 0.0 and not (n == "dodge" and _done):
-		_next = n
+	var art := Me.art(slot)
+	var k := art
+	if slot == "slash":
+		var last: String = move.get("id", "") if busy > -0.30 else ""
+		k = {"slash1": "slash2", "slash2": "slash3"}.get(last, "slash1")
+	var m: Dictionary = Book.MOVES[k].duplicate()
+	m["id"] = k
+	m["slot"] = slot
+	if busy > 0.0 and not (slot == "dodge" and _done):
+		_next = slot
 		_next_for = 0.22
 		return false
-	var free := k == "cleave" and _gift > 0.0
-	if k == "dodge" and Me.has("twice") and float(cool.get(k, 0.0)) > 0.0 and _steps > 0:
+	var free := slot == "cleave" and _gift > 0.0
+	if slot == "dodge" and Me.has("twice") and float(cool.get(slot, 0.0)) > 0.0 and _steps > 0:
 		_steps -= 1
-		cool[k] = 0.0
+		cool[slot] = 0.0
 	if free:
 		_gift = 0.0
-	elif float(cool.get(k, 0.0)) > 0.0 or qi < float(m.get("cost", 0.0)) or will < float(m.get("will", 0.0)):
+	elif float(cool.get(slot, 0.0)) > 0.0 or qi < float(m.get("cost", 0.0)) or will < float(m.get("will", 0.0)):
 		return false
 	if not free:
 		qi -= float(m.get("cost", 0.0))
 	will -= float(m.get("will", 0.0))
-	cool[k] = float(m.get("cool", 0.0)) * float(Me.s.haste)
+	var deep := Arts.force(Me.d.arts, art)
+	cool[slot] = float(m.get("cool", 0.0)) * float(Me.s.haste) / (deep if slot == "dodge" else 1.0)
+	if slot == "slash":
+		var bent: Dictionary = Arts.ALL[art]
+		m.power = float(m.power) * float(bent.power) * deep
+		if m.has("wave"):
+			m.wave = float(m.wave) * float(bent.power) * deep
+		m.rate = float(m.rate) * float(bent.rate)
+		m.at = float(m.at) / float(bent.rate)
+		m.next = float(m.next) / float(bent.rate)
+		if art == "blaze":
+			m["fire"] = 3.0
+	elif m.has("power"):
+		m.power = float(m.power) * deep * float(Me.s.get(slot, 1.0))
 	move = m
 	_t = 0.0
-	_done = k == "dodge"
+	_done = slot == "dodge"
 	busy = m.next
 	hold = m.next
 	_next = ""
 	anim.stop(true)
 	anim.play(m.clip, 0.06, m.rate)
-	if k == "dodge":
-		var d := _wish()
-		if d.length() < 0.1:
-			d = Vector3(sin(facing), 0, cos(facing))
-		facing = atan2(d.x, d.z)
-		slip = d.normalized() * 9.5
-		safe = m.safe
-		_rewarded = false
-		if Me.has("shade"):
-			fight.shade(position, body)
-		fight.snd.play("cloth", -4.0, 1.2)
-		fight.snd.play("whoosh", -12.0, 0.9)
-		Fx.dust(world, position, 6, 0.5, 1.4)
+	if slot == "dodge":
+		_step_aside(k, m)
 		return true
 	var to := aim - position
 	if Vector2(to.x, to.z).length() > 0.25:
 		facing = atan2(to.x, to.z)
 	# a sword stroke leans toward whoever is nearly in front
-	if k.begins_with("slash"):
+	if slot == "slash":
 		var f := fight.target(position, facing)
 		if f:
 			var v := f.position - position
 			if v.length() < 3.6 and absf(angle_difference(facing, atan2(v.x, v.z))) < 0.7:
 				facing = atan2(v.x, v.z)
 		slip = Vector3(sin(facing), 0, cos(facing)) * float(m.step)
-		fight.snd.play("whoosh", -5.0, {"slash1": 1.1, "slash2": 0.95, "slash3": 0.78}[k])
-	elif k == "cleave":
+		fight.snd.play("whoosh", -5.0, {"slash1": 1.1, "slash2": 0.95, "slash3": 0.78}[k] * float(Arts.ALL[art].rate))
+	elif slot == "cleave":
 		slip = Vector3(sin(facing), 0, cos(facing)) * float(m.step)
 		fight.snd.play("draw", -4.0)
 	return true
 
 
+## 身法: a step, a leap over the space between, or none at all.
+func _step_aside(k: String, m: Dictionary) -> void:
+	_rewarded = false
+	if Me.has("shade"):
+		fight.shade(position, body)
+	if k == "guard":
+		ward = m.ward
+		_answered = false
+		slip = Vector3.ZERO
+		fight.snd.play("clang", -12.0, 0.7)
+		_wall()
+		return
+	var d := _wish()
+	if d.length() < 0.1:
+		d = Vector3(sin(facing), 0, cos(facing))
+	d = d.normalized()
+	facing = atan2(d.x, d.z)
+	safe = m.safe
+	fight.snd.play("cloth", -4.0, 1.2)
+	fight.snd.play("whoosh", -12.0, 0.9)
+	if k == "dodge":
+		slip = d * 9.5
+		Fx.dust(world, position, 6, 0.5, 1.4)
+		return
+	var was := position
+	position = world.hold_in(position + d * float(m.reach))
+	slip = d * 1.5
+	var n := 9
+	for i in n:
+		var at := was.lerp(position, float(i) / (n - 1))
+		Fx.burst(world, at + Vector3(0, 0.9, 0), Color(0.7, 1.5, 2.0) * (0.4 + 0.6 * i / n), 7, 0.9, 0.42, 0.06, Vector3.UP, 180, 0.6)
+	Fx.star(world, was + Vector3(0, 0.9, 0), Color(0.5, 1.1, 1.5), 1.1, 0.2)
+	Fx.star(world, position + Vector3(0, 0.9, 0), Color(0.7, 1.5, 1.8), 1.3, 0.2)
+
+
+## Eight swords of light stand round him for as long as he holds.
+func _wall() -> void:
+	for i in 8:
+		var a := TAU * i / 8.0
+		var b := Fx.blade(world, 0.62, Color(0.90, 0.62, 0.20))
+		b.global_position = position + Vector3(sin(a), 0, cos(a)) * 0.95
+		b.rotation.y = a
+		var s: ShaderMaterial = b.get_meta("mat")
+		var t := b.create_tween()
+		t.tween_property(b, "scale", Vector3.ONE, 0.08).from(Vector3(1, 0.05, 1))
+		t.tween_interval(0.34)
+		t.tween_method(func(v: float) -> void: s.set_shader_parameter("power", v), 1.0, 0.0, 0.18)
+		t.tween_callback(b.queue_free)
+
+
+## A blow met the wall: once in every stand it is given back to all around.
+func parry(_from: Vector3) -> void:
+	if dodge_reward():
+		fight.tally.dodged += 1
+	if _answered:
+		return
+	_answered = true
+	will = minf(100.0, will + 12.0)
+	fight.hud.word(position + Vector3(0, 2.0, 0), "还")
+	var n := Nova.at(fight, position, 3.4, float(move.get("power", 2.2)), 6.0)
+	n.tint = Color(0.70, 0.40, 0.10)
+	n.edge = Color(1.5, 1.1, 0.5)
+	n.seconds = 0.26
+	fight.snd.play("clang", -1.0, 0.8)
+	fight.snd.play("bell", -8.0, 1.2)
+	fight.shake(0.14)
+	fight.stop(0.06)
+
+
 func _release() -> void:
 	var ahead := Vector3(sin(facing), 0, cos(facing))
-	match move.name:
-		"流云", "回风", "旋雪":
-			if move.has("spin"):
-				fight.shake(0.05)
-				Fx.dust(world, position, 10, 1.2, 2.2)
-			var stroke := move.duplicate()
-			stroke.power = float(move.power) * float(Me.s.slash)
-			if fight.sweep(stroke, facing) > 0:
-				qi = minf(Me.s.qi, qi + float(move.gain))
-			_strokes += 1
-			if move.has("wave"):
-				var far := Me.has("wave")
-				_send(float(move.wave) * (1.5 if far else 1.0) * float(Me.s.slash), 1.3 if far else 1.0, 1.6)
-			if Me.has("triple") and _strokes % 3 == 0:
-				for a: float in [-0.45, 0.0, 0.45]:
-					_send(0.6 * float(Me.s.slash), 0.8, 1.0, false, a)
-		"飞剑诀":
-			fight.snd.play("qi", -5.0)
+	var wide := 1.3 if move.slot == "array" and Me.has("grand") else 1.0
+	match move.slot:
+		"slash": _stroke()
+		"rain":
+			_spell(1.0)
+			if Me.has("return") and move.id != "rain":
+				var m := move
+				fight.later(0.7, func() -> void:
+					if not dead:
+						_spell(0.6, m))
+		"cleave":
+			_great(ahead)
+			if Me.has("split"):
+				for i in 3:
+					fight.crack(position + ahead * (1.6 + 1.5 * i), 0.18 + 0.16 * i)
+		"array":
+			fight.hud.title(move.name)
+			var to := aim - position
+			to.y = 0.0
+			var there: Vector3 = world.hold_in(position + to.limit_length(6.0), 0.0)
+			match move.id:
+				"array":
+					var s := SwordStorm.new()
+					s.fight = fight
+					s.move = move.duplicate()
+					s.move.radius = float(move.radius) * wide
+					s.move.count = int(move.count) + (12 if wide > 1.0 else 0)
+					world.add_child(s)
+					s.global_position = there
+				"giant":
+					var g := Giant.new()
+					g.fight = fight
+					g.power = move.power
+					g.radius = float(move.radius) * wide
+					g.position = there
+					world.add_child(g)
+				"dragon":
+					var g := Dragon.new()
+					g.fight = fight
+					g.heading = facing
+					g.power = move.power
+					g.big = wide
+					g.reach = float(move.reach)
+					g.position = position + ahead * 0.6
+					world.add_child(g)
+					fight.snd.play("howl", -9.0, 0.55)
+					fight.snd.play("boom", -8.0, 0.8)
+				"hush":
+					var g := Hush.new()
+					g.fight = fight
+					g.power = move.power
+					g.radius = float(move.radius) * wide
+					world.add_child(g)
+
+
+## The left key.
+func _stroke() -> void:
+	var fire := float(move.get("fire", 0.0))
+	if move.has("spin"):
+		fight.shake(0.05)
+		Fx.dust(world, position, 10, 1.2, 2.2)
+	var stroke := move.duplicate()
+	stroke.power = float(move.power) * float(Me.s.slash)
+	if fight.sweep(stroke, facing) > 0:
+		qi = minf(Me.s.qi, qi + float(move.gain))
+	_strokes += 1
+	if move.has("wave"):
+		var far := Me.has("wave")
+		_send(float(move.wave) * (1.5 if far else 1.0) * float(Me.s.slash), 1.3 if far else 1.0, 1.6, false, 0.0, fire)
+	if Me.has("triple") and _strokes % 3 == 0:
+		for a: float in [-0.45, 0.0, 0.45]:
+			_send(0.6 * float(Me.s.slash), 0.8, 1.0, false, a, fire)
+	if Me.art("slash") == "ripple" and _strokes % 3 == 0:
+		Nova.at(fight, position, 3.3, 0.5 * Arts.force(Me.d.arts, "ripple") * float(Me.s.slash), 5.0)
+		fight.snd.play("whoosh", -6.0, 0.6)
+
+
+## 灵技. `part` is less than one when it comes again by itself.
+func _spell(part: float, m := move) -> void:
+	var ahead := Vector3(sin(facing), 0, cos(facing))
+	var more := Me.has("nine")
+	fight.snd.play("qi", -5.0)
+	match m.id:
+		"rain":
 			var used: Array = []
-			var many := 9 if Me.has("nine") else int(move.count)
+			var many := 9 if more else int(m.count)
 			for i in many:
 				var s := FlySword.new()
 				s.fight = fight
 				s.heading = facing
-				s.power = float(move.power) * float(Me.s.rain)
-				s.push = move.push
+				s.power = m.power
+				s.push = m.push
 				s.again = 1 if Me.has("return") else 0
 				s.wait = 0.24 + i * 0.055
 				var u := (i - (many - 1) / 2.0)
@@ -210,30 +356,129 @@ func _release() -> void:
 					used.append(f)
 				world.add_child(s)
 				s.global_position = position + s.spot
-		"断岳":
-			fight.snd.play("boom", -4.0)
-			fight.shake(0.12)
-			_send(float(move.power) * float(Me.s.cleave), 1.75, move.push, true)
-			if Me.has("split"):
-				for i in 3:
-					fight.crack(position + ahead * (1.6 + 1.5 * i), 0.18 + 0.16 * i)
-			Fx.dust(world, position + ahead * 0.8, 12, 0.8, 2.6)
-		"万剑归宗":
+		"orbit":
+			if is_instance_valid(_rings):
+				_rings.queue_free()
+			_rings = Orbit.new()
+			_rings.fight = fight
+			_rings.many = 9 if more else int(m.count)
+			_rings.again = 0.33 if more else 0.45
+			_rings.power = m.power
+			_rings.life = 6.0 if part >= 1.0 else 8.5
+			world.add_child(_rings)
+		"lotus":
 			var to := aim - position
 			to.y = 0.0
-			var s := SwordStorm.new()
-			s.fight = fight
-			s.move = move.duplicate()
-			s.move.power = float(move.power) * float(Me.s.array)
-			if Me.has("grand"):
-				s.move.radius = float(move.radius) * 1.3
-				s.move.count = int(move.count) + 12
-			world.add_child(s)
-			s.global_position = world.hold_in(position + to.limit_length(6.0), 0.0)
-			fight.hud.title("万剑归宗")
+			var there: Vector3 = world.hold_in(position + to.limit_length(7.0), 0.0)
+			for i in 3 if more else 1:
+				var l := Lotus.new()
+				l.fight = fight
+				l.power = float(m.power) * part * (1.0 if i == 0 else 0.5)
+				l.radius = float(m.radius) * (1.0 if i == 0 else 0.62)
+				var a := facing + (0.0 if i == 0 else (PI * 0.5 if i == 1 else -PI * 0.5))
+				l.position = world.hold_in(there + (Vector3.ZERO if i == 0 else Vector3(sin(a), 0, cos(a)) * 2.4), 0.0)
+				world.add_child(l)
+		"chain":
+			_leap(int(m.count) + (3 if more else 0), float(m.power) * part, position + Vector3(0, 1.1, 0) + ahead * 0.5, null, {})
 
 
-func _send(power: float, big: float, push: float, heavy := false, turn := 0.0) -> void:
+## 掌心雷 goes on to whoever is near and has been struck least; a man alone is struck three times and no more.
+func _leap(left: int, power: float, from: Vector3, was: Foe, seen: Dictionary) -> void:
+	var best: Foe = null
+	var score := 1e9
+	for f in fight.foes:
+		if f.dead or f.state == "enter" or int(seen.get(f, 0)) >= 3:
+			continue
+		var d := f.position.distance_to(from * Vector3(1, 0, 1))
+		if d > (8.0 if was == null else 5.5):
+			continue
+		var s := d + 6.0 * int(seen.get(f, 0)) + (3.0 if f == was else 0.0)
+		if was == null:
+			s += absf(angle_difference(facing, atan2(f.position.x - position.x, f.position.z - position.z))) * 3.0
+		if s < score:
+			score = s
+			best = f
+	if best == null:
+		return
+	seen[best] = int(seen.get(best, 0)) + 1
+	Bolt.link(world, from if was != best else from + Vector3(randf_range(-0.6, 0.6), 2.0, 0), best.chest())
+	Fx.light(world, best.chest(), Color(0.6, 0.6, 1.0), 4.0, 4.0, 0.2)
+	fight.snd.play("shard", -7.0, 1.7)
+	fight.strike(best, power, 1.0)
+	if left > 1:
+		var at := best.chest()
+		fight.later(0.09, func() -> void:
+			_leap(left - 1, power * 0.92, at, best if is_instance_valid(best) else null, seen))
+
+
+## 绝技.
+func _great(ahead: Vector3) -> void:
+	match move.id:
+		"cleave":
+			fight.snd.play("boom", -4.0)
+			fight.shake(0.12)
+			_send(move.power, 1.75, move.push, true)
+			Fx.dust(world, position + ahead * 0.8, 12, 0.8, 2.6)
+		"moon":
+			fight.snd.play("boom", -7.0, 1.3)
+			fight.snd.play("shard", -8.0, 0.7)
+			fight.shake(0.10)
+			var n := Nova.at(fight, position, move.radius, move.power, move.push)
+			n.seconds = 0.38
+			n.chill = 3.0
+			n.tint = Color(0.12, 0.34, 0.75)
+			n.edge = Color(0.9, 1.15, 1.5)
+			Fx.burst(world, position + Vector3(0, 0.5, 0), Color(0.9, 1.4, 2.0), 50, 8.0, 0.7, 0.05, Vector3.UP, 88, -1.0)
+		"waves":
+			var m := move
+			for i in 3:
+				var go := func() -> void:
+					if dead:
+						return
+					fight.snd.play("whoosh", -3.0, 0.9 - 0.1 * i)
+					fight.shake(0.06)
+					_send(m.power, 1.15 + 0.30 * i, m.push, i == 2)
+				if i == 0:
+					go.call()
+				else:
+					fight.later(0.17 * i, go)
+		"pierce":
+			var was := position
+			position = world.hold_in(position + ahead * float(move.reach))
+			safe = maxf(safe, 0.34)
+			slip = ahead * 1.2
+			var far := position - was
+			fight.snd.play("whoosh", -1.0, 1.5)
+			fight.snd.play("clang", -10.0, 1.4)
+			fight.shake(0.08)
+			_line(was, position, float(move.power), 0.0)
+			_line(was, position, float(move.power) * 0.85, 0.42)
+			for i in 8:
+				Fx.dust(world, was + far * i / 7.0, 2, 0.4, 1.2)
+
+
+## A cut along the whole of a line, now or in a moment.
+func _line(a: Vector3, b: Vector3, power: float, wait: float) -> void:
+	var cut := func() -> void:
+		var v := b - a
+		var l := maxf(v.length(), 0.01)
+		for f in fight.foes.duplicate():
+			if not is_instance_valid(f) or f.dead:
+				continue
+			var u := clampf((f.position - a).dot(v) / (l * l), 0.0, 1.0)
+			if f.position.distance_to(a + v * u) < 0.95 + float(f.data.radius):
+				fight.strike(f, power, 0.8, wait > 0.0, a + v * u)
+		Slit.open(world, a + Vector3(0, 0.95, 0), b + Vector3(0, 0.95, 0), 0.30 if wait > 0.0 else 0.16)
+		if wait > 0.0:
+			fight.snd.play("shard", -3.0, 0.8)
+			fight.shake(0.08)
+	if wait <= 0.0:
+		cut.call()
+	else:
+		fight.later(wait, cut)
+
+
+func _send(power: float, big: float, push: float, heavy := false, turn := 0.0, fire := 0.0) -> void:
 	var q := SwordQi.new()
 	q.heading = facing + turn
 	q.fight = fight
@@ -241,6 +486,7 @@ func _send(power: float, big: float, push: float, heavy := false, turn := 0.0) -
 	q.push = push
 	q.big = big
 	q.heavy = heavy
+	q.fire = fire
 	world.add_child(q)
 	q.global_position = position + Vector3(sin(facing), 0, cos(facing)) * 0.7 + Vector3(0, 0.75, 0)
 
@@ -286,7 +532,7 @@ func take(b: Dictionary, from: Vector3) -> void:
 
 
 func dodge_reward() -> bool:
-	if move.get("clip", "") != "dodge" or _rewarded:
+	if move.get("slot", "") != "dodge" or _rewarded:
 		return false
 	_rewarded = true
 	if Me.has("borrow"):
@@ -334,6 +580,7 @@ func _process(delta: float) -> void:
 	busy -= delta
 	hold = maxf(0.0, hold - delta)
 	safe = maxf(0.0, safe - delta)
+	ward = maxf(0.0, ward - delta)
 	_gift = maxf(0.0, _gift - delta)
 	if float(cool.get("dodge", 0.0)) <= 0.0:
 		_steps = 1
@@ -396,6 +643,13 @@ func _process(delta: float) -> void:
 
 ## Light left in the air by the blade itself, and thrown on whatever is near.
 func _sweep(delta: float) -> void:
+	var art := Me.art("slash") if move.get("slot", "slash") == "slash" else ""
+	if art != _hue:
+		_hue = art
+		var c: Array = {"blaze": [Vector3(0.85, 0.24, 0.05), Vector3(1.5, 0.75, 0.28), Color(1.0, 0.50, 0.18)], "ripple": [Vector3(0.06, 0.34, 0.80), Vector3(0.65, 0.95, 1.25), Color(0.35, 0.65, 1.0)]}.get(art, [Vector3(0.10, 0.50, 0.66), Vector3(0.55, 0.95, 1.0), Color(0.35, 0.86, 1.0)])
+		_ribbon.set_shader_parameter("tint", c[0])
+		_ribbon.set_shader_parameter("edge_tint", c[1])
+		_glow.light_color = c[2]
 	var g := skel.global_transform * skel.get_bone_global_pose(skel.find_bone("Sword"))
 	var y := g.basis.y.normalized()
 	var live := (move.has("spin") and busy > 0.0 and _t > 0.10 and _t < 0.56) or (anim.current_animation == "slash1" and anim.current_animation_position > 0.20 and anim.current_animation_position < 0.56) or (anim.current_animation == "slash2" and anim.current_animation_position > 0.17 and anim.current_animation_position < 0.58)

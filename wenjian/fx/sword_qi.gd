@@ -11,6 +11,7 @@ var power := 0.7
 var push := 1.6
 var big := 1.0
 var heavy := false
+var fire := 0.0             # seconds of burning it leaves
 var _hit: Array = []
 var gone := 0.0
 var _mat: ShaderMaterial
@@ -23,6 +24,9 @@ func _ready() -> void:
 	_mat = ShaderMaterial.new()
 	_mat.shader = load("res://qi.gdshader")
 	_mat.set_shader_parameter("streak", load("res://art/streak.png"))
+	if fire > 0.0:
+		_mat.set_shader_parameter("tint", Vector3(0.75, 0.20, 0.04))
+		_mat.set_shader_parameter("edge_tint", Vector3(1.5, 0.80, 0.30))
 	for k in 2:
 		var q := QuadMesh.new()
 		q.size = Vector2(2.5, 2.2) * (1.0 if k == 0 else 0.82)
@@ -36,7 +40,7 @@ func _ready() -> void:
 		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(m)
 	_light = OmniLight3D.new()
-	_light.light_color = Color(0.35, 0.86, 1.0)
+	_light.light_color = Color(0.35, 0.86, 1.0) if fire <= 0.0 else Color(1.0, 0.45, 0.15)
 	_light.omni_range = 3.6
 	_light.light_volumetric_fog_energy = 0.3
 	add_child(_light)
@@ -52,7 +56,8 @@ func _process(delta: float) -> void:
 				continue
 			if Vector2(f.position.x - position.x, f.position.z - position.z).length() < 0.95 * big + float(f.data.radius):
 				_hit.append(f)
-				fight.strike(f, power, push, heavy)
+				if fight.strike(f, power, push, heavy) and fire > 0.0:
+					f.burn(fire)
 		for o in fight.orbs.duplicate():
 			if o.position.distance_to(position) < 1.1 * big:
 				o.burst()

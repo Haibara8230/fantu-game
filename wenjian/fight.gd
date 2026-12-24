@@ -120,6 +120,8 @@ func _process(delta: float) -> void:
 				state = "won"
 				# what the trial itself owes him
 				Loot.drop(self, Gear.found(luck(), 1 if trial % 5 == 0 else 0, _rng), hero.position + Vector3(0.6, 0, 0.4))
+				if trial % 2 == 0:
+					give_book(hero.position + Vector3(-0.6, 0, 0.4))
 				Me.d.trial = trial
 				Me.d.best = maxi(Me.d.best, trial)
 				Me.write()
@@ -217,14 +219,16 @@ func sweep(m: Dictionary, facing: float) -> int:
 			n += 1
 			if Me.has("frost"):
 				f.chill = 2.0
+			if m.has("fire"):
+				f.burn(m.fire)
 	if n > 0:
 		stop(0.055)
 		shake(0.05)
 	return n
 
 
-func strike(f: Foe, power: float, push: float, heavy := false) -> bool:
-	return _land(f, power, push, heavy)
+func strike(f: Foe, power: float, push: float, heavy := false, from := Vector3.INF) -> bool:
+	return _land(f, power, push, heavy, from)
 
 
 func around(at: Vector3, radius: float, power: float, push: float) -> int:
@@ -268,6 +272,9 @@ func _land(f: Foe, power: float, push: float, heavy: bool, from := Vector3.INF) 
 func hurt_hero(who: Foe, power: float, from: Vector3) -> bool:
 	if not state in ["fight", "roam"] or hero.dead or world.quiet():
 		return false
+	if hero.ward > 0.0:
+		hero.parry(from)
+		return false
 	if hero.safe > 0.0:
 		if hero.dodge_reward():
 			tally.dodged += 1
@@ -292,6 +299,14 @@ func hurt_hero(who: Foe, power: float, from: Vector3) -> bool:
 		hud.finish(false)
 		snd.music("calm", -14.0)
 	return true
+
+
+## One bite of fire: a fifth of a plain stroke, and nothing that counts as a hit.
+func sear(f: Foe) -> void:
+	var b := Book.blow(Me.s.atk, 0.20, 0.0, 0.0, 1.0, 1.0, randf())
+	tally.dealt += b.amount
+	f.take(b, f.position, 0.0)
+	Fx.burst(world, f.chest(), Color(2.2, 0.7, 0.15), 6, 1.6, 0.6, 0.05, Vector3.UP, 50, 1.5)
 
 
 ## 裂地: the stone bursts under whoever stands there.
@@ -350,6 +365,8 @@ func _fell(f: Foe) -> void:
 	var left := Gear.from_foe(f.kind, luck(), _rng)
 	if not left.is_empty():
 		Loot.drop(self, left, f.position)
+	if _rng.randf() < float(Arts.LEAVES.get(f.kind, 0.0)) * (1.0 if f.data.get("boss", false) or world.trip else 0.6):
+		give_book(f.position + Vector3(0.5, 0, 0.3))
 	stop(0.09)
 	if Me.course == "tale":
 		var n := int(3 + f.data.xp * 0.12)
@@ -375,6 +392,13 @@ func _thunder(f: Foe) -> void:
 			var b := Book.blow(Me.s.atk, 1.4, q.data.guard, 0.0, 1.0, 1.0, randf())
 			tally.dealt += b.amount
 			q.take(b, at, 1.0)
+
+
+## A 秘籍 on the ground, unless there is nothing left to learn.
+func give_book(at: Vector3) -> void:
+	var b := Arts.found(Me.d.arts, _rng)
+	if not b.is_empty():
+		Loot.drop(self, b, at)
 
 
 ## Does something after a while, unless the fight is gone by then.

@@ -154,6 +154,8 @@ func _road_clear() -> void:
 	fight.hud.word(hero.position + Vector3(0, 2.2, 0), "修为 +%d" % got.xp)
 	if not got.gear.is_empty():
 		Loot.drop(fight, Gear.found(got.gear[0], got.gear[1], fight._rng), hero.position + Vector3(1.0, 0, 0.5))
+	if n.kind == "elite" and randf() < 0.55:
+		fight.give_book(hero.position + Vector3(-0.9, 0, 0.5))
 	soon("@road", 3.0)
 
 

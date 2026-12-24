@@ -89,6 +89,16 @@ static func settle(id: String) -> Array[String]:
 	if n.has("xp"):
 		Me.gain(n.xp)
 		out.append("修为　+%d" % n.xp)
+	if n.has("book"):
+		var rng := RandomNumberGenerator.new()
+		rng.randomize()
+		var b := Arts.found(Me.d.arts, rng)
+		if b.is_empty():
+			Me.gain(80)
+			out.append("都读过了　修为　+80")
+		else:
+			var deep := Arts.learn(Me.d.arts, b.art)
+			out.append("秘籍　%s%s" % [Arts.ALL[b.art].name, "" if deep == 1 else "　第%s重" % Hud.han(deep)])
 	if n.has("gear"):
 		var rng := RandomNumberGenerator.new()
 		rng.randomize()

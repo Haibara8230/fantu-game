@@ -26,6 +26,8 @@ func _process(delta: float) -> void:
 		_save()
 	elif args[0] == "tale":
 		_tale()
+	elif args[0] == "arts":
+		_all_arts(delta)
 	elif args[0] == "trip":
 		_trip()
 	elif args[0] == "talk":
@@ -89,7 +91,7 @@ func _battle(delta: float) -> void:
 		world.enter(from)
 		if args[0] == "sim":
 			fi.snd.process_mode = Node.PROCESS_MODE_DISABLED
-	if args[0] == "battle" and world.hero.move.get("name", "") == "旋雪" and world.hero.busy > 0.0 and int(did.get("spin", -99)) < i - 12:
+	if args[0] == "battle" and world.hero.move.get("id", "") == "slash3" and world.hero.busy > 0.0 and int(did.get("spin", -99)) < i - 12:
 		did["spin"] = i
 		print("SHOTS spin at ", i)
 	if args[0] == "battle" and f > 2 and f % int(args[4]) == 0:
@@ -203,6 +205,97 @@ func _run() -> void:
 		get_tree().quit()
 
 
+## Every art once, on three posts that do not move: what it deals, in shares of attack. Then all again with every boon.
+##   arts DIR [only=ID] [shoot]
+func _all_arts(delta: float) -> void:
+	var fi: Fight = world.fight
+	var h: Hero = world.hero
+	if f == 1:
+		seed(3)
+		did = {"at": -1, "round": 0, "log": [], "bad": [], "t": 0.0, "end": 0.0}
+		fi.state = "roam"
+		world.peace = false
+		h.script_dir = Vector3.ZERO
+		fi.snd.process_mode = Node.PROCESS_MODE_DISABLED
+		var ids := Arts.ALL.keys()
+		for a in args:
+			if a.begins_with("only="):
+				ids = Array(a.trim_prefix("only=").split(","))
+		did["ids"] = ids
+		return
+	did.t += delta
+	var ids: Array = did.ids
+	if "shoot" in args and did.at >= 0 and f % 2 == 0:
+		get_viewport().get_texture().get_image().save_jpg(args[1] + "/art_%s_%03d.jpg" % [ids[did.at], int(did.t * 30.0)], 0.9)
+	if did.t < did.end:
+		if did.at >= 0:
+			var id: String = ids[did.at]
+			var slot: String = Arts.ALL[id].slot
+			if slot == "slash":
+				h.act("slash")
+			if id == "guard" and did.t > 0.25 and not did.has("struck"):
+				did["struck"] = true
+				var hp := h.hp
+				fi.hurt_hero(fi.foes[0], 1.0, fi.foes[0].position)
+				if h.hp < hp:
+					did.bad.append("the wall let a blow through")
+		return
+	if did.at >= 0:
+		var id: String = ids[did.at]
+		var part: float = float(fi.tally.dealt) / float(Me.s.atk)
+		did.log.append("%s %.1f" % [id, part])
+		if part < 0.5 and not id in ["dodge", "blink"]:
+			did.bad.append("%s does nothing" % id)
+		if id == "blink" and h.position.distance_to(did.from) < 2.0:
+			did.bad.append("blink goes nowhere")
+	did.at += 1
+	did.erase("struck")
+	if did.at >= ids.size():
+		print("SHOTS arts ", "bare  " if did.round == 0 else "boons ", " | ".join(did.log))
+		did.log = []
+		did.round += 1
+		did.at = 0
+		if did.round > 1 or "shoot" in args:
+			for b: String in did.bad:
+				print("SHOTS ERROR ", b)
+			get_tree().quit()
+			return
+		Me.d.boons = ["nine", "return", "split", "grand", "shade", "twice", "borrow", "wave", "triple"]
+		Me.refresh()
+	for x in fi.foes:
+		x.queue_free()
+	fi.foes.clear()
+	var id: String = ids[did.at]
+	var slot: String = Arts.ALL[id].slot
+	Me.d.arts = {"known": {id: 1}, "on": {slot: id}}
+	h.position = world.hold_in(Vector3(-2.2, 0, 1.0))
+	h.facing = PI * 0.5
+	for q: Array in [[0.4, 0.8], [1.6, -0.6], [1.7, 2.2]]:
+		var s := fi.spawn("wolf" if "shoot" in args else "lock", Vector3(q[0], 0, q[1]))
+		s.hp = 9e6
+		s.full = 9e6
+		s.go("idle")
+		if "shoot" in args:
+			s.chill = 0.0
+			s.data = s.data.merged({"run": 0.0, "prowl": 0.0}, true)
+			s.atk = 0.0
+	fi.hud.boss = null
+	h.aim = Vector3(0.4, 0, 0.8)
+	h.cool = {}
+	h.qi = 100.0
+	h.will = 100.0
+	h.busy = 0.0
+	h.hold = 0.0
+	fi.tally.dealt = 0.0
+	did["from"] = h.position
+	did.t = 0.0
+	did.end = {"slash": 3.0, "array": 4.5, "dodge": 1.6}.get(slot, 3.6)
+	if id in ["orbit", "hush"]:
+		did.end = 8.8
+	if not h.act(slot):
+		did.bad.append("%s will not start" % id)
+
+
 ## Writing and reading the record, whole and damaged.
 func _save() -> void:
 	var bad := []
@@ -230,6 +323,9 @@ func _save() -> void:
 		var s: Dictionary = Me.sound(raw)
 		if s.level < 0 or s.level >= Realm.STAGES.size() or not s.boons.is_empty() or not s.xp is int or s.music > 1.0 or not s.flags is Dictionary:
 			bad.append("damaged %s" % str(raw))
+	var arts := Arts.sound({"known": {"lotus": 9, "nope": 2, "moon": "x"}, "on": {"rain": "lotus", "cleave": "moon", "array": "lotus"}})
+	if arts != {"known": {"lotus": 5}, "on": {"rain": "lotus"}} or Arts.sound([]) != Arts.fresh() or Arts.sound({"on": {"rain": "chain"}}) != Arts.fresh():
+		bad.append("arts %s" % str(arts))
 	Me.begin_again()
 	if Me.d.level != 0 or not Me.d.boons.is_empty() or not is_equal_approx(Me.d.music, 0.3):
 		bad.append("begin again")
@@ -270,7 +366,7 @@ func _keys() -> void:
 
 
 func _menus() -> void:
-	const PAGES := ["title", "settings", "pause", "choose", "self", "worn", "road", "full", "bag", "won"]
+	const PAGES := ["title", "settings", "pause", "choose", "self", "worn", "road", "full", "bag", "arts", "won"]
 	if f % 260 == 1 and i < PAGES.size():
 		get_tree().paused = false
 		Me.d.best = 6
@@ -303,7 +399,13 @@ func _menus() -> void:
 				world.menu.open("self")
 			"bag":
 				world.menu.open("self")
-				world.menu._leaf = 2
+				world.menu._leaf = 3
+			"arts":
+				Me.d.arts = {"known": {"lotus": 3, "moon": 1, "dragon": 2, "blink": 1, "blaze": 4, "chain": 1}, "on": {"rain": "lotus", "array": "dragon"}}
+				world.menu.open("self")
+				world.menu._leaf = 1
+				world.menu._arts.row = 1
+				world.menu._arts.ready()
 			"worn":
 				var rng := RandomNumberGenerator.new()
 				rng.seed = 8
@@ -311,7 +413,7 @@ func _menus() -> void:
 				for n in 19:
 					Me.receive(Gear.make(Gear.SLOTS[n % 4], [2, 4, 1, 3, 5, 0, 3, 2][n % 8], rng), null)
 				world.menu.open("self")
-				world.menu._leaf = 1
+				world.menu._leaf = 2
 				world.menu._worn.at = 4
 			"choose": world.menu.offer(["split", "burn", "thunder"])
 			"won":
