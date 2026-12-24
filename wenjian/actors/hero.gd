@@ -29,6 +29,10 @@ var _t := 0.0
 var _next := ""            # one move remembered while the last one ends
 var _next_for := 0.0
 var _rewarded := false
+var _gift := 0.0           # 借势: seconds during which 断岳 is free
+var _steps := 1            # 踏雪无痕: spare dodges
+var _strokes := 0
+var _defied := false
 var _seen := 0.0
 var _drift := Vector3.ZERO
 var _mat: StandardMaterial3D
@@ -39,6 +43,7 @@ var _vel := 0.0
 
 
 func _ready() -> void:
+	hp = Me.s.hp
 	body = (load("res://art/hero.glb") as PackedScene).instantiate()
 	add_child(body)
 	anim = body.find_children("*", "AnimationPlayer", true, false)[0]
@@ -107,9 +112,16 @@ func act(n: String) -> bool:
 		_next = n
 		_next_for = 0.22
 		return false
-	if float(cool.get(k, 0.0)) > 0.0 or qi < float(m.get("cost", 0.0)) or will < float(m.get("will", 0.0)):
+	var free := k == "cleave" and _gift > 0.0
+	if k == "dodge" and Me.has("twice") and float(cool.get(k, 0.0)) > 0.0 and _steps > 0:
+		_steps -= 1
+		cool[k] = 0.0
+	if free:
+		_gift = 0.0
+	elif float(cool.get(k, 0.0)) > 0.0 or qi < float(m.get("cost", 0.0)) or will < float(m.get("will", 0.0)):
 		return false
-	qi -= float(m.get("cost", 0.0))
+	if not free:
+		qi -= float(m.get("cost", 0.0))
 	will -= float(m.get("will", 0.0))
 	cool[k] = float(m.get("cool", 0.0))
 	move = m
@@ -128,6 +140,8 @@ func act(n: String) -> bool:
 		slip = d.normalized() * 9.5
 		safe = m.safe
 		_rewarded = false
+		if Me.has("shade"):
+			fight.shade(position, body)
 		fight.snd.play("cloth", -4.0, 1.2)
 		fight.snd.play("whoosh", -12.0, 0.9)
 		Fx.dust(world, position, 6, 0.5, 1.4)
@@ -155,20 +169,27 @@ func _release() -> void:
 	match move.name:
 		"流云", "回风":
 			if fight.sweep(move, facing) > 0:
-				qi = minf(Book.HERO.qi, qi + float(move.gain))
+				qi = minf(Me.s.qi, qi + float(move.gain))
+			_strokes += 1
 			if move.has("wave"):
-				_send(move.wave, 1.0, 1.6)
+				var far := Me.has("wave")
+				_send(float(move.wave) * (1.5 if far else 1.0), 1.3 if far else 1.0, 1.6)
+			if Me.has("triple") and _strokes % 3 == 0:
+				for a: float in [-0.45, 0.0, 0.45]:
+					_send(0.6, 0.8, 1.0, false, a)
 		"飞剑诀":
 			fight.snd.play("qi", -5.0)
 			var used: Array = []
-			for i in int(move.count):
+			var many := 9 if Me.has("nine") else int(move.count)
+			for i in many:
 				var s := FlySword.new()
 				s.fight = fight
 				s.heading = facing
 				s.power = move.power
 				s.push = move.push
+				s.again = 1 if Me.has("return") else 0
 				s.wait = 0.24 + i * 0.055
-				var u := (i - (int(move.count) - 1) / 2.0)
+				var u := (i - (many - 1) / 2.0)
 				var side := Vector3(ahead.z, 0, -ahead.x)
 				s.spot = side * u * 0.42 - ahead * 0.55 + Vector3(0, 1.75 - absf(u) * 0.16, 0)
 				var f := fight.target(position, facing, used)
@@ -184,21 +205,27 @@ func _release() -> void:
 			fight.snd.play("boom", -4.0)
 			fight.shake(0.12)
 			_send(move.power, 1.75, move.push, true)
+			if Me.has("split"):
+				for i in 3:
+					fight.crack(position + ahead * (1.6 + 1.5 * i), 0.18 + 0.16 * i)
 			Fx.dust(world, position + ahead * 0.8, 12, 0.8, 2.6)
 		"万剑归宗":
 			var to := aim - position
 			to.y = 0.0
 			var s := SwordStorm.new()
 			s.fight = fight
-			s.move = move
+			s.move = move.duplicate()
+			if Me.has("grand"):
+				s.move.radius = float(move.radius) * 1.3
+				s.move.count = int(move.count) + 12
 			world.add_child(s)
 			s.global_position = world.hold_in(position + to.limit_length(6.0), 0.0)
 			fight.hud.title("万剑归宗")
 
 
-func _send(power: float, big: float, push: float, heavy := false) -> void:
+func _send(power: float, big: float, push: float, heavy := false, turn := 0.0) -> void:
 	var q := SwordQi.new()
-	q.heading = facing
+	q.heading = facing + turn
 	q.fight = fight
 	q.power = power
 	q.push = push
@@ -208,14 +235,25 @@ func _send(power: float, big: float, push: float, heavy := false) -> void:
 	q.global_position = position + Vector3(sin(facing), 0, cos(facing)) * 0.7 + Vector3(0, 0.75, 0)
 
 
+func heal(part: float) -> void:
+	hp = minf(Me.s.hp, hp + float(Me.s.hp) * part)
+	Fx.burst(world, position + Vector3(0, 0.9, 0), Color(0.5, 1.8, 0.9), 14, 1.6, 0.7, 0.05, Vector3.UP, 60, 1.0)
+
+
 func take(b: Dictionary, from: Vector3) -> void:
 	hp = maxf(0.0, hp - float(b.amount))
+	if hp <= 0.0 and Me.has("defy") and not _defied:
+		_defied = true
+		hp = float(Me.s.hp) * 0.3
+		safe = 1.6
+		fight.hud.title("逆命")
+		Fx.burst(world, position + Vector3(0, 1, 0), Color(2.6, 1.6, 0.5), 50, 6.0, 0.8, 0.07, Vector3.UP, 180, 0.0)
 	_seen = -0.4
 	_mat.emission = Color(1.0, 0.25, 0.15)
 	var away := position - from
 	away.y = 0.0
 	slip = away.normalized() * 3.2
-	safe = 0.45
+	safe = maxf(safe, 0.45)
 	if hp <= 0.0:
 		dead = true
 		anim.play("dodge", 0.1, 0.35)
@@ -225,6 +263,9 @@ func dodge_reward() -> bool:
 	if move.get("clip", "") != "dodge" or _rewarded:
 		return false
 	_rewarded = true
+	if Me.has("borrow"):
+		_gift = 2.5
+		cool["cleave"] = 0.0
 	return true
 
 
@@ -264,11 +305,14 @@ func _process(delta: float) -> void:
 	busy -= delta
 	hold = maxf(0.0, hold - delta)
 	safe = maxf(0.0, safe - delta)
+	_gift = maxf(0.0, _gift - delta)
+	if float(cool.get("dodge", 0.0)) <= 0.0:
+		_steps = 1
 	_next_for -= delta
 	_seen += delta
 	_mat.emission = _mat.emission.lerp(Color.BLACK, 1.0 - exp(-delta * 9.0))
 	if _seen > 0.0:
-		ghost = move_toward(ghost, hp / float(Book.HERO.hp), delta * 0.5)
+		ghost = move_toward(ghost, hp / float(Me.s.hp), delta * 0.5)
 	for k: String in cool:
 		cool[k] = maxf(0.0, cool[k] - delta)
 	if dead:
@@ -277,7 +321,7 @@ func _process(delta: float) -> void:
 		body.rotation.x = lerpf(body.rotation.x, -1.45, 1.0 - exp(-delta * 4.0))
 		_sweep(delta)
 		return
-	qi = minf(Book.HERO.qi, qi + float(Book.HERO.qi_regen) * delta)
+	qi = minf(Me.s.qi, qi + float(Me.s.qi_regen) * delta)
 	if script_dir == Vector3.INF:
 		if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and busy <= 0.0:
 			act("slash")

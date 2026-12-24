@@ -10,6 +10,7 @@ var side := 1.0
 var wait := 1.5
 var _dir := Vector3.ZERO
 var _bit := false
+var _again := 0
 
 
 func _dress(mi: MeshInstance3D) -> void:
@@ -21,7 +22,9 @@ func _dress(mi: MeshInstance3D) -> void:
 	eye.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	eye.albedo_color = Color(5.0, 0.5, 0.2)
 	mi.set_surface_override_material(1, eye)
-	body.scale = Vector3.ONE * randf_range(0.95, 1.08)
+	body.scale = Vector3.ONE * float(data.get("size", randf_range(0.95, 1.08)))
+	if kind == "alpha":
+		mat.set_shader_parameter("tint", Vector3(0.42, 0.44, 0.52))
 
 
 func _think(delta: float) -> void:
@@ -53,12 +56,7 @@ func _think(delta: float) -> void:
 				if anim.current_animation != "prowl":
 					anim.play("prowl", 0.2)
 				if wait <= 0.0 and far < 5.2 and fight.may_attack(self):
-					_dir = n
-					_bit = false
-					anim.play("leap", 0.08)
-					go("leap")
-					fight.snd.play("growl", -7.0, 1.15)
-					Fx.warn(fight.world, position, Vector2(1.1, LEAP + 0.6), SPRING, true, atan2(n.x, n.z))
+					_spring(n)
 		"leap":
 			if t < SPRING:
 				if t < SPRING * 0.45:
@@ -68,7 +66,7 @@ func _think(delta: float) -> void:
 					facing = atan2(_dir.x, _dir.z)
 			elif t < LAND:
 				position += _dir * LEAP / (LAND - SPRING) * delta
-				if not _bit and far < 0.95:
+				if not _bit and far < 0.5 + float(data.radius):
 					_bit = true
 					if fight.hurt_hero(self, 1.0, position):
 						push = -_dir * 3.0
@@ -76,10 +74,26 @@ func _think(delta: float) -> void:
 				Fx.dust(fight.world, position, 8)
 				fight.snd.play("thud", -9.0)
 			if t > 1.10:
-				_rest()
+				# the king springs again at once, up to three times
+				if kind == "alpha" and _again < 2:
+					_again += 1
+					_spring(to_hero().normalized())
+				else:
+					_again = 0
+					_rest()
 		"hurt":
 			if t > 0.42:
 				_rest()
+
+
+func _spring(n: Vector3) -> void:
+	_dir = n
+	_bit = false
+	anim.stop()
+	anim.play("leap", 0.08)
+	go("leap")
+	fight.snd.play("growl", -7.0, 0.8 if kind == "alpha" else 1.15)
+	Fx.warn(fight.world, position, Vector2(1.1 * float(data.get("size", 1.0)), LEAP + 0.6), SPRING, true, atan2(n.x, n.z))
 
 
 ## Once in the air nothing short of a heavy blow stops it.

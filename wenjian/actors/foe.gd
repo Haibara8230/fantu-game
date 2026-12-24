@@ -8,6 +8,9 @@ var fight: Fight
 var kind := ""
 var data: Dictionary
 var hp := 1.0
+var full := 1.0
+var atk := 1.0
+var chill := 0.0            # seconds of frost left
 var ghost := 1.0            # the pale part of the health bar, which follows late
 var facing := 0.0
 var state := "enter"
@@ -28,11 +31,19 @@ func setup(f: Fight, k: String) -> void:
 	kind = k
 	data = Book.FOES[k]
 	hp = data.hp
+	full = hp
+	atk = data.atk
 	poise = data.poise
 
 
+func strengthen(more_hp: float, more_atk: float) -> void:
+	full = roundf(float(data.hp) * more_hp)
+	hp = full
+	atk = float(data.atk) * more_atk
+
+
 func _ready() -> void:
-	body = (load("res://art/%s.glb" % kind) as PackedScene).instantiate()
+	body = (load("res://art/%s.glb" % data.model) as PackedScene).instantiate()
 	add_child(body)
 	anim = body.find_children("*", "AnimationPlayer", true, false)[0]
 	for n: String in ["idle", "prowl", "run", "walk"]:
@@ -59,7 +70,7 @@ func _process(delta: float) -> void:
 	_seen += delta
 	_flash = move_toward(_flash, 0.0, delta * 7.0)
 	mat.set_shader_parameter("flash", _flash)
-	ghost = move_toward(ghost, hp / float(data.hp), delta * 0.45) if _seen > 0.0 else ghost
+	ghost = move_toward(ghost, hp / full, delta * 0.45) if _seen > 0.0 else ghost
 	if dead:
 		if t > 1.0:
 			_gone = minf(1.0, _gone + delta * 0.9)
@@ -70,7 +81,11 @@ func _process(delta: float) -> void:
 		if _gone > 0.0:
 			_gone = maxf(0.0, _gone - delta * 1.6)
 			mat.set_shader_parameter("gone", _gone)
-		_think(delta)
+		chill = maxf(0.0, chill - delta)
+		var pace := 0.68 if chill > 0.0 else 1.0
+		anim.speed_scale = pace
+		mat.set_shader_parameter("frost", minf(chill, 0.6))
+		_think(delta * pace)
 	push = push.move_toward(Vector3.ZERO, delta * 14.0)
 	position += push * delta
 	if not dead and state != "enter":
@@ -129,7 +144,7 @@ func take(b: Dictionary, from: Vector3, force: float, heavy := false) -> bool:
 
 func _stagger() -> void:
 	anim.stop()
-	anim.play("hurt", 0.04)
+	anim.play("hurt" if anim.has_animation("hurt") else "dodge", 0.04)
 	go("hurt")
 
 
@@ -137,7 +152,10 @@ func _die(away: Vector3) -> void:
 	dead = true
 	hp = 0.0
 	push += away.normalized() * 2.5
-	anim.play("die", 0.05)
+	if anim.has_animation("die"):
+		anim.play("die", 0.05)
 	go("dead")
+	if not anim.has_animation("die"):
+		t = 0.85
 	Fx.burst(fight.world, chest(), Color(2.4, 0.25, 0.12), 34, 5.5, 0.7, 0.06)
 	fell.emit(self)

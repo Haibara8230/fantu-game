@@ -10,6 +10,7 @@ var fight: Fight
 var boss: Foe
 var clean := false          # pictures of the scene without the interface
 var _font: Font
+var _brush: Font
 var _tex := {}
 var _nums: Array = []       # [world place, text, colour, size, age, sideways]
 var _say := ""
@@ -25,6 +26,7 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_font = load("res://ui/LXGWWenKaiLite-Medium.ttf")
+	_brush = load("res://ui/MaShanZheng.ttf")
 	for n in ["slash", "rain", "cleave", "dodge", "array", "face"]:
 		_tex[n] = load("res://ui/%s.png" % n)
 
@@ -56,12 +58,31 @@ func finish(won: bool) -> void:
 
 
 func _unhandled_input(e: InputEvent) -> void:
-	if e is InputEventKey and e.pressed and not e.echo:
-		if e.physical_keycode == KEY_ESCAPE:
-			get_tree().quit()
-		elif _end > 0 and _end_t > 0.8 and e.physical_keycode in [KEY_ENTER, KEY_SPACE, KEY_KP_ENTER]:
+	if e is InputEventKey and e.pressed and not e.echo and _end > 0 and _end_t > 0.8:
+		if e.physical_keycode in [KEY_ENTER, KEY_SPACE, KEY_KP_ENTER]:
+			get_viewport().set_input_as_handled()
+			fight.world.after(_end == 1)
+		elif e.physical_keycode == KEY_ESCAPE:
+			Me.next = {}
 			Engine.time_scale = 1.0
 			get_tree().reload_current_scene()
+	elif e is InputEventMouseButton and e.pressed and _end > 0 and _end_t > 2.0:
+		fight.world.after(_end == 1)
+
+
+func clear() -> void:
+	_end = 0
+	boss = null
+
+
+## 1 -> 一, 12 -> 十二, 25 -> 二十五
+static func han(n: int) -> String:
+	const D := "零一二三四五六七八九"
+	if n < 10:
+		return D[maxi(n, 0)]
+	if n < 100:
+		return ("" if n < 20 else D[n / 10]) + "十" + ("" if n % 10 == 0 else D[n % 10])
+	return str(n)
 
 
 func _process(delta: float) -> void:
@@ -83,6 +104,13 @@ func _text(s: String, at: Vector2, size: float, c: Color, mid := true, edge := 0
 	draw_string(_font, p, s, HORIZONTAL_ALIGNMENT_LEFT, -1, int(size), c)
 
 
+func _glyph(s: String, at: Vector2, size: float, c: Color) -> void:
+	var keep := _font
+	_font = _brush
+	_text(s, at, size, c, true, 0.05)
+	_font = keep
+
+
 ## A bar with cut ends, a dark bed and a late, pale part.
 func _bar(at: Vector2, size: Vector2, v: float, late: float, c: Color) -> void:
 	var k := size.y * 0.55
@@ -100,24 +128,24 @@ func _bar(at: Vector2, size: Vector2, v: float, late: float, c: Color) -> void:
 
 
 func _draw() -> void:
-	if clean:
+	if clean or fight.state == "still":
 		return
 	var h := fight.hero
 	var cam := get_viewport().get_camera_3d()
 	if h == null or cam == null:
 		return
 	var full := get_viewport_rect().size
-	if _hurt > 0.0 or h.hp < float(Book.HERO.hp) * 0.3:
-		var a := maxf(_hurt * 0.42, 0.20 + 0.08 * sin(Time.get_ticks_msec() * 0.006) if h.hp < float(Book.HERO.hp) * 0.3 else 0.0)
+	if _hurt > 0.0 or h.hp < float(Me.s.hp) * 0.3:
+		var a := maxf(_hurt * 0.42, 0.20 + 0.08 * sin(Time.get_ticks_msec() * 0.006) if h.hp < float(Me.s.hp) * 0.3 else 0.0)
 		for i in 14:
 			var g := i * 9.0
 			draw_rect(Rect2(Vector2(g, g), full - Vector2(g, g) * 2.0), Color(0.62, 0.02, 0.01, a * pow(1.0 - i / 14.0, 2.0)), false, 9.0)
 	# small bars over wounded creatures
 	for f in fight.foes:
-		if not is_instance_valid(f) or f.dead or f.data.get("boss", false) or f.hp >= float(f.data.hp):
+		if not is_instance_valid(f) or f.dead or f.data.get("boss", false) or f.hp >= f.full:
 			continue
 		var p := cam.unproject_position(f.global_position + Vector3(0, float(f.data.tall) + 0.25, 0))
-		_bar(p - Vector2(42, 0), Vector2(84, 7), f.hp / float(f.data.hp), f.ghost, Color(0.80, 0.16, 0.11))
+		_bar(p - Vector2(42, 0), Vector2(84, 7), f.hp / f.full, f.ghost, Color(0.80, 0.16, 0.11))
 	for n: Array in _nums:
 		var u: float = n[4] / 0.95
 		var p := cam.unproject_position(n[0]) + Vector2(n[5] * (22.0 + 52.0 * u), -92.0 * (1.0 - pow(1.0 - u, 2.6)))
@@ -129,7 +157,7 @@ func _draw() -> void:
 		var x := full.x * 0.5 - 330.0
 		_text(boss.data.name, Vector2(full.x * 0.5 - 26, 40), 32, PALE)
 		_text(boss.data.stage, Vector2(full.x * 0.5 + 74, 44), 20, GOLD)
-		_bar(Vector2(x, 66), Vector2(660, 15), boss.hp / float(boss.data.hp), boss.ghost, Color(0.74, 0.11, 0.08))
+		_bar(Vector2(x, 66), Vector2(660, 15), boss.hp / boss.full, boss.ghost, Color(0.74, 0.11, 0.08))
 	if _say_t < 4.2 and _end == 0:
 		var a := smoothstep(0.0, 0.35, _say_t) * (1.0 - smoothstep(3.5, 4.2, _say_t))
 		var y := full.y * 0.80 - 64.0
@@ -138,7 +166,7 @@ func _draw() -> void:
 	if _title_t < 1.5:
 		var a := smoothstep(0.0, 0.10, _title_t) * (1.0 - smoothstep(1.0, 1.5, _title_t))
 		for i in _title.length():
-			_text(_title[i], Vector2(full.x * 0.5 + (i - (_title.length() - 1) / 2.0) * (104.0 + _title_t * 14.0), full.y * 0.24), 88, Color(0.80, 0.98, 1.0, a))
+			_glyph(_title[i], Vector2(full.x * 0.5 + (i - (_title.length() - 1) / 2.0) * (124.0 + _title_t * 14.0), full.y * 0.24), 128, Color(0.86, 0.98, 1.0, a))
 	if _end > 0:
 		_over(full)
 
@@ -150,11 +178,11 @@ func _self(h: Hero) -> void:
 	draw_texture_rect(_tex.face, Rect2(c - Vector2.ONE * 56, Vector2.ONE * 112), false)
 	draw_arc(c, 59, 0, TAU, 72, GOLD, 4.0, true)
 	draw_arc(c, 64, 0, TAU, 72, Color(GOLD, 0.35), 1.5, true)
-	_text(Book.HERO.name, Vector2(166, 42), 30, PALE, false)
-	_text(Book.HERO.stage, Vector2(240, 46), 20, GOLD, false)
-	_bar(Vector2(160, 66), Vector2(330, 20), h.hp / float(Book.HERO.hp), h.ghost, Color(0.72, 0.13, 0.10))
-	_text("%d / %d" % [int(h.hp), int(Book.HERO.hp)], Vector2(325, 76), 16, Color(1, 1, 1, 0.92))
-	_bar(Vector2(160, 96), Vector2(270, 12), h.qi / float(Book.HERO.qi), 0.0, Color(0.17, 0.52, 0.72))
+	_text("沈砚", Vector2(166, 42), 30, PALE, false)
+	_text(Realm.title(Me.d.level), Vector2(240, 46), 20, GOLD, false)
+	_bar(Vector2(160, 66), Vector2(330, 20), h.hp / float(Me.s.hp), h.ghost, Color(0.72, 0.13, 0.10))
+	_text("%d / %d" % [int(h.hp), int(Me.s.hp)], Vector2(325, 76), 16, Color(1, 1, 1, 0.92))
+	_bar(Vector2(160, 96), Vector2(270, 12), h.qi / float(Me.s.qi), 0.0, Color(0.17, 0.52, 0.72))
 	_text("真气", Vector2(450, 102), 16, Color(PALE, 0.75), false)
 
 
@@ -193,8 +221,12 @@ func _over(full: Vector2) -> void:
 	var a := smoothstep(0.5, 1.6, _end_t)
 	draw_rect(Rect2(Vector2.ZERO, full), Color(0.01, 0.015, 0.02, 0.55 * a))
 	var c := full * 0.5 - Vector2(0, 90)
-	_text("胜" if _end == 1 else "败", c, 150, Color(0.92, 0.80, 0.48, a) if _end == 1 else Color(0.74, 0.18, 0.13, a))
-	_text("血衣客伏诛，问剑台重归寂静。" if _end == 1 else "剑还在手里，人已经站不起来了。", c + Vector2(0, 118), 28, Color(PALE, a))
+	_glyph("胜" if _end == 1 else "败", c - Vector2(0, 40), 210, Color(0.92, 0.80, 0.48, a) if _end == 1 else Color(0.74, 0.18, 0.13, a))
+	_text("第%s问，过。" % han(fight.trial) if _end == 1 else "剑还在手里，人已经站不起来了。", c + Vector2(0, 118), 28, Color(PALE, a))
 	var y: Dictionary = fight.tally
-	_text("用时 %d 秒　　出手命中 %d　　会心 %d　　闪过 %d　　受伤 %d" % [int(fight.clock), y.hits, y.crits, y.dodged, int(y.taken)], c + Vector2(0, 176), 22, Color(GOLD, a))
-	_text("回车 再战　　Esc 离开", c + Vector2(0, 232), 22, Color(PALE, a * 0.8))
+	var part := minf(1.0, float(Me.d.xp) / Realm.need(Me.d.level))
+	_text("%s　修为 +%d" % [Realm.title(Me.d.level), fight.gained], c + Vector2(0, 172), 24, Color(PALE, a))
+	if a > 0.5:
+		_bar(c + Vector2(-210, 196), Vector2(420, 12), part, 0.0, Color(0.80, 0.62, 0.26))
+	_text("用时 %d 秒　　出手命中 %d　　会心 %d　　闪过 %d　　受伤 %d" % [int(fight.clock), y.hits, y.crits, y.dodged, int(y.taken)], c + Vector2(0, 244), 21, Color(GOLD, a))
+	_text(("回车 " + ("突破" if Me.ready_to_rise() else "下一问") if _end == 1 else "回车 再战") + "　　Esc 回标题", c + Vector2(0, 300), 22, Color(PALE, a * 0.8))

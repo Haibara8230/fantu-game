@@ -9,8 +9,10 @@ var wait := 0.3
 var heading := 0.0
 var power := 0.6
 var push := 1.0
+var again := 0
 var _vel := Vector3.ZERO
 var _t := 0.0
+var _loose := 0.0
 var _blade: Node3D
 
 
@@ -30,13 +32,21 @@ func _process(delta: float) -> void:
 	if _vel == Vector3.ZERO:
 		_vel = (spot * Vector3(1, 0.3, 1)).normalized() * 5.0 + dir * 12.0
 		fight.snd.play("whoosh", -10.0, 1.5)
-	if is_instance_valid(mark) and not mark.dead:
+	_loose -= delta
+	if _loose > 0.0:
+		pass
+	elif is_instance_valid(mark) and not mark.dead:
 		var to := mark.chest() - global_position
 		_vel = _vel.lerp(to.normalized() * 24.0, 1.0 - exp(-delta * 11.0))
 		if to.length() < 0.55:
 			fight.strike(mark, power, push)
-			_end()
-			return
+			if again <= 0:
+				_end()
+				return
+			again -= 1
+			_t = wait
+			_vel = _vel.normalized().rotated(Vector3.UP, randf_range(-0.9, 0.9)) * 17.0 + Vector3.UP * 4.0
+			_loose = 0.22
 	else:
 		mark = fight.target(global_position, heading)
 		_vel = _vel.lerp((dir + Vector3.DOWN * 0.08) * 22.0, 1.0 - exp(-delta * 4.0))

@@ -15,6 +15,7 @@ var solids: Array[Vector3] = []   # x, z, radius in world space
 var embers: Array[OmniLight3D] = []
 var ring_light: OmniLight3D
 var fight: Fight
+var menu: Menu
 var jolt := 0.0             # camera shake, metres
 var surge := 0.0            # how strongly the formation answers a great move
 var _glow_mat: ShaderMaterial
@@ -46,6 +47,10 @@ func _ready() -> void:
 	fight.hero = hero
 	fight.add_child(fight.snd)
 	add_child(fight)
+	menu = Menu.new()
+	menu.world = self
+	menu.chosen.connect(_chose)
+	layer.add_child(menu)
 	add_child(layer)
 	hero.position = Vector3(-3.4, 0, 1.6)
 	add_child(hero)
@@ -62,8 +67,11 @@ func _ready() -> void:
 		c.set("world", self)
 		c.set("args", args)
 		add_child(c)
+	elif Me.next.has("trial"):
+		enter(Me.next.trial)
 	else:
-		fight.begin()
+		menu.open("title")
+		fight.snd.music("calm", -12.0)
 	_move_camera(1.0)
 
 
@@ -81,6 +89,10 @@ func _process(delta: float) -> void:
 
 func _move_camera(k: float) -> void:
 	if cam.has_meta("fixed"):
+		return
+	if menu.page == "title" or menu.page == "settings" and fight.state == "still":
+		aim(Vector3(-2.6 + 0.5 * sin(_t * 0.11), 1.2, -0.4), 27.0 + 0.8 * sin(_t * 0.07))
+		focus = Vector3(0, 0, -4)
 		return
 	focus = focus.lerp(hero.position * Vector3(0.88, 0, 0.88), k)
 	aim(focus + Vector3(0, 0.7, 0), CAM_DIST)
@@ -653,3 +665,51 @@ func under_mouse() -> Vector3:
 	var from := cam.project_ray_origin(m)
 	var dir := cam.project_ray_normal(m)
 	return from + dir * (from.y / maxf(-dir.y, 0.05))
+
+
+# ---------------------------------------------------------------- the run of trials
+
+func enter(n: int) -> void:
+	Me.next = {}
+	menu.open("")
+	hero.script_dir = Vector3.INF if OS.get_cmdline_user_args().is_empty() else hero.script_dir
+	fight.hud.clear()
+	fight.begin(n)
+
+
+## The result has been read. Rise if there is enough 修为, otherwise straight on.
+func after(won: bool) -> void:
+	if menu.page != "":
+		return
+	if not won:
+		Me.next = {"trial": fight.trial}
+		Engine.time_scale = 1.0
+		get_tree().reload_current_scene()
+		return
+	fight.hud.clear()
+	if Me.ready_to_rise():
+		surge = 2.0
+		fight.snd.play("bell", -2.0, 0.8)
+		Fx.burst(self, hero.position + Vector3(0, 0.3, 0), Color(2.4, 1.9, 0.8), 80, 4.0, 1.4, 0.06, Vector3.UP, 30, 2.0)
+		Fx.warn(self, hero.position, Vector2.ONE * 5.0, 1.2, false, 0.0, Color(0.85, 0.62, 0.20))
+		Me.rise("")
+		var rng := RandomNumberGenerator.new()
+		rng.randomize()
+		var three := Boons.offer(Me.d.boons, Me.d.level, rng)
+		if not three.is_empty():
+			menu.offer(three)
+			return
+	_go_on()
+
+
+func _chose(id: String) -> void:
+	Me.rise_boon(id)
+	fight.hud.title(Boons.ALL[id].name)
+	_go_on()
+
+
+func _go_on() -> void:
+	hero.hp = minf(Me.s.hp, hero.hp + float(Me.s.hp) * 0.5)
+	hero.ghost = hero.hp / float(Me.s.hp)
+	hero.qi = Me.s.qi
+	fight.again(fight.trial + 1)

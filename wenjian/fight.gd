@@ -11,17 +11,32 @@ var orbs: Array[Orb] = []
 var wave := -1
 var state := "still"        # still, fight, won, lost
 var clock := 0.0
+var plan := {}              # waves and strength, from Book.trial
+var trial := 0
+var gained := 0
+var count := 0              # hits landed, for 引雷
 var tally := {"dealt": 0.0, "taken": 0.0, "hits": 0, "crits": 0, "dodged": 0}
 var _gap := 0.0
 var _stop := 0.0
 var _queue: Array = []      # delayed ground bursts: [time, foe, place, radius, power]
 
 
-func begin() -> void:
+func begin(n := 1) -> void:
+	trial = n
+	plan = Book.trial(n)
 	state = "fight"
-	_gap = 1.6
-	hud.say("问剑台。血衣客约你在此了结旧账。")
+	_gap = 1.4
+	hud.title("第%s问" % Hud.han(n))
 	snd.music("battle")
+
+
+func again(n: int) -> void:
+	wave = -1
+	clock = 0.0
+	gained = 0
+	tally = {"dealt": 0.0, "taken": 0.0, "hits": 0, "crits": 0, "dodged": 0}
+	hero._defied = false
+	begin(n)
 
 
 func _process(delta: float) -> void:
@@ -44,21 +59,33 @@ func _process(delta: float) -> void:
 		if _gap <= 0.0:
 			_gap = 2.2
 			wave += 1
-			if wave >= Book.WAVES.size():
+			if wave >= plan.waves.size():
 				state = "won"
+				Me.d.trial = trial
+				Me.d.best = maxi(Me.d.best, trial)
+				Me.write()
 				hud.finish(true)
 				snd.music("calm", -12.0)
 				return
-			hud.say(Book.WAVES[wave].say)
-			for f: Array in Book.WAVES[wave].foes:
-				spawn(f[0], world.terrace.to_global(Vector3(f[1], 0, f[2])))
-			if Book.WAVES[wave].foes[0][0] == "wolf":
+			hud.say(plan.waves[wave][0])
+			var names: Array = plan.waves[wave][1].duplicate()
+			for i in int(plan.extra):
+				names.append("wolf" if i % 2 == 0 else "wraith")
+			for i in names.size():
+				var at: Array = Book.STAIRS[i % 6] if names[i] in ["wolf", "alpha"] else Book.SPOTS[i % 4]
+				spawn(names[i], world.terrace.to_global(Vector3(at[0], 0, at[1])))
+			if "wolf" in names:
 				snd.play("howl", -10.0)
 
 
 func spawn(kind: String, at: Vector3) -> Foe:
-	var f: Foe = Wolf.new() if kind == "wolf" else Elder.new()
+	var f: Foe
+	match kind:
+		"elder": f = Elder.new()
+		"wraith": f = Wraith.new()
+		_: f = Wolf.new()
 	f.setup(self, kind)
+	f.strengthen(plan.get("hp", 1.0), plan.get("atk", 1.0))
 	world.add_child(f)
 	f.position = at
 	f.fell.connect(_fell)
@@ -79,9 +106,9 @@ func call_wolves(n: int) -> void:
 func may_attack(who: Foe) -> bool:
 	var busy := 0
 	for f in foes:
-		if f != who and f is Wolf and f.state == "leap":
+		if f != who and f.state in ["leap", "cut"]:
 			busy += 1
-	return busy < (1 if wave == 0 else 2)
+	return busy < (1 if wave == 0 and trial < 3 else 2)
 
 
 func _keep_apart(delta: float) -> void:
@@ -99,7 +126,10 @@ func _keep_apart(delta: float) -> void:
 # ---------------------------------------------------------------- blows
 
 func _roll(power: float, guard: float) -> Dictionary:
-	return Book.blow(Book.HERO.atk, power, guard, Book.HERO.crit, Book.HERO.crit_mul, randf(), randf())
+	var atk: float = Me.s.atk
+	if Me.has("burn") and hero.hp < float(Me.s.hp) * 0.4:
+		atk *= 1.5
+	return Book.blow(atk, power, guard, Me.s.crit, Me.s.crit_mul, randf(), randf())
 
 
 func sweep(m: Dictionary, facing: float) -> int:
@@ -111,6 +141,8 @@ func sweep(m: Dictionary, facing: float) -> int:
 	for f in foes.duplicate():
 		if Book.in_sweep(hero.position, facing, f.position, f.data.radius, m.reach, m.arc) and _land(f, m.power, m.push, false):
 			n += 1
+			if Me.has("frost"):
+				f.chill = 2.0
 	if n > 0:
 		stop(0.055)
 		shake(0.05)
@@ -139,7 +171,12 @@ func _land(f: Foe, power: float, push: float, heavy: bool, from := Vector3.INF) 
 	tally.dealt += b.amount
 	tally.hits += 1
 	tally.crits += int(b.crit)
-	hero.will = minf(100.0, hero.will + float(f.data.will) * (0.5 if power < 0.9 else 1.0))
+	count += 1
+	hero.will = minf(100.0, hero.will + float(f.data.will) * (0.5 if power < 0.9 else 1.0) * (1.5 if Me.has("endless") else 1.0))
+	if b.crit and Me.has("soul"):
+		hero.qi = minf(Me.s.qi, hero.qi + 6.0)
+	if Me.has("thunder") and count % 8 == 0:
+		_thunder(f)
 	var at := f.chest()
 	Fx.star(world, at, Color(1.6, 1.5, 0.9) if b.crit else Color(0.7, 1.5, 1.7), 1.25 if b.crit else 0.85)
 	Fx.burst(world, at, Color(0.8, 1.9, 2.2), 14, 5.0, 0.35, 0.045, (at - hero.position).normalized(), 55)
@@ -161,8 +198,8 @@ func hurt_hero(who: Foe, power: float, from: Vector3) -> bool:
 			hud.word(hero.position + Vector3(0, 2.0, 0), "避")
 			hero.will = minf(100.0, hero.will + 6.0)
 		return false
-	var atk: float = Book.FOES["elder"].atk if not is_instance_valid(who) else who.data.atk
-	var b := Book.blow(atk, power, Book.HERO.guard, 0.05, 1.5, randf(), randf())
+	var atk: float = Book.FOES["elder"].atk if not is_instance_valid(who) else who.atk
+	var b := Book.blow(atk, power, Me.s.guard, 0.05, 1.5, randf(), randf())
 	tally.taken += b.amount
 	hero.take(b, from)
 	hud.number(hero.position + Vector3(0, 2.0, 0), b.amount, false, true)
@@ -171,9 +208,35 @@ func hurt_hero(who: Foe, power: float, from: Vector3) -> bool:
 	stop(0.05)
 	if hero.dead:
 		state = "lost"
+		Me.write()
 		hud.finish(false)
 		snd.music("calm", -14.0)
 	return true
+
+
+## 裂地: the stone bursts under whoever stands there.
+func crack(at: Vector3, wait: float) -> void:
+	get_tree().create_timer(wait, false).timeout.connect(func() -> void:
+		around(at, 1.15, 0.9, 1.5)
+		Fx.burst(world, at + Vector3(0, 0.1, 0), Color(0.8, 1.9, 2.2), 26, 6.0, 0.5, 0.07, Vector3.UP, 28)
+		Fx.dust(world, at, 8, 0.9, 2.4)
+		Fx.light(world, at, Color(0.4, 0.9, 1.0), 3.0, 3.2, 0.25)
+		snd.play("rock", -4.0, 0.8)
+		shake(0.07))
+
+
+## 剑影: a still image of the hero that goes off a moment later.
+func shade(at: Vector3, body: Node3D) -> void:
+	var b := Fx.blade(world, 0.9)
+	b.global_position = at
+	b.rotation.y = body.rotation.y
+	Fx.warn(world, at, Vector2.ONE * 3.0, 0.5, false, 0.0, Color(0.10, 0.62, 0.85))
+	get_tree().create_timer(0.5, false).timeout.connect(func() -> void:
+		b.queue_free()
+		around(at, 1.5, 1.3, 3.0)
+		Fx.burst(world, at + Vector3(0, 0.6, 0), Color(0.8, 1.9, 2.2), 34, 6.5, 0.45, 0.06, Vector3.UP, 90)
+		Fx.light(world, at, Color(0.4, 0.9, 1.0), 3.5, 3.6, 0.25)
+		snd.play("shard", -4.0, 0.8))
 
 
 ## The ground opens after `wait` seconds.
@@ -194,7 +257,12 @@ func _erupt(q: Array) -> void:
 
 
 func _fell(f: Foe) -> void:
-	hero.qi = minf(Book.HERO.qi, hero.qi + 12.0)
+	hero.qi = minf(Me.s.qi, hero.qi + 12.0)
+	var xp := int(f.data.xp * (0.75 + 0.05 * trial))
+	gained += xp
+	Me.gain(xp)
+	if Me.has("blood"):
+		hero.heal(0.10)
 	stop(0.09)
 	if f.data.get("boss", false):
 		Engine.time_scale = 0.25
@@ -202,6 +270,18 @@ func _fell(f: Foe) -> void:
 		for w in foes:
 			if w is Wolf and not w.dead:
 				w.take({"amount": 99999.0, "crit": false}, f.position, 3.0)
+
+
+func _thunder(f: Foe) -> void:
+	var at := f.global_position
+	Bolt.fall(world, at)
+	snd.play("boom", -6.0, 1.5)
+	shake(0.10)
+	for q in foes.duplicate():
+		if is_instance_valid(q) and not q.dead and q.position.distance_to(at) < 1.6:
+			var b := Book.blow(Me.s.atk, 1.4, q.data.guard, 0.0, 1.0, 1.0, randf())
+			tally.dealt += b.amount
+			q.take(b, at, 1.0)
 
 
 func shake(a: float) -> void:

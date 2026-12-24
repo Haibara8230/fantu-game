@@ -57,7 +57,7 @@ func _think(delta: float) -> void:
 				_done = true
 				_release()
 			if t > 1.25:
-				wait = lerpf(1.6, 0.7, 1.0 - hp / float(data.hp))
+				wait = lerpf(1.6, 0.7, 1.0 - hp / full)
 				go("stand")
 		"summon":
 			if not _done and t > 0.75:
@@ -87,7 +87,7 @@ func _think(delta: float) -> void:
 
 
 func _choose() -> void:
-	var part := hp / float(data.hp)
+	var part := hp / full
 	_done = false
 	if (called == 0 and part < 0.66) or (called == 1 and part < 0.30):
 		called += 1
@@ -106,7 +106,7 @@ func _release() -> void:
 	var a := facing
 	match _next:
 		"fan":
-			var n := 3 if hp > float(data.hp) * 0.5 else 5
+			var n := 3 if hp > full * 0.5 else 5
 			for i in n:
 				Orb.throw(fight, self, position + ahead() * 0.7 + Vector3(0, 1.05, 0), a + (i - (n - 1) / 2.0) * 0.30, 5.6)
 		"pool":

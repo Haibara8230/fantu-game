@@ -1,0 +1,253 @@
+class_name Menu
+extends Control
+## Title, pause, settings, and the choice after a breakthrough. Draws itself; keys and mouse both work.
+
+signal chosen(id: String)
+
+const GOLD := Color(0.88, 0.74, 0.46)
+const PALE := Color(0.90, 0.93, 0.93)
+
+var world: Node3D
+var page := ""              # "", title, pause, settings, choose, rise
+var at := 0
+var cards: Array = []
+var _items: Array = []      # [id, text]
+var _back := "title"
+var _t := 0.0
+var _font: Font
+var _brush: Font
+var _pics := {}
+var _spots: Array[Rect2] = []
+
+
+func _ready() -> void:
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	_font = load("res://ui/LXGWWenKaiLite-Medium.ttf")
+	_brush = load("res://ui/MaShanZheng.ttf")
+	for q: Array in [["左键", "slash"], ["Q", "rain"], ["右键", "cleave"], ["空格", "dodge"], ["R", "array"]]:
+		_pics[q[0]] = load("res://ui/%s.png" % q[1])
+
+
+func open(p: String) -> void:
+	page = p
+	at = 0
+	_t = 0.0
+	match p:
+		"title":
+			_items = [["go", "试剑　续第%s问" % Hud.han(int(Me.d.trial) + 1)]] if int(Me.d.trial) > 0 or int(Me.d.level) > 0 else []
+			_items.append(["fresh", "从头问剑"])
+			_items.append_array([["settings", "设置"], ["quit", "离开"]])
+		"pause":
+			_items = [["resume", "继续"], ["settings", "设置"], ["leave", "回标题"], ["quit", "离开"]]
+			get_tree().paused = true
+		"settings":
+			_items = [["music", ""], ["volume", ""], ["full", ""], ["back", "返回"]]
+		"choose":
+			_items = cards.map(func(c: String) -> Array: return [c, ""])
+		"":
+			get_tree().paused = false
+
+
+func offer(three: Array) -> void:
+	cards = three
+	open("choose")
+
+
+func _process(delta: float) -> void:
+	_t += delta / maxf(Engine.time_scale, 0.05)
+	queue_redraw()
+
+
+func _input(e: InputEvent) -> void:
+	if page == "":
+		if e is InputEventKey and e.pressed and not e.echo and e.physical_keycode == KEY_ESCAPE and world.fight.state == "fight":
+			open("pause")
+			get_viewport().set_input_as_handled()
+		return
+	if page in ["choose"] and _t < 0.7:
+		return
+	if e is InputEventMouseMotion:
+		for i in _spots.size():
+			if _spots[i].has_point(e.position) and at != i:
+				at = i
+				world.fight.snd.play("cloth", -18.0, 1.6)
+	elif e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+		for i in _spots.size():
+			if _spots[i].has_point(e.position):
+				at = i
+				_press(1)
+				break
+		get_viewport().set_input_as_handled()
+	elif e is InputEventKey and e.pressed:
+		var n := maxi(1, _items.size())
+		match e.physical_keycode:
+			KEY_UP, KEY_W: at = posmod(at - 1, n)
+			KEY_DOWN, KEY_S: at = posmod(at + 1, n)
+			KEY_LEFT, KEY_A:
+				if page == "choose": at = posmod(at - 1, n)
+				elif page == "settings": _press(-1)
+			KEY_RIGHT, KEY_D:
+				if page == "choose": at = posmod(at + 1, n)
+				elif page == "settings": _press(1)
+			KEY_1, KEY_2, KEY_3:
+				if page == "choose" and e.physical_keycode - KEY_1 < n:
+					at = e.physical_keycode - KEY_1
+			KEY_ENTER, KEY_KP_ENTER, KEY_SPACE:
+				if not e.echo:
+					_press(1)
+			KEY_ESCAPE:
+				if page == "pause": open("")
+				elif page == "settings": open(_back)
+		get_viewport().set_input_as_handled()
+
+
+func _press(way: int) -> void:
+	if at >= _items.size():
+		return
+	var id: String = _items[at][0]
+	world.fight.snd.play("draw" if page == "choose" else "cloth", -8.0)
+	match page:
+		"choose":
+			page = ""
+			chosen.emit(id)
+			return
+		"settings":
+			match id:
+				"music", "volume":
+					Me.d[id] = clampf(snappedf(float(Me.d[id]) + 0.1 * way, 0.1), 0.0, 1.0)
+					world.fight.snd.levels()
+				"full":
+					Me.d.full = not Me.d.full
+					DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if Me.d.full else DisplayServer.WINDOW_MODE_WINDOWED)
+				"back":
+					Me.write()
+					open(_back)
+			return
+	match id:
+		"go":
+			world.enter(int(Me.d.trial) + 1)
+		"fresh":
+			Me.begin_again()
+			world.enter(1)
+		"settings":
+			_back = page
+			open("settings")
+		"resume":
+			open("")
+		"leave":
+			get_tree().paused = false
+			Engine.time_scale = 1.0
+			Me.next = {}
+			get_tree().reload_current_scene()
+		"quit":
+			get_tree().quit()
+
+
+func _text(s: String, p: Vector2, size: float, c: Color, f: Font = null, mid := true, edge := 0.14) -> void:
+	f = f if f else _font
+	var w := f.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, int(size)).x
+	var q := p - Vector2(w * 0.5 if mid else 0.0, -size * 0.35)
+	draw_string_outline(f, q, s, HORIZONTAL_ALIGNMENT_LEFT, -1, int(size), int(maxf(3.0, size * edge)), Color(0.02, 0.03, 0.04, c.a * 0.8))
+	draw_string(f, q, s, HORIZONTAL_ALIGNMENT_LEFT, -1, int(size), c)
+
+
+func _draw() -> void:
+	_spots.clear()
+	if page == "":
+		return
+	var full := get_viewport_rect().size
+	var a := smoothstep(0.0, 0.5, _t)
+	match page:
+		"title":
+			_shade(full, 0.0)
+			for i in 2:
+				_text("问剑"[i], Vector2(270, 250 + i * 215), 230, Color(0.93, 0.95, 0.95, a), _brush, true, 0.05)
+			_seal(Vector2(400, 560), a)
+			_list(Vector2(270, 700), a)
+			_text("%s　最远 第%s问" % [Realm.title(Me.d.level), Hud.han(int(Me.d.best))] if int(Me.d.best) > 0 else "败者留剑，胜者留名", Vector2(270, full.y - 62), 20, Color(PALE, 0.6 * a))
+		"pause", "settings":
+			draw_rect(Rect2(Vector2.ZERO, full), Color(0.01, 0.015, 0.02, 0.62 * a))
+			_text("暂歇" if page == "pause" else "设置", Vector2(full.x * 0.5, full.y * 0.27), 96, Color(PALE, a), _brush, true, 0.06)
+			if page == "settings":
+				_items[0][1] = "音乐　%d" % roundi(float(Me.d.music) * 10)
+				_items[1][1] = "音效　%d" % roundi(float(Me.d.volume) * 10)
+				_items[2][1] = "全屏　" + ("开" if Me.d.full else "关")
+			_list(Vector2(full.x * 0.5, full.y * 0.45), a)
+			if page == "pause":
+				var got := (Me.d.boons as Array).map(func(b: String) -> String: return Boons.ALL[b].name)
+				_text("　".join(got) if not got.is_empty() else "尚未改命", Vector2(full.x * 0.5, full.y * 0.86), 21, Color(GOLD, a))
+		"choose":
+			draw_rect(Rect2(Vector2.ZERO, full), Color(0.01, 0.015, 0.02, 0.66 * a))
+			_text(Realm.title(Me.d.level), Vector2(full.x * 0.5, full.y * 0.13), 84, Color(GOLD, a), _brush, true, 0.06)
+			_text("逆天改命，三者取一", Vector2(full.x * 0.5, full.y * 0.215), 26, Color(PALE, a))
+			for i in cards.size():
+				_card(i, Vector2(full.x * 0.5 + (i - (cards.size() - 1) / 2.0) * 390.0, full.y * 0.56 + 40.0 * (1.0 - smoothstep(0.15 * i, 0.15 * i + 0.45, _t))), smoothstep(0.15 * i, 0.15 * i + 0.4, _t))
+
+
+## The left of the screen darkens under the title.
+func _shade(full: Vector2, _x: float) -> void:
+	var c0 := Color(0.01, 0.015, 0.022, 0.82)
+	var c1 := Color(0.01, 0.015, 0.022, 0.0)
+	draw_polygon(PackedVector2Array([Vector2.ZERO, Vector2(900, 0), Vector2(900, full.y), Vector2(0, full.y)]), PackedColorArray([c0, c1, c1, c0]))
+
+
+func _seal(p: Vector2, a: float) -> void:
+	draw_rect(Rect2(p - Vector2(27, 27), Vector2(54, 54)), Color(0.68, 0.13, 0.09, 0.95 * a))
+	_text("旧账", p, 22, Color(0.96, 0.90, 0.82, a), _brush, true, 0.0)
+
+
+func _list(p: Vector2, a: float) -> void:
+	for i in _items.size():
+		var c := p + Vector2(0, i * 58)
+		var on := i == at
+		_spots.append(Rect2(c - Vector2(190, 27), Vector2(380, 54)))
+		if on:
+			for s: float in [-1.0, 1.0]:
+				draw_colored_polygon(PackedVector2Array([c + Vector2(s * 178, 0), c + Vector2(s * 166, -6), c + Vector2(s * 154, 0), c + Vector2(s * 166, 6)]), Color(GOLD, a))
+		_text(_items[i][1], c, 32 if on else 28, Color(GOLD if on else PALE, a * (1.0 if on else 0.75)))
+
+
+func _card(i: int, c: Vector2, a: float) -> void:
+	var b: Dictionary = Boons.ALL[cards[i]]
+	var on := i == at
+	var tint: Color = Boons.TINT[b.grade]
+	var half := Vector2(166, 236) * (1.05 if on else 1.0)
+	_spots.append(Rect2(c - half, half * 2.0))
+	var k := 22.0
+	var shape := func(g: float) -> PackedVector2Array:
+		var h := half + Vector2(g, g)
+		return PackedVector2Array([c + Vector2(-h.x + k, -h.y), c + Vector2(h.x - k, -h.y), c + Vector2(h.x, -h.y + k), c + Vector2(h.x, h.y - k), c + Vector2(h.x - k, h.y), c + Vector2(-h.x + k, h.y), c + Vector2(-h.x, h.y - k), c + Vector2(-h.x, -h.y + k)])
+	if on:
+		for g in 6:
+			draw_polyline(_closed(shape.call(5.0 + g * 3.0)), Color(tint, a * 0.16 * (1.0 - g / 6.0)), 4.0, true)
+	draw_colored_polygon(shape.call(0.0), Color(0.045, 0.058, 0.068, 0.96 * a))
+	draw_polyline(_closed(shape.call(-2.0)), Color(tint, a * (1.0 if on else 0.55)), 2.5, true)
+	draw_polyline(_closed(shape.call(-10.0)), Color(GOLD, a * 0.28), 1.0, true)
+	_text(Boons.GRADE[b.grade], c + Vector2(0, -half.y + 42), 22, Color(tint, a))
+	_text(b.name, c + Vector2(0, -half.y + 118), 62 if String(b.name).length() < 5 else 52, Color(tint.lerp(Color.WHITE, 0.45), a), _brush, true, 0.05)
+	draw_line(c + Vector2(-96, -66), c + Vector2(96, -66), Color(GOLD, 0.4 * a), 1.0)
+	if b.move == "":
+		draw_arc(c + Vector2(0, 136), 58, 0, TAU, 64, Color(tint, a * 0.8), 2.0, true)
+		draw_arc(c + Vector2(0, 136), 51, 0, TAU, 64, Color(GOLD, a * 0.35), 1.0, true)
+		_text("命", c + Vector2(0, 134), 72, Color(tint.lerp(Color.WHITE, 0.35), a * (0.95 if on else 0.6)), _brush, true, 0.03)
+	else:
+		draw_texture_rect(_pics[b.move], Rect2(c + Vector2(-62, 74), Vector2(124, 124)), false, Color(tint.lerp(Color.WHITE, 0.35), a * (0.95 if on else 0.6)))
+	_text(b.move if b.move != "" else "通用", c + Vector2(0, -34), 20, Color(GOLD, a * 0.9))
+	var s: String = b.text
+	var wide := ceili(s.length() / float(ceili(s.length() / 11.0)))      # lines of about equal length
+	var line := 0
+	while s != "":
+		var n := mini(wide, s.length())
+		if n < s.length() and s[n] in "，。、":
+			n += 1
+		_text(s.substr(0, n), c + Vector2(0, 14 + line * 34), 23, Color(PALE, a))
+		s = s.substr(n)
+		line += 1
+	_text(str(i + 1), c + Vector2(0, half.y - 22), 18, Color(PALE, a * 0.45))
+
+
+func _closed(p: PackedVector2Array) -> PackedVector2Array:
+	p.append(p[0])
+	return p

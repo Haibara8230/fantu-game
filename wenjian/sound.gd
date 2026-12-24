@@ -12,15 +12,30 @@ var _last := {}
 
 
 func _ready() -> void:
+	for b in ["Music", "Sfx"]:
+		if AudioServer.get_bus_index(b) < 0:
+			AudioServer.add_bus()
+			AudioServer.set_bus_name(AudioServer.bus_count - 1, b)
+	levels()
 	for i in 20:
 		var p := AudioStreamPlayer.new()
+		p.bus = "Sfx"
 		add_child(p)
 		_pool.append(p)
 	_music = AudioStreamPlayer.new()
+	_music.bus = "Music"
 	add_child(_music)
 	_air = AudioStreamPlayer.new()
+	_air.bus = "Sfx"
 	add_child(_air)
 	_loop(_air, "wind", -14.0)
+
+
+func levels() -> void:
+	for q: Array in [["Music", Me.d.music], ["Sfx", Me.d.volume]]:
+		var i := AudioServer.get_bus_index(q[0])
+		AudioServer.set_bus_volume_db(i, linear_to_db(maxf(0.0001, float(q[1]))))
+		AudioServer.set_bus_mute(i, float(q[1]) <= 0.0)
 
 
 func play(n: String, db := 0.0, pitch := 1.0) -> void:

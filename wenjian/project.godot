@@ -9,6 +9,10 @@ config/custom_user_dir_name="wenjian"
 boot_splash/bg_color=Color(0.02, 0.03, 0.04, 1)
 boot_splash/show_image=false
 
+[autoload]
+
+Me="*res://me.gd"
+
 [display]
 window/size/viewport_width=1920
 window/size/viewport_height=1080

@@ -1,11 +1,6 @@
 class_name Book
 ## What the moves and the enemies are, in numbers. No scene code in here.
 
-const HERO := {
-	"name": "沈砚", "stage": "炼气九层", "hp": 1860.0, "qi": 100.0, "qi_regen": 5.0,
-	"atk": 185.0, "guard": 24.0, "crit": 0.20, "crit_mul": 1.7, "speed": 3.63,
-}
-
 ## power: share of attack; at: seconds from the start of the clip to the blow; next: when another move may follow
 const MOVES := {
 	"slash1": {"name": "流云", "clip": "slash1", "rate": 1.25, "power": 1.0, "reach": 2.35, "arc": 150.0, "at": 0.27, "next": 0.44, "gain": 5.0, "push": 2.2, "step": 1.7},
@@ -17,16 +12,30 @@ const MOVES := {
 }
 
 const FOES := {
-	"wolf": {"name": "妖狼", "hp": 1450.0, "atk": 165.0, "guard": 10.0, "poise": 3, "radius": 0.45, "tall": 1.15, "prowl": 1.16, "run": 4.1, "will": 7.0},
-	"elder": {"name": "血衣客", "stage": "筑基初期", "hp": 13500.0, "atk": 215.0, "guard": 30.0, "poise": 7, "radius": 0.42, "tall": 1.9, "walk": 1.5, "will": 3.0, "boss": true},
+	"wolf": {"name": "妖狼", "model": "wolf", "hp": 1250.0, "atk": 150.0, "guard": 10.0, "poise": 3, "radius": 0.45, "tall": 1.15, "prowl": 1.16, "run": 4.1, "will": 7.0, "xp": 14},
+	"alpha": {"name": "狼王", "model": "wolf", "hp": 4600.0, "atk": 205.0, "guard": 22.0, "poise": 6, "radius": 0.60, "tall": 1.6, "prowl": 1.25, "run": 4.6, "will": 4.0, "xp": 60, "size": 1.38},
+	"wraith": {"name": "剑客残魂", "model": "hero", "hp": 2000.0, "atk": 165.0, "guard": 16.0, "poise": 4, "radius": 0.36, "tall": 1.8, "run": 3.1, "will": 6.0, "xp": 28},
+	"elder": {"name": "血衣客", "model": "elder", "stage": "筑基初期", "hp": 11000.0, "atk": 165.0, "guard": 30.0, "poise": 7, "radius": 0.42, "tall": 1.9, "walk": 1.5, "will": 3.0, "boss": true, "xp": 160},
 }
 
-## Each wave starts once the one before has fallen. Places are on the terrace, in its own axes.
-const WAVES := [
-	{"say": "山道上传来狼嚎。", "foes": [["wolf", 0.0, 7.2], ["wolf", -7.2, 0.0]]},
-	{"say": "三头妖狼围了上来。", "foes": [["wolf", 0.7, 7.4], ["wolf", -7.4, 0.8], ["wolf", -7.4, -0.8]]},
-	{"say": "血衣客：“沈家的剑，果然还没断干净。”", "foes": [["elder", 1.6, -1.6]]},
+## Places are on the terrace, in its own axes: the two stairs, and four spots on the stone.
+const STAIRS := [[0.0, 7.2], [-7.2, 0.0], [0.8, 7.5], [-7.5, 0.8], [-0.8, 7.5], [-7.5, -0.8]]
+const SPOTS := [[2.4, -2.4], [-2.6, -2.2], [2.4, 2.2], [0.0, -3.0]]
+
+const TRIALS := [
+	[["山道上传来狼嚎。", ["wolf", "wolf"]], ["三头妖狼围了上来。", ["wolf", "wolf", "wolf"]], ["最后两头，眼睛是红的。", ["wolf", "wolf"]]],
+	[["石缝里渗出剑光。败在这里的人，还没有走。", ["wraith"]], ["残魂与狼同来。", ["wraith", "wolf", "wolf"]], ["又一柄断剑亮了起来。", ["wraith", "wraith"]]],
+	[["狼群散开，让出一条路。", ["wolf", "wolf"]], ["雾里还有更多。", ["wolf", "wolf", "wolf"]], ["狼王到了。", ["alpha", "wolf"]]],
+	[["两道残魂一左一右。", ["wraith", "wraith"]], ["狼嗅到了血。", ["wolf", "wolf", "wraith"]], ["残魂越聚越多。", ["wraith", "wraith", "wolf"]]],
+	[["血衣客：“沈家的剑，果然还没断干净。”", ["elder"]]],
 ]
+
+
+## The waves of trial n (from 1) and how much stronger everything in it is.
+static func trial(n: int) -> Dictionary:
+	var i := (n - 1) % TRIALS.size()
+	var lap := (n - 1) / TRIALS.size()
+	return {"waves": TRIALS[i], "hp": pow(1.17, n - 1), "atk": pow(1.10, n - 1), "extra": lap}
 
 
 ## One blow. `luck` and `edge` are rolls between 0 and 1, handed in so that the result can be tested.
