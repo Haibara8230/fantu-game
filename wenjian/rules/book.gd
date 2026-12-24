@@ -41,6 +41,10 @@ const FOES := {
 	"zu": {"name": "祖师", "model": "zu", "stage": "无境", "hp": 290000.0, "atk": 1080.0, "guard": 90.0, "poise": 14, "radius": 0.36, "tall": 1.84, "run": 3.0, "will": 2.2, "boss": true, "xp": 680},
 	"dust": {"name": "尘", "model": "hero", "stage": "你自己", "hp": 470000.0, "atk": 1320.0, "guard": 100.0, "poise": 14, "radius": 0.36, "tall": 1.8, "run": 3.4, "will": 2.0, "boss": true, "xp": 820},
 	"raider": {"name": "血衣人", "model": "raider", "hp": 19000.0, "atk": 900.0, "guard": 70.0, "poise": 5, "radius": 0.36, "tall": 1.8, "run": 3.0, "will": 5.0, "xp": 70},
+	"egui": {"name": "饿鬼", "model": "egui", "way": "bite", "small": true, "near": 1.35, "hp": 420.0, "atk": 95.0, "guard": 5.0, "poise": 1, "radius": 0.30, "tall": 1.10, "run": 3.0, "will": 1.6, "xp": 3},
+	"shanxiao": {"name": "山魈", "model": "shanxiao", "way": "leap", "small": true, "near": 1.35, "hp": 560.0, "atk": 120.0, "guard": 6.0, "poise": 2, "radius": 0.32, "tall": 0.84, "run": 3.5, "will": 1.8, "xp": 4},
+	"yong": {"name": "陶俑", "model": "yong", "way": "poke", "small": true, "near": 2.3, "tint": Vector3(0.62, 0.47, 0.36), "hp": 720.0, "atk": 135.0, "guard": 16.0, "poise": 3, "radius": 0.34, "tall": 1.35, "run": 1.7, "will": 2.4, "xp": 5, "blood": Color(0.9, 0.7, 0.5)},
+	"huoya": {"name": "火鸦", "model": "huoya", "way": "dive", "small": true, "near": 5.0, "hp": 330.0, "atk": 110.0, "guard": 4.0, "poise": 1, "radius": 0.30, "tall": 0.95, "run": 3.6, "will": 1.6, "xp": 4, "blood": Color(2.4, 0.8, 0.15)},
 	"lock": {"name": "灯柱", "model": "props/lamps", "hp": 15000.0, "atk": 1.0, "guard": 40.0, "poise": 999, "radius": 0.60, "tall": 2.3, "will": 2.0, "xp": 20},
 	"wick": {"name": "命灯", "model": "props/lamps", "hp": 8000.0, "atk": 1.0, "guard": 40.0, "poise": 999, "radius": 0.45, "tall": 1.5, "will": 4.0, "xp": 0},
 	"xie": {"name": "谢掌门", "model": "xie", "stage": "金丹后期", "hp": 115000.0, "atk": 560.0, "guard": 70.0, "poise": 14, "radius": 0.38, "tall": 1.86, "run": 2.2, "will": 2.4, "boss": true, "xp": 460},
@@ -63,6 +67,21 @@ const TRIALS := [
 ]
 ## The later ones bring foes made for later chapters: [health, attack], so that a trial asks no more than its number says.
 const SCALE := {5: [0.42, 0.55], 6: [0.31, 0.37], 7: [0.42, 0.62]}
+
+
+## 兽潮: which small ones come together. The last of each lists who leads them.
+const TIDES := [
+	["山上的东西，都下来了。", ["egui", "egui", "shanxiao"]],
+	["天黑了一块。是翅膀。", ["huoya", "egui", "huoya"]],
+	["土里的兵，一个一个站了起来。", ["yong", "egui", "yong"]],
+	["山魈在笑，笑声从四面来。", ["shanxiao", "shanxiao", "huoya"]],
+]
+
+
+## A flood: `many` in all, never more than `most` at once, and at the end `lords`.
+static func tide(which: int, many: int, most: int, lords: Array) -> Dictionary:
+	var q: Array = TIDES[which % TIDES.size()]
+	return {"say": q[0], "kinds": q[1], "many": many, "most": most, "lords": lords}
 
 
 ## The waves of trial n (from 1) and how much stronger everything in it is.
@@ -94,6 +113,8 @@ static func trial(n: int) -> Dictionary:
 	var i := (n - 1) % TRIALS.size()
 	var lap := (n - 1) / TRIALS.size()
 	var k: Array = SCALE.get(i, [1.0, 1.0])
+	if i == 5:                    # the whole hill at once
+		return {"waves": [], "tide": tide(lap, 90 + 15 * lap, 26 + 2 * lap, ["alpha"]), "hp": pow(1.22, n - 1) * 0.62, "atk": pow(1.14, n - 1) * 0.62, "extra": 0, "twists": []}
 	return {"waves": TRIALS[i], "hp": pow(1.22, n - 1) * k[0], "atk": pow(1.14, n - 1) * k[1], "extra": lap, "twists": []}
 
 

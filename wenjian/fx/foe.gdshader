@@ -20,10 +20,29 @@ uniform float pelt = 0.0;                       // 1: a coat of fur over the pla
 uniform vec3 saddle : source_color = vec3(0.10, 0.10, 0.12);
 uniform vec3 belly : source_color = vec3(0.46, 0.43, 0.40);
 uniform vec3 edge = vec3(0.0);                  // a thin light along the outline
+uniform float stir = 0.0;                       // a body in one piece moved here: 1 on legs, less is stiffer, 2 on wings
+uniform float pace = 0.0;
+uniform float low = 0.0;
+uniform float tall = 1.0;
 varying vec3 op;
 varying vec3 vc;
 varying vec3 on;
-void vertex() { op = VERTEX; vc = COLOR.rgb; on = NORMAL; }
+void vertex() {
+	op = VERTEX; vc = COLOR.rgb; on = NORMAL;
+	if (stir > 1.5) {
+		float w = max(abs(VERTEX.x) - 0.10 * tall, 0.0);
+		VERTEX.y += w * sin(pace) * 0.75 - w * w * 0.9 / tall * (0.5 + 0.5 * cos(pace));
+		VERTEX.x -= sign(VERTEX.x) * w * 0.25 * abs(sin(pace));
+	} else if (stir > 0.0) {
+		float h = clamp((VERTEX.y - low) / tall, 0.0, 1.0);
+		float side = smoothstep(-0.05, 0.05, VERTEX.x / tall) * 2.0 - 1.0;
+		float leg = max(0.42 - h, 0.0), top = smoothstep(0.40, 0.70, h);
+		VERTEX.z += (side * sin(pace) * leg * 1.15 - side * sin(pace) * 0.16 * smoothstep(0.16, 0.32, abs(VERTEX.x) / tall) * top) * tall * stir;
+		VERTEX.y += max(side * cos(pace), 0.0) * 0.12 * smoothstep(0.30, 0.0, h) * tall * stir + abs(sin(pace)) * 0.05 * tall * stir;
+		VERTEX.x += cos(pace) * 0.05 * h * tall * stir;
+		VERTEX.z += 0.06 * top * tall * stir;
+	}
+}
 void fragment() {
 	float n = texture(noise, op.xy * 0.9 + op.z * 0.7).r * 0.65 + texture(noise, op.zy * 2.7).r * 0.35;
 	float cut = gone * 1.3 - 0.15;

@@ -12,6 +12,7 @@ const NONE := {"on": false, "seed": 0, "trail": [], "next": -1, "hp": 1.0, "done
 const KINDS := {
 	"fight": ["妖", "妖踪", "有东西挡在路上。"],
 	"elite": ["凶", "凶煞", "难缠，还带着变数。必有行装。"],
+	"tide": ["潮", "兽潮", "几十只一起涌来，倒得也快。修为最多。"],
 	"event": ["奇", "奇遇", "说不好是福是祸。"],
 	"rest": ["歇", "歇脚", "生一堆火，养一养伤。"],
 	"market": ["市", "市集", "灵石换东西的地方。"],
@@ -136,7 +137,7 @@ static func _bag(r: int) -> Array:
 		1: return ["fight", "event", "event"]
 		4: return ["market", "rest", "event"]
 		7: return ["rest", "rest", "market"]
-		_: return ["fight", "fight", "event", "event", "elite"] if r > 1 else ["fight"]
+		_: return ["fight", "tide", "fight", "event", "event", "elite"] if r > 1 else ["fight"]
 
 
 static func _nearest(row: Array, x: float) -> int:
@@ -195,6 +196,9 @@ static func plan(n: Dictionary, done: int, level: int, s: Dictionary) -> Diction
 		"hp": a * (1.25 + 0.14 * r) * (1.0 + 0.22 * done), "atk": h * (1.45 + 0.11 * r) * (1.0 + 0.10 * done)}
 	var names: Array
 	match n.kind:
+		"tide":
+			out["tide"] = Book.tide(n.roll, 45 + 5 * r + 6 * mini(done, 6), 18 + r, [["alpha"], ["golem"], ["wraith", "wraith"], ["caller"], ["cinder", "cinder", "cinder"]][n.roll / 7 % 5])
+			return out
 		"boss":
 			var lord: String = LORDS[done % LORDS.size()][0]
 			out.waves = [[{"elder": "“这条路，十二年前我也走过。”", "lu": "“又见面了。这次不必留手。”", "umb": "“雪又下起来了。”", "xie": "“孩子，你还是来了。”", "seam": "“你这个身量，我记得。”", "zu": "“累不累？影子重，我替你背一程。”", "dust": "“又是你。我还是比你多睡不着一夜。”"}[lord], [lord]]]
@@ -226,9 +230,10 @@ static func _some(many: int, roll: int) -> Array:
 
 ## 修为 for getting past a node, and the gear that comes with it: [luck, least grade] or empty.
 static func prize(n: Dictionary, done: int) -> Dictionary:
-	var xp: int = {"fight": 14, "elite": 36, "boss": 90}.get(n.kind, 8) + 3 * int(n.row)
+	var xp: int = {"fight": 14, "tide": 30, "elite": 36, "boss": 90}.get(n.kind, 8) + 3 * int(n.row)
 	var gear := []
 	match n.kind:
+		"tide": gear = [1.0 + 0.3 * n.row + done, 1]
 		"elite": gear = [2.0 + 0.4 * n.row + done, 2]
 		"boss": gear = [6.0 + 1.5 * done, 3]
 	return {"xp": roundi(xp * (1.0 + 0.15 * done)), "gear": gear}

@@ -41,6 +41,8 @@ func _ready() -> void:
 
 
 func number(at: Vector3, amount: float, crit: bool, mine := false) -> void:
+	if _nums.size() > 26 and not mine and not crit:
+		return
 	if not Me.d.figures:
 		_hurt = 1.0 if mine else _hurt
 		return
@@ -189,6 +191,26 @@ func _draw_lesson(full: Vector2) -> void:
 	_text(q[1], Vector2(x + 16, y), size, Color(PALE, a), false)
 
 
+## How many are still coming, and how many fell in one breath.
+func _flood(full: Vector2) -> void:
+	var left := fight.flood_left()
+	if left > 0 and _end == 0 and not (is_instance_valid(boss) and not boss.dead):
+		_text("兽潮", Vector2(full.x * 0.5 - 62, 44), 34, PALE)
+		_text("还有 %d" % left, Vector2(full.x * 0.5 + 42, 46), 24, GOLD)
+		var many := float(fight.plan.tide.many)
+		_bar(Vector2(full.x * 0.5 - 220, 68), Vector2(440, 10), minf(1.0, left / many), minf(1.0, left / many), Color(0.86, 0.42, 0.12))
+	if fight.streak < 5 or fight.streak_t > Fight.STREAK or _end > 0:
+		return
+	var a := 1.0 - smoothstep(Fight.STREAK - 0.8, Fight.STREAK, fight.streak_t)
+	var grow := 1.0 + 0.45 * maxf(0.0, 1.0 - fight.streak_t * 7.0)
+	var at := Vector2(full.x - 220, full.y * 0.36)
+	var hot := clampf(fight.streak / 50.0, 0.0, 1.0)
+	draw_string_outline(_brush, at - Vector2(_brush.get_string_size(str(fight.streak), HORIZONTAL_ALIGNMENT_LEFT, -1, int(92 * grow)).x, -24), str(fight.streak), HORIZONTAL_ALIGNMENT_LEFT, -1, int(92 * grow), 12, Color(0.02, 0.03, 0.04, 0.8 * a))
+	draw_string(_brush, at - Vector2(_brush.get_string_size(str(fight.streak), HORIZONTAL_ALIGNMENT_LEFT, -1, int(92 * grow)).x, -24), str(fight.streak), HORIZONTAL_ALIGNMENT_LEFT, -1, int(92 * grow), Color(PALE.lerp(Color(1.0, 0.62, 0.20), hot), a))
+	draw_string_outline(_brush, at + Vector2(12, 24), "连斩", HORIZONTAL_ALIGNMENT_LEFT, -1, 44, 9, Color(0.02, 0.03, 0.04, 0.8 * a))
+	draw_string(_brush, at + Vector2(12, 24), "连斩", HORIZONTAL_ALIGNMENT_LEFT, -1, 44, Color(GOLD, a))
+
+
 ## The way a child counts, up to a thousand: 503 -> 五百零三, 310 -> 三百一十
 static func count(n: int) -> String:
 	if n < 100:
@@ -308,9 +330,12 @@ func _draw() -> void:
 		_tale(full, cam)
 	if is_instance_valid(boss) and not boss.dead:
 		var x := full.x * 0.5 - 330.0
-		_text(boss.data.name, Vector2(full.x * 0.5 - 26, 40), 32, PALE)
-		_text(boss.data.stage, Vector2(full.x * 0.5 + 74, 44), 20, GOLD)
+		var l := _font.get_string_size(boss.data.name, HORIZONTAL_ALIGNMENT_LEFT, -1, 32).x
+		var r := _font.get_string_size(boss.data.stage, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x
+		_text(boss.data.name, Vector2(full.x * 0.5 - (l + r + 16.0) * 0.5, 40), 32, PALE, false)
+		_text(boss.data.stage, Vector2(full.x * 0.5 + (l - r + 16.0) * 0.5, 44), 20, GOLD, false)
 		_bar(Vector2(x, 66), Vector2(660, 15), boss.hp / boss.full, boss.ghost, Color(0.74, 0.11, 0.08))
+	_flood(full)
 	if _say_t < 4.2 and _end == 0:
 		var a := smoothstep(0.0, 0.35, _say_t) * (1.0 - smoothstep(3.5, 4.2, _say_t))
 		var y := full.y * 0.80 - 64.0

@@ -131,7 +131,7 @@ func _travel() -> void:
 	fight.state = "roam"
 	fight.hud.title(n.name)
 	fight.cleared.connect(_road_clear)
-	if n.kind in ["fight", "elite", "boss"]:
+	if n.kind in ["fight", "tide", "elite", "boss"]:
 		peace = false
 		fight.stage(Trip.plan(n, Me.d.trip.done, Me.d.level, Me.s))
 		return

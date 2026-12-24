@@ -108,6 +108,17 @@ func _battle(delta: float) -> void:
 	if args[0] == "battle" and world.hero.move.get("id", "") == "slash3" and world.hero.busy > 0.0 and int(did.get("spin", -99)) < i - 12:
 		did["spin"] = i
 		print("SHOTS spin at ", i)
+	if args[0] == "battle" and int(args[4]) >= 1000 and fi.state == "fight":
+		# no pictures: how fast it runs, all in all and with the most on the stone
+		if f == 3:
+			DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+		var full := "crowd" if fi.foes.size() >= 14 else "few"
+		var now := Time.get_ticks_usec()
+		var dt := (now - int(did.get("tick", now))) / 1e6
+		did["tick"] = now
+		did[full + "_n"] = int(did.get(full + "_n", 0)) + 1
+		did[full + "_t"] = float(did.get(full + "_t", 0.0)) + dt
+		did[full + "_w"] = maxf(did.get(full + "_w", 0.0), dt)
 	if args[0] == "battle" and f > 2 and f % int(args[4]) == 0:
 		get_viewport().get_texture().get_image().save_jpg(args[1] + "/%04d.jpg" % i, 0.95)
 		i += 1
@@ -115,6 +126,9 @@ func _battle(delta: float) -> void:
 		did["end"] = float(did.get("end", 0.0)) + delta
 	if float(did.get("end", 0.0)) > 3.0 or t > 170.0:
 		var y := fi.tally
+		for q: String in ["few", "crowd"]:
+			if did.has(q + "_n"):
+				print("SHOTS %s: %.0f fps, worst %.0f ms" % [q, int(did[q + "_n"]) / float(did[q + "_t"]), float(did[q + "_w"]) * 1000.0])
 		print("SHOTS trial %d %s %s" % [fi.trial, Realm.title(Me.d.level), " ".join(Me.d.boons)])
 		print("SHOTS %s wave %d clock %.0f hp %.0f hits %d crit %d dodged %d taken %.0f pictures %d" % [fi.state, fi.wave, fi.clock, fi.hero.hp, y.hits, y.crits, y.dodged, y.taken, i])
 		get_tree().quit()

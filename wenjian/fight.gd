@@ -93,6 +93,7 @@ func _process(delta: float) -> void:
 	if state != "fight" and state != "roam":
 		return
 	clock += delta
+	streak_t += delta
 	foes = foes.filter(func(f: Foe) -> bool: return is_instance_valid(f) and not f.dead)
 	_keep_apart(delta)
 	if twist("storm") and not foes.is_empty():
@@ -106,27 +107,16 @@ func _process(delta: float) -> void:
 			Me.falls = 0
 			cleared.emit()
 		return
+	if plan.has("tide"):
+		_flood(delta)
+		return
 	if foes.is_empty():
 		_gap -= delta
 		if _gap <= 0.0:
 			_gap = 2.2
 			wave += 1
-			if wave >= plan.waves.size() and plan.get("story", false):
-				state = "roam"
-				Me.falls = 0
-				cleared.emit()
-				return
 			if wave >= plan.waves.size():
-				state = "won"
-				# what the trial itself owes him
-				Loot.drop(self, Gear.found(luck(), 1 if trial % 5 == 0 else 0, _rng), hero.position + Vector3(0.6, 0, 0.4))
-				if trial % 2 == 0:
-					give_book(hero.position + Vector3(-0.6, 0, 0.4))
-				Me.d.trial = trial
-				Me.d.best = maxi(Me.d.best, trial)
-				Me.write()
-				hud.finish(true)
-				snd.music("calm", -12.0)
+				_over()
 				return
 			hud.say(plan.waves[wave][0])
 			var names: Array = plan.waves[wave][1].duplicate()
@@ -139,6 +129,72 @@ func _process(delta: float) -> void:
 				spawn(names[i], world.open_spot() if plan.get("road", false) else world.ground.to_global(Vector3(at[0], 0, at[1])))
 			if "wolf" in names:
 				snd.play("howl", -10.0)
+
+
+## Nobody is left.
+func _over() -> void:
+	if plan.get("story", false):
+		state = "roam"
+		Me.falls = 0
+		cleared.emit()
+		return
+	state = "won"
+	# what the trial itself owes him
+	Loot.drop(self, Gear.found(luck(), 1 if trial % 5 == 0 else 0, _rng), hero.position + Vector3(0.6, 0, 0.4))
+	if trial % 2 == 0:
+		give_book(hero.position + Vector3(-0.6, 0, 0.4))
+	Me.d.trial = trial
+	Me.d.best = maxi(Me.d.best, trial)
+	Me.write()
+	hud.finish(true)
+	snd.music("calm", -12.0)
+
+
+## 兽潮: they keep coming in handfuls until the number is up; then whoever drove them.
+func _flood(delta: float) -> void:
+	var q: Dictionary = plan.tide
+	if not q.has("left"):
+		q["left"] = q.many
+		wave = 1
+		hud.say(q.say)
+		snd.play("howl", -8.0, 0.8)
+	_gap -= delta
+	if int(q.left) > 0:
+		if _gap <= 0.0 and foes.size() < int(q.most):
+			_gap = 0.85
+			var at: Vector3 = world.open_spot()
+			for i in mini(mini(5, q.left), int(q.most) - foes.size() + 1):
+				var a := _rng.randf() * TAU
+				spawn(q.kinds[_rng.randi() % q.kinds.size()], world.hold_in(at + Vector3(sin(a), 0, cos(a)) * _rng.randf_range(0.2, 1.4), 0.35))
+				q.left = int(q.left) - 1
+	elif not q.lords.is_empty():
+		if foes.size() < 6:
+			for k: String in q.lords:
+				spawn(k, world.open_spot())
+			if twist("tide"):
+				for i in 2:
+					spawn("wolf", world.open_spot())
+			hud.say("赶着它们来的，在后头。")
+			q.lords = []
+			_gap = 1.5
+	elif foes.is_empty() and _gap <= 0.0:
+		_over()
+
+
+## How many of the flood are still to fall; -1 when there is none.
+func flood_left() -> int:
+	if state != "fight" or not plan.has("tide") or not plan.tide.has("left"):
+		return -1
+	return int(plan.tide.left) + foes.size() + (plan.tide.lords as Array).size()
+
+
+## Of the small ones four may strike at once.
+func may_swarm(who: Foe) -> bool:
+	var busy := 0
+	for f in foes:
+		if f != who and f.state == "cut":
+			busy += 1
+	return busy < 4
 
 
 ## How kind chance is to him: later trials, higher stages.
@@ -166,6 +222,7 @@ func spawn(kind: String, at: Vector3) -> Foe:
 		"zu": f = Founder.new()
 		"dust": f = Dust.new()
 		"raider": f = Raider.new()
+		"egui", "shanxiao", "yong", "huoya": f = Imp.new()
 		_: f = Wolf.new()
 	f.setup(self, kind)
 	var fit: Array = plan.get("fit", {}).get(kind, [1.0, 1.0])
@@ -268,6 +325,7 @@ func _land(f: Foe, power: float, push: float, heavy: bool, from := Vector3.INF) 
 	if not f.take(b, hero.position if from == Vector3.INF else from, push, heavy):
 		return false
 	hero.veiled = false
+	var small: bool = f.data.get("small", false)
 	f.set_meta("named", true)
 	tally.dealt += b.amount
 	tally.hits += 1
@@ -282,8 +340,9 @@ func _land(f: Foe, power: float, push: float, heavy: bool, from := Vector3.INF) 
 		_thunder(f)
 	var at := f.chest()
 	Fx.star(world, at, Color(1.6, 1.5, 0.9) if b.crit else Color(0.7, 1.5, 1.7), 1.25 if b.crit else 0.85)
-	Fx.burst(world, at, Color(0.8, 1.9, 2.2), 14, 5.0, 0.35, 0.045, (at - hero.position).normalized(), 55)
-	Fx.burst(world, at, Color(0.55, 0.03, 0.02), 9, 3.2, 0.5, 0.07, (at - hero.position).normalized() + Vector3.UP * 0.5, 45, -9.0)
+	if not small:
+		Fx.burst(world, at, Color(0.8, 1.9, 2.2), 14, 5.0, 0.35, 0.045, (at - hero.position).normalized(), 55)
+		Fx.burst(world, at, Color(0.55, 0.03, 0.02), 9, 3.2, 0.5, 0.07, (at - hero.position).normalized() + Vector3.UP * 0.5, 45, -9.0)
 	snd.play("hit", -3.0)
 	if b.crit:
 		snd.play("clang", -9.0)
@@ -406,15 +465,18 @@ func _erupt(q: Array) -> void:
 
 
 func _fell(f: Foe) -> void:
-	hero.qi = minf(Me.s.qi, hero.qi + 12.0)
+	var small: bool = f.data.get("small", false)
+	var part := 0.12 if small else 1.0             # of what a kill is worth
+	hero.qi = minf(Me.s.qi, hero.qi + 12.0 * (0.3 if small else 1.0))
+	_count_kill()
 	var xp := int(f.data.xp * (0.75 + 0.05 * trial if trial > 0 else (0.45 if world.trip else 1.0)))
 	gained += xp
 	Me.gain(xp)
 	if Me.has("blood"):
-		hero.heal(0.10)
+		hero.heal(0.10 * part)
 	if float(Me.s.leech) > 0.0:
-		hero.hp = minf(Me.s.hp, hero.hp + float(Me.s.hp) * float(Me.s.leech))
-	if Me.has("river") and f.kind != "fold":
+		hero.hp = minf(Me.s.hp, hero.hp + float(Me.s.hp) * float(Me.s.leech) * part)
+	if Me.has("river") and f.kind != "fold" and _rng.randf() < part:
 		Keepsake.leave(self, f.position)
 	if twist("blast"):
 		eruption(f, f.position, 1.5, 1.0, 1.2)
@@ -423,9 +485,10 @@ func _fell(f: Foe) -> void:
 		Loot.drop(self, left, f.position)
 	if _rng.randf() < float(Arts.LEAVES.get(f.kind, 0.0)) * (1.0 if f.data.get("boss", false) or world.trip else 0.6):
 		give_book(f.position + Vector3(0.5, 0, 0.3))
-	stop(0.09)
-	if Me.course == "tale":
-		var n := int(3 + f.data.xp * 0.12)
+	if not small:
+		stop(0.09)
+	if Me.course == "tale" and (not small or _rng.randf() < 0.3):
+		var n := int(3 + f.data.xp * 0.12) if not small else 1
 		Me.d.bag["stone"] = int(Me.d.bag.get("stone", 0)) + n
 		hud.word(f.global_position + Vector3(0, 0.8, 0), "灵石 +%d" % n)
 	if not world.trip:
@@ -436,6 +499,23 @@ func _fell(f: Foe) -> void:
 		for w in foes:
 			if w is Wolf and not w.dead:
 				w.take({"amount": 99999.0, "crit": false}, f.position, 3.0)
+
+
+const STREAK := 3.2          # seconds between two kills before the count is lost
+var streak := 0
+var streak_t := 99.0
+
+
+## 连斩. Every twenty-fifth gives him breath for one more.
+func _count_kill() -> void:
+	streak = streak + 1 if streak_t < STREAK else 1
+	streak_t = 0.0
+	if streak % 25 == 0:
+		hero.qi = Me.s.qi
+		hero.will = minf(100.0, hero.will + 30.0)
+		hero.heal(0.06)
+		snd.play("bell", -6.0, 1.3)
+		hud.word(hero.position + Vector3(0, 2.4, 0), "真气回满")
 
 
 func _thunder(f: Foe) -> void:
