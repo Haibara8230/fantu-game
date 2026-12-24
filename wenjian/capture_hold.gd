@@ -126,7 +126,31 @@ func _pages() -> void:
 	log_.append("stones left %d" % Hold.stones(Me.d))
 
 
+## Everybody is asked everything: before chapter five, after it with either ending, with many walks behind him, and in the ruin.
 func _people() -> void:
+	var kept: Dictionary = Me.d.duplicate(true)
+	var heard := {}
+	var n := _ask_all(heard)
+	Me.d.trip.done = 9
+	Me.d.hold.beaten = Hold.SHADES.keys()
+	Me.d.flags["ch5_done"] = true
+	Me.d.flags["c5_truth"] = true
+	n += _ask_all(heard)
+	Me.d.flags.erase("c5_truth")
+	Me.d.flags["c5_lie"] = true
+	n += _ask_all(heard)
+	for p: String in Hold.PARTS:
+		Me.d.hold[p] = 0
+	n += _ask_all(heard)
+	for id: String in Hearth.NODES:
+		if not heard.has(id):
+			bad.append("never said: " + id)
+	Me.d = kept
+	Me.refresh()
+	log_.append("%d things said" % n)
+
+
+func _ask_all(heard: Dictionary) -> int:
 	var n := 0
 	for who: String in Hearth.START:
 		for i in 12:
@@ -134,15 +158,13 @@ func _people() -> void:
 			var steps := 0
 			while id != "" and not id.begins_with("@") and steps < 20:
 				Tale.settle(id)
+				heard[id] = true
 				n += 1
 				steps += 1
 				var q := Tale.node(id)
 				id = Tale.toss(q.ask[0][1] if q.has("ask") else q.get("to", ""))
 			_check(steps < 20, who + " never stops talking")
-	for id: String in Hearth.NODES:
-		if not id in Me.d.hold.tale and not id in ["seam_2", "plum_1", "tao_3", "gu_3", "liu_2", "lu_2", "tao_7", "pei_4", "pei_5", "gu_4", "lu_4"]:
-			bad.append("never said: " + id)
-	log_.append("%d things said" % n)
+	return n
 
 
 func _duels() -> void:
