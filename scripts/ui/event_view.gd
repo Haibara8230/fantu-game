@@ -266,6 +266,11 @@ static func render_ceremony(ui) -> void:
 		line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		center.add_child(line)
 	center.add_child(HSeparator.new())
+	# What opened with the realm (unlocks.gd).
+	for piece: Dictionary in ui.ceremony.get("news", []):
+		var opened: Label = ui.paragraph("%s　%s" % [str(piece.title), str(piece.text)], ui.INK)
+		opened.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		center.add_child(opened)
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	center.add_child(row)

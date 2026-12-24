@@ -84,5 +84,21 @@ func _screen() -> void:
 	main.GainsCard.close(main)
 	main.run(func() -> String: return "")
 	check(main.gains_card == null, "and only once")
+	# A sub-stage reached is told on a card of its own, with what it raised and what opened with it.
+	check(main.rise_card == null, "a stage set by hand is no rise")
+	main.run(func() -> String:
+		main.session.player.xp = 2400
+		main.session.player.insight = 1000
+		return " ".join(main.session.Cultivation.settle_stage(main.session)))
+	var risen: String = "\n".join(main.rise_card.find_children("*", "Label", true, false).map(func(label: Label) -> String: return label.text)) if main.rise_card != null else ""
+	check(risen.contains("炼气后期") and risen.contains("气血上限") and risen.contains("90 → 110") and risen.contains("掌心有风") and risen.contains("废码头"), "炼气后期 is told, with what it raised and opened (%s)" % risen)
+	check(main.gains_card == null, "what opened is not told twice")
+	var out := InputEventKey.new()
+	out.keycode = KEY_ESCAPE
+	out.pressed = true
+	main._unhandled_key_input(out) if main.has_method("_unhandled_key_input") else main._input(out)
+	check(main.rise_card == null, "Esc closes it")
+	main.render()
+	check(main.rise_card == null, "and it is told once")
 	main.queue_free()
 	await process_frame

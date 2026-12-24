@@ -57,6 +57,7 @@ const ChronicleView = preload("res://scripts/ui/chronicle_view.gd")
 const Guide = preload("res://scripts/ui/guide.gd")
 const Settings = preload("res://scripts/ui/settings.gd")
 const GainsCard = preload("res://scripts/ui/gains_card.gd")
+const RiseCard = preload("res://scripts/ui/rise_card.gd")
 const GOLD := Color("#d5b777")
 const INK := Color("#e3e8dc")
 const MUTED := Color("#97aaa4")
@@ -252,6 +253,16 @@ var tip_card: Control = null
 var gains_news: Array = []
 var gains: Array[Dictionary] = []
 var gains_card: Control = null
+# A sub-stage reached (rise_card.gd): the card on screen; the life being watched, how far its chronicle has
+# been looked through, what the player had and which doors stood open then; the doors already told of; and
+# whether a retreat's scroll is still to be told first.
+var rise_card: Control = null
+var _rise_life := {}
+var _rise_mark := 0
+var _rise_from := {}
+var _doors_from: Array[String] = []
+var _doors_told: Array[String] = []
+var _years_due := false
 var guide_toggle: CheckBox
 # The welcome screen's choice to skip the introduction (shown once it has been finished before).
 var skip_intro: CheckBox
@@ -891,6 +902,7 @@ func render() -> void:
 		for part: Control in [center, foot]:
 			part.modulate.a = 0.0
 			create_tween().tween_property(part, "modulate:a", 1.0, 0.25)
+	_tell_rise()
 	_update_audio()
 
 ## Which part of the screen the centre panel shows, for the guide's tips ("" when no tip fits).
@@ -1195,6 +1207,8 @@ func start_retreat(days: int) -> void:
 	var from_stones := int(session.player.stones)
 	var from_letters: int = session.unread_letters()
 	var held := GainsCard.snapshot(session)
+	var opened: Array[String] = session.Unlocks.opened(session)
+	_years_due = true
 	presenting = true
 	var from_mind := int(session.player.mind)
 	var message: String = session.cultivate(days, retreat_door)
@@ -1216,7 +1230,7 @@ func start_retreat(days: int) -> void:
 	_cue_changes(before)
 	render()
 	notice(message + (" 自动存档失败：" + autosave_error if not autosave_error.is_empty() else ""))
-	_tell_years(from_day, from_xp, from_mind, GainsCard.gains(session, held))
+	_tell_years(from_day, from_xp, from_mind, GainsCard.gains(session, held), opened)
 
 ## 领悟 on the retreat scroll (a 玉简, a layer, the lineage): the rules study it at once; the figure then
 ## sits with the slip glowing while the days go by, input locked meanwhile.
@@ -1228,6 +1242,8 @@ func start_insight(study: Callable, studied: String) -> void:
 	var from_day := int(session.world.day)
 	var from_xp := int(session.player.xp)
 	var held := GainsCard.snapshot(session)
+	var opened: Array[String] = session.Unlocks.opened(session)
+	_years_due = true
 	presenting = true
 	var from_mind := int(session.player.mind)
 	var message: String = session.behind_door(study, studied)
@@ -1245,17 +1261,48 @@ func start_insight(study: Callable, studied: String) -> void:
 	_cue_changes(before)
 	render()
 	notice(message + (" 自动存档失败：" + autosave_error if not autosave_error.is_empty() else ""))
-	_tell_years(from_day, from_xp, from_mind, GainsCard.gains(session, held))
+	_tell_years(from_day, from_xp, from_mind, GainsCard.gains(session, held), opened)
 
 ## A season or more behind the door is told as a painted scroll; what was gained shows once it is rolled up.
-func _tell_years(from_day: int, from_xp: int, from_mind: int, gained: Array[Dictionary]) -> void:
+func _tell_years(from_day: int, from_xp: int, from_mind: int, gained: Array[Dictionary], opened: Array[String]) -> void:
 	if session.last_retreat.is_empty() or not session.ended.is_empty() or int(session.world.day) - from_day < int(session.content.seclusion_data.least_days):
-		GainsCard.show(self, gained)
+		_tell_after_years(gained, opened)
 		return
 	years_scroll = YearsScroll.show_for(self, session.last_retreat, {"xp": [from_xp, int(session.player.xp)], "mind": [from_mind, int(session.player.mind)]})
 	years_scroll.tree_exiting.connect(func() -> void:
 		if is_inside_tree():
-			GainsCard.show.call_deferred(self, gained))
+			_tell_after_years.call_deferred(gained, opened))
+
+func _tell_after_years(gained: Array[Dictionary], opened: Array[String]) -> void:
+	_years_due = false
+	_tell_rise()
+	GainsCard.show(self, gained, _news(opened))
+
+## What has opened since `opened` and was not told of yet.
+func _news(opened: Array[String]) -> Array[Dictionary]:
+	var known := opened.duplicate()
+	known.append_array(_doors_told)
+	var news: Array[Dictionary] = session.Unlocks.news(session, known) if session.battle.is_empty() else ([] as Array[Dictionary])
+	if session.battle.is_empty():
+		_doors_told.assign(session.Unlocks.opened(session))
+	return news
+
+## Tells a sub-stage reached since the last look, once nothing else holds the screen. Another life (a new
+## game, a save read) starts the watch afresh.
+func _tell_rise() -> void:
+	if not is_same(session.player, _rise_life):
+		_rise_life = session.player
+		_doors_told = []
+		RiseCard.close(self)
+	elif session.chronicle.added > _rise_mark:
+		if presenting or _years_due or not dream.is_empty() or not settled() or not story.is_empty() or not ceremony.is_empty() or session.stage() != null:
+			return
+		var count := mini(int(session.chronicle.added) - _rise_mark, session.chronicle.entries.size())
+		if session.chronicle.entries.slice(-count).any(func(entry: Dictionary) -> bool: return entry.id == "stage_up"):
+			RiseCard.show_for(self, _rise_from, _news(_doors_from))
+	_rise_mark = session.chronicle.added
+	_rise_from = RiseCard.measure(session)
+	_doors_from = session.Unlocks.opened(session)
 
 ## Breaking through: the rules decide; the outcome — a realm reached with its grade, or a failure — is
 ## shown in its own screen until 确定. Should 心魔 come first, the event screen takes its choice and the
@@ -1325,7 +1372,7 @@ func _xp_staked() -> int:
 	return int(session.player.xp)
 
 func _breakthrough_before() -> Dictionary:
-	return {"max_hp": int(session.player.max_hp), "max_qi": int(session.player.max_qi), "lifespan": session.lifespan(), "xp": _xp_staked()}
+	return {"max_hp": int(session.player.max_hp), "max_qi": int(session.player.max_qi), "lifespan": session.lifespan(), "xp": _xp_staked(), "opened": session.Unlocks.opened(session)}
 
 ## Stages the outcome of a breakthrough among the entries added since `mark`, if there is one.
 func _breakthrough_outcome(mark: int, before: Dictionary) -> void:
@@ -1335,7 +1382,7 @@ func _breakthrough_outcome(mark: int, before: Dictionary) -> void:
 	for entry: Dictionary in session.chronicle.entries.slice(-count) if count > 0 else []:
 		if entry.id == "breakthrough":
 			breakthrough_plan = {}
-			ceremony = {"realm": int(session.player.realm), "before": before, "grade": int(entry.args.get("grade", -1))}
+			ceremony = {"realm": int(session.player.realm), "before": before, "grade": int(entry.args.get("grade", -1)), "news": _news(before.opened)}
 		elif entry.id == "breakthrough_failed":
 			breakthrough_plan = {}
 			ceremony = {"failed": true, "before": before, "text": session.chronicle.format(entry, session.content)}
@@ -1449,6 +1496,7 @@ func _travel(action: Callable) -> void:
 	var start: String = session.player.location
 	var day := int(session.world.day)
 	var held := GainsCard.snapshot(session)
+	var opened: Array[String] = session.Unlocks.opened(session)
 	presenting = true
 	_lock_buttons(self)
 	audio.cue("depart")
@@ -1474,7 +1522,7 @@ func _travel(action: Callable) -> void:
 	_cue_changes(before)
 	render()
 	notice(message + (" 自动存档失败：" + autosave_error if not autosave_error.is_empty() else ""))
-	GainsCard.show(self, GainsCard.gains(session, held))
+	GainsCard.show(self, GainsCard.gains(session, held), _news(opened))
 
 ## True when nothing (a duel, an event or the end of a life) holds the player in place.
 func settled() -> bool:
@@ -1689,6 +1737,7 @@ func battle_action(action: String) -> void:
 	presenting = true
 	_lock_buttons(self)
 	var held := GainsCard.snapshot(session)
+	var opened: Array[String] = session.Unlocks.opened(session)
 	var message: String
 	# The player chooses what qi to let go (散去) before the turn ends; quick duels let it go themselves.
 	if action == "confirm":
@@ -1744,7 +1793,7 @@ func battle_action(action: String) -> void:
 		return
 	# Show the spoils after the authoritative duel ends.
 	if session.battle.is_empty():
-		GainsCard.show(self, GainsCard.gains(session, held))
+		GainsCard.show(self, GainsCard.gains(session, held), _news(opened))
 
 func _unlock_buttons() -> void:
 	for entry: Dictionary in locked_buttons:
@@ -1773,8 +1822,9 @@ func run(callback: Callable, announce: bool = true) -> void:
 	_stage_story(mark)
 	_cue_changes(before)
 	notice(message + (" 自动存档失败：" + autosave_error if not autosave_error.is_empty() else ""))
+	_tell_rise()
 	if announce:
-		GainsCard.show(self, GainsCard.gains(session, held), session.Unlocks.news(session, opened) if session.battle.is_empty() else [])
+		GainsCard.show(self, GainsCard.gains(session, held), _news(opened))
 
 ## Picks out of an action's new chronicle entries what the centre panel should stage: an illustrated
 ## moment that needed no choice (the serpent breaking out), a storyline's words or a 传音 (told in a
@@ -2109,6 +2159,10 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			scene_skip()
 		else:
 			scene_on()
+		get_viewport().set_input_as_handled()
+		return
+	if event.keycode in [KEY_ESCAPE, KEY_ENTER, KEY_KP_ENTER, KEY_SPACE] and rise_card != null and is_instance_valid(rise_card):
+		RiseCard.close(self)
 		get_viewport().set_input_as_handled()
 		return
 	if event.keycode == KEY_ESCAPE and gains_card != null and is_instance_valid(gains_card):

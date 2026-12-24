@@ -359,6 +359,16 @@ func _run() -> void:
 	await _shot("12b_insight")
 	main.set_view("breakthrough")
 	await _shot("13_breakthrough")
+	# A sub-stage reached (rise_card.gd).
+	var stage_was := int(s.player.stage)
+	s.player.stage = 2
+	s.refresh_realm_stats()
+	main.RiseCard.show_for(main, {"max_hp": 112, "max_qi": 38, "attack": 4, "sense": 14}, [s.content.unlocks.doors["spot:market.lamp"], s.content.unlocks.doors["spot:market.tianji_board"]])
+	await create_timer(1.4).timeout
+	await _shot("13d_rise")
+	main.RiseCard.close(main)
+	s.player.stage = stage_was
+	s.refresh_realm_stats()
 	# 筑基 under way: the first round, half full with an art being paid for, and past 中品.
 	s.founding = {"round": 1, "orbs": ["metal", "wood", "metal", "earth"], "drawn": ["metal", "wood"], "liquid": 0, "essence": 80, "most": 80, "cap": 6, "used": {}, "certain": false, "steps": 0, "xp": 0, "staked": "", "days": 90, "treasure": ""}
 	s.log_event("founding_start", {"rounds": 9, "essence": 80, "goal": 100}, true)

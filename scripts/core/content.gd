@@ -573,6 +573,8 @@ func _validate() -> String:
 			for key: String in ["xp", "max_hp", "max_qi", "attack_bonus", "mind", "retreat_days", "sense"]:
 				if not _whole(stage.get(key)) or (key in ["max_hp", "max_qi", "retreat_days"] and int(stage[key]) < 1):
 					return "小阶段数值错误：%s.%s.%s" % [realm.get("id", index), stage.name, key]
+			if stage.has("text") and not stage.text is String:
+				return "小阶段的 text 须是文字：%s.%s" % [realm.get("id", index), stage.name]
 			if int(stage.xp) <= previous_xp:
 				return "小阶段修为门槛必须递增：%s" % realm.get("id", index)
 			previous_xp = int(stage.xp)

@@ -1079,9 +1079,9 @@
       "fresh_days": 360,
       "stages": [
         {"name": "初期", "xp": 0, "max_hp": 90, "max_qi": 30, "attack_bonus": 0, "sense": 10, "mind": 0, "retreat_days": 180},
-        {"name": "中期", "xp": 600, "max_hp": 100, "max_qi": 34, "attack_bonus": 2, "sense": 12, "mind": 6, "retreat_days": 240},
-        {"name": "后期", "xp": 2400, "max_hp": 110, "max_qi": 38, "attack_bonus": 4, "sense": 14, "mind": 14, "retreat_days": 300},
-        {"name": "圆满", "xp": 5000, "max_hp": 120, "max_qi": 42, "attack_bonus": 6, "sense": 16, "mind": 24, "retreat_days": 360}
+        {"name": "中期", "xp": 600, "max_hp": 100, "max_qi": 34, "attack_bonus": 2, "sense": 12, "mind": 6, "retreat_days": 240, "text": "气海里那点灵气不再是一缕，而是一汪。耳目清明了许多，隔着墙也听得见檐下雨滴落地的先后。"},
+        {"name": "后期", "xp": 2400, "max_hp": 110, "max_qi": 38, "attack_bonus": 4, "sense": 14, "mind": 14, "retreat_days": 300, "text": "灵气沿经脉走完一个周天，再不必一寸寸去推。抬手之间，掌心有风。"},
+        {"name": "圆满", "xp": 5000, "max_hp": 120, "max_qi": 42, "attack_bonus": 6, "sense": 16, "mind": 24, "retreat_days": 360, "text": "气海已满，再吸不进一丝灵气。你知道自己站在一道门前：门后便是筑基。"}
       ],
       "breakthrough": {"xp": 8000, "pills": 1, "pill": "foundation_pill"}
     },
@@ -1095,9 +1095,9 @@
       "fresh_days": 1080,
       "stages": [
         {"name": "初期", "xp": 0, "max_hp": 140, "max_qi": 50, "attack_bonus": 8, "sense": 30, "mind": 36, "retreat_days": 720},
-        {"name": "中期", "xp": 7500, "max_hp": 155, "max_qi": 55, "attack_bonus": 10, "sense": 33, "mind": 50, "retreat_days": 1080},
-        {"name": "后期", "xp": 15000, "max_hp": 170, "max_qi": 60, "attack_bonus": 12, "sense": 36, "mind": 66, "retreat_days": 1440},
-        {"name": "圆满", "xp": 22500, "max_hp": 185, "max_qi": 65, "attack_bonus": 14, "sense": 40, "mind": 84, "retreat_days": 1800}
+        {"name": "中期", "xp": 7500, "max_hp": 155, "max_qi": 55, "attack_bonus": 10, "sense": 33, "mind": 50, "retreat_days": 1080, "text": "道台又高了一层。灵液在其中缓缓流转，举手投足都比从前沉稳。"},
+        {"name": "后期", "xp": 15000, "max_hp": 170, "max_qi": 60, "attack_bonus": 12, "sense": 36, "mind": 66, "retreat_days": 1440, "text": "灵液渐浓，渐有凝结之意。远处的草木虫鱼，闭着眼也历历在目。"},
+        {"name": "圆满", "xp": 22500, "max_hp": 185, "max_qi": 65, "attack_bonus": 14, "sense": 40, "mind": 84, "retreat_days": 1800, "text": "道台圆满，灵液盈满欲溢。只差一把火，便能炼成一粒丹。"}
       ],
       "xp_cap": 30000,
       "breakthrough": {"xp": 30000, "odds": 10}
