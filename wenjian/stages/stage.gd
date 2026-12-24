@@ -944,6 +944,19 @@ func tuft(xs: Array[Transform3D], o: Vector3, rng: RandomNumberGenerator, wide :
 
 
 ## Drifting sparks or motes. ring > 0 lets them rise from a ring, otherwise from a ball of `ball` metres.
+## A mist that lies on the ground. `size` is the box it fills; needs the volumetric fog that `_sky` turns on.
+func mist(at: Vector3, size: Vector3, tint := Color(0.62, 0.72, 0.92), thick := 0.30) -> void:
+	var s := ShaderMaterial.new()
+	s.shader = load("res://fx/mist.gdshader")
+	for q: Array in [["noise", _tex("cloud.png")], ["tint", tint], ["thick", thick], ["high", size.y]]:
+		s.set_shader_parameter(q[0], q[1])
+	var f := FogVolume.new()
+	f.size = Vector3(size.x, size.y * 2.0, size.z)
+	f.material = s
+	f.position = at
+	ground.add_child(f)
+
+
 func motes(at: Vector3, colour: Color, amount: int, life: float, size: float, speed: Vector2, ball := 0.24, ring := 0.0, box := Vector3.ZERO) -> GPUParticles3D:
 	var p := GPUParticles3D.new()
 	var pm := ParticleProcessMaterial.new()

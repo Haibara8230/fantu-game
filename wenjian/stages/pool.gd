@@ -18,6 +18,7 @@ func _build() -> void:
 	_water()
 	_things()
 	prints()
+	mist(Vector3(0.5, -0.4, -9.0), Vector3(30, 1.3, 16), Color(0.62, 0.76, 1.0), 0.9)
 	falling(900, Vector3(0.35, 0, 0.1), Color(0.70, 0.82, 1.0), 0.85)
 	hero.position = at(-1.2, 4.9)
 

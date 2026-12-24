@@ -28,6 +28,7 @@ func _build() -> void:
 	_low()
 	_brook()
 	_leaves()
+	mist(Vector3(0, 0, 0), Vector3(58, 0.8, 22), Color(0.45, 0.66, 0.90), 0.7)
 	hero.position = ground.to_global(Vector3(-23.0, 0, 0.8))
 
 

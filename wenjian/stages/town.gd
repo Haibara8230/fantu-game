@@ -134,6 +134,8 @@ func _mourning() -> void:
 			var m := (p.get_child(0) as MeshInstance3D).get_surface_override_material(0) as StandardMaterial3D
 			m.metallic = 0.0
 			m.metallic_texture = null
+	Money.strew(ground, Vector3(0, 0, 0.4), Vector2(16, 2.4), 420, 9, func(x: float, z: float) -> bool: return z > -2.6 and z < QUAY - 0.4)
+	Money.fall(ground, Vector3(0, 0, 0), Vector2(16, 4.0), 46)
 	for q: Array in [[-6.4, 1.9], [3.0, 2.0], [12.2, -1.9]]:
 		_pyre(Vector3(q[0], 0, q[1]))
 

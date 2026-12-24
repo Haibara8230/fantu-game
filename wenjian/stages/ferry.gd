@@ -36,6 +36,9 @@ func _build() -> void:
 	_water()
 	_boat()
 	_things()
+	mist(Vector3(2, -0.6, -6.0), Vector3(52, 1.3, 20), Color(0.50, 0.62, 0.95), 0.9)
+	Money.strew(ground, Vector3(1, 0, 1.6), Vector2(12, 2.6), 300, 8, func(_x: float, z: float) -> bool: return z > -1.6 and z < 5.0)
+	Money.fall(ground, Vector3(1, 0, 0.5), Vector2(11, 4.0), 30)
 	prints()
 	hero.position = at(-4.6, 3.4)
 

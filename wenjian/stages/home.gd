@@ -36,6 +36,9 @@ func _build() -> void:
 	_house()
 	_lights()
 	_green()
+	mist(Vector3(0, 0, -1.6), Vector3(34, 0.9, 22), Color(0.55, 0.68, 0.95), 1.0)
+	Money.strew(ground, Vector3(-0.6, 0, -0.2), Vector2(W - 0.8, 4.0), 420, 3, func(x: float, z: float) -> bool: return absf(x) < W and z < S)
+	Money.fall(ground, Vector3(0, 0, -0.5), Vector2(8, 4.5))
 	prints()
 	hero.position = at(-1.0, 4.0)
 
@@ -78,7 +81,7 @@ func _light() -> void:
 	env.fog_density = 0.004
 	env.volumetric_fog_density = 0.010
 	env.volumetric_fog_albedo = Color(0.90, 0.88, 0.86)
-	sun(Vector3(-6.0, 8.5, 1.5), Color(0.62, 0.76, 1.0), 1.30, true)
+	sun(Vector3(-6.0, 8.5, 1.5), Color(0.62, 0.76, 1.0), 1.55, true)
 	sun(Vector3(5, 7, 8), Color(0.55, 0.66, 1.0), 0.30)
 	sun(Vector3(3, 6, 8), Color(1.0, 0.94, 0.88), 0.70, false, 2)
 
@@ -115,6 +118,10 @@ func _house() -> void:
 	# embers have been put into the furnace again
 	_lamp(at(FORGE.x - 0.1, FORGE.y + 0.9, 0.7), Color(1.0, 0.42, 0.13), 2.4, 4.4)
 	motes(Vector3(FORGE.x, 1.3, FORGE.y), Color(1.0, 0.42, 0.10), 26, 2.4, 0.03, Vector2(0.3, 0.9))
+	# candles before the tablets, and the smoke of the incense
+	_lamp(at(-4.6, N + 0.35, 1.35), Color(1.0, 0.62, 0.26), 2.6, 4.2, false)
+	motes(Vector3(-4.6, 1.5, N - 0.35), Color(0.10, 0.10, 0.12), 22, 4.0, 0.55, Vector2(0.25, 0.5), 0.06)
+	motes(Vector3(-4.6, 0.7, N + 0.2), Color(1.0, 0.55, 0.16), 14, 2.6, 0.03, Vector2(0.3, 0.8), 0.5)
 	# the small door behind it
 	var dark := stone(Color(0.20, 0.19, 0.19), 0.4)
 	block(Vector3(0.16, 1.25, 0.24), Vector3(7.0, 0.6, N - 0.6), dark, null, 0.02)
@@ -155,7 +162,7 @@ func _lights() -> void:
 		_lamps.string(tops[q[0]], tops[q[1]], q[2], 0.75)
 	_lamps.done()
 	for q: Array in [[-5.4, 0.8], [5.2, 0.9], [-1.4, -2.4], [0.2, 3.0], [-4.4, -4.6]]:
-		var l := _lamp(at(q[0], q[1], 2.5), WARM, 3.4, 7.0, false)
+		var l := _lamp(at(q[0], q[1], 2.5), WARM, 4.2, 6.4, false)
 		_lamps.lights.append(l)
 
 
