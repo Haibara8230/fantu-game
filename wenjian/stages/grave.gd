@@ -28,6 +28,8 @@ func _build() -> void:
 		m.set_shader_parameter(q[0], q[1])
 	_swords()
 	_things()
+	shards(Vector2(W + 3.0, 5.6), 1000, 21, func(x: float, z: float) -> float: return 0.0 if Vector2(x - HOLE.x, z - HOLE.y).length() < 1.4 else 0.35 + 0.65 * smoothstep(1.0, 3.5, absf(z - 0.6)))
+	mist(Vector3(0, 0, -5.0), Vector3(60, 1.0, 30), Color(0.62, 0.62, 0.70), 0.13)
 	prints()
 	falling(520, Vector3(0.25, 0, -0.15), Color(0.42, 0.38, 0.37), 0.8)
 	motes(Vector3(0, 0.6, -1.0), Color(1.0, 0.40, 0.08), 150, 5.5, 0.035, Vector2(0.4, 1.5), 0.0, 0.0, Vector3(16.0, 0.6, 9.0))

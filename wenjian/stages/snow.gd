@@ -333,3 +333,61 @@ func lantern(at_: Vector3, energy := 1.0, tall := 1.55) -> void:
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	hold.add_child(mi)
 	_lamp(hold.global_position + Vector3(0, tall * 0.62, 0.0), Color(1.0, 0.62, 0.30), 1.0 * energy, 2.6 + 1.3 * energy, false)
+
+
+## Broken steel lying about: `n` pieces of blade in drifts, and among them bits of burnt brick. `where` says how thick it lies (0..1) at x, z.
+func shards(half: Vector2, n: int, seed_: int, where: Callable) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_
+	var steel := StandardMaterial3D.new()
+	steel.albedo_color = Color(0.38, 0.40, 0.45)
+	steel.metallic = 0.25
+	steel.roughness = 0.34
+	steel.vertex_color_use_as_albedo = true
+	var brick := stone(Color(0.62, 0.50, 0.46), 0.8)
+	for kind in 4:
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		if kind < 3:
+			# a length of blade, diamond in section, snapped at one end or at both
+			var l: float = [0.55, 0.34, 0.20][kind]
+			var w: float = [0.030, 0.034, 0.028][kind]
+			var a := [Vector3(-w, 0, 0), Vector3(0, 0.010, 0.03), Vector3(w, 0, 0.05), Vector3(0, -0.010, 0.01)]
+			var b := [Vector3(-w * 0.8, 0, l * 0.88), Vector3(0, 0.008, l), Vector3(w * 0.8, 0, l * 0.80), Vector3(0, -0.008, l * 0.9)]
+			for i in 4:
+				var k := (i + 1) % 4
+				for v: Vector3 in [a[i], b[i], b[k], a[i], b[k], a[k]]:
+					st.set_uv(Vector2(v.x, v.z) * 4.0)
+					st.add_vertex(v)
+		else:
+			var c := BoxMesh.new()
+			c.size = Vector3(0.11, 0.06, 0.08)
+			st.append_from(c, 0, Transform3D.IDENTITY)
+		if kind < 3:
+			st.generate_normals()
+		var at_: Array[Transform3D] = []
+		var hue: Array[Color] = []
+		var heap := Vector2.ZERO
+		for i in n / (4 if kind < 3 else 9):
+			if i % 7 == 0:
+				heap = Vector2(rng.randf_range(-half.x, half.x), rng.randf_range(-half.y, half.y))
+			var p := heap + Vector2(rng.randfn(0, 0.55), rng.randfn(0, 0.42))
+			if rng.randf() > float(where.call(p.x, p.y)):
+				continue
+			var turn := Basis.from_euler(Vector3(rng.randfn(0, 0.10), rng.randf() * TAU, rng.randfn(0, 0.35 if kind < 3 else 0.6)))
+			at_.append(Transform3D(turn.scaled(Vector3.ONE * rng.randf_range(0.75, 1.35)), Vector3(p.x, rise(p.x, p.y) + 0.018, p.y)))
+			var g := rng.randf_range(0.55, 1.15)
+			hue.append(Color(g * 0.72, g * 0.52, g * 0.42) if rng.randf() < 0.25 else Color(g, g, g * 1.04))
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.use_colors = true
+		mm.mesh = st.commit()
+		mm.instance_count = at_.size()
+		for i in at_.size():
+			mm.set_instance_transform(i, at_[i])
+			mm.set_instance_color(i, hue[i])
+		var m := MultiMeshInstance3D.new()
+		m.multimesh = mm
+		m.material_override = steel if kind < 3 else brick
+		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		ground.add_child(m)

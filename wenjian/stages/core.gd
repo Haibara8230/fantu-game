@@ -32,6 +32,8 @@ func _build() -> void:
 	_floor = m
 	_walls()
 	_way()
+	shards(Vector2(R, R), 560, 22, func(x: float, z: float) -> float: return smoothstep(3.0, 7.5, Vector2(x, z).length()) * float(Vector2(x, z).length() < R + 1.2))
+	mist(Vector3(0, 0, -1.0), Vector3(24, 0.8, 24), Color(0.62, 0.62, 0.70), 0.12)
 	prints()
 	falling(260, Vector3(0.08, 0, 0.05), Color(0.50, 0.44, 0.42), 0.8)
 	motes(Vector3(0, 0.4, 0), Color(1.0, 0.42, 0.10), 110, 5.0, 0.035, Vector2(0.4, 1.4), 0.0, 8.0)
