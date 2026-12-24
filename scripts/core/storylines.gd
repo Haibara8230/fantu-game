@@ -204,6 +204,8 @@ static func update(s) -> Array[String]:
 			if step.has("choice_event") and s.pending_event.is_empty() and s.battle.is_empty() and (not step.has("place") or str(step.place) == str(s.player.location)) and int(saved.get("asked", -1)) != int(s.world.day):
 				saved.asked = int(s.world.day)
 				s.pending_event = {"id": str(step.choice_event), "day": int(s.world.day)}
+				# The day is kept, for what may be told only so long after it ("apart").
+				Events._mark_fired(s, str(step.choice_event), {"occurrence": 0}, int(s.world.day))
 		if not moved:
 			return texts
 	push_error("storylines did not settle")

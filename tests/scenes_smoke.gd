@@ -30,6 +30,7 @@ func _initialize() -> void:
 	_omens()
 	_ledger()
 	_shop()
+	_seven()
 	_order()
 	_moods()
 	_words()
@@ -266,6 +267,30 @@ func _shop() -> void:
 		game.choose_event(str(told[2]))
 		check(game.pending_event.get("id", "") != told[0], "%s is answered" % told[0])
 	check(game.has_flag("qian_s4") and int(game.player.stones) == 36, "ten stones put in come back as thirty-six")
+
+## What became of 百草门's six, by what the player told 松翁: each has its own scene, over a year after.
+func _seven() -> void:
+	for told: Array in [["baicao_merged", "baicao_slope", "baicao_door"], ["baicao_gone", "baicao_door", "baicao_slope"]]:
+		var game := _game()
+		game.world.day = 1000
+		game.player.location = "ridge"
+		game.world.storylines["baicao_seven"] = {"state": "active", "step": 3, "since": 1000, "begun": true, "base": {}}
+		game.pending_event = {}
+		game.Storylines.update(game)
+		check(game.pending_event.get("id", "") == "baicao_choice", "the old man asks")
+		game.choose_event({"baicao_merged": "merge", "baicao_gone": "disband"}[told[0]])
+		check(game.has_flag(told[0]), "and is answered")
+		game.pending_event = {}
+		var may := func(event_id: String) -> bool:
+			var definition: Dictionary = game.content.events[event_id]
+			return game.Events.all_met(game, definition.conditions) and not game.Events._too_soon(game, definition.apart, int(game.world.day))
+		check(not may.call(told[2]), "%s is not told of the other end" % told[2])
+		check(not may.call(told[1]), "nor %s the day it was settled" % told[1])
+		game.world.day = 1401
+		check(may.call(told[1]), "%s is told in its time" % told[1])
+		game.pending_event = {}
+		game.Events.start(game, str(told[1]))
+		check(game.Events.scene(game).size() >= 5 and game.pending_definition().choices.size() == 3, "as a scene")
 
 ## 许清和's ledger: four scenes of the outer sect, each years after the last, for its disciples only.
 func _ledger() -> void:

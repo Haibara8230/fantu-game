@@ -206,7 +206,7 @@ func _run() -> void:
 		await create_timer(1.2).timeout
 		await _shot("02h_scene_%s%s" % [told[0], told[3] if told.size() > 3 else ""])
 		main.session.pending_event = {}
-	for told: Array in [["epiphany", 1, "ferry"], ["humble_spring", 3, "ridge"], ["humble_echo", 2, "sect"], ["humble_temper", 9, "ridge"], ["bounty_found", 1, "ridge"], ["bounty_twist", 9, "market"], ["spring_scale", 2, "wild"], ["spring_drawer", 3, "market"], ["spring_fish", 9, "wild"], ["xu_dew", 5, "sect"], ["xu_list", 4, "sect"], ["xu_night", 3, "sect"], ["xu_page", 9, "sect"], ["qian_sign", 5, "town"], ["qian_needle", 4, "ridge"], ["qian_open", 2, "market"], ["qian_road", 9, "ferry"], ["eve_after", 2, "town"]]:
+	for told: Array in [["epiphany", 1, "ferry"], ["humble_spring", 3, "ridge"], ["humble_echo", 2, "sect"], ["humble_temper", 9, "ridge"], ["bounty_found", 1, "ridge"], ["bounty_twist", 9, "market"], ["spring_scale", 2, "wild"], ["spring_drawer", 3, "market"], ["spring_fish", 9, "wild"], ["xu_dew", 5, "sect"], ["xu_list", 4, "sect"], ["xu_night", 3, "sect"], ["xu_page", 9, "sect"], ["qian_sign", 5, "town"], ["qian_needle", 4, "ridge"], ["qian_open", 2, "market"], ["qian_road", 9, "ferry"], ["eve_after", 2, "town"], ["baicao_slope", 4, "ridge"], ["baicao_door", 1, "ridge"]]:
 		main.session.player.location = told[2]
 		main.session.pending_event = {"id": told[0], "day": int(main.session.world.day), "values": {"foe": "「鬼影」萧舟", "board_name": "云溪告示"}}
 		main.scene_step = 0
