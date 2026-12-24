@@ -472,6 +472,15 @@ func _run() -> void:
 	check(_texts(main.gains_card, "Label").contains("×5"), "gains while the card is open add up in it")
 	main.run(func() -> String: return main.session.sell("huichun_grass", 1), false)
 	main.GainsCard.close(main)
+	# What came with a story is shown once the story is read.
+	main.run(func() -> String:
+		main.session.add_item("huichun_grass", 1)
+		main.story = {"event": "", "title": "口信", "text": "有人托你带一句话。", "mark": 0}
+		return "")
+	check(main.gains_card == null, "a gain waits while a story is told")
+	main.close_story()
+	check(main.gains_card != null and _texts(main.gains_card, "Label").contains("回春草"), "and is shown after it")
+	main.GainsCard.close(main)
 	main.run(func() -> String: return main.session.sell("huichun_grass", 1), false)
 	check(main.gains_card == null, "a sale is not announced")
 	main.close_overlay()
@@ -1000,6 +1009,12 @@ func _run() -> void:
 	_button("+").pressed.emit()
 	check(_texts(main.center, "Label").contains("服筑基丹 2 枚") and _texts(main.center, "Label").contains("筑基丹 ×2 +40") and _texts(main.center, "Label") != odds_one, "a second pill raises the odds by less than the first")
 	_button("−").pressed.emit()
+	# What the scroll is telling is left out of the line at the top.
+	var was_told: Dictionary = main.story
+	main.story = {"event": "", "title": "口信", "text": "许清和翻出一本簿子，念了一遍给你听。\n\n你都记下了，一个字也没漏掉吧？", "mark": 0}
+	main.notice("在青云山停留 10 日。 许清和翻出一本簿子，念了一遍给你听。 修为 +70。")
+	check(main.status_label.text.contains("停留 10 日。 修为 +70") and not main.status_label.text.contains("簿子"), "a story told below is not repeated above: " + main.status_label.text)
+	main.story = was_told
 	# 筑基 (founding.gd, founding_view.gd): the odds become the 真元 of a stage that presses qi into 灵液.
 	main.session.fortune = {"demon": 0.99}
 	_button("开始突破").pressed.emit()

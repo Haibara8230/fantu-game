@@ -65,6 +65,13 @@ static func show(ui, entries: Array[Dictionary], news: Array = []) -> void:
 	ui.gains_news.append_array(news)
 	for entry: Dictionary in entries:
 		_merge(ui.gains, entry)
+	surface(ui)
+
+## Lays out what waits to be shown. While a story, an event or a duel has the screen it waits: what was gained
+## is for after the words (main.gd render calls this again).
+static func surface(ui) -> void:
+	if (ui.gains.is_empty() and ui.gains_news.is_empty()) or not ui.settled() or not ui.story.is_empty() or not ui.ceremony.is_empty() or ui.session.stage() != null:
+		return
 	if ui.gains_card != null and is_instance_valid(ui.gains_card):
 		ui.gains_card.queue_free()
 	ui.gains_card = _build(ui)

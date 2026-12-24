@@ -903,6 +903,8 @@ func render() -> void:
 			part.modulate.a = 0.0
 			create_tween().tween_property(part, "modulate:a", 1.0, 0.25)
 	_tell_rise()
+	if gains_card == null or not is_instance_valid(gains_card):
+		GainsCard.surface(self)
 	_update_audio()
 
 ## Which part of the screen the centre panel shows, for the guide's tips ("" when no tip fits).
@@ -1312,6 +1314,7 @@ func _tell_rise() -> void:
 		_rise_life = session.player
 		_doors_told = []
 		RiseCard.close(self)
+		GainsCard.close(self)
 	elif session.chronicle.added > _rise_mark:
 		if presenting or _years_due or not dream.is_empty() or not settled() or not story.is_empty() or not ceremony.is_empty() or session.stage() != null:
 			return
@@ -1956,6 +1959,12 @@ func _play_opening() -> void:
 	render()
 
 func notice(message: String) -> void:
+	# What the scroll below is telling is not told up here as well.
+	for told: String in str(story.get("text", "")).split("\n\n", false):
+		if told.length() > 12:
+			message = message.replace(told, "")
+	while message.contains("  "):
+		message = message.replace("  ", " ")
 	Hud.notice(self, preload("res://scripts/ui/experience_text.gd").notice(session, message))
 
 func _on_changed() -> void:
