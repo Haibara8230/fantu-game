@@ -7,13 +7,17 @@ uniform sampler2D pave_n : hint_normal, repeat_enable, filter_linear_mipmap_anis
 uniform float tile = 3.6;
 uniform vec3 snow : source_color = vec3(0.86, 0.90, 0.95);
 uniform vec3 wet = vec3(0.42, 0.45, 0.48);
+uniform vec3 crag : source_color = vec3(0.62, 0.64, 0.68);     // colour of that bare rock
+uniform float rocky = 0.0;                      // 1: steep ground is bare rock, painted from the side
 varying vec3 wp;
+varying vec3 wn;
 float h(vec2 p) {
 	return texture(noise, p * 0.055).r * 0.62 + texture(noise, p * 0.19).r * 0.26 + texture(noise, p * 0.83).r * 0.12;
 }
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 void vertex() {
 	wp = VERTEX;
+	wn = NORMAL;
 	UV = VERTEX.xz / tile;
 	TANGENT = vec3(1.0, 0.0, 0.0);
 	BINORMAL = vec3(0.0, 0.0, 1.0);
@@ -22,9 +26,13 @@ void fragment() {
 	vec2 p = wp.xz;
 	float n = texture(noise, p * 0.13).r * 0.6 + texture(noise, p * 0.61).r * 0.4;
 	vec3 st = texture(pave, UV).rgb;
+	float steep = rocky * smoothstep(0.80, 0.55, normalize(wn).y);
+	vec3 side = mix(texture(pave, wp.xy / tile).rgb, texture(pave, wp.zy / tile).rgb, smoothstep(0.4, 0.7, abs(normalize(wn).x)));
+	st = mix(st, side * crag, steep);
 	// snow stays longest in the joints and hollows of the stone
 	float joint = 1.0 - smoothstep(0.10, 0.34, dot(st, vec3(0.33)));
 	float bare = smoothstep(0.42, 0.60, COLOR.r + (n - 0.5) * 0.55 - joint * 0.16);
+	bare = max(bare, steep);
 	float slush = smoothstep(0.16, 0.44, COLOR.r + (n - 0.5) * 0.35) * (1.0 - bare);
 	float e = 0.06;
 	float c = h(p);

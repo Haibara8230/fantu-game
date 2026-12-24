@@ -1,8 +1,8 @@
 class_name Tale
 ## Reads a chapter's data against the player's record. No pictures here.
 
-const OPENS := ["town", "pass"]          # where each chapter begins
-const TITLES := ["第一章　旧账", "第二章　白伞"]
+const OPENS := ["town", "pass", "cliff"]          # where each chapter begins
+const TITLES := ["第一章　旧账", "第二章　白伞", "第三章　封山"]
 
 
 ## The chapter being played: a script with START, NODES, GOALS and SIDE.
@@ -11,7 +11,7 @@ static func book() -> GDScript:
 
 
 static func books() -> Array[GDScript]:
-	return [Ch1, Ch2]
+	return [Ch1, Ch2, Ch3]
 
 
 ## True when the chapter in hand is closed and another is written after it.

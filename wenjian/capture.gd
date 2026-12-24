@@ -314,7 +314,7 @@ func _menus() -> void:
 
 ## Views of a place:  look DIR stage=town   (x, z along the place, distance)
 func _look() -> void:
-	var at: Array = {"town": [[-13.0, 0.0, 19.0], [-5.0, 0.0, 19.0], [2.0, 0.0, 19.0], [9.0, 0.0, 19.0], [14.0, 0.0, 19.0], [1.0, 1.0, 9.0], [0.0, 0.0, 34.0]], "terrace": [[4.4, -4.2, 17.5], [3.9, 2.6, 17.5], [-3.9, -3.9, 17.5], [3.4, -1.9, 17.5]], "wood": [[-21.0, 0.0, 18.5], [-9.0, 0.0, 18.5], [5.0, 0.0, 18.5], [18.0, -1.0, 18.5], [23.5, -2.0, 14.0]]}.merged({"pass": [[0.0, 6.0, 19.0], [0.0, 1.0, 19.0], [0.0, -4.0, 19.0], [5.0, 2.0, 13.0], [0.0, 0.0, 30.0]], "yard": [[-7.0, 2.4, 19.5], [-1.0, -2.0, 19.5], [6.0, -2.0, 19.5], [9.0, 3.0, 19.5], [-7.5, -3.0, 12.0], [0.0, 0.0, 32.0]], "pool": [[0.0, 4.5, 18.5], [0.4, -2.2, 18.5], [-5.0, 0.0, 18.5], [5.0, 0.0, 18.5], [0.4, -2.2, 10.0]]}).get(world_name(), [[0.0, 0.0, 18.0]])
+	var at: Array = {"town": [[-13.0, 0.0, 19.0], [-5.0, 0.0, 19.0], [2.0, 0.0, 19.0], [9.0, 0.0, 19.0], [14.0, 0.0, 19.0], [1.0, 1.0, 9.0], [0.0, 0.0, 34.0]], "terrace": [[4.4, -4.2, 17.5], [3.9, 2.6, 17.5], [-3.9, -3.9, 17.5], [3.4, -1.9, 17.5]], "wood": [[-21.0, 0.0, 18.5], [-9.0, 0.0, 18.5], [5.0, 0.0, 18.5], [18.0, -1.0, 18.5], [23.5, -2.0, 14.0]]}.merged({"pass": [[0.0, 6.0, 19.0], [0.0, 1.0, 19.0], [0.0, -4.0, 19.0], [5.0, 2.0, 13.0], [0.0, 0.0, 30.0]], "yard": [[-7.0, 2.4, 19.5], [-1.0, -2.0, 19.5], [6.0, -2.0, 19.5], [9.0, 3.0, 19.5], [-7.5, -3.0, 12.0], [0.0, 0.0, 32.0]], "pool": [[0.0, 4.5, 18.5], [0.4, -2.2, 18.5], [-5.0, 0.0, 18.5], [5.0, 0.0, 18.5], [0.4, -2.2, 10.0]], "cliff": [[-16.0, 0.5, 19.0], [-7.2, 0.0, 19.0], [0.5, 0.5, 19.0], [7.0, 0.0, 19.0], [15.0, 0.5, 19.0], [0.0, 0.0, 34.0]], "lamps": [[0.0, 3.6, 18.5], [-5.0, 0.0, 18.5], [5.0, 0.0, 18.5], [0.0, -1.0, 11.0], [0.0, 0.0, 26.0]], "peak": [[0.0, 5.0, 20.0], [0.0, -1.5, 20.0], [-5.0, 0.0, 20.0], [5.0, 0.0, 20.0], [0.0, 0.0, 36.0]]}).get(world_name(), [[0.0, 0.0, 18.0]])
 	if f == 1:
 		world.fight.state = "roam"
 		world.fight.snd.process_mode = Node.PROCESS_MODE_DISABLED
@@ -354,6 +354,8 @@ func _tale() -> void:
 		did["log"] = []
 		if args[2].begins_with("c2"):
 			_as_if_first_is_done()
+		elif args[2].begins_with("c3"):
+			_as_if_second_is_done()
 		else:
 			_open_place("town")
 		return
@@ -384,7 +386,7 @@ func _tale() -> void:
 				did.w = null
 		return
 	if did.here > 260.0 or t > 900.0:
-		_tale_over("stuck in %s, step %d, page '%s', node '%s'" % [did.place, did.step, w.menu.page, w.talk.node])
+		_tale_over("stuck in %s, step %d, page '%s', node '%s', foes %s" % [did.place, did.step, w.menu.page, w.talk.node, " ".join(w.fight.foes.map(func(q: Foe) -> String: return "%s:%s:%d%%:%.1fm" % [q.kind, q.state, 100.0 * q.hp / q.full, q.to_hero().length()]))])
 		return
 	if w.menu.page == "choose":
 		var pick: String = w.menu.cards[randi() % w.menu.cards.size()]
@@ -395,7 +397,7 @@ func _tale() -> void:
 		did.idle = 0.0
 		if w.talk.asking:
 			var n: String = w.talk.node
-			w.talk.at = int(args[4]) if n in ["kneel_2", "umb_live"] else (0 if n.begins_with("gate") or n in ["back", "door_ask", "door_in", "path_go", "down", "puppet_ask", "lu_ask"] else (w.talk._asks.size() - 1 if n in ["shop", "pei_shop"] and randf() < 0.4 else randi() % w.talk._asks.size()))
+			w.talk.at = int(args[4]) if n in ["kneel_2", "umb_live", "close_1"] else (0 if n.begins_with("gate") or n in ["back", "door_ask", "door_in", "path_go", "down", "puppet_ask", "lu_ask", "up_go", "rack_ask", "stair_go"] else (w.talk._asks.size() - 1 if n in ["shop", "pei_shop"] and randf() < 0.4 else randi() % w.talk._asks.size()))
 		w.talk._shown = 999.0
 		w.talk._next()
 		return
@@ -413,7 +415,7 @@ func _tale() -> void:
 	if did.idle < 0.6 or not w.fight.foes.is_empty() or did.place == "terrace":
 		return
 	# walk the list of errands for this place
-	var todo: Array = ({"town": ["smith", "liu", "liu", "taoist", "xiaoman", "xiaoman", "man", "granny", "boat", "well", "gate"] if not Me.d.flags.has("wood_c") else ["smith", "liu", "liu", "xiaoman", "man", "gate"], "wood": ["bones", "temple", "back"], "pass": ["sweeper", "pei", "puppet", "puppet", "door"] if not Me.d.flags.has("cut_name") else ["sweeper", "pei", "door"], "yard": ["han", "heng", "heng", "lu", "lu", "tower", "han", "down"] if not Me.d.flags.has("pool_known") else ["path"], "pool": ["umbrella"]} as Dictionary)[did.place]
+	var todo: Array = ({"town": ["smith", "liu", "liu", "taoist", "xiaoman", "xiaoman", "man", "granny", "boat", "well", "gate"] if not Me.d.flags.has("wood_c") else ["smith", "liu", "liu", "xiaoman", "man", "gate"], "wood": ["bones", "temple", "back"], "pass": ["sweeper", "pei", "puppet", "puppet", "door"] if not Me.d.flags.has("cut_name") else ["sweeper", "pei", "door"], "yard": ["han", "heng", "heng", "lu", "lu", "tower", "han", "down"] if not Me.d.flags.has("pool_known") else ["path"], "pool": ["umbrella"], "cliff": ["pei", "stele", "cloud", "lu", "up"], "lamps": ["han", "mine", "rack", "stair", "stair"], "peak": ["xie"]} as Dictionary)[did.place]
 	if did.step >= todo.size():
 		return
 	var who: String = todo[did.step]
@@ -446,6 +448,21 @@ func _as_if_first_is_done() -> void:
 	Me.d.boons = ["gold", "edge", "leech"].filter(func(b: String) -> bool: return Boons.ALL.has(b))
 	Me.d.bag = {"token": 1, "pill": 2, "herb": 1, "charm": 1}
 	Me.d.flags = {"ch1_done": true, "spared": true, "swords": true, "mended": true}
+	Me.refresh()
+	_open_place(Tale.turn_page())
+
+
+## Chapter three alone: 金丹, some gear, the umbrella believed.
+func _as_if_second_is_done() -> void:
+	Me.d.chapter = 2
+	Me.d.level = 8
+	Me.d.boons = ["gold", "edge", "leech", "clear", "blood", "frost", "endless"].filter(func(b: String) -> bool: return Boons.ALL.has(b))
+	Me.d.bag = {"token": 1, "pill": 2, "half": 1, "knot": 1, "charm": 1, "white": 1}
+	Me.d.flags = {"ch1_done": true, "ch2_done": true, "spared": true, "believed": true, "swords": true, "mended": true, "han_owned": true}
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 5
+	for s: String in Gear.SLOTS:
+		Me.receive(Gear.make(s, 2, rng), null)
 	Me.refresh()
 	_open_place(Tale.turn_page())
 
@@ -495,7 +512,7 @@ func _open_place(n: String) -> void:
 	w.hero.script_dir = Vector3.ZERO
 	var b := Bot.new()
 	b.fight = w.fight
-	b.skill = float(args[2].trim_prefix("c2"))
+	b.skill = float(args[2].trim_prefix("c2").trim_prefix("c3"))
 	w.add_child(b)
 
 

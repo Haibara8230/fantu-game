@@ -122,6 +122,7 @@ func _see_through(delta: float) -> void:
 	var a := hero.global_position + Vector3(0, 0.9, 0)
 	var d := cam.global_position - a
 	var flat := Vector2(d.x, d.z)
+	_screens = _screens.filter(func(q: Array) -> bool: return is_instance_valid(q[0]))
 	for q: Array in _screens:
 		var m: GeometryInstance3D = q[0]
 		var o := Vector2(q[1].x - a.x, q[1].z - a.z)
@@ -141,7 +142,7 @@ func felled(_f: Foe) -> void:
 
 ## The end of a conversation; "@wood" and the like lead somewhere.
 func _told(to: String) -> void:
-	if to in ["@town", "@wood", "@terrace", "@pass", "@yard", "@pool"]:
+	if to in ["@town", "@wood", "@terrace", "@pass", "@yard", "@pool", "@cliff", "@lamps", "@peak"]:
 		go(to.trim_prefix("@"), {"tale": true})
 
 

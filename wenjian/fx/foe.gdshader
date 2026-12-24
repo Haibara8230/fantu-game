@@ -6,6 +6,7 @@ uniform sampler2D cloth : source_color, filter_linear_mipmap_anisotropic;
 uniform sampler2D bumps : hint_normal, filter_linear_mipmap_anisotropic;
 uniform float painted = 0.0;
 uniform float rune = 0.0;
+uniform float coal = 0.0;                       // how strongly the orange cracks burn
 uniform vec3 tint = vec3(1.0);
 uniform vec3 flash_colour : source_color = vec3(0.75, 0.95, 1.0);
 uniform vec3 ember : source_color = vec3(1.0, 0.16, 0.05);
@@ -27,10 +28,11 @@ void fragment() {
 		NORMAL_MAP = texture(bumps, UV).rgb;
 		vec3 k = texture(cloth, UV).rgb;
 		lit = k * smoothstep(0.42, 0.62, k.b - k.r) * smoothstep(0.55, 0.8, k.b) * rune;
+		lit += k * smoothstep(0.22, 0.48, k.r - k.b) * smoothstep(0.42, 0.75, k.r) * coal * (0.75 + 0.25 * sin(TIME * 5.0 + op.y * 9.0));
 	}
 	ROUGHNESS = 0.82;
 	SPECULAR = 0.25;
 	float rim = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0);
-	ALBEDO = mix(ALBEDO, vec3(0.45, 0.70, 0.85), frost * (0.35 + 0.6 * rim));
+	ALBEDO = mix(ALBEDO, vec3(0.45, 0.70, 0.85), frost * (0.22 + 0.6 * rim));
 	EMISSION = lit + vec3(0.10, 0.35, 0.50) * frost * rim + flash_colour * flash * (0.10 + 0.9 * rim) + ember * (gone > 0.001 ? smoothstep(0.09, 0.0, n - cut) * 5.0 : 0.0);
 }

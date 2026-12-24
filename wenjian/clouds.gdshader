@@ -4,6 +4,7 @@ render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled;
 uniform sampler2D noise : repeat_enable, filter_linear_mipmap;
 uniform sampler2D depth_tex : hint_depth_texture, filter_nearest;
 uniform float thick = 4.6;
+uniform float open = 0.0;                       // 1: no terrace stands in the middle, the billows go everywhere
 uniform vec2 drift = vec2(0.0034, 0.0012);
 uniform vec3 lit : source_color = vec3(0.50, 0.555, 0.63);
 uniform vec3 mid : source_color = vec3(0.115, 0.145, 0.195);
@@ -17,7 +18,7 @@ float puff(vec2 p, float lod) {
 	float n = textureLod(noise, q + w * 0.05, lod).r * 0.76 + textureLod(noise, q * 2.9 - TIME * drift * 0.8 + w * 0.06, lod).r * 0.18 + textureLod(noise, q * 8.1 + TIME * drift, lod).r * 0.06;
 	n = smoothstep(0.16, 0.80, n);
 	float d = max(abs(p.x + p.y), abs(p.x - p.y)) * 0.7071;
-	return n * mix(0.42, 1.0, smoothstep(5.6, 9.5, d));
+	return n * mix(mix(0.42, 1.0, smoothstep(5.6, 9.5, d)), 1.0, open);
 }
 void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
 void fragment() {

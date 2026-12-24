@@ -121,6 +121,7 @@ func lure() -> Vector3:
 func give_in() -> void:
 	dead = true
 	hp = 1.0
+	mat.set_shader_parameter("frost", 0.0)
 	go("kneel")
 	anim.play("idle", 0.4)
 	fell.emit(self)

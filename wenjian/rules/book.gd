@@ -20,6 +20,10 @@ const FOES := {
 	"golem": {"name": "石傀", "model": "golem", "hp": 8200.0, "atk": 300.0, "guard": 60.0, "poise": 9, "radius": 0.62, "tall": 2.4, "run": 1.5, "will": 5.0, "xp": 90},
 	"lu": {"name": "陆沉舟", "model": "lu", "stage": "筑基后期", "hp": 25000.0, "atk": 285.0, "guard": 45.0, "poise": 8, "radius": 0.36, "tall": 1.8, "run": 3.4, "will": 3.0, "boss": true, "xp": 200},
 	"umb": {"name": "沈怀璧", "model": "umb", "stage": "金丹初期", "hp": 40000.0, "atk": 320.0, "guard": 60.0, "poise": 10, "radius": 0.36, "tall": 1.8, "run": 3.0, "will": 2.6, "boss": true, "xp": 320},
+	"cinder": {"name": "灰人", "model": "cinder", "hp": 7500.0, "atk": 460.0, "guard": 50.0, "poise": 4, "radius": 0.36, "tall": 1.8, "run": 1.9, "will": 6.0, "xp": 34},
+	"lock": {"name": "灯柱", "model": "props/lamps", "hp": 15000.0, "atk": 1.0, "guard": 40.0, "poise": 999, "radius": 0.60, "tall": 2.3, "will": 2.0, "xp": 20},
+	"wick": {"name": "命灯", "model": "props/lamps", "hp": 8000.0, "atk": 1.0, "guard": 40.0, "poise": 999, "radius": 0.45, "tall": 1.5, "will": 4.0, "xp": 0},
+	"xie": {"name": "谢掌门", "model": "xie", "stage": "金丹后期", "hp": 115000.0, "atk": 560.0, "guard": 70.0, "poise": 14, "radius": 0.38, "tall": 1.86, "run": 2.2, "will": 2.4, "boss": true, "xp": 460},
 }
 
 ## Places are on the terrace, in its own axes: the two stairs, and four spots on the stone.
@@ -32,7 +36,12 @@ const TRIALS := [
 	[["狼群散开，让出一条路。", ["wolf", "wolf"]], ["雾里还有更多。", ["wolf", "wolf", "wolf"]], ["狼王到了。", ["alpha", "wolf"]]],
 	[["两道残魂一左一右。", ["wraith", "wraith"]], ["狼嗅到了血。", ["wolf", "wolf", "wraith"]], ["残魂越聚越多。", ["wraith", "wraith", "wolf"]]],
 	[["血衣客：“沈家的剑，果然还没断干净。”", ["elder"]]],
+	[["石头里的光一明一暗。", ["golem"]], ["残魂绕着石傀打转。", ["golem", "wraith"]], ["两尊一起醒了。", ["golem", "golem"]]],
+	[["灰落下来，灰里有人站起来。", ["cinder", "cinder"]], ["他们没有声音。", ["cinder", "cinder", "cinder"]], ["灰还在落。", ["cinder", "cinder", "wraith"]]],
+	[["陆沉舟：“这里比演武坪清净。请。”", ["lu"]]],
 ]
+## The later ones bring foes made for later chapters: [health, attack], so that a trial asks no more than its number says.
+const SCALE := {5: [0.42, 0.55], 6: [0.31, 0.37], 7: [0.42, 0.62]}
 
 
 ## The waves of trial n (from 1) and how much stronger everything in it is.
@@ -63,7 +72,8 @@ static func twists(n: int, salt: int) -> Array:
 static func trial(n: int) -> Dictionary:
 	var i := (n - 1) % TRIALS.size()
 	var lap := (n - 1) / TRIALS.size()
-	return {"waves": TRIALS[i], "hp": pow(1.22, n - 1), "atk": pow(1.14, n - 1), "extra": lap, "twists": []}
+	var k: Array = SCALE.get(i, [1.0, 1.0])
+	return {"waves": TRIALS[i], "hp": pow(1.22, n - 1) * k[0], "atk": pow(1.14, n - 1) * k[1], "extra": lap, "twists": []}
 
 
 ## One blow. `luck` and `edge` are rolls between 0 and 1, handed in so that the result can be tested.

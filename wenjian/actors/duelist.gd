@@ -184,5 +184,8 @@ func _stagger() -> void:
 	super()
 
 
-func _die(_away: Vector3) -> void:
-	give_in()
+func _die(away: Vector3) -> void:
+	if fight.trial > 0:
+		super(away)        # up here it is only his shadow
+	else:
+		give_in()
