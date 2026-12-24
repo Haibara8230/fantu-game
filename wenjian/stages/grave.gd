@@ -259,7 +259,8 @@ func _told(to: String) -> void:
 		super(to)
 		return
 	peace = false
-	fight.stage({"hp": 1.0, "atk": 1.0, "extra": 0, "story": true, "road": true, "fit": {"gloom": [1.5, 1.25], "cinder": [2.6, 2.1], "golem": [3.6, 3.3], "wraith": [8.0, 5.0]}, "waves": [
+	fight.stage({"hp": 1.0, "atk": 1.0, "extra": 0, "story": true, "road": true, "fit": {"gloom": [1.5, 1.25], "cinder": [2.6, 2.1], "golem": [3.6, 3.3], "wraith": [8.0, 5.0], "yong": [11.0, 6.0]}, "waves": [
+		["守冢的兵先醒了。土里站起来一个，又一个。", [], {"say": "", "kinds": ["yong"], "many": 34, "most": 15, "lords": []}],
 		["十岁的你，十三岁的你，十七岁的你。", ["gloom", "gloom", "wraith"]],
 		["每一个都说：别去，回去。", ["cinder", "cinder", "gloom", "wraith"]],
 		["最后一个，是昨天夜里的你。", ["golem", "gloom", "gloom"]]]})

@@ -25,8 +25,10 @@ func _opened(_layer: CanvasLayer) -> void:
 		soon("kneel", 1.6))
 
 
-const NIGHT := {"story": true, "hp": 1.75, "atk": 1.5, "extra": 0, "waves": [
-	["石阶下面，脚步很轻。", ["wolf", "wolf"]], ["它们不是来吃人的，是来探路的。", ["wolf", "wolf", "wolf"]], ["血衣客：“沈家的剑，果然还没断干净。”", ["elder"]]]}
+const NIGHT := {"story": true, "hp": 1.75, "atk": 1.5, "extra": 0, "road": true, "fit": {"egui": [0.42, 0.55]}, "waves": [
+	["石阶下面，脚步很轻。", ["wolf", "wolf"]],
+	["狼后面跟着饿鬼。它们闻见了十二年前的血。", [], {"say": "", "kinds": ["egui"], "many": 32, "most": 13, "lords": []}],
+	 ["血衣客：“沈家的剑，果然还没断干净。”", ["elder"]]]}
 
 
 func _told(to: String) -> void:

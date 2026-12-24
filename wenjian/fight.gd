@@ -38,8 +38,9 @@ func begin(n := 1) -> void:
 
 
 ## A fight that belongs to the story: its waves are given and nothing is counted at the end.
+## A wave is [what is said, who comes], or [what is said, [], a tide].
 func stage(p: Dictionary) -> void:
-	plan = p
+	plan = p.duplicate(true)
 	trial = 0
 	wave = -1
 	state = "fight"
@@ -90,11 +91,11 @@ func _process(delta: float) -> void:
 		if q[0] <= 0.0:
 			_queue.erase(q)
 			_erupt(q)
+	foes = foes.filter(func(f: Foe) -> bool: return is_instance_valid(f) and not f.dead)
 	if state != "fight" and state != "roam":
 		return
 	clock += delta
 	streak_t += delta
-	foes = foes.filter(func(f: Foe) -> bool: return is_instance_valid(f) and not f.dead)
 	_keep_apart(delta)
 	if twist("storm") and not foes.is_empty():
 		_storm -= delta
@@ -117,6 +118,11 @@ func _process(delta: float) -> void:
 			wave += 1
 			if wave >= plan.waves.size():
 				_over()
+				return
+			if plan.waves[wave].size() > 2:
+				plan["tide"] = plan.waves[wave][2]
+				plan.tide.say = plan.waves[wave][0]
+				_gap = 0.4
 				return
 			hud.say(plan.waves[wave][0])
 			var names: Array = plan.waves[wave][1].duplicate()
@@ -155,7 +161,7 @@ func _flood(delta: float) -> void:
 	var q: Dictionary = plan.tide
 	if not q.has("left"):
 		q["left"] = q.many
-		wave = 1
+		wave = maxi(wave, 0)
 		hud.say(q.say)
 		snd.play("howl", -8.0, 0.8)
 	_gap -= delta
@@ -178,7 +184,10 @@ func _flood(delta: float) -> void:
 			q.lords = []
 			_gap = 1.5
 	elif foes.is_empty() and _gap <= 0.0:
-		_over()
+		plan.erase("tide")
+		_gap = 1.6
+		if plan.waves.is_empty():
+			_over()
 
 
 ## How many of the flood are still to fall; -1 when there is none.

@@ -15,6 +15,7 @@ var _hit := false
 var _from := Vector3.ZERO
 var _to := Vector3.ZERO
 var _turn := 1.0 if randf() < 0.5 else -1.0
+var _lost := 0.0            # how long he has been out of reach
 var _fast := randf_range(0.86, 1.18)
 
 
@@ -50,7 +51,8 @@ func _ready() -> void:
 	mat.set_shader_parameter("tint", data.get("tint", Vector3.ONE))
 	mat.set_shader_parameter("edge", data.get("edge", Vector3(0.10, 0.05, 0.04)))
 	mat.set_shader_parameter("flash_colour", Color(1.0, 0.85, 0.7))
-	if _way == "dive":
+	wings = _way == "dive"
+	if wings:
 		mat.set_shader_parameter("coal", 3.0)
 		body.position.y = 1.15
 
@@ -58,6 +60,13 @@ func _ready() -> void:
 func _think(delta: float) -> void:
 	var far := to_hero().length()
 	_wait -= delta
+	_lost = _lost + delta if far > 5.5 and state == "walk" else 0.0
+	if _lost > 3.5:
+		# a gap or a corner between them: it goes to earth and comes up nearer
+		_lost = 0.0
+		_gone = 1.0
+		position = open_place()
+		go("enter")
 	mat.set_shader_parameter("pace", _pace)
 	match state:
 		"enter":

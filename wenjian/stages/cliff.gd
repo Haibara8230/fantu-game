@@ -308,6 +308,11 @@ func _live(_delta: float) -> void:
 	var x := ground.to_local(hero.position).x
 	if x > -4.2 and not Me.d.flags.has("c3_cliff_b"):
 		_rise_up(1, ["cinder", "cinder", "cinder"], [at(0.6, 2.2), at(1.9, 0.2), at(-0.6, -1.4)], "灰里站起来几个人。他们穿着外门的旧衣裳。")
+	elif x > 4.6 and not Me.d.flags.has("c3_crows") and not Me.d.flags.has("c3_cliff_c"):
+		_wave = 3
+		peace = false
+		fight.stage({"hp": 2.6, "atk": 1.7, "extra": 0, "story": true, "road": true, "waves": [
+			["灰里有翅膀响。山顶的火，养了一群乌鸦。", [], {"say": "", "kinds": ["huoya"], "many": 30, "most": 12, "lords": []}]]})
 	elif x > 10.4 and not Me.d.flags.has("c3_cliff_c"):
 		_rise_up(2, ["cinder", "cinder", "cinder", "golem"], [at(12.6, 1.9), at(16.8, 1.9), at(13.6, -1.6), at(16.4, 0.2)], "守殿的石头，还有守殿的人。")
 
@@ -320,12 +325,12 @@ func _rise_up(n: int, who: Array, where: Array, line: String) -> void:
 
 
 func _beaten() -> void:
-	Me.d.flags["c3_cliff_b" if _wave == 1 else "c3_cliff_c"] = true
+	Me.d.flags[["", "c3_cliff_b", "c3_cliff_c", "c3_crows"][_wave]] = true
 	Me.write()
 	peace = true
 	fight.snd.music("calm", -14.0)
 	fight.snd.play("bell", -10.0, 0.7)
-	fight.hud.title("灰　散" if _wave == 1 else "殿门开了")
+	fight.hud.title(["", "灰　散", "殿门开了", "鸦　散"][_wave])
 
 
 func _begin() -> void:

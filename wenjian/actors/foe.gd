@@ -103,7 +103,7 @@ func _process(delta: float) -> void:
 		m.transparency = _gone
 	push = push.move_toward(Vector3.ZERO, delta * 14.0)
 	position += push * delta
-	if not dead and state != "enter":
+	if not dead and state != "enter" and not wings:
 		position = fight.world.hold_in(position, data.radius)
 	body.rotation.y = lerp_angle(body.rotation.y, facing, 1.0 - exp(-delta * 14.0))
 
@@ -119,6 +119,9 @@ func hold_thing(path: String, size: float) -> Node3D:
 		_held.append(m)
 		m.layers = 3
 	return n
+
+
+var wings := false          # not bound to the ground
 
 
 func hand() -> Vector3:
