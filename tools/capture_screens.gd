@@ -498,7 +498,7 @@ func _run() -> void:
 	await _moving_pictures()
 	await _cave_maps()
 	# The beasts drawn by code (tools/art/make_beasts.py), each on its own ground.
-	for pair: Array in [["ye_zhu", "ridge"], ["songwen_mang", "ridge"], ["ying_lang", "wild"], ["huo_yi", "wild"], ["chiban_bao", "wild"], ["yin_fu", "ruin"], ["xue_zhu", "ruin"], ["shi_kui", "ruin"], ["canzhen_kui", "ruin"], ["shouguan_kui", "ridge"], ["dongfu_canhun", "ruin"], ["zhui_bing", "town"], ["guzhong_jie", "wild"], ["caiyao_jie", "ridge"], ["pei_sanhui", "ridge"], ["huiyi_ren", "town"], ["reef_crab", "jinhai"], ["sha_yao", "waihai"], ["du_chan", "duze"]]:
+	for pair: Array in [["ye_zhu", "ridge"], ["songwen_mang", "ridge"], ["ying_lang", "wild"], ["huo_yi", "wild"], ["chiban_bao", "wild"], ["yin_fu", "ruin"], ["xue_zhu", "ruin"], ["shi_kui", "ruin"], ["canzhen_kui", "ruin"], ["shouguan_kui", "ridge"], ["dongfu_canhun", "ruin"], ["zhui_bing", "town"], ["guzhong_jie", "wild"], ["caiyao_jie", "ridge"], ["pei_sanhui", "ridge"], ["huiyi_ren", "town"], ["reef_crab", "jinhai"], ["sha_yao", "waihai"], ["du_chan", "duze"], ["jianya_bronze", "sect"], ["jianya_gold", "sect"], ["wanjian_kui", "ruin"], ["wuxiang_kui", "ruin"], ["zhenji_kui", "ruin"], ["jian_ling", "ruin"], ["jianling_head", "ruin"], ["gu_jiangling", "wild"], ["yin_bing", "wild"], ["shui_gui", "ferry"], ["mo_jiang", "wild"], ["guishi_guard", "market"], ["ying_qi", "market"], ["xuesha_tu", "ridge"]]:
 		s.player.location = pair[1]
 		s.begin_battle(pair[0], "event")
 		main.render()

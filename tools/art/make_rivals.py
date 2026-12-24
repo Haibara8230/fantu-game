@@ -135,7 +135,45 @@ def dyed(hue, sat, val, trim, trim_sat=1.0, trim_val=1.0):
         if s < .22 and v < .4: return hue, sat, v * val
     return change
 
+def tinted(hue, sat, val, trim, trim_sat, trim_val=1.0):
+    """Brown stuff in one colour, its lighter hems in another; skin, bandages and steel are let be."""
+    def change(h, s, v):
+        if h < 50 and s > .38 and .35 < v < .74: return trim, trim_sat, v * trim_val
+        if v < .56 and s < .42: return hue, sat, v * val
+        if h < 40 and s > .38 and v <= .35: return hue, sat, v * val
+    return change
+
+def coat(hue, sat, val, skirt, skirt_sat, skirt_val):
+    """The white coat and the blue skirts under it, each in another colour."""
+    def change(h, s, v):
+        if 196 <= h < 262 and s >= .03 and v > .2: return skirt, skirt_sat, v * skirt_val
+        if v > .3 and s < .14 and h >= 26: return hue, sat, v * val
+    return change
+
+def mask(b, ground, dark, paint):
+    """A mask from the night market: the face behind it is nobody's business."""
+    b.shape([(-4, -12), (14, -20), (34, -14), (42, 4), (38, 26), (26, 44), (8, 46), (-6, 26)], ground, [([(-8, -14), (8, -18), (6, 48), (-10, 30)], dark)], 2.2)
+    b.shape([(14, 0), (22, -5), (30, 0), (22, 5)], INK, line=0); b.line([(12, -9), (22, -14), (33, -8)], 2.6, paint); b.line([(38, 0), (41, 12), (34, 15)], 1.6)
+    b.line([(14, 32), (24, 27), (34, 31)], 2.6, paint); b.line([(12, 10), (16, 22)], 2.2, paint); b.line([(-6, 4), (-28, 0)], 2.0)
+
+def helmet(b, metal, dark, plume):
+    b.shape([(4, -46), (-12, -78), (-46, -84), (-72, -58), (-48, -62), (-22, -52)], plume, line=2.2)
+    b.shape([(-34, 40), (-40, 0), (-32, -30), (-6, -50), (22, -44), (40, -22), (44, -6), (22, -10), (4, -6), (-2, 18), (-8, 42)], metal, [([(-40, 44), (-44, -4), (-32, -30), (-20, -10), (-18, 40)], dark)], 2.4)
+    b.line([(-30, -14), (2, -24), (40, -14)], 1.6, dark); b.shape([(0, -46), (4, -62), (10, -46)], metal, line=2.0, round_=False)
+
 RIVALS = {
+    "mo_xiu": ("cultivator_xuanyue_male", tinted(292, .34, .8, 334, .5, .8), lambda b, c, x, y: hood(b, rgb("#3a2440"), rgb("#26172b"), rgb("#573762"))),
+    "mo_jiang": ("ruin_rogue", tinted(350, .5, .95, 356, .62, .72), lambda b, c, x, y: helmet(b, rgb("#4a4048"), rgb("#2c262d"), rgb("#b8362f"))),
+    "kuang_hu": ("cultivator_wanderer_male", robe_to(30, .42, 1.0), lambda b, c, x, y: head_cloth(b, rgb("#8a4f3a"), rgb("#613526"))),
+    "xiao_hunter": ("rogue", dyed(252, .3, 1.25, 46, .72, 1.25), lambda b, c, x, y: veil_hat(b)),
+    "jiao_killer": ("rogue", dyed(16, .42, 1.2, 8, .3, .6), lambda b, c, x, y: mask(b, rgb("#e6e0d2"), rgb("#b9b1a0"), rgb("#8f2f26"))),
+    "wanjian_robber": ("cultivator_qingyun_male", coat(210, .1, .62, 28, .28, .72), lambda b, c, x, y: (head_cloth(b, rgb("#5f5a54"), rgb("#413d39")), face_cloth(b, rgb("#5f5a54"), rgb("#413d39")))),
+    "guishi_tail": ("cultivator_xuanyue_male", tinted(204, .24, .95, 196, .3, .7), lambda b, c, x, y: mask(b, rgb("#c9d3cf"), rgb("#97a39f"), rgb("#2f5f6a"))),
+    "guishi_guard": ("ruin_rogue", tinted(24, .3, .7, 18, .55, .62), lambda b, c, x, y: mask(b, rgb("#a8382f"), rgb("#74231f"), rgb("#f0d48a"))),
+    "guishi_avenger": ("cultivator_wanderer_male", robe_to(268, .26, .92), lambda b, c, x, y: mask(b, rgb("#efe6cf"), rgb("#bfb497"), rgb("#4a4a5c"))),
+    "canyu_robbers": ("cultivator_qingyun_male", coat(150, .3, .5, 160, .34, .6), lambda b, c, x, y: (hood(b, rgb("#33503f"), rgb("#22372b"), rgb("#4b705a")), face_cloth(b, rgb("#22372b"), rgb("#17261d")))),
+    "guishou": ("ruin_rogue", tinted(188, .34, .82, 176, .4, .62), lambda b, c, x, y: hood(b, rgb("#24393c"), rgb("#16262a"), rgb("#39585b"))),
+    "ying_qi": ("rogue", dyed(228, .2, .72, 224, .16, .55), lambda b, c, x, y: hood(b, rgb("#1f2230"), rgb("#141621"), rgb("#343a50"))),
     "shui_fei": ("rogue", dyed(204, .46, 1.45, 34, .5, 1.25), lambda b, c, x, y: head_cloth(b, rgb("#c7b48a"), rgb("#97845d"))),
     "mo_tan": ("rogue", dyed(272, .34, 1.05, 286, .7, .95), lambda b, c, x, y: hood(b, rgb("#2f2838"), rgb("#1f1a27"), rgb("#4b3f5b"))),
     "xuesha_tu": ("rogue", dyed(354, .66, 1.75, 42, .78, 1.2), lambda b, c, x, y: hood(b, rgb("#6c2024"), rgb("#4a1418"), rgb("#8d2f32"))),

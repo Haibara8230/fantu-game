@@ -371,22 +371,7 @@
         ]
       }
     },
-    "mo_xiu": {
-      "texture": "res://assets/art/rival_atlas_v2.png",
-      "preferred": "res://assets/art/actors/rogue.png",
-      "columns": 3,
-      "rows": 2,
-      "frames": {
-        "idle": 0,
-        "prepare": 1,
-        "attack": 2,
-        "cast": 3,
-        "hit": 4,
-        "guard": 5
-      },
-      "faces_right": true,
-      "height_ratio": 0.85
-    },
+    "mo_xiu": {"texture": "res://assets/art/rival_atlas_v2.png", "preferred": "res://assets/art/actors/mo_xiu.png", "columns": 3, "rows": 2, "frames": {"idle": 0, "prepare": 1, "attack": 2, "cast": 3, "hit": 4, "guard": 5}, "faces_right": true, "height_ratio": 0.85},
     "ruin_rogue": {
       "texture": "res://assets/art/rival_atlas_v2.png",
       "preferred": "res://assets/art/actors/ruin_rogue.png",
@@ -403,53 +388,9 @@
       "faces_right": true,
       "height_ratio": 0.85
     },
-    "mo_jiang": {
-      "texture": "res://assets/art/rival_atlas_v2.png",
-      "preferred": "res://assets/art/actors/ruin_rogue.png",
-      "columns": 3,
-      "rows": 2,
-      "frames": {
-        "idle": 0,
-        "prepare": 1,
-        "attack": 2,
-        "cast": 3,
-        "hit": 4,
-        "guard": 5
-      },
-      "faces_right": true,
-      "height_ratio": 0.85
-    },
-    "jian_kui": {
-      "texture": "res://assets/art/rival_atlas_v2.png",
-      "columns": 3,
-      "rows": 2,
-      "frames": {
-        "idle": 0,
-        "prepare": 1,
-        "attack": 2,
-        "cast": 3,
-        "hit": 4,
-        "guard": 5
-      },
-      "faces_right": true,
-      "height_ratio": 0.85
-    },
-    "can_nian": {
-      "texture": "res://assets/art/rival_atlas_v2.png",
-      "preferred": "res://assets/art/actors/ruin_rogue.png",
-      "columns": 3,
-      "rows": 2,
-      "frames": {
-        "idle": 0,
-        "prepare": 1,
-        "attack": 2,
-        "cast": 3,
-        "hit": 4,
-        "guard": 5
-      },
-      "faces_right": true,
-      "height_ratio": 0.85
-    },
+    "mo_jiang": {"texture": "res://assets/art/rival_atlas_v2.png", "preferred": "res://assets/art/actors/mo_jiang.png", "columns": 3, "rows": 2, "frames": {"idle": 0, "prepare": 1, "attack": 2, "cast": 3, "hit": 4, "guard": 5}, "faces_right": true, "height_ratio": 0.85},
+    "jian_kui": {"texture": "res://assets/art/rival_atlas_v2.png", "columns": 3, "rows": 2, "frames": {"idle": 0, "prepare": 1, "attack": 2, "cast": 3, "hit": 4, "guard": 5}, "faces_right": false, "height_ratio": 0.9, "preferred": "res://assets/art/battle/jian_kui.png", "preferred_layout": {"columns": 2, "rows": 2, "frames": {"idle": 0, "prepare": 0, "attack": 1, "cast": 1, "hit": 2, "guard": 3}}},
+    "can_nian": {"texture": "res://assets/art/rival_atlas_v2.png", "preferred": "res://assets/art/battle/can_nian.png", "columns": 3, "rows": 2, "frames": {"idle": 0, "prepare": 1, "attack": 2, "cast": 3, "hit": 4, "guard": 5}, "faces_right": false, "height_ratio": 0.9, "preferred_layout": {"columns": 2, "rows": 2, "frames": {"idle": 0, "prepare": 0, "attack": 1, "cast": 1, "hit": 2, "guard": 3}}},
     "tribulation_core": {
       "texture": "res://assets/art/rival_atlas_v2.png",
       "preferred": "res://assets/art/battle/tribulation.png",
@@ -1184,96 +1125,12 @@
         ]
       ]
     },
-    "jian_ling": {
-      "texture": "res://assets/art/rival_atlas_v2.png",
-      "columns": 3,
-      "rows": 2,
-      "frames": {
-        "idle": 0,
-        "prepare": 1,
-        "attack": 2,
-        "cast": 3,
-        "hit": 4,
-        "guard": 5
-      },
-      "faces_right": true,
-      "height_ratio": 0.85
-    },
-    "jianling_head": {
-      "texture": "res://assets/art/rival_atlas_v2.png",
-      "columns": 3,
-      "rows": 2,
-      "frames": {
-        "idle": 0,
-        "prepare": 1,
-        "attack": 2,
-        "cast": 3,
-        "hit": 4,
-        "guard": 5
-      },
-      "faces_right": true,
-      "height_ratio": 0.85
-    },
-    "jianya_bronze": {
-      "texture": "res://assets/art/rival_atlas_v2.png",
-      "columns": 3,
-      "rows": 2,
-      "frames": {
-        "idle": 0,
-        "prepare": 1,
-        "attack": 2,
-        "cast": 3,
-        "hit": 4,
-        "guard": 5
-      },
-      "faces_right": true,
-      "height_ratio": 0.85
-    },
-    "jianya_silver": {
-      "texture": "res://assets/art/rival_atlas_v2.png",
-      "columns": 3,
-      "rows": 2,
-      "frames": {
-        "idle": 0,
-        "prepare": 1,
-        "attack": 2,
-        "cast": 3,
-        "hit": 4,
-        "guard": 5
-      },
-      "faces_right": true,
-      "height_ratio": 0.85
-    },
-    "jianya_gold": {
-      "texture": "res://assets/art/rival_atlas_v2.png",
-      "columns": 3,
-      "rows": 2,
-      "frames": {
-        "idle": 0,
-        "prepare": 1,
-        "attack": 2,
-        "cast": 3,
-        "hit": 4,
-        "guard": 5
-      },
-      "faces_right": true,
-      "height_ratio": 0.85
-    },
-    "jianya_spirit": {
-      "texture": "res://assets/art/rival_atlas_v2.png",
-      "columns": 3,
-      "rows": 2,
-      "frames": {
-        "idle": 0,
-        "prepare": 1,
-        "attack": 2,
-        "cast": 3,
-        "hit": 4,
-        "guard": 5
-      },
-      "faces_right": true,
-      "height_ratio": 0.85
-    },
+    "jian_ling": {"texture": "res://assets/art/rival_atlas_v2.png", "columns": 3, "rows": 2, "frames": {"idle": 0, "prepare": 1, "attack": 2, "cast": 3, "hit": 4, "guard": 5}, "faces_right": false, "height_ratio": 0.9, "preferred": "res://assets/art/battle/jian_ling.png", "preferred_layout": {"columns": 2, "rows": 2, "frames": {"idle": 0, "prepare": 0, "attack": 1, "cast": 1, "hit": 2, "guard": 3}}},
+    "jianling_head": {"texture": "res://assets/art/rival_atlas_v2.png", "columns": 3, "rows": 2, "frames": {"idle": 0, "prepare": 1, "attack": 2, "cast": 3, "hit": 4, "guard": 5}, "faces_right": false, "height_ratio": 0.9, "preferred": "res://assets/art/battle/jianling_head.png", "preferred_layout": {"columns": 2, "rows": 2, "frames": {"idle": 0, "prepare": 0, "attack": 1, "cast": 1, "hit": 2, "guard": 3}}},
+    "jianya_bronze": {"texture": "res://assets/art/rival_atlas_v2.png", "columns": 3, "rows": 2, "frames": {"idle": 0, "prepare": 1, "attack": 2, "cast": 3, "hit": 4, "guard": 5}, "faces_right": false, "height_ratio": 0.9, "preferred": "res://assets/art/battle/jianya_bronze.png", "preferred_layout": {"columns": 2, "rows": 2, "frames": {"idle": 0, "prepare": 0, "attack": 1, "cast": 1, "hit": 2, "guard": 3}}},
+    "jianya_silver": {"texture": "res://assets/art/rival_atlas_v2.png", "columns": 3, "rows": 2, "frames": {"idle": 0, "prepare": 1, "attack": 2, "cast": 3, "hit": 4, "guard": 5}, "faces_right": false, "height_ratio": 0.9, "preferred": "res://assets/art/battle/jianya_silver.png", "preferred_layout": {"columns": 2, "rows": 2, "frames": {"idle": 0, "prepare": 0, "attack": 1, "cast": 1, "hit": 2, "guard": 3}}},
+    "jianya_gold": {"texture": "res://assets/art/rival_atlas_v2.png", "columns": 3, "rows": 2, "frames": {"idle": 0, "prepare": 1, "attack": 2, "cast": 3, "hit": 4, "guard": 5}, "faces_right": false, "height_ratio": 0.9, "preferred": "res://assets/art/battle/jianya_gold.png", "preferred_layout": {"columns": 2, "rows": 2, "frames": {"idle": 0, "prepare": 0, "attack": 1, "cast": 1, "hit": 2, "guard": 3}}},
+    "jianya_spirit": {"texture": "res://assets/art/rival_atlas_v2.png", "columns": 3, "rows": 2, "frames": {"idle": 0, "prepare": 1, "attack": 2, "cast": 3, "hit": 4, "guard": 5}, "faces_right": false, "height_ratio": 0.9, "preferred": "res://assets/art/battle/jianya_spirit.png", "preferred_layout": {"columns": 2, "rows": 2, "frames": {"idle": 0, "prepare": 0, "attack": 1, "cast": 1, "hit": 2, "guard": 3}}},
     "shouchuan_wei": {
       "texture": "res://assets/art/rival_atlas_v2.png",
       "columns": 3,
@@ -1290,22 +1147,7 @@
       "height_ratio": 0.85,
       "preferred": "res://assets/art/actors/cultivator_canglan_male.png"
     },
-    "kuang_hu": {
-      "texture": "res://assets/art/rival_atlas_v2.png",
-      "columns": 3,
-      "rows": 2,
-      "frames": {
-        "idle": 0,
-        "prepare": 1,
-        "attack": 2,
-        "cast": 3,
-        "hit": 4,
-        "guard": 5
-      },
-      "faces_right": true,
-      "height_ratio": 0.85,
-      "preferred": "res://assets/art/actors/rogue.png"
-    },
+    "kuang_hu": {"texture": "res://assets/art/rival_atlas_v2.png", "columns": 3, "rows": 2, "frames": {"idle": 0, "prepare": 1, "attack": 2, "cast": 3, "hit": 4, "guard": 5}, "faces_right": true, "height_ratio": 0.85, "preferred": "res://assets/art/actors/kuang_hu.png"},
     "reef_crab": {"preferred": "res://assets/art/battle/reef_crab.png", "texture": "res://assets/art/beasts_atlas_v1.png", "columns": 2, "rows": 2, "frames": {"idle": 0, "prepare": 0, "attack": 1, "cast": 0, "hit": 0, "guard": 0}, "faces_right": false, "height_ratio": 0.6, "frame_regions": [[0, 0, 768, 464], [768, 0, 768, 464], [0, 472, 768, 552], [768, 472, 768, 552]], "preferred_layout": {"columns": 2, "rows": 2, "frames": {"idle": 0, "prepare": 0, "attack": 1, "cast": 1, "hit": 2, "guard": 3}, "frame_regions": null}},
     "sha_yao": {"preferred": "res://assets/art/battle/sha_yao.png", "texture": "res://assets/art/beasts_atlas_v1.png", "columns": 2, "rows": 2, "frames": {"idle": 2, "prepare": 2, "attack": 3, "cast": 2, "hit": 2, "guard": 2}, "faces_right": false, "height_ratio": 0.66, "frame_regions": [[0, 0, 768, 464], [768, 0, 768, 464], [0, 472, 768, 552], [768, 472, 768, 552]], "preferred_layout": {"columns": 2, "rows": 2, "frames": {"idle": 0, "prepare": 0, "attack": 1, "cast": 1, "hit": 2, "guard": 3}, "frame_regions": null}},
     "du_chan": {"preferred": "res://assets/art/battle/du_chan.png", "texture": "res://assets/art/beasts_atlas_v1.png", "columns": 2, "rows": 2, "frames": {"idle": 2, "prepare": 2, "attack": 3, "cast": 2, "hit": 2, "guard": 2}, "faces_right": false, "height_ratio": 0.6, "frame_regions": [[0, 0, 768, 464], [768, 0, 768, 464], [0, 472, 768, 552], [768, 472, 768, 552]], "preferred_layout": {"columns": 2, "rows": 2, "frames": {"idle": 0, "prepare": 0, "attack": 1, "cast": 1, "hit": 2, "guard": 3}, "frame_regions": null}},
@@ -1405,22 +1247,7 @@
         "frame_regions": null
       }
     },
-    "shui_gui": {
-      "texture": "res://assets/art/rival_atlas_v2.png",
-      "preferred": "res://assets/art/actors/ruin_rogue.png",
-      "columns": 3,
-      "rows": 2,
-      "frames": {
-        "idle": 0,
-        "prepare": 1,
-        "attack": 2,
-        "cast": 3,
-        "hit": 4,
-        "guard": 5
-      },
-      "faces_right": true,
-      "height_ratio": 0.85
-    },
+    "shui_gui": {"texture": "res://assets/art/rival_atlas_v2.png", "preferred": "res://assets/art/battle/shui_gui.png", "columns": 3, "rows": 2, "frames": {"idle": 0, "prepare": 1, "attack": 2, "cast": 3, "hit": 4, "guard": 5}, "faces_right": false, "height_ratio": 0.9, "preferred_layout": {"columns": 2, "rows": 2, "frames": {"idle": 0, "prepare": 0, "attack": 1, "cast": 1, "hit": 2, "guard": 3}}},
     "hai_jiao": {
       "texture": "res://assets/art/beasts_atlas_v1.png",
       "columns": 2,
@@ -1462,21 +1289,7 @@
         ]
       ]
     },
-    "jianzhong_yi": {
-      "texture": "res://assets/art/rival_atlas_v2.png",
-      "columns": 3,
-      "rows": 2,
-      "frames": {
-        "idle": 0,
-        "prepare": 1,
-        "attack": 2,
-        "cast": 3,
-        "hit": 4,
-        "guard": 5
-      },
-      "faces_right": true,
-      "height_ratio": 0.85
-    },
+    "jianzhong_yi": {"texture": "res://assets/art/rival_atlas_v2.png", "columns": 3, "rows": 2, "frames": {"idle": 0, "prepare": 1, "attack": 2, "cast": 3, "hit": 4, "guard": 5}, "faces_right": false, "height_ratio": 0.9, "preferred": "res://assets/art/battle/jianzhong_yi.png", "preferred_layout": {"columns": 2, "rows": 2, "frames": {"idle": 0, "prepare": 0, "attack": 1, "cast": 1, "hit": 2, "guard": 3}}},
     "shouchuan_lead": {
       "texture": "res://assets/art/rival_atlas_v2.png",
       "columns": 3,
@@ -1493,67 +1306,10 @@
       "height_ratio": 0.85,
       "preferred": "res://assets/art/actors/cultivator_canglan_male.png"
     },
-    "gu_jiangling": {
-      "texture": "res://assets/art/rival_atlas_v2.png",
-      "columns": 3,
-      "rows": 2,
-      "frames": {
-        "idle": 0,
-        "prepare": 1,
-        "attack": 2,
-        "cast": 3,
-        "hit": 4,
-        "guard": 5
-      },
-      "faces_right": true,
-      "height_ratio": 0.85
-    },
-    "zhenji_kui": {
-      "texture": "res://assets/art/rival_atlas_v2.png",
-      "columns": 3,
-      "rows": 2,
-      "frames": {
-        "idle": 0,
-        "prepare": 1,
-        "attack": 2,
-        "cast": 3,
-        "hit": 4,
-        "guard": 5
-      },
-      "faces_right": true,
-      "height_ratio": 0.85
-    },
-    "yin_bing": {
-      "texture": "res://assets/art/rival_atlas_v2.png",
-      "columns": 3,
-      "rows": 2,
-      "frames": {
-        "idle": 0,
-        "prepare": 1,
-        "attack": 2,
-        "cast": 3,
-        "hit": 4,
-        "guard": 5
-      },
-      "faces_right": true,
-      "height_ratio": 0.85
-    },
-    "zhenshu_ling": {
-      "texture": "res://assets/art/rival_atlas_v2.png",
-      "preferred": "res://assets/art/actors/ruin_rogue.png",
-      "columns": 3,
-      "rows": 2,
-      "frames": {
-        "idle": 0,
-        "prepare": 1,
-        "attack": 2,
-        "cast": 3,
-        "hit": 4,
-        "guard": 5
-      },
-      "faces_right": true,
-      "height_ratio": 0.85
-    },
+    "gu_jiangling": {"texture": "res://assets/art/rival_atlas_v2.png", "columns": 3, "rows": 2, "frames": {"idle": 0, "prepare": 1, "attack": 2, "cast": 3, "hit": 4, "guard": 5}, "faces_right": false, "height_ratio": 0.9, "preferred": "res://assets/art/battle/gu_jiangling.png", "preferred_layout": {"columns": 2, "rows": 2, "frames": {"idle": 0, "prepare": 0, "attack": 1, "cast": 1, "hit": 2, "guard": 3}}},
+    "zhenji_kui": {"texture": "res://assets/art/rival_atlas_v2.png", "columns": 3, "rows": 2, "frames": {"idle": 0, "prepare": 1, "attack": 2, "cast": 3, "hit": 4, "guard": 5}, "faces_right": false, "height_ratio": 0.9, "preferred": "res://assets/art/battle/zhenji_kui.png", "preferred_layout": {"columns": 2, "rows": 2, "frames": {"idle": 0, "prepare": 0, "attack": 1, "cast": 1, "hit": 2, "guard": 3}}},
+    "yin_bing": {"texture": "res://assets/art/rival_atlas_v2.png", "columns": 3, "rows": 2, "frames": {"idle": 0, "prepare": 1, "attack": 2, "cast": 3, "hit": 4, "guard": 5}, "faces_right": false, "height_ratio": 0.9, "preferred": "res://assets/art/battle/yin_bing.png", "preferred_layout": {"columns": 2, "rows": 2, "frames": {"idle": 0, "prepare": 0, "attack": 1, "cast": 1, "hit": 2, "guard": 3}}},
+    "zhenshu_ling": {"texture": "res://assets/art/rival_atlas_v2.png", "preferred": "res://assets/art/battle/zhenshu_ling.png", "columns": 3, "rows": 2, "frames": {"idle": 0, "prepare": 1, "attack": 2, "cast": 3, "hit": 4, "guard": 5}, "faces_right": false, "height_ratio": 0.9, "preferred_layout": {"columns": 2, "rows": 2, "frames": {"idle": 0, "prepare": 0, "attack": 1, "cast": 1, "hit": 2, "guard": 3}}},
     "huiyi_ren": {
       "texture": "res://assets/art/rival_atlas_v2.png",
       "columns": 3,
@@ -1627,7 +1383,7 @@
     "xiao_elder": {"texture": "res://assets/art/rival_atlas_v2.png", "columns": 3, "rows": 2, "frames": {"idle": 0, "prepare": 1, "attack": 2, "cast": 3, "hit": 4, "guard": 5}, "faces_right": true, "height_ratio": 0.85, "preferred": "res://assets/art/actors/cultivator_chixiao_male.png"},
     "xiao_ambush": {"texture": "res://assets/art/rival_atlas_v2.png", "columns": 3, "rows": 2, "frames": {"idle": 0, "prepare": 1, "attack": 2, "cast": 3, "hit": 4, "guard": 5}, "faces_right": true, "height_ratio": 0.85, "preferred": "res://assets/art/actors/cultivator_chixiao_male.png"},
     "xiao_house": {"texture": "res://assets/art/rival_atlas_v2.png", "columns": 3, "rows": 2, "frames": {"idle": 0, "prepare": 1, "attack": 2, "cast": 3, "hit": 4, "guard": 5}, "faces_right": true, "height_ratio": 0.85, "preferred": "res://assets/art/actors/cultivator_chixiao_male.png"},
-    "xiao_hunter": {"texture": "res://assets/art/rival_atlas_v2.png", "columns": 3, "rows": 2, "frames": {"idle": 0, "prepare": 1, "attack": 2, "cast": 3, "hit": 4, "guard": 5}, "faces_right": true, "height_ratio": 0.85, "preferred": "res://assets/art/actors/rogue.png"},
+    "xiao_hunter": {"texture": "res://assets/art/rival_atlas_v2.png", "columns": 3, "rows": 2, "frames": {"idle": 0, "prepare": 1, "attack": 2, "cast": 3, "hit": 4, "guard": 5}, "faces_right": true, "height_ratio": 0.85, "preferred": "res://assets/art/actors/xiao_hunter.png"},
     "xiao_remnant": {"texture": "res://assets/art/rival_atlas_v2.png", "columns": 3, "rows": 2, "frames": {"idle": 0, "prepare": 1, "attack": 2, "cast": 3, "hit": 4, "guard": 5}, "faces_right": true, "height_ratio": 0.85, "preferred": "res://assets/art/actors/cultivator_chixiao_male.png"},
     "ye_zhu": {"texture": "res://assets/art/beasts_atlas_v1.png", "columns": 2, "rows": 2, "frames": {"idle": 0, "prepare": 0, "attack": 1, "cast": 0, "hit": 0, "guard": 0}, "faces_right": false, "height_ratio": 0.62, "frame_regions": [[0, 0, 768, 464], [768, 0, 768, 464], [0, 472, 768, 552], [768, 472, 768, 552]], "preferred": "res://assets/art/battle/ye_zhu.png", "preferred_layout": {"columns": 2, "rows": 2, "frames": {"idle": 0, "prepare": 0, "attack": 1, "cast": 1, "hit": 2, "guard": 3}}},
     "songwen_mang": {"texture": "res://assets/art/beasts_atlas_v1.png", "columns": 2, "rows": 2, "frames": {"idle": 0, "prepare": 0, "attack": 1, "cast": 0, "hit": 0, "guard": 0}, "faces_right": false, "height_ratio": 0.62, "frame_regions": [[0, 0, 768, 464], [768, 0, 768, 464], [0, 472, 768, 552], [768, 472, 768, 552]], "preferred": "res://assets/art/battle/songwen_mang.png", "preferred_layout": {"columns": 2, "rows": 2, "frames": {"idle": 0, "prepare": 0, "attack": 1, "cast": 1, "hit": 2, "guard": 3}}},
@@ -1650,28 +1406,28 @@
     "jiao_array": {"texture": "res://assets/art/rival_atlas_v2.png", "columns": 3, "rows": 2, "frames": {"idle": 0, "prepare": 1, "attack": 2, "cast": 3, "hit": 4, "guard": 5}, "faces_right": true, "height_ratio": 0.85, "preferred": "res://assets/art/actors/cultivator_chixiao_male.png"},
     "jiao_elder": {"texture": "res://assets/art/rival_atlas_v2.png", "columns": 3, "rows": 2, "frames": {"idle": 0, "prepare": 1, "attack": 2, "cast": 3, "hit": 4, "guard": 5}, "faces_right": true, "height_ratio": 0.85, "preferred": "res://assets/art/actors/cultivator_chixiao_male.png"},
     "chixia_robber": {"texture": "res://assets/art/rival_atlas_v2.png", "columns": 3, "rows": 2, "frames": {"idle": 0, "prepare": 1, "attack": 2, "cast": 3, "hit": 4, "guard": 5}, "faces_right": true, "height_ratio": 0.85, "preferred": "res://assets/art/actors/chixia_robber.png"},
-    "jiao_killer": {"texture": "res://assets/art/rival_atlas_v2.png", "columns": 3, "rows": 2, "frames": {"idle": 0, "prepare": 1, "attack": 2, "cast": 3, "hit": 4, "guard": 5}, "faces_right": true, "height_ratio": 0.85, "preferred": "res://assets/art/actors/rogue.png"},
+    "jiao_killer": {"texture": "res://assets/art/rival_atlas_v2.png", "columns": 3, "rows": 2, "frames": {"idle": 0, "prepare": 1, "attack": 2, "cast": 3, "hit": 4, "guard": 5}, "faces_right": true, "height_ratio": 0.85, "preferred": "res://assets/art/actors/jiao_killer.png"},
     "tianque_guard": {"texture": "res://assets/art/rival_atlas_v2.png", "columns": 3, "rows": 2, "frames": {"idle": 0, "prepare": 1, "attack": 2, "cast": 3, "hit": 4, "guard": 5}, "faces_right": true, "height_ratio": 0.85, "preferred": "res://assets/art/actors/cultivator_qingyun_male.png"},
-    "wanjian_kui": {"texture": "res://assets/art/rival_atlas_v2.png", "columns": 3, "rows": 2, "frames": {"idle": 0, "prepare": 1, "attack": 2, "cast": 3, "hit": 4, "guard": 5}, "faces_right": true, "height_ratio": 0.85},
-    "wanjian_ling": {"texture": "res://assets/art/rival_atlas_v2.png", "columns": 3, "rows": 2, "frames": {"idle": 0, "prepare": 1, "attack": 2, "cast": 3, "hit": 4, "guard": 5}, "faces_right": true, "height_ratio": 0.85},
-    "wanjian_robber": {"texture": "res://assets/art/rival_atlas_v2.png", "columns": 3, "rows": 2, "frames": {"idle": 0, "prepare": 1, "attack": 2, "cast": 3, "hit": 4, "guard": 5}, "faces_right": true, "height_ratio": 0.85, "preferred": "res://assets/art/actors/rogue.png"},
+    "wanjian_kui": {"texture": "res://assets/art/rival_atlas_v2.png", "columns": 3, "rows": 2, "frames": {"idle": 0, "prepare": 1, "attack": 2, "cast": 3, "hit": 4, "guard": 5}, "faces_right": false, "height_ratio": 0.9, "preferred": "res://assets/art/battle/wanjian_kui.png", "preferred_layout": {"columns": 2, "rows": 2, "frames": {"idle": 0, "prepare": 0, "attack": 1, "cast": 1, "hit": 2, "guard": 3}}},
+    "wanjian_ling": {"texture": "res://assets/art/rival_atlas_v2.png", "columns": 3, "rows": 2, "frames": {"idle": 0, "prepare": 1, "attack": 2, "cast": 3, "hit": 4, "guard": 5}, "faces_right": false, "height_ratio": 0.9, "preferred": "res://assets/art/battle/wanjian_ling.png", "preferred_layout": {"columns": 2, "rows": 2, "frames": {"idle": 0, "prepare": 0, "attack": 1, "cast": 1, "hit": 2, "guard": 3}}},
+    "wanjian_robber": {"texture": "res://assets/art/rival_atlas_v2.png", "columns": 3, "rows": 2, "frames": {"idle": 0, "prepare": 1, "attack": 2, "cast": 3, "hit": 4, "guard": 5}, "faces_right": true, "height_ratio": 0.85, "preferred": "res://assets/art/actors/wanjian_robber.png"},
     "tianque_heir": {"texture": "res://assets/art/rival_atlas_v2.png", "columns": 3, "rows": 2, "frames": {"idle": 0, "prepare": 1, "attack": 2, "cast": 3, "hit": 4, "guard": 5}, "faces_right": true, "height_ratio": 0.85, "preferred": "res://assets/art/actors/cultivator_qingyun_male.png"},
     "tianque_hunter": {"texture": "res://assets/art/rival_atlas_v2.png", "columns": 3, "rows": 2, "frames": {"idle": 0, "prepare": 1, "attack": 2, "cast": 3, "hit": 4, "guard": 5}, "faces_right": true, "height_ratio": 0.85, "preferred": "res://assets/art/actors/cultivator_qingyun_male.png"},
-    "guishi_tail": {"texture": "res://assets/art/rival_atlas_v2.png", "columns": 3, "rows": 2, "frames": {"idle": 0, "prepare": 1, "attack": 2, "cast": 3, "hit": 4, "guard": 5}, "faces_right": true, "height_ratio": 0.85, "preferred": "res://assets/art/actors/rogue.png"},
-    "guishi_guard": {"texture": "res://assets/art/rival_atlas_v2.png", "columns": 3, "rows": 2, "frames": {"idle": 0, "prepare": 1, "attack": 2, "cast": 3, "hit": 4, "guard": 5}, "faces_right": true, "height_ratio": 0.85, "preferred": "res://assets/art/actors/ruin_rogue.png"},
+    "guishi_tail": {"texture": "res://assets/art/rival_atlas_v2.png", "columns": 3, "rows": 2, "frames": {"idle": 0, "prepare": 1, "attack": 2, "cast": 3, "hit": 4, "guard": 5}, "faces_right": true, "height_ratio": 0.85, "preferred": "res://assets/art/actors/guishi_tail.png"},
+    "guishi_guard": {"texture": "res://assets/art/rival_atlas_v2.png", "columns": 3, "rows": 2, "frames": {"idle": 0, "prepare": 1, "attack": 2, "cast": 3, "hit": 4, "guard": 5}, "faces_right": true, "height_ratio": 0.85, "preferred": "res://assets/art/actors/guishi_guard.png"},
     "wuzong_raider": {"texture": "res://assets/art/rival_atlas_v2.png", "columns": 3, "rows": 2, "frames": {"idle": 0, "prepare": 1, "attack": 2, "cast": 3, "hit": 4, "guard": 5}, "faces_right": true, "height_ratio": 0.85, "preferred": "res://assets/art/actors/cultivator_qingyun_male.png"},
     "deng_po_boss": {"texture": "res://assets/art/rival_atlas_v2.png", "columns": 3, "rows": 2, "frames": {"idle": 0, "prepare": 1, "attack": 2, "cast": 3, "hit": 4, "guard": 5}, "faces_right": true, "height_ratio": 0.85, "preferred": "res://assets/art/actors/cultivator_wanderer_female.png"},
-    "guishi_avenger": {"texture": "res://assets/art/rival_atlas_v2.png", "columns": 3, "rows": 2, "frames": {"idle": 0, "prepare": 1, "attack": 2, "cast": 3, "hit": 4, "guard": 5}, "faces_right": true, "height_ratio": 0.85, "preferred": "res://assets/art/actors/rogue.png"},
-    "canyu_robbers": {"texture": "res://assets/art/rival_atlas_v2.png", "columns": 3, "rows": 2, "frames": {"idle": 0, "prepare": 1, "attack": 2, "cast": 3, "hit": 4, "guard": 5}, "faces_right": true, "height_ratio": 0.85, "preferred": "res://assets/art/actors/rogue.png"},
-    "guishou": {"texture": "res://assets/art/rival_atlas_v2.png", "columns": 3, "rows": 2, "frames": {"idle": 0, "prepare": 1, "attack": 2, "cast": 3, "hit": 4, "guard": 5}, "faces_right": true, "height_ratio": 0.85, "preferred": "res://assets/art/actors/ruin_rogue.png"},
-    "guishou_pass": {"texture": "res://assets/art/rival_atlas_v2.png", "columns": 3, "rows": 2, "frames": {"idle": 0, "prepare": 1, "attack": 2, "cast": 3, "hit": 4, "guard": 5}, "faces_right": true, "height_ratio": 0.85, "preferred": "res://assets/art/actors/ruin_rogue.png"},
-    "cangfeng_kui": {"texture": "res://assets/art/rival_atlas_v2.png", "columns": 3, "rows": 2, "frames": {"idle": 0, "prepare": 1, "attack": 2, "cast": 3, "hit": 4, "guard": 5}, "faces_right": true, "height_ratio": 0.85},
+    "guishi_avenger": {"texture": "res://assets/art/rival_atlas_v2.png", "columns": 3, "rows": 2, "frames": {"idle": 0, "prepare": 1, "attack": 2, "cast": 3, "hit": 4, "guard": 5}, "faces_right": true, "height_ratio": 0.85, "preferred": "res://assets/art/actors/guishi_avenger.png"},
+    "canyu_robbers": {"texture": "res://assets/art/rival_atlas_v2.png", "columns": 3, "rows": 2, "frames": {"idle": 0, "prepare": 1, "attack": 2, "cast": 3, "hit": 4, "guard": 5}, "faces_right": true, "height_ratio": 0.85, "preferred": "res://assets/art/actors/canyu_robbers.png"},
+    "guishou": {"texture": "res://assets/art/rival_atlas_v2.png", "columns": 3, "rows": 2, "frames": {"idle": 0, "prepare": 1, "attack": 2, "cast": 3, "hit": 4, "guard": 5}, "faces_right": true, "height_ratio": 0.85, "preferred": "res://assets/art/actors/guishou.png"},
+    "guishou_pass": {"texture": "res://assets/art/rival_atlas_v2.png", "columns": 3, "rows": 2, "frames": {"idle": 0, "prepare": 1, "attack": 2, "cast": 3, "hit": 4, "guard": 5}, "faces_right": true, "height_ratio": 0.85, "preferred": "res://assets/art/actors/guishou.png"},
+    "cangfeng_kui": {"texture": "res://assets/art/rival_atlas_v2.png", "columns": 3, "rows": 2, "frames": {"idle": 0, "prepare": 1, "attack": 2, "cast": 3, "hit": 4, "guard": 5}, "faces_right": false, "height_ratio": 0.9, "preferred": "res://assets/art/battle/cangfeng_kui.png", "preferred_layout": {"columns": 2, "rows": 2, "frames": {"idle": 0, "prepare": 0, "attack": 1, "cast": 1, "hit": 2, "guard": 3}}},
     "shi_wufeng": {"texture": "res://assets/art/rival_atlas_v2.png", "columns": 3, "rows": 2, "frames": {"idle": 0, "prepare": 1, "attack": 2, "cast": 3, "hit": 4, "guard": 5}, "faces_right": true, "height_ratio": 0.85, "preferred": "res://assets/art/actors/cultivator_wanderer_male.png"},
     "kuzhu": {"texture": "res://assets/art/rival_atlas_v2.png", "columns": 3, "rows": 2, "frames": {"idle": 0, "prepare": 1, "attack": 2, "cast": 3, "hit": 4, "guard": 5}, "faces_right": true, "height_ratio": 0.85, "preferred": "res://assets/art/actors/cultivator_wanderer_male.png"},
     "xiao_house_guard": {"texture": "res://assets/art/rival_atlas_v2.png", "columns": 3, "rows": 2, "frames": {"idle": 0, "prepare": 1, "attack": 2, "cast": 3, "hit": 4, "guard": 5}, "faces_right": true, "height_ratio": 0.85, "preferred": "res://assets/art/actors/cultivator_chixiao_male.png"},
     "chai_lie": {"texture": "res://assets/art/rival_atlas_v2.png", "columns": 3, "rows": 2, "frames": {"idle": 0, "prepare": 1, "attack": 2, "cast": 3, "hit": 4, "guard": 5}, "faces_right": true, "height_ratio": 0.85, "preferred": "res://assets/art/actors/cultivator_chixiao_male.png"},
-    "wuxiang_kui": {"texture": "res://assets/art/rival_atlas_v2.png", "columns": 3, "rows": 2, "frames": {"idle": 0, "prepare": 1, "attack": 2, "cast": 3, "hit": 4, "guard": 5}, "faces_right": true, "height_ratio": 0.85},
-    "ying_qi": {"texture": "res://assets/art/rival_atlas_v2.png", "columns": 3, "rows": 2, "frames": {"idle": 0, "prepare": 1, "attack": 2, "cast": 3, "hit": 4, "guard": 5}, "faces_right": true, "height_ratio": 0.85, "preferred": "res://assets/art/actors/rogue.png"},
+    "wuxiang_kui": {"texture": "res://assets/art/rival_atlas_v2.png", "columns": 3, "rows": 2, "frames": {"idle": 0, "prepare": 1, "attack": 2, "cast": 3, "hit": 4, "guard": 5}, "faces_right": false, "height_ratio": 0.9, "preferred": "res://assets/art/battle/wuxiang_kui.png", "preferred_layout": {"columns": 2, "rows": 2, "frames": {"idle": 0, "prepare": 0, "attack": 1, "cast": 1, "hit": 2, "guard": 3}}},
+    "ying_qi": {"texture": "res://assets/art/rival_atlas_v2.png", "columns": 3, "rows": 2, "frames": {"idle": 0, "prepare": 1, "attack": 2, "cast": 3, "hit": 4, "guard": 5}, "faces_right": true, "height_ratio": 0.85, "preferred": "res://assets/art/actors/ying_qi.png"},
     "wuxiang_guard1": {"texture": "res://assets/art/rival_atlas_v2.png", "columns": 3, "rows": 2, "frames": {"idle": 0, "prepare": 1, "attack": 2, "cast": 3, "hit": 4, "guard": 5}, "faces_right": true, "height_ratio": 0.85, "preferred": "res://assets/art/actors/cultivator_changqing_male.png"},
     "wuxiang_guard2": {"texture": "res://assets/art/rival_atlas_v2.png", "columns": 3, "rows": 2, "frames": {"idle": 0, "prepare": 1, "attack": 2, "cast": 3, "hit": 4, "guard": 5}, "faces_right": true, "height_ratio": 0.85, "preferred": "res://assets/art/actors/cultivator_canglan_male.png"},
     "wuxiang_guard3": {"texture": "res://assets/art/rival_atlas_v2.png", "columns": 3, "rows": 2, "frames": {"idle": 0, "prepare": 1, "attack": 2, "cast": 3, "hit": 4, "guard": 5}, "faces_right": true, "height_ratio": 0.85, "preferred": "res://assets/art/actors/cultivator_chixiao_male.png"},
@@ -1927,6 +1683,18 @@
     "res://assets/art/actors/shui_fei.png": [0.205, 0.92],
     "res://assets/art/actors/mo_tan.png": [0.205, 0.92],
     "res://assets/art/actors/xuesha_tu.png": [0.205, 0.92],
+    "res://assets/art/actors/mo_xiu.png": [0.197, 0.92],
+    "res://assets/art/actors/mo_jiang.png": [0.178, 0.92],
+    "res://assets/art/actors/kuang_hu.png": [0.211, 0.92],
+    "res://assets/art/actors/xiao_hunter.png": [0.205, 0.92],
+    "res://assets/art/actors/jiao_killer.png": [0.205, 0.92],
+    "res://assets/art/actors/wanjian_robber.png": [0.24, 0.92],
+    "res://assets/art/actors/guishi_tail.png": [0.197, 0.92],
+    "res://assets/art/actors/guishi_guard.png": [0.178, 0.92],
+    "res://assets/art/actors/guishi_avenger.png": [0.211, 0.92],
+    "res://assets/art/actors/canyu_robbers.png": [0.24, 0.92],
+    "res://assets/art/actors/guishou.png": [0.178, 0.92],
+    "res://assets/art/actors/ying_qi.png": [0.205, 0.92],
     "res://assets/art/actors/rogue.png": [0.205, 0.92],
     "res://assets/art/actors/zhui_bing.png": [0.205, 0.92],
     "res://assets/art/actors/guzhong_jie.png": [0.205, 0.92],
