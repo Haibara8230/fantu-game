@@ -8,6 +8,8 @@ var body: Node3D
 var home := 0.0            # where the face points when nobody is near
 var _mat: ShaderMaterial
 
+const LIKE := {"sweeper": "taoist"}        # the same face under another name
+
 
 static func make(w: Node3D, id: String, at: Vector3, tall: float, face := 0.0) -> Person:
 	var p := Person.new()
@@ -16,7 +18,9 @@ static func make(w: Node3D, id: String, at: Vector3, tall: float, face := 0.0) -
 	p.home = deg_to_rad(face)
 	w.add_child(p)
 	p.global_position = at
-	if ResourceLoader.exists("res://art/people/%s.glb" % id):
+	if ResourceLoader.exists("res://art/%s.glb" % id) and id in Book.FOES and id != "elder":
+		p._live(tall)
+	elif ResourceLoader.exists("res://art/people/%s.glb" % LIKE.get(id, id)):
 		p._dress(tall)
 	else:
 		p.body = Node3D.new()
@@ -24,8 +28,23 @@ static func make(w: Node3D, id: String, at: Vector3, tall: float, face := 0.0) -
 	return p
 
 
+## A figure with limbs: it stands and breathes by its own clip.
+func _live(tall: float) -> void:
+	body = Node3D.new()
+	add_child(body)
+	var g := (load("res://art/%s.glb" % who) as PackedScene).instantiate() as Node3D
+	body.add_child(g)
+	var m := g.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
+	m.layers = 3
+	g.scale = Vector3.ONE * tall / m.mesh.get_aabb().size.y
+	var an: AnimationPlayer = g.find_children("*", "AnimationPlayer", true, false)[0]
+	an.get_animation("idle").loop_mode = Animation.LOOP_LINEAR
+	an.play("idle")
+	body.rotation.y = home
+
+
 func _dress(tall: float) -> void:
-	var src := (load("res://art/people/%s.glb" % who) as PackedScene).instantiate()
+	var src := (load("res://art/people/%s.glb" % LIKE.get(who, who)) as PackedScene).instantiate()
 	var from := src.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
 	var box := from.mesh.get_aabb()
 	var k := tall / box.size.y

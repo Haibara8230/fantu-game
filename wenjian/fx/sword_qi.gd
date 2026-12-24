@@ -57,6 +57,6 @@ func _process(delta: float) -> void:
 			if o.position.distance_to(position) < 1.1 * big:
 				o.burst()
 	_mat.set_shader_parameter("life", u)
-	_light.light_energy = 3.0 * (1.0 - u)
+	_light.light_energy = 3.0 * (1.0 - u) * (float(get_parent().gleam) if get_parent() is Stage else 1.0)
 	if u >= 1.0:
 		queue_free()

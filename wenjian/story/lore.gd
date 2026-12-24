@@ -1,7 +1,7 @@
 class_name Lore
 ## Things and people that every chapter shares.
 
-const CHAPTERS := 1        # how many are written; the same as Tale.books()
+const CHAPTERS := 2        # how many are written; the same as Tale.books()
 
 const ITEMS := {
 	"fang": ["妖狼牙", "松林妖狼的犬齿，磨粉入铁，剑能吃住灵气。"],

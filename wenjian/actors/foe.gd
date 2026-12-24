@@ -97,6 +97,35 @@ func _think(_delta: float) -> void:
 	pass
 
 
+## A figure that brings its own picture instead of coloured corners.
+func paint(mi: MeshInstance3D) -> void:
+	var was := mi.mesh.surface_get_material(0) as StandardMaterial3D
+	mat.set_shader_parameter("painted", 1.0)
+	mat.set_shader_parameter("cloth", was.albedo_texture)
+	mat.set_shader_parameter("grain", 0.0)
+	if was.normal_texture:
+		mat.set_shader_parameter("bumps", was.normal_texture)
+
+
+## Which way the hero should jump now, or zero. Only the test player asks.
+func threat() -> Vector3:
+	return Vector3.ZERO
+
+
+## A place the hero must reach, or INF. Only the test player asks.
+func lure() -> Vector3:
+	return Vector3.INF
+
+
+## Beaten, not dead: he stands there, and what follows is a conversation.
+func give_in() -> void:
+	dead = true
+	hp = 1.0
+	go("kneel")
+	anim.play("idle", 0.4)
+	fell.emit(self)
+
+
 func go(s: String) -> void:
 	state = s
 	t = 0.0

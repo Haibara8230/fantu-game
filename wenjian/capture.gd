@@ -304,11 +304,13 @@ func _menus() -> void:
 
 ## Views of a place:  look DIR stage=town   (x, z along the place, distance)
 func _look() -> void:
-	var at: Array = {"town": [[-13.0, 0.0, 19.0], [-5.0, 0.0, 19.0], [2.0, 0.0, 19.0], [9.0, 0.0, 19.0], [14.0, 0.0, 19.0], [1.0, 1.0, 9.0], [0.0, 0.0, 34.0]], "terrace": [[4.4, -4.2, 17.5], [3.9, 2.6, 17.5], [-3.9, -3.9, 17.5], [3.4, -1.9, 17.5]], "wood": [[-21.0, 0.0, 18.5], [-9.0, 0.0, 18.5], [5.0, 0.0, 18.5], [18.0, -1.0, 18.5], [23.5, -2.0, 14.0]]}.get(world_name(), [[0.0, 0.0, 18.0]])
+	var at: Array = {"town": [[-13.0, 0.0, 19.0], [-5.0, 0.0, 19.0], [2.0, 0.0, 19.0], [9.0, 0.0, 19.0], [14.0, 0.0, 19.0], [1.0, 1.0, 9.0], [0.0, 0.0, 34.0]], "terrace": [[4.4, -4.2, 17.5], [3.9, 2.6, 17.5], [-3.9, -3.9, 17.5], [3.4, -1.9, 17.5]], "wood": [[-21.0, 0.0, 18.5], [-9.0, 0.0, 18.5], [5.0, 0.0, 18.5], [18.0, -1.0, 18.5], [23.5, -2.0, 14.0]]}.merged({"pass": [[0.0, 6.0, 19.0], [0.0, 1.0, 19.0], [0.0, -4.0, 19.0], [5.0, 2.0, 13.0], [0.0, 0.0, 30.0]], "yard": [[-7.0, 2.4, 19.5], [-1.0, -2.0, 19.5], [6.0, -2.0, 19.5], [9.0, 3.0, 19.5], [-7.5, -3.0, 12.0], [0.0, 0.0, 32.0]], "pool": [[0.0, 4.5, 18.5], [0.4, -2.2, 18.5], [-5.0, 0.0, 18.5], [5.0, 0.0, 18.5], [0.4, -2.2, 10.0]]}).get(world_name(), [[0.0, 0.0, 18.0]])
 	if f == 1:
 		world.fight.state = "roam"
 		world.fight.snd.process_mode = Node.PROCESS_MODE_DISABLED
 		Me.course = "tale"
+		if world is Snow:
+			Me.d.chapter = 2
 		for p: Dictionary in world.get("PACKS") if world.get("PACKS") else []:
 			Me.d.flags[p.flag] = true
 	if f % 40 == 5 and i < at.size():
@@ -340,7 +342,10 @@ func _tale() -> void:
 		Me.begin_again()
 		did["bad"] = Tale.faults()
 		did["log"] = []
-		_open_place("town")
+		if args[2].begins_with("c2"):
+			_as_if_first_is_done()
+		else:
+			_open_place("town")
 		return
 	var w: Node3D = did.w
 	if w == null or not is_instance_valid(w) or not w.is_inside_tree():
@@ -380,7 +385,7 @@ func _tale() -> void:
 		did.idle = 0.0
 		if w.talk.asking:
 			var n: String = w.talk.node
-			w.talk.at = int(args[4]) if n == "kneel_2" else (0 if n.begins_with("gate") or n == "back" else (w.talk._asks.size() - 1 if n == "shop" and randf() < 0.4 else randi() % w.talk._asks.size()))
+			w.talk.at = int(args[4]) if n in ["kneel_2", "umb_live"] else (0 if n.begins_with("gate") or n in ["back", "door_ask", "door_in", "path_go", "down", "puppet_ask", "lu_ask"] else (w.talk._asks.size() - 1 if n == "shop" and randf() < 0.4 else randi() % w.talk._asks.size()))
 		w.talk._shown = 999.0
 		w.talk._next()
 		return
@@ -388,13 +393,17 @@ func _tale() -> void:
 		w.sit()
 		return
 	if w.fight.hud._end == 3:
-		_tale_over("done")
+		if Tale.may_turn(Me.d):
+			did.log.append("| %s |" % Realm.title(Me.d.level))
+			_open_place(Tale.turn_page())
+		else:
+			_tale_over("done")
 		return
 	did.idle = float(did.get("idle", 0.0)) + get_process_delta_time()
 	if did.idle < 0.6 or not w.fight.foes.is_empty() or did.place == "terrace":
 		return
 	# walk the list of errands for this place
-	var todo: Array = ({"town": ["smith", "liu", "liu", "taoist", "xiaoman", "xiaoman", "man", "granny", "boat", "well", "gate"] if not Me.d.flags.has("wood_c") else ["smith", "liu", "liu", "xiaoman", "man", "gate"], "wood": ["bones", "temple", "back"]} as Dictionary)[did.place]
+	var todo: Array = ({"town": ["smith", "liu", "liu", "taoist", "xiaoman", "xiaoman", "man", "granny", "boat", "well", "gate"] if not Me.d.flags.has("wood_c") else ["smith", "liu", "liu", "xiaoman", "man", "gate"], "wood": ["bones", "temple", "back"], "pass": ["sweeper", "pei", "puppet", "puppet", "door"] if not Me.d.flags.has("cut_name") else ["sweeper", "pei", "door"], "yard": ["han", "heng", "heng", "lu", "lu", "tower", "han", "down"] if not Me.d.flags.has("pool_known") else ["path"], "pool": ["umbrella"]} as Dictionary)[did.place]
 	if did.step >= todo.size():
 		return
 	var who: String = todo[did.step]
@@ -413,12 +422,35 @@ func _tale() -> void:
 		did.idle = 0.0
 		w.talk.begin(who)
 	else:
-		w.hero.script_dir = _lane(w, goal) if did.place != "wood" else _along(w, goal)
+		w.hero.script_dir = _lane(w, goal) if did.place == "town" else (_along(w, goal) if did.place == "wood" else _round(w, goal))
 		did["walk"] = float(did.get("walk", 0.0)) + get_process_delta_time()
 		if did.walk > 60.0:
 			did.bad.append("cannot reach %s in %s (stands %.1f m off)" % [who, did.place, d.length()])
 			did.walk = 0.0
 			did.step += 1
+
+
+## Chapter two alone, from where a player usually stands after the first.
+func _as_if_first_is_done() -> void:
+	Me.d.level = 5
+	Me.d.boons = ["gold", "edge", "leech"].filter(func(b: String) -> bool: return Boons.ALL.has(b))
+	Me.d.bag = {"token": 1, "pill": 2, "herb": 1, "charm": 1}
+	Me.d.flags = {"ch1_done": true, "spared": true, "swords": true, "mended": true}
+	Me.refresh()
+	_open_place(Tale.turn_page())
+
+
+## Straight on; where something stands in the way, round it.
+func _round(w: Node3D, goal: Vector3) -> Vector3:
+	var here: Vector3 = w.hero.position
+	var d := ((goal - here) * Vector3(1, 0, 1)).normalized()
+	did["aside"] = float(did.get("aside", 0.0)) - get_process_delta_time()
+	if f % 20 == 0:
+		if here.distance_to(did.get("was", Vector3.INF)) < 0.25 and did.aside < 0.0:
+			did.aside = 0.8
+			did["turn"] = -float(did.get("turn", 1.0))
+		did["was"] = here
+	return d.rotated(Vector3.UP, 1.45 * float(did.turn)) if did.aside > 0.0 else d
 
 
 func _along(w: Node3D, goal: Vector3) -> Vector3:
@@ -453,7 +485,7 @@ func _open_place(n: String) -> void:
 	w.hero.script_dir = Vector3.ZERO
 	var b := Bot.new()
 	b.fight = w.fight
-	b.skill = float(args[2])
+	b.skill = float(args[2].trim_prefix("c2"))
 	w.add_child(b)
 
 

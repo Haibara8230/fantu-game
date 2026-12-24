@@ -17,6 +17,13 @@ func _process(delta: float) -> void:
 	if h.dead or not fight.state in ["fight", "roam"]:
 		h.script_dir = Vector3.ZERO
 		return
+	for q in fight.foes:
+		var dry: Vector3 = q.lure()
+		if dry != Vector3.INF and skill > 0.15:
+			var go := dry - h.position
+			go.y = 0.0
+			h.script_dir = go.normalized() if go.length() > 0.6 else Vector3.ZERO
+			return
 	if h.hp < float(Me.s.hp) * 0.4 and skill > 0.3:
 		h.pill()
 	if fmod(_t, 2.3) < delta:
@@ -55,6 +62,10 @@ func _danger(h: Hero) -> Vector3:
 				return Vector3(n.z, 0, -n.x) * _side
 		if f is Wraith and f.state == "cut" and f.t > 0.38 and f.t < 0.62 and f.to_hero().length() < 2.7 and _sees(f.get_instance_id() * 5 + int(fight.clock)):
 			return f.to_hero().normalized()
+	for f in fight.foes:
+		var v := f.threat()
+		if v != Vector3.ZERO and _sees(f.get_instance_id() * 3 + int(fight.clock * 1.25)):
+			return v
 	for o in fight.orbs:
 		var d := h.position - o.position
 		d.y = 0.0

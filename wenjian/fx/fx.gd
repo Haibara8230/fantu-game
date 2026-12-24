@@ -114,7 +114,7 @@ static func star(world: Node3D, at: Vector3, colour: Color, size := 1.0, life :=
 static func light(world: Node3D, at: Vector3, colour: Color, energy: float, reach: float, life: float) -> void:
 	var l := OmniLight3D.new()
 	l.light_color = Color(colour.r, colour.g, colour.b) / maxf(1.0, maxf(colour.r, maxf(colour.g, colour.b)))
-	l.light_energy = energy
+	l.light_energy = energy * (world.gleam if world is Stage else 1.0)
 	l.omni_range = reach
 	l.light_volumetric_fog_energy = 0.2
 	world.add_child(l)

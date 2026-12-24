@@ -2,7 +2,7 @@ class_name Snd
 extends Node
 ## All sounds go through here. Names with several takes are picked from at random.
 
-const TAKES := {"whoosh": ["whoosh0", "whoosh1", "whoosh2"], "clang": ["clang0", "clang1", "clang2"], "hit": ["hit0", "hit1", "hit2"], "step": ["step0", "step1", "step2", "step3"], "leaf": ["leaf0", "leaf1", "leaf2", "leaf3"]}
+const TAKES := {"whoosh": ["whoosh0", "whoosh1", "whoosh2"], "clang": ["clang0", "clang1", "clang2"], "hit": ["hit0", "hit1", "hit2"], "step": ["step0", "step1", "step2", "step3"], "snow": ["snow0", "snow1", "snow2", "snow3"], "leaf": ["leaf0", "leaf1", "leaf2", "leaf3"]}
 
 var _lib := {}
 var _pool: Array[AudioStreamPlayer] = []

@@ -403,7 +403,7 @@ func _sweep(delta: float) -> void:
 		_hist.pop_back()
 	_trail.clear_surfaces()
 	var pts := _hist.filter(func(h: Array) -> bool: return h[2])
-	_glow.light_energy = move_toward(_glow.light_energy, 2.2 if live else 0.0, delta * (40.0 if live else 14.0))
+	_glow.light_energy = move_toward(_glow.light_energy, 2.2 * float(world.gleam) if live else 0.0, delta * (40.0 if live else 14.0))
 	_glow.global_position = g.origin + y * 0.8
 	if pts.size() < 3:
 		return

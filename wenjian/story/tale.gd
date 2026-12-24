@@ -1,7 +1,8 @@
 class_name Tale
 ## Reads a chapter's data against the player's record. No pictures here.
 
-const TITLES := ["第一章　旧账"]
+const OPENS := ["town", "pass"]          # where each chapter begins
+const TITLES := ["第一章　旧账", "第二章　白伞"]
 
 
 ## The chapter being played: a script with START, NODES, GOALS and SIDE.
@@ -10,7 +11,20 @@ static func book() -> GDScript:
 
 
 static func books() -> Array[GDScript]:
-	return [Ch1]
+	return [Ch1, Ch2]
+
+
+## True when the chapter in hand is closed and another is written after it.
+static func may_turn(d: Dictionary) -> bool:
+	return int(d.chapter) < Lore.CHAPTERS and d.flags.has("ch%d_done" % int(d.chapter))
+
+
+## On to the next chapter: what he carries and what he has done come along.
+static func turn_page() -> String:
+	Me.d.chapter = int(Me.d.chapter) + 1
+	Me.d.place = OPENS[int(Me.d.chapter) - 1]
+	Me.write()
+	return Me.d.place
 
 
 static func title() -> String:
@@ -98,7 +112,6 @@ static func faults() -> Array[String]:
 		bad.append("chapters do not add up")
 	for b: GDScript in books():
 		bad.append_array(_faults(b))
-	bad.append_array(_faults(Ch2))      # written, not yet open
 	return bad
 
 

@@ -54,6 +54,8 @@ func ambush(names: Array, places: Array, hp := 1.0, atk := 1.0) -> void:
 		state = "roam"
 	for i in names.size():
 		spawn(names[i], places[i % places.size()])
+	if Me.mercy() < 1.0:
+		hud.word(hero.position + Vector3(0, 2.0, 0), "又来一次　受伤 −%d%%" % roundi(100.0 - 100.0 * Me.mercy()))
 	if "wolf" in names or "alpha" in names:
 		snd.play("howl", -10.0)
 	snd.music("battle")
@@ -88,6 +90,7 @@ func _process(delta: float) -> void:
 	if state == "roam":
 		if _ambush and foes.is_empty():
 			_ambush = false
+			Me.falls = 0
 			cleared.emit()
 		return
 	if foes.is_empty():
@@ -97,6 +100,7 @@ func _process(delta: float) -> void:
 			wave += 1
 			if wave >= plan.waves.size() and plan.get("story", false):
 				state = "roam"
+				Me.falls = 0
 				cleared.emit()
 				return
 			if wave >= plan.waves.size():
@@ -123,6 +127,9 @@ func spawn(kind: String, at: Vector3) -> Foe:
 	match kind:
 		"elder": f = Elder.new()
 		"wraith": f = Wraith.new()
+		"golem": f = Golem.new()
+		"lu": f = Duelist.new()
+		"umb": f = Umbra.new()
 		_: f = Wolf.new()
 	f.setup(self, kind)
 	f.strengthen(plan.get("hp", 1.0), plan.get("atk", 1.0))
@@ -130,8 +137,9 @@ func spawn(kind: String, at: Vector3) -> Foe:
 	f.position = at
 	f.fell.connect(_fell)
 	foes.append(f)
-	if kind == "elder":
+	if f.data.get("boss", false):
 		hud.boss = f
+	if kind == "elder":
 		Fx.burst(world, f.chest(), Color(1.8, 0.10, 0.06), 60, 4.0, 0.9, 0.10, Vector3.UP, 180, 1.0)
 	return f
 
@@ -242,6 +250,7 @@ func hurt_hero(who: Foe, power: float, from: Vector3) -> bool:
 		return false
 	var atk: float = Book.FOES["elder"].atk if not is_instance_valid(who) else who.atk
 	var b := Book.blow(atk, power, Me.s.guard, 0.05, 1.5, randf(), randf())
+	b.amount = roundf(float(b.amount) * Me.mercy())
 	tally.taken += b.amount
 	hero.take(b, from)
 	hud.number(hero.position + Vector3(0, 2.0, 0), b.amount, false, true)
@@ -282,15 +291,15 @@ func shade(at: Vector3, body: Node3D) -> void:
 
 
 ## The ground opens after `wait` seconds.
-func eruption(who: Foe, at: Vector3, radius: float, wait: float, power: float) -> void:
-	Fx.warn(world, at, Vector2.ONE * radius * 2.0, wait)
-	_queue.append([wait, who, Vector3(at.x, 0, at.z), radius, power])
+func eruption(who: Foe, at: Vector3, radius: float, wait: float, power: float, cold := false) -> void:
+	Fx.warn(world, at, Vector2.ONE * radius * 2.0, wait, false, 0.0, Color(0.45, 0.75, 1.0) if cold else Color(0.95, 0.045, 0.02))
+	_queue.append([wait, who, Vector3(at.x, 0, at.z), radius, power, cold])
 
 
 func _erupt(q: Array) -> void:
 	var at: Vector3 = q[2]
-	Fx.burst(world, at + Vector3(0, 0.1, 0), Color(2.6, 0.18, 0.08), 40, 7.0, 0.6, 0.10, Vector3.UP, 22, -9.0)
-	Fx.light(world, at, Color(1, 0.16, 0.08), 4.0, 3.6, 0.35)
+	Fx.burst(world, at + Vector3(0, 0.1, 0), Color(1.1, 1.8, 2.4) if q[5] else Color(2.6, 0.18, 0.08), 40, 7.0, 0.6, 0.10, Vector3.UP, 22, -9.0)
+	Fx.light(world, at, Color(0.6, 0.85, 1.0) if q[5] else Color(1, 0.16, 0.08), 4.0, 3.6, 0.35)
 	Fx.dust(world, at, 8, 0.8, 2.2)
 	snd.play("boom", -9.0, 1.25)
 	shake(0.05)

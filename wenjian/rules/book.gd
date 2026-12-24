@@ -17,6 +17,9 @@ const FOES := {
 	"alpha": {"name": "狼王", "model": "wolf", "hp": 4600.0, "atk": 205.0, "guard": 22.0, "poise": 6, "radius": 0.60, "tall": 1.6, "prowl": 1.25, "run": 4.6, "will": 4.0, "xp": 60, "size": 1.38},
 	"wraith": {"name": "剑客残魂", "model": "hero", "hp": 2000.0, "atk": 165.0, "guard": 16.0, "poise": 4, "radius": 0.36, "tall": 1.8, "run": 3.1, "will": 6.0, "xp": 28},
 	"elder": {"name": "血衣客", "model": "elder", "stage": "筑基初期", "hp": 11000.0, "atk": 165.0, "guard": 30.0, "poise": 7, "radius": 0.42, "tall": 1.9, "walk": 1.5, "will": 3.0, "boss": true, "xp": 160},
+	"golem": {"name": "石傀", "model": "golem", "hp": 8200.0, "atk": 300.0, "guard": 60.0, "poise": 9, "radius": 0.62, "tall": 2.4, "run": 1.5, "will": 5.0, "xp": 90},
+	"lu": {"name": "陆沉舟", "model": "lu", "stage": "筑基后期", "hp": 25000.0, "atk": 285.0, "guard": 45.0, "poise": 8, "radius": 0.36, "tall": 1.8, "run": 3.4, "will": 3.0, "boss": true, "xp": 200},
+	"umb": {"name": "沈怀璧", "model": "umb", "stage": "金丹初期", "hp": 40000.0, "atk": 320.0, "guard": 60.0, "poise": 10, "radius": 0.36, "tall": 1.8, "run": 3.0, "will": 2.6, "boss": true, "xp": 320},
 }
 
 ## Places are on the terrace, in its own axes: the two stairs, and four spots on the stone.

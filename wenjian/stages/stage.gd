@@ -23,9 +23,10 @@ var people: Array[Person] = []
 var spots: Array = []       # things to look at or walk through: {who, at, r, word}
 var near := {}              # the one within reach now
 var peace := false          # a place where swords stay sheathed
+var gleam := 1.0            # how strongly the ground answers sudden lights; snow answers too well
 var tread := "step"         # the sound of a foot here
 var place := ""             # name shown on arrival
-const GROWN := ["fir", "fir2", "dead", "fern", "boulder", "log", "bones", "willow", "wood"]      # never metal, never polished
+const GROWN := ["snowfir", "snowrock", "bamboo", "sgate", "slamp", "hall", "tower", "dummy", "fir", "fir2", "dead", "fern", "boulder", "log", "bones", "willow", "wood"]      # never metal, never polished
 
 var _veil: ColorRect
 var _screens: Array = []    # tall things that may hide the hero: mesh, place, half width, height
@@ -122,7 +123,7 @@ func _see_through(delta: float) -> void:
 	var d := cam.global_position - a
 	var flat := Vector2(d.x, d.z)
 	for q: Array in _screens:
-		var m: MeshInstance3D = q[0]
+		var m: GeometryInstance3D = q[0]
 		var o := Vector2(q[1].x - a.x, q[1].z - a.z)
 		var want := 0.0
 		if absf(o.x) < 9.0 and o.y > 0.2 and o.y < 14.0:
@@ -140,7 +141,7 @@ func felled(_f: Foe) -> void:
 
 ## The end of a conversation; "@wood" and the like lead somewhere.
 func _told(to: String) -> void:
-	if to in ["@town", "@wood", "@terrace"]:
+	if to in ["@town", "@wood", "@terrace", "@pass", "@yard", "@pool"]:
 		go(to.trim_prefix("@"), {"tale": true})
 
 
@@ -480,6 +481,8 @@ func after(won: bool) -> void:
 	if menu.page != "":
 		return
 	if not won:
+		if Me.course == "tale":
+			Me.falls += 1
 		_retry()
 		return
 	fight.hud.clear()

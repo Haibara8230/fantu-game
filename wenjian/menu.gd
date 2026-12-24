@@ -39,7 +39,9 @@ func open(p: String) -> void:
 			var tale: Dictionary = Me.peek("tale")
 			var tried: Dictionary = Me.peek("trial")
 			_items = []
-			if tale.place != "" and not tale.flags.has("ch1_done"):
+			if Tale.may_turn(tale):
+				_items.append(["tale_on", Tale.TITLES[int(tale.chapter)]])
+			elif tale.place != "" and not tale.flags.has("ch%d_done" % int(tale.chapter)):
 				_items.append(["tale", "续前缘"])
 			_items.append(["tale_new", "第一章　旧账"])
 			if int(tried.trial) > 0 or int(tried.level) > 0:
@@ -148,6 +150,10 @@ func _press(way: int) -> void:
 		"tale":
 			Me.use("tale")
 			world.go(Me.d.place, {"tale": true})
+			page = ""
+		"tale_on":
+			Me.use("tale")
+			world.go(Tale.turn_page(), {"tale": true})
 			page = ""
 		"tale_new":
 			Me.use("tale")

@@ -10,6 +10,7 @@ var s := {}                 # stats as they stand now
 var next := {}              # what the next scene should open with
 var keep := true            # tests switch saving off
 var course := "trial"
+var falls := 0              # times fallen in a row in the story; each makes blows a little lighter
 
 
 func _ready() -> void:
@@ -18,6 +19,11 @@ func _ready() -> void:
 	else:
 		read()
 	refresh()
+
+
+## What part of a blow still reaches him.
+func mercy() -> float:
+	return 1.0 - 0.10 * mini(falls, 4) if course == "tale" else 1.0
 
 
 ## Switches between 试剑 and the story. Settings come along.
@@ -101,6 +107,7 @@ func rise(boon: String) -> void:
 
 
 func begin_again() -> void:
+	falls = 0
 	var held := {"best": d.best, "volume": d.volume, "music": d.music, "full": d.full}
 	d = FRESH.duplicate(true)
 	d.merge(held, true)
