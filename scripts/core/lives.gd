@@ -530,14 +530,14 @@ static func _valid_state(content, person_id: Variant, state: Variant) -> Variant
 	for key: String in ["need", "memory", "cause"]:
 		if not state.get(key) is String:
 			return null
-	if not str(state.need).is_empty() and not content.items.has(state.need):
+	if not str(state.need).is_empty() and content.item(str(state.need)).is_empty():
 		return null
 	var items: Variant = state.get("items")
 	if not items is Dictionary:
 		return null
 	var held := {}
 	for item_id: Variant in items:
-		if not item_id is String or not content.items.has(item_id) or not _whole(items[item_id]) or int(items[item_id]) <= 0:
+		if not item_id is String or content.item(item_id).is_empty() or not _whole(items[item_id]) or int(items[item_id]) <= 0:
 			return null
 		held[item_id] = int(items[item_id])
 	var steps: Variant = state.get("steps")
@@ -550,7 +550,7 @@ static func _valid_state(content, person_id: Variant, state: Variant) -> Variant
 		kept_steps.append([int(step[0]), int(step[1])])
 	# What the player handed them to use, and the 宝物 they wear (optional: states from before these).
 	var gift: Variant = state.get("gift", {})
-	if not gift is Dictionary or (not gift.is_empty() and (not content.items.has(gift.get("item", "")) or not _whole(gift.get("realm")) or not _whole(gift.get("lessons")))):
+	if not gift is Dictionary or (not gift.is_empty() and (content.item(str(gift.get("item", ""))).is_empty() or not _whole(gift.get("realm")) or not _whole(gift.get("lessons")))):
 		return null
 	var gear: Variant = state.get("gear", {})
 	if not gear is Dictionary:

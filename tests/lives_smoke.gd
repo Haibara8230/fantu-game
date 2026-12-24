@@ -189,6 +189,12 @@ func _saves() -> void:
 	game.People.give_to(game, person_id, PILL, 1)
 	var copy := Session.new()
 	check(copy.restore(JSON.parse_string(JSON.stringify(game.snapshot()))), "a journey with people living their lives survives a save")
+	# Whatever can be handed over can be saved, made up along the way (a manual, a 宝物) or from the catalogue.
+	for item_id: String in game.content.items.keys() + ["j:t:barrage:water:1::0", "e:sword:1:metal::0"]:
+		if not game.content.item(item_id).is_empty():
+			game.People.give_to(game, person_id, item_id, 1)
+	check(game.world.lives.people[person_id].items.has("j:t:barrage:water:1::0"), "a manual made up along the way is kept by who was given it")
+	check(copy.restore(JSON.parse_string(JSON.stringify(game.snapshot()))) and copy.world.lives.people[person_id].items == game.world.lives.people[person_id].items, "and the save holds with all of it in their bag")
 	check(JSON.stringify(copy.world.lives) == JSON.stringify(game.world.lives), "and their states come back whole")
 	copy.wait(720)
 	game.wait(720)

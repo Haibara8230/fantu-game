@@ -73,11 +73,13 @@ func _run() -> void:
 					print("   over %s at %s lies %s" % [_name(button), at, root.gui_get_hovered_control()])
 			root.push_input(_key(KEY_ESCAPE))
 			main.session.pending_event = {} if rng.randf() < 0.2 else main.session.pending_event
-		if step % 40 == 39 and not main.session.player.is_empty() and main.started:
+		if step % 8 == 7 and not main.session.player.is_empty() and main.started:
 			var kept: Variant = JSON.parse_string(JSON.stringify(main.session.snapshot()))
 			if not Session.new().restore(kept):
 				problems += 1
 				print("UNSAVED %d after %s" % [step, did])
+				# Kept to look into: which part of it a save is refused for.
+				FileAccess.open("res://.tmp/unsaved.json", FileAccess.WRITE).store_string(JSON.stringify(kept))
 				var file := FileAccess.open("res://.tmp/monkey_%d/unsaved_%d.json" % [rng.seed, step], FileAccess.WRITE)
 				file.store_string(JSON.stringify(kept))
 				file.close()
