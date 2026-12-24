@@ -23,6 +23,9 @@ func _build() -> void:
 	gleam = 0.75
 	_light()
 	_earth = lay(44, 40, Vector2(0, -4.0), "pave", 0.4)
+	_earth.set_shader_parameter("damp", 0.0)
+	_earth.set_shader_parameter("moss", 0.0)
+	_earth.set_shader_parameter("dirt", 0.7)
 	for q: Array in [["snow", Color(0.215, 0.195, 0.190)], ["rocky", 1.0], ["wet", Vector3(0.37, 0.355, 0.35)], ["ember", 1.0], ["own_cut", 1.0], ["cut", _tex("stone_c.jpg")],
 			["cut_n", _tex("stone_n.jpg")], ["seal", _tex("floor_c.jpg")], ["seal_n", _tex("floor_n.jpg")], ["seal_at", Vector3(0.0, 1.3, 5.0)]]:
 		_earth.set_shader_parameter(q[0], q[1])

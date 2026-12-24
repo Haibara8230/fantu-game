@@ -16,6 +16,9 @@ func _build() -> void:
 	gleam = 0.75
 	_light()
 	var m := lay(76, 26, Vector2(0, -4.0), "pave", 0.4)
+	m.set_shader_parameter("damp", 0.0)
+	m.set_shader_parameter("moss", 0.0)
+	m.set_shader_parameter("dirt", 0.7)
 	m.set_shader_parameter("snow", Color(0.20, 0.185, 0.180))
 	m.set_shader_parameter("wet", Vector3(0.30, 0.285, 0.275))
 	m.set_shader_parameter("cut", _tex("stone_c.jpg"))

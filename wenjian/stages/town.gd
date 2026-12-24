@@ -198,23 +198,16 @@ func _light() -> void:
 
 
 func _street() -> void:
-	var m := StandardMaterial3D.new()
-	m.albedo_texture = _tex("pave_c.jpg")
-	m.normal_enabled = true
-	m.normal_texture = _tex("pave_n.jpg")
-	m.normal_scale = 1.1
-	m.ao_enabled = true
-	m.ao_texture = _tex("pave_orm.jpg")
-	m.ao_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_RED
-	m.ao_light_affect = 0.5
-	m.roughness_texture = _tex("pave_orm.jpg")
-	m.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_GREEN
-	m.metallic_specular = 0.55
-	m.albedo_color = Color(0.53, 0.60, 0.58)
-	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	var m := ShaderMaterial.new()
+	m.shader = load("res://fx/pave.gdshader")
+	for q: Array in [["noise", "cloud.png"], ["pave", "pave_c.jpg"], ["pave_n", "pave_n.jpg"], ["orm", "pave_orm.jpg"], ["ids", "pave_id.png"]]:
+		m.set_shader_parameter(q[0], _tex(q[1]))
+	m.set_shader_parameter("own", 1.0)
+	m.set_shader_parameter("tint", Vector3(0.60, 0.66, 0.64))
+	m.set_shader_parameter("damp", 0.55)
+	m.set_shader_parameter("moss", 0.35)
 	var pm := PlaneMesh.new()
 	pm.size = Vector2(60, 24)
-	m.uv1_scale = Vector3(60 / 4.0, 24 / 4.0, 1)
 	var f := MeshInstance3D.new()
 	f.mesh = pm
 	f.material_override = m

@@ -21,6 +21,9 @@ func _build() -> void:
 	ground.rotation_degrees.y = -5
 	_light()
 	var m := lay(84, 66, Vector2(0, -9.0), "pave", 0.45)
+	m.set_shader_parameter("damp", 0.0)
+	m.set_shader_parameter("moss", 0.0)
+	m.set_shader_parameter("dirt", 0.7)
 	for q: Array in [["snow", Color(0.245, 0.250, 0.265)], ["wet", Vector3(0.42, 0.39, 0.38)], ["ember", 0.8], ["combed", 0.7]]:
 		m.set_shader_parameter(q[0], q[1])
 	_swords()

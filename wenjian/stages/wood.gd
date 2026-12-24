@@ -198,8 +198,9 @@ func _earth() -> void:
 	var m := ShaderMaterial.new()
 	m.shader = load("res://fx/snow.gdshader")
 	for q: Array in [["noise", _tex("cloud.png")], ["pave", _tex("pave_c.jpg")], ["pave_n", _tex("pave_n.jpg")], ["snow", Color(0.105, 0.165, 0.085)],
-			["wet", Vector3(0.40, 0.41, 0.40)], ["meadow", 1.0], ["mud", 1.0], ["track", 1.0]]:
+			["wet", Vector3(0.40, 0.41, 0.40)], ["meadow", 1.0], ["mud", 1.0], ["track", 1.0], ["ids", _tex("pave_id.png")], ["own", 1.0], ["damp", 0.3], ["moss", 0.7]]:
 		m.set_shader_parameter(q[0], q[1])
+	grain(m)
 	var mi := MeshInstance3D.new()
 	mi.mesh = st.commit()
 	mi.material_override = m

@@ -28,6 +28,8 @@ func _build() -> void:
 	ground.rotation_degrees.y = 6
 	_light()
 	var m := lay(58, 26, Vector2(2, 6.0), "pave", 0.4)
+	m.set_shader_parameter("damp", 0.75)
+	m.set_shader_parameter("moss", 0.3)
 	m.set_shader_parameter("snow", Color(0.15, 0.165, 0.12))
 	m.set_shader_parameter("wet", Vector3(0.36, 0.37, 0.39))
 	_quay()

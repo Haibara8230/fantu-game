@@ -49,6 +49,10 @@ func lay(w: float, d: float, mid := Vector2.ZERO, pave := "pave", s := 0.4) -> S
 	m.set_shader_parameter("noise", _tex("cloud.png"))
 	m.set_shader_parameter("pave", _tex(pave + "_c.jpg"))
 	m.set_shader_parameter("pave_n", _tex(pave + "_n.jpg"))
+	if ResourceLoader.exists("res://art/%s_id.png" % pave):
+		m.set_shader_parameter("ids", _tex(pave + "_id.png"))
+		m.set_shader_parameter("own", 1.0)
+	grain(m)
 	var mi := MeshInstance3D.new()
 	mi.mesh = st.commit()
 	mi.material_override = m

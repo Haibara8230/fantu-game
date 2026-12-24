@@ -476,6 +476,13 @@ func _tex(n: String) -> Texture2D:
 	return load("res://art/" + n) as Texture2D
 
 
+## Earth and grass as they look close by, for the ground shader.
+func grain(m: ShaderMaterial) -> void:
+	for q: String in ["soil", "soil_n", "turf", "turf_n"]:
+		m.set_shader_parameter(q, _tex((q if "_" in q else q + "_c") + ".jpg"))
+	m.set_shader_parameter("real", 1.0)
+
+
 func stone(tint := Color(1, 1, 1), size := 0.42) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
 	m.albedo_texture = _tex("stone_c.jpg")

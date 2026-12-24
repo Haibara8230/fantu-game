@@ -24,6 +24,9 @@ func _build() -> void:
 	gleam = 0.8
 	_light()
 	var m := lay(52, 46, Vector2(0, -3.0), "pave", 0.4)
+	m.set_shader_parameter("damp", 0.0)
+	m.set_shader_parameter("moss", 0.0)
+	m.set_shader_parameter("dirt", 0.7)
 	for q: Array in [["snow", Color(0.160, 0.158, 0.172)], ["wet", Vector3(0.27, 0.26, 0.27)], ["ember", 1.0]]:
 		m.set_shader_parameter(q[0], q[1])
 	_floor = m

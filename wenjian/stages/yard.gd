@@ -19,6 +19,8 @@ func _build() -> void:
 	ground.rotation_degrees.y = 10
 	_light()
 	var m := lay(60, 46, Vector2(0, -5), "pave")
+	m.set_shader_parameter("damp", 0.45)
+	m.set_shader_parameter("moss", 0.1)
 	m.set_shader_parameter("seal", _tex("floor_c.jpg"))
 	m.set_shader_parameter("seal_n", _tex("floor_n.jpg"))
 	m.set_shader_parameter("seal_at", Vector3(0.0, 0.6, 4.7))
